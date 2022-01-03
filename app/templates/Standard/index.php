@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Standard Index Template
+ * COmanage Registry Standard Index Template
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -61,26 +61,26 @@ function _column_key($modelsName, $c, $tz=null) {
   if(strpos($c, "_id", strlen($c)-3)) {
     // Key is of the form field_id, use .ct label instead
     $k = \Cake\Utility\Inflector::classify(\Cake\Utility\Inflector::pluralize(substr($c, 0, strlen($c)-3)));
-
+    
     return __d('controller' ,$k, [1]);
   }
-
+  
   // Look for a model specific key first
   $label = __d('field', $modelsName.'.'.$c);
-
+  
   if($label != $modelsName.'.'.$c) {
     return $label;
   }
-
+  
   if($tz) {
     // If there is a timezone aware label, use that
     $label = __d('field', $c.'.tz', [$tz]);
-
+    
     if($label != $c.'.tz') {
       return $label;
     }
   }
-
+  
   // Otherwise look for the general key
   return __d('field', $c);
 }
@@ -108,7 +108,7 @@ function _column_key($modelsName, $c, $tz=null) {
               } else {
                 $t['link']['?'] = $linkFilter;
               }
-
+              
               print '<li>' .
                 $this->Html->link(
                   '<em class="material-icons" aria-hidden="true">' . $t['icon']. '</em> ' . $t['label'],
@@ -197,7 +197,7 @@ function _column_key($modelsName, $c, $tz=null) {
               $f = null;
               if(preg_match('/^(.*?)_id$/', $col, $f)) {
                 $avv = \Cake\Utility\Inflector::variable(\Cake\Utility\Inflector::pluralize($f[1]));
-
+                
                 if(!empty(${$avv}[$entity->$col])) {
                   // We found the viewvar (eg: $foos), and it has a corresponding value
                   // (eg: $foos[3]), so render it
@@ -248,18 +248,18 @@ function _column_key($modelsName, $c, $tz=null) {
             default:
               // By default our label is the column value, but it might be overridden
               $label = $entity->$col;
-
+              
               if(!empty($cfg['model']) && !empty($cfg['field'])) {
                 $m = $cfg['model'];
                 $f = $cfg['field'];
-
+                
                 if(!empty($entity->$m->$f)) {
                   $label = $entity->$m->$f;
                 }
               }
-
+              
               $linked = false;
-
+              
               if($cfg['type'] == 'link') {
                 foreach($linkActions as $a) {
                   // Does this user have permission for this action?
@@ -271,7 +271,7 @@ function _column_key($modelsName, $c, $tz=null) {
                   }
                 }
               }
-
+              
               if(!$linked) {
                 // Just echo the value
                 print $label;

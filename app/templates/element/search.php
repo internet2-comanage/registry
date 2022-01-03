@@ -59,7 +59,8 @@ $hasActiveFilters = false;
   <fieldset onclick="event.stopPropagation();">
     <legend id="top-search-toggle">
       <em class="material-icons">search</em>
-      <?= __('match.op.filter');?>
+      <?= __d('operation', 'filter'); ?>
+      
 
       <?php if(!empty($search_params)):?>
         <span id="top-search-active-filters">
@@ -71,7 +72,7 @@ $hasActiveFilters = false;
             // We have active filters - not just a sort.
             $hasActiveFilters = true;
           ?>
-          <button class="top-search-active-filter deletebutton spin btn btn-default btn-sm" type="button" aria-controls="<?php print $aria_controls; ?>" title="<?= __('match.op.clear.filters',[1]);?>">
+          <button class="top-search-active-filter deletebutton spin btn btn-default btn-sm" type="button" aria-controls="<?php print $aria_controls; ?>" title="<?= __d('operation', 'clear.filters',[2]); ?>">
              <em class="material-icons">cancel</em>
              <span class="top-search-active-filter-title">
                <?= $vv_searchable_attributes[$key]['label']; ?>
@@ -83,7 +84,7 @@ $hasActiveFilters = false;
         <?php endforeach; ?>
           <?php if($hasActiveFilters): ?>
             <button id="top-search-clear-all-button" class="filter-clear-all-button spin btn" type="button" aria-controls="top-search-clear" onclick="event.stopPropagation()">
-              <?= __('match.op.clear.filters',[2]);?>
+              <?= __d('operation', 'clear.filters',[2]); ?>
            </button>
           <?php endif; ?>
       </span>
@@ -123,16 +124,16 @@ $hasActiveFilters = false;
           $args = array();
           // search button (submit)
           $args['id'] = 'top-search-filter-button';
-          $args['aria-label'] = __('match.op.filter');
+          $args['aria-label'] = __d('operation', 'filter');
           $args['class'] = 'submit-button spin btn btn-primary';
-          print $this->Form->submit(__('match.op.filter'),$args);
+          print $this->Form->submit(__d('operation', 'filter'),$args);
 
           // clear button
           $args['id'] = 'top-search-clear';
           $args['class'] = 'clear-button spin btn btn-default';
-          $args['aria-label'] = __('match.op.clear');
+          $args['aria-label'] = __d('operation', 'clear');
           $args['onclick'] = 'clearTopSearch(this.form)';
-          print $this->Form->button(__('match.op.clear'),$args);
+          print $this->Form->button(__d('operation', 'clear'),$args);
         ?>
       </div>
     </div>

@@ -28,46 +28,6 @@
 ?>
 <?php if(!empty($vv_user)): ?>
   <ul>
-    <?php if($vv_menu_permissions['platform']): // when globally available, add: && !empty($vv_platform_menu_items) ?>
-      <li id="top-menu-platform">
-        <a class="dropdown-toggle nospin" href="#" role="button" id="platform-dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-          <span class="top-menu-link-text">
-            <?= __d('menu','co.platform'); ?>
-          </span>
-          <em class="material-icons">build</em>
-        </a>
-
-        <div class="dropdown-menu" aria-labelledby="platform-dropdown-toggle">
-          <!-- XXX Remove this static link when/if $vv_platform_menu_items are global -->
-          <?= $this->Html->link(
-            '<em class="material-icons" aria-hidden="true">build</em>'
-            . '<span class="menu-title">' . __d('controller','Cos', [99]) . '</span>',
-            ['plugin'     => null,
-             'controller' => 'cos',
-             'action'     => 'index'],
-             ['escape' => false,'class' => 'dropdown-item']
-          ); ?>
-
-          <!-- XXX Keep the following for when/if $vv_platform_menu_items are global. Then remove the static link above. -->
-          <!-- The following "if" test can also go away and be placed in the upper wrapper when/if $vv_platform_menu_items are global -->
-          <?php if(!empty($vv_platform_menu_items)): ?>
-            <?php foreach($vv_platform_menu_items as $label => $cfg): ?>
-              <?php
-                $linkContent = '<em class="material-icons" aria-hidden="true">' . $icon . '</em>'
-                  . '<span class="menu-title">' . $label . '</span>';
-              ?>
-              <?= $this->Html->link(
-                $linkContent,
-                ['plugin'     => null,
-                 'controller' => $cfg['controller'],
-                 'action'     => $cfg['action']],
-                 ['escape' => false,'class' => 'dropdown-item']
-              ); ?>
-            <?php endforeach; // $vv_configuration_menu_items ?>
-          <?php endif; ?>
-        </div>
-      </li>
-    <?php endif; // $vv_platform_menu_items ?>
     <li id="top-menu-user">
       <a class="dropdown-toggle nospin" href="#" role="button" id="user-panel-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
         <span class="top-menu-link-text">

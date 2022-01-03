@@ -1,6 +1,6 @@
 <?php
 /*
- * COmanage Match Action Menu
+ * COmanage Registry Action Menu
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -19,9 +19,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * @link          http://www.internet2.edu/comanage COmanage Project
- * @package       match
- * @since         COmanage Match v1.0.0
+ * @link          https://www.internet2.edu/comanage COmanage Project
+ * @package       registry
+ * @since         COmanage Registry v5.0.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -41,7 +41,7 @@ $actionsMenuUid = md5($vv_attr_mdl . $vv_attr_id);
     'data-bs-toggle' => 'dropdown',
     'aria-haspopup' => true,
     'aria-expanded' => false,
-    'title' => __('match.fd.action')
+    'title' => __d('field', 'action')
   );
   print $this->Html->link(
     '<span class="material-icons">settings</span>',

@@ -51,7 +51,6 @@
     <div class="row co-row linked-row spin">
       <div class=col collab-name">
         <?= $this->Html->link(
-  // XXX do we need filter_var? -- Yes -- should sanitize
               $co->name,
               ['plugin'     => null,
                'controller' => 'dashboards',
