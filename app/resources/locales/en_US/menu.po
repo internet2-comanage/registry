@@ -30,8 +30,5 @@ msgstr "Configuration"
 msgid "co.people"
 msgstr "People"
 
-msgid "co.platform"
-msgstr "Platform"
-
 msgid "co.switch"
 msgstr "Switch Collaboration"

@@ -319,7 +319,7 @@ class RegistryAuthComponent extends Component
   
   public function getMenuPermissions() {
     $permissions = [];
-
+    
 // XXX need to set permissions according to current user's roles
     $permissions['platform'] = true;
 
