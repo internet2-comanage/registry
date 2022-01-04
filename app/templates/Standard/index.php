@@ -352,7 +352,7 @@ function _column_key($modelsName, $c, $tz=null) {
     <?php $recordsExist = true; ?>
   <?php endforeach; // $$tablename ?>
   <?php if(!$recordsExist): ?>
-    <tr><td colspan="<?= count($indexColumns); ?>"><?= __d('information','records.none') ?></td></tr>
+    <tr><td colspan="<?= count($indexColumns); ?>"><?= __d('information','global.records.none') ?></td></tr>
   <?php endif; ?>
   </table>
 </div>

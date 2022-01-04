@@ -39,5 +39,5 @@ msgstr "Please select the collaboration (CO) you wish to manage."
 msgid "pagination.format"
 msgstr "Page {{page}} of {{pages}}, Viewing {{start}}-{{end}} of {{count}}"
 
-msgid "records.none"
+msgid "global.records.none"
 msgstr "There are no records to display."
