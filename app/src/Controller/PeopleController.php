@@ -31,40 +31,9 @@ namespace App\Controller;
 
 // XXX not doing anything with Log yet
 use Cake\Log\Log;
-//use \App\Lib\Enum\PermissionEnum;
+use Cake\ORM\TableRegistry;
 
 class PeopleController extends StandardController {
-// XXX need to update for couadmin
-  protected $permissions = [
-    // Actions that operate over an entity (ie: require an $id)
-    'entity' => [
-/*
-We should add a more configurable permissions setting that controls CO Person
-visibility, probably via CO Settings. eg:
- CO Admin - Only CO Admins can see CO Person records
- COU Admin - COU Admins can see CO Person records, plus CO Person Role records they manage
- Any Admin - Any CO or COU Admin can see any CO Person and CO Person Role record
- CO Group - (intended for helpdesk, maybe create a special helpdesk group instead?) Any Admin + members of the Group
- 
- We might also want to introduce a new "Permission" object to abstract this out here
- and in other places (like Enrollment Flow Authz). Though Permissions would still be
- managed in the relevant UI (eg: CO Settings), the model abstraction would handle
- rendering a View Element and processing the Permission at run time
- 
- See also: CO-931, CO-1156, CO-1524
- */
-      'canvas' =>   ['platformAdmin', 'coAdmin'],
-      'delete' =>   ['platformAdmin', 'coAdmin'],
-      'edit' =>     ['platformAdmin', 'coAdmin'],
-      'view' =>     ['platformAdmin', 'coAdmin']
-    ],
-    // Actions that operate over a table (ie: do not require an $id)
-    'table' => [
-      'add' =>      ['platformAdmin', 'coAdmin'],
-      'index' =>    ['platformAdmin', 'coAdmin']
-    ]
-  ];
-  
   public $pagination = [
     'order' => [
 // XXX this will sort by family name, but it this universally correct?
@@ -83,14 +52,56 @@ visibility, probably via CO Settings. eg:
   ];
   
   /**
-   * Handle a canvas request.
+   * Callback run prior to the request render.
    *
    * @since  COmanage Registry v5.0.0
-   * @param  integer $id CO Person ID
+   * @param  EventInterface $event Cake Event
    */
-  // XXX docblock
   
-  public function canvas($id) {
-    $this->edit($id);
+  public function beforeRender(\Cake\Event\EventInterface $event) {
+    if(!$this->request->is('restful') && $this->request->getParam('action') == 'add') {
+      // Get the set of permitted and required name fields to pass to the view.
+      
+      // We need to pull a few settings for default enrollment.
+// XXX maybe $CoSettings should be available via AppController, like $this->getCOID()?
+      $CoSettings = TableRegistry::getTableLocator()->get('CoSettings');
+      
+      $settings = $CoSettings->find()->where(['co_id' => $this->getCOID()])->firstOrFail();
+      
+      $this->set('vv_permitted_name_fields', $settings->name_permitted_fields_array());
+      $this->set('vv_required_name_fields', $settings->name_required_fields_array());
+      $this->set('vv_default_name_type', $settings->name_default_type_id);
+    }
+    
+    return parent::beforeRender($event);
+  }
+  
+  /**
+   * Render the Person Canvas.
+   *
+   * @since  COmanage Registry v5.0.0
+   * @param  string $id CO Person ID
+   */
+  
+  public function canvas(string $id) {
+    // use StandardController::edit to render (and not conflict with edit(), below)
+    
+    parent::edit($id);
+  }
+  
+  /**
+   * Stub function to redirect to canvas.
+   *
+   * @since  COmanage Registry v5.0.0
+   * @param  string $id CO Person ID
+   */
+  
+  public function edit(string $id) {
+    // Redirect to /canvas
+    
+    return $this->redirect([
+      'action' => 'canvas',
+      $id
+    ]);
   }
 }
