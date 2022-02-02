@@ -301,7 +301,6 @@ function _column_key($modelsName, $c, $tz=null) {
 
           // Action list for command menu dropdown / button listing
           $action_args = array();
-          $action_args['vv_attr_mdl'] = "Index";
           $action_args['vv_attr_id'] =  $entity->id;
           
           // Edit
