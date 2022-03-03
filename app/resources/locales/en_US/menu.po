@@ -31,4 +31,4 @@ msgid "co.people"
 msgstr "People"
 
 msgid "co.switch"
-msgstr "Switch CO"
+msgstr "Switch Collaboration"
