@@ -30,11 +30,12 @@ declare(strict_types = 1);
 
 namespace App\View\Helper;
 
+use Cake\I18n\FrozenTime;
 use \Cake\Utility\Inflector;
 use Cake\View\Helper;
 
 class FieldHelper extends Helper {
-  public $helpers = ['Form', 'Html'];
+  public $helpers = ['Form', 'Html', 'Url'];
   
   // Is this read-only or read-write?
   protected $editable = true;
@@ -90,18 +91,66 @@ class FieldHelper extends Helper {
       // Append the timezone to the label
       $label = __d('field', $fieldName.".tz", [$this->_View->get('vv_tz')]);
       
-      // Render these fields as datepickers instead of plain text boxes
-      $coptions['class'] = 'datepicker-' . ($fieldName == 'valid_from' ? "f" : "u");
+      // A datetime field will be rendered as plain text input with adjacent date and time pickers
+      // that will interact with the field value. Allowing direct access to the input field is for
+      // accessibility purposes.
+      $coptions['class'] = 'form-control datepicker';
+      $coptions['placeholder'] = 'YYYY-MM-DD HH:MM:SS'; // TODO: test for date-only inputs and send only the date
+      $coptions['id'] = $fieldName;
       
       $entity = $this->_View->get('vv_obj');
       
+      $pickerDate = '';
       if(!empty($entity->$fieldName)) {
         // Adjust the time back to the user's timezone
         $coptions['value'] = $entity->$fieldName->i18nFormat("yyyy-MM-dd HH:mm:ss", $this->_View->get('vv_tz'));
+        $pickerDate = $entity->$fieldName->i18nFormat("yyyy-MM-dd", $this->_View->get('vv_tz'));
       }
       
+      // Create a text field to hold our value.
       $controlCode = $this->Form->text($fieldName, $coptions);
-      $liClass = " modelbox-data";
+      
+      // Create a date/time picker. The yyyy-MM-dd format is set above in $pickerDate.
+      $pickerDateTime = ''; // for handling time
+      $pickerId = 'datepicker-' . $fieldName;
+      $pickerTarget = $fieldName;
+      $pickerTimed = true; // TODO: set false if date-only
+      $pickerAmPm = false; // TODO: allow change between AM/PM and 24-hour mode
+      if(!empty($coptions['value'])) {
+        $pickerDateTime = $coptions['value'];
+      }
+      $controlCode .= '  
+        <script type="module">
+          import CmDateTimePicker from "' . $this->Url->script('comanage/components/datepicker/cm-datetimepicker.js') . '";
+          const app = Vue.createApp({
+            data() {
+              return {
+                id: "' . $pickerId . '",
+                target: "' . $pickerTarget . '",
+                date: "' . $pickerDate . '",
+                dateTime: "' . $pickerDateTime .'",
+                timed: true,
+                ampm: false,
+                core: {},
+                txt: {}
+              }
+            },
+            components: {
+              CmDateTimePicker
+            }
+          }).mount("#' . $pickerId . '-container");
+        </script>
+        <div id="' . $pickerId . '-container">
+          <cm-date-time-picker
+            :id="id"
+            :target="target"
+            :date="date"
+            :timed="timed" 
+            :ampm="ampm">
+          </cm-date-time-picker>
+        </div>';
+      
+      $liClass = "fields-datepicker";
     } else {
       if($fieldName != 'status' 
          && !isset($options['empty'])
