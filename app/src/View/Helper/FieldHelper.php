@@ -30,7 +30,6 @@ declare(strict_types = 1);
 
 namespace App\View\Helper;
 
-use Cake\I18n\FrozenTime;
 use \Cake\Utility\Inflector;
 use Cake\View\Helper;
 
