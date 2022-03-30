@@ -1,0 +1,123 @@
+# COmanage Registry Dockerfile
+#
+# Portions licensed to the University Corporation for Advanced Internet
+# Development, Inc. ("UCAID") under one or more contributor license agreements.
+# See the NOTICE file distributed with this work for additional information
+# regarding copyright ownership.
+#
+# UCAID licenses this file to you under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with the
+# License. You may obtain a copy of the License at:
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+FROM php:8.1.4-apache-bullseye
+
+# Official PHP image with Apache HTTPD includes
+# --with-openssl
+# --with-mbstring
+# but xls, pdo, pdo_mysql, pdo_pgsql, mysqli, pgsql, 
+# and ldap extensions must be built.
+RUN apt-get update && apt-get install -y \
+         libldap-2.4-2 \
+         libldap2-dev \
+         libmariadb-dev \
+         libpq-dev \
+         libxml2 \
+         libxslt1-dev \
+         libxslt1.1 \
+         ssl-cert \
+         wget \
+         zlib1g \
+         libpcre3-dev \
+      && docker-php-ext-configure pgsql -with-pgsql=/usr/local/pgsql \
+      && docker-php-ext-configure ldap --with-libdir=lib/x86_64-linux-gnu \
+      && docker-php-ext-configure mysqli \
+      && docker-php-ext-install intl xsl pdo pdo_mysql pdo_pgsql mysqli pgsql ldap \
+# Do we need SimpleXML PHP extension?
+# See https://book.cakephp.org/4/en/installation.html
+      && docker-php-source delete \
+      && apt-get purge -y \
+         libldap2-dev \
+         libmysqlclient-dev \
+         libpq-dev \
+      && apt-get clean
+
+# Signal the PHP code to configure itself for container deployment.
+ENV COMANAGE_REGISTRY_CONTAINER 1
+
+ARG COMANAGE_REGISTRY_VERSION
+ENV COMANAGE_REGISTRY_VERSION ${COMANAGE_REGISTRY_VERSION:-develop}
+LABEL comanage_registry_version=${COMANAGE_REGISTRY_VERSION}
+
+ARG COMANAGE_REGISTRY_DIR
+ENV COMANAGE_REGISTRY_DIR ${COMANAGE_REGISTRY_DIR:-/srv/comanage-registry}
+LABEL comanage_registry_dir=${COMANAGE_REGISTRY_DIR}
+
+WORKDIR $COMANAGE_REGISTRY_DIR
+
+COPY app ${COMANAGE_REGISTRY_DIR}/app/
+COPY LICENSE ${COMANAGE_REGISTRY_DIR}/
+COPY NOTICE ${COMANAGE_REGISTRY_DIR}/
+
+RUN mkdir -p ${COMANAGE_REGISTRY_DIR}/local/tmp/sessions \
+    && mkdir -p ${COMANAGE_REGISTRY_DIR}/local/tmp/cache/persistent \
+    && mkdir -p ${COMANAGE_REGISTRY_DIR}/local/tmp/cache/views \
+    && mkdir -p ${COMANAGE_REGISTRY_DIR}/local/tmp/cache/models \
+    && mkdir -p ${COMANAGE_REGISTRY_DIR}/local/logs \
+    && mkdir -p ${COMANAGE_REGISTRY_DIR}/local/config \
+    && chown -R www-data:www-data ${COMANAGE_REGISTRY_DIR}/local/logs \
+    && chown -R www-data:www-data ${COMANAGE_REGISTRY_DIR}/local/tmp \
+    && cd /var/www/html \
+    && ln -s ${COMANAGE_REGISTRY_DIR}/app/webroot registry
+
+RUN a2enmod headers \
+      && a2enmod ssl \
+      && a2enmod rewrite \
+      && a2dissite 000-default.conf \
+      && a2disconf other-vhosts-access-log \
+      && cd /etc/apache2 \
+      && ln -s /etc/ssl/certs/ssl-cert-snakeoil.pem cert.pem \
+      && ln -s /etc/ssl/private/ssl-cert-snakeoil.key privkey.pem
+
+# Do we need to run 
+#
+# php composer.phar dumpautoload -o
+#
+# here, along with
+#
+# bin/cake plugin assets symlink
+#
+# ?
+#
+# See https://book.cakephp.org/4/en/deployment.html
+
+COPY container/registry/base/apache-* /etc/apache2/
+COPY container/registry/base/comanage_utils.sh /usr/local/lib/
+COPY container/registry/base/comanage_shibboleth_sp_utils.sh /usr/local/lib/
+COPY container/registry/base/docker-comanage-entrypoint /usr/local/bin/
+
+EXPOSE 80 443
+
+# Allow values for first administrator bootstrapped into the
+# platform to be specified at image build time, in addition to
+# being injected at run time through the entrypoint script.
+ARG COMANAGE_REGISTRY_ADMIN_GIVEN_NAME
+ARG COMANAGE_REGISTRY_ADMIN_FAMILY_NAME
+ARG COMANAGE_REGISTRY_ADMIN_USERNAME
+ARG COMANAGE_REGISTRY_ENABLE_POOLING
+
+# Set simple defaults for first administrator bootstrapped into the
+# platform to make simple evaluation of the platform easier.
+ENV COMANAGE_REGISTRY_ADMIN_GIVEN_NAME ${COMANAGE_REGISTRY_ADMIN_GIVEN_NAME:-Registry}
+ENV COMANAGE_REGISTRY_ADMIN_FAMILY_NAME ${COMANAGE_REGISTRY_ADMIN_FAMILY_NAME:-Admin}
+ENV COMANAGE_REGISTRY_ADMIN_USERNAME ${COMANAGE_REGISTRY_ADMIN_USERNAME:-admin}
+
+ENTRYPOINT ["docker-comanage-entrypoint"]
+
+CMD ["apache2-foreground"]

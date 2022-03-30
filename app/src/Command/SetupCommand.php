@@ -72,7 +72,7 @@ class SetupCommand extends Command {
     
     // Check if the security salt file already exists, and if so abort.
     
-    $securitySaltFile = LOCAL . DS . "Config" . DS . "security.salt";
+    $securitySaltFile = LOCAL . DS . "config" . DS . "security.salt";
     
     if(file_exists($securitySaltFile)) {
       $io->out(__d('command', 'se.already'));
@@ -130,7 +130,7 @@ class SetupCommand extends Command {
     
     if(file_put_contents($securitySaltFile, $salt)===false) {
       $err = error_get_last();
-      throw new \RuntimeException($err[message]);
+      throw new \RuntimeException($err['message']);
     }
     
     // We set 444 to prevent accidental changing of the salt, but also so the 
