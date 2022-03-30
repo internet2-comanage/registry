@@ -64,7 +64,7 @@ export default {
         </div>
       </div>
       <div v-if="this.ampm" class="cm-time-picker-ampm">
-        <ul><li>am</li><li>pm</li></ul>
+        <ul><li>{{ txt.am }}</li><li>{{ txt.pm }}</li></ul>
       </div>
     </div>
   `
