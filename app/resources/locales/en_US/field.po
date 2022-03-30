@@ -38,6 +38,9 @@ msgstr "API Key"
 msgid "affiliation"
 msgstr "Affiliation"
 
+msgid "am"
+msgstr "AM"
+
 msgid "area_code"
 msgstr "Area Code"
 
@@ -123,6 +126,9 @@ msgstr "Honorific"
 msgid "honorific.desc"
 msgstr "(Dr, Hon, etc)"
 
+msgid "hour"
+msgstr "Hour"
+
 msgid "identifier"
 msgstr "Identifier"
 
@@ -146,6 +152,9 @@ msgstr "Manager"
 
 msgid "middle"
 msgstr "Middle"
+
+msgid "minute"
+msgstr "Minute"
 
 msgid "name"
 msgstr "Name"
@@ -172,6 +181,9 @@ msgstr "Parent"
 
 msgid "postal_code"
 msgstr "Postal Code"
+
+msgid "pm"
+msgstr "PM"
 
 msgid "primary_name"
 msgstr "Primary Name"

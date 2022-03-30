@@ -27,7 +27,8 @@ export default {
   props: {
     target: String,
     datetime: String, 
-    ampm: Boolean
+    ampm: Boolean,
+    txt: Object
   },
   data() {
     return {
@@ -42,7 +43,7 @@ export default {
   template: `
     <div class="cm-time-picker-panel">
       <div class="cm-time-picker-hours">
-        <div class="cm-time-picker-title">Hour</div>
+        <div class="cm-time-picker-title">{{ txt.hour }}</div>
         <div class="cm-time-picker-vals">
           <ul>
             <li v-for="n in 24">              
@@ -53,7 +54,7 @@ export default {
       </div>
       <div class="cm-time-picker-colon">:</div>
       <div class="cm-time-picker-minutes">
-        <div class="cm-time-picker-title">Minute</div>
+        <div class="cm-time-picker-title">{{ txt.minute }}</div>
         <div class="cm-time-picker-vals">
           <ul>
             <li v-for="val of minuteVals">

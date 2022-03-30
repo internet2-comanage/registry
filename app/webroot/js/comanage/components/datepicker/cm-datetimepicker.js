@@ -31,7 +31,8 @@ export default {
     date: String,
     dateTime: String,
     timed: Boolean,
-    ampm: Boolean
+    ampm: Boolean,
+    txt: Object
   },
   components: {
     CmTimePicker
@@ -161,7 +162,8 @@ export default {
             @set-time="setFieldTime"
             :target="this.target"
             :datetime="this.dateTime"
-            :ampm="this.ampm">
+            :ampm="this.ampm"
+            :txt="this.txt">
           </cm-time-picker>
         </Transition>  
       </div>

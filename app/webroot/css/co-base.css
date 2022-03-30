@@ -1154,6 +1154,7 @@ ul.fields li.fields-datepicker .field-info {
 .cm-time-picker-title {
   padding: 0.25em;
   border-bottom: 1px solid var(--cmg-color-lightgray-005);
+  font-size: 1.1em;
 }
 .cm-time-picker-vals ul {
   display: grid;

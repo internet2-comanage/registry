@@ -131,8 +131,12 @@ class FieldHelper extends Helper {
                 dateTime: "' . $pickerDateTime .'",
                 timed: true,
                 ampm: false,
-                core: {},
-                txt: {}
+                txt: {
+                  hour: "' . __d('field', 'hour') . '",
+                  minute: "' . __d('field', 'minute') . '",
+                  am: "' . __d('field', 'am') . '",
+                  pm: "' . __d('field', 'pm') . '"
+                }
               }
             },
             components: {
@@ -146,7 +150,8 @@ class FieldHelper extends Helper {
             :target="target"
             :date="date"
             :timed="timed" 
-            :ampm="ampm">
+            :ampm="ampm"
+            :txt="txt">
           </cm-date-time-picker>
         </div>';
       
