@@ -110,7 +110,6 @@ class FieldHelper extends Helper {
       $controlCode = $this->Form->text($fieldName, $coptions);
       
       // Create a date/time picker. The yyyy-MM-dd format is set above in $pickerDate.
-      $pickerDateTime = ''; // for handling time
       $pickerId = 'datepicker-' . $fieldName;
       $pickerTarget = $fieldName;
       $pickerTimed = true; // TODO: set false if date-only
