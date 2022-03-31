@@ -16,7 +16,7 @@
       <button type="button" class="btn-close nospin" data-bs-dismiss="toast" aria-label="Close"></button>
     </div>
     <div class="toast-body">
-      <?= $message ?>
+      <?= h($message); ?>
     </div>
   </div>
 
