@@ -1105,9 +1105,6 @@ ul.form-list li.field-stack textarea {
   border: 1px dotted var(--cmg-color-black);
   box-shadow: 0 0 0 .25rem rgba(13,110,253,.25); /* override Duet to be same as Bootstrap */
 }
-.duet-date__dialog {
-  left: -3em;
-}
 table.duet-date__table tr th:first-child,
 table.duet-date__table tr td:first-child,
 table.duet-date__table th,
@@ -1141,8 +1138,7 @@ ul.fields li.fields-datepicker .field-info {
 .cm-time-picker-panel {
   position: absolute;
   z-index: 100;
-  right: -100%;
-  display: flex;
+  right: 0;
   width: auto;
   background-color: white;
   border: 1px solid var(--cmg-color-lightgray-006);
@@ -1158,13 +1154,15 @@ ul.fields li.fields-datepicker .field-info {
 }
 .cm-time-picker-vals ul {
   display: grid;
-  grid-template-columns: repeat(12,40px);
-  grid-template-rows: repeat(2,40px);
+  /* Mobile view is long. The grid templates are reversed for desktop. */
+  grid-template-columns: repeat(6,40px);
+  grid-template-rows: repeat(4,40px);
   padding: 0;
   align-content: center;
 }
 .cm-time-picker-minutes .cm-time-picker-vals ul {
-  grid-template-columns: repeat(2,40px);
+  grid-template-columns: repeat(4,40px);
+  grid-template-rows: repeat(1,40px);
 }
 ul.form-list .cm-time-picker-vals li {
   display: block;
