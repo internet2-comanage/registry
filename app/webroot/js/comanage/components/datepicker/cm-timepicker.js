@@ -23,6 +23,7 @@
  * @since         COmanage Registry v5.0.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
+
 export default {
   props: {
     target: String,
@@ -38,10 +39,13 @@ export default {
   methods: {
     setTime(e,type) {
       this.$emit('setTime',type,e.target.innerText);
+    },
+    hide() {
+      this.$emit('hide');
     }
   },
   template: `
-    <div class="cm-time-picker-panel">
+    <div class="cm-time-picker-panel" v-clickout="hide">
       <div class="cm-time-picker-hours">
         <div class="cm-time-picker-title">{{ txt.hour }}</div>
         <div class="cm-time-picker-vals">

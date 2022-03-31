@@ -74,7 +74,12 @@ export default {
       return(formattedDate);
     },
     showTimePicker() {
+      // This is our toggle.
       this.showingTimePicker = !this.showingTimePicker;
+    },
+    hideTimePicker() {
+      // This is to explicitly hide the picker.
+      this.showingTimePicker = false;
     },
     setFieldTime(type,val) {
       const dateField = document.getElementById(this.target);
@@ -160,6 +165,7 @@ export default {
           <cm-time-picker
             v-if="this.showingTimePicker"
             @set-time="setFieldTime"
+            @hide="hideTimePicker"
             :target="this.target"
             :datetime="this.dateTime"
             :ampm="this.ampm"
