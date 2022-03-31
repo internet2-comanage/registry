@@ -29,7 +29,6 @@ export default {
     id: String,
     target: String,
     date: String,
-    dateTime: String,
     timed: Boolean,
     ampm: Boolean,
     txt: Object

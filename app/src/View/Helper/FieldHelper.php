@@ -115,9 +115,7 @@ class FieldHelper extends Helper {
       $pickerTarget = $fieldName;
       $pickerTimed = true; // TODO: set false if date-only
       $pickerAmPm = false; // TODO: allow change between AM/PM and 24-hour mode
-      if(!empty($coptions['value'])) {
-        $pickerDateTime = $coptions['value'];
-      }
+      
       $controlCode .= '  
         <script type="module">
           import CmDateTimePicker from "' . $this->Url->script('comanage/components/datepicker/cm-datetimepicker.js') . '";
@@ -127,7 +125,6 @@ class FieldHelper extends Helper {
                 id: "' . $pickerId . '",
                 target: "' . $pickerTarget . '",
                 date: "' . $pickerDate . '",
-                dateTime: "' . $pickerDateTime .'",
                 timed: ' . ($pickerTimed ? 'true' : 'false') . ',
                 ampm: ' . ($pickerAmPm ? 'true' : 'false') . ',
                 txt: {

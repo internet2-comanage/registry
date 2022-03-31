@@ -27,7 +27,6 @@
 export default {
   props: {
     target: String,
-    datetime: String, 
     ampm: Boolean,
     txt: Object
   },
