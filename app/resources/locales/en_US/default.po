@@ -26,7 +26,7 @@
 msgid "product.code"
 msgstr "registry"
 
-msgid "registry.meta.comanage"
+msgid "product.comanage"
 msgstr "COmanage"
 
 # This should match the ISO 639-1 two letter language code for the translation

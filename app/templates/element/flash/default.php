@@ -16,7 +16,7 @@
   <div class="toast error" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="false">
     <div class="toast-header">
       <?= $this->Html->image("COmanage-Gears-SM.png", array('alt' => __('registry.meta.logo'))); ?>
-      <span class="me-auto"><?= __('registry.meta.comanage'); ?></span>
+      <span class="me-auto"><?= __('product.comanage'); ?></span>
       <small><?= __d('information','flash.default'); ?></small>
       <button type="button" class="btn-close nospin" data-bs-dismiss="toast" aria-label="Close"></button>
     </div>
