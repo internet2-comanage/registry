@@ -128,8 +128,8 @@ class FieldHelper extends Helper {
                 target: "' . $pickerTarget . '",
                 date: "' . $pickerDate . '",
                 dateTime: "' . $pickerDateTime .'",
-                timed: true,
-                ampm: false,
+                timed: ' . ($pickerTimed ? 'true' : 'false') . ',
+                ampm: ' . ($pickerAmPm ? 'true' : 'false') . ',
                 txt: {
                   hour: "' . __d('field', 'hour') . '",
                   minute: "' . __d('field', 'minute') . '",
