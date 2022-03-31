@@ -166,7 +166,6 @@ export default {
             @set-time="setFieldTime"
             @hide="hideTimePicker"
             :target="this.target"
-            :datetime="this.dateTime"
             :ampm="this.ampm"
             :txt="this.txt">
           </cm-time-picker>
