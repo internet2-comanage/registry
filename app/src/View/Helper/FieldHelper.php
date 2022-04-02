@@ -127,10 +127,10 @@ class FieldHelper extends Helper {
                 timed: ' . ($pickerTimed ? 'true' : 'false') . ',
                 ampm: ' . ($pickerAmPm ? 'true' : 'false') . ',
                 txt: {
-                  hour: "' . __d('field', 'hour') . '",
-                  minute: "' . __d('field', 'minute') . '",
-                  am: "' . __d('field', 'am') . '",
-                  pm: "' . __d('field', 'pm') . '"
+                  hour: "' . __d('field', 'datepicker.hour') . '",
+                  minute: "' . __d('field', 'datepicker.minute') . '",
+                  am: "' . __d('field', 'datepicker.am') . '",
+                  pm: "' . __d('field', 'datepicker.pm') . '"
                 }
               }
             },
