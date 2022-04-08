@@ -159,15 +159,6 @@
   body.title-hidden #top-menu a.topMenu {
     color: #222;
   }
-  #user-defined-links-top ul {
-    display: flex;
-    column-gap: 1em;
-    margin: 0;
-    padding: 0 15px 0 0;
-  }
-  #user-defined-links-top li {
-    list-style: none;
-  }  
   /* NAVIGATION DRAWER */
   #navigation-drawer {
     width: 180px;
