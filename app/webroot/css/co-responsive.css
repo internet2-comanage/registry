@@ -70,16 +70,6 @@
     top: 0;
     right: 0;
   }
-  #siteTitle {
-    min-height: 46px;
-    font-size: 2.4em;
-    line-height: 1.6em;
-  }
-  #logo {
-    width: auto;
-    right: 2em;
-    margin-top: 8px;
-  }
   ul.form-list .field-name {
     display: inline-block;
     min-width: 80px;
@@ -129,7 +119,7 @@
   /* CONTENT LAYOUT */
   #main-wrapper {
     display: flex;
-    min-height: calc(100vh - 112px);
+    min-height: calc(100vh - 81px);
   }
   #main {
     flex-basis: 100%;
@@ -155,15 +145,33 @@
     display: none;
   }
   /* HEADER */
-  #banner {
-    position: relative;
-    z-index: 8;
+  #logo {
+    margin-top: 8px;
+  }
+  #siteTitle {
+    min-height: 46px;
+    font-size: 2.4em;
+    line-height: 1.6em;
   }
   #top-menu {
     z-index: 30;
   }
   body.title-hidden #top-menu a.topMenu {
     color: #222;
+  }
+  #user-defined-links-top ul {
+    display: flex;
+    column-gap: 1em;
+    margin: 0;
+    padding: 0 15px 0 0;
+  }
+  #user-defined-links-top li {
+    list-style: none;
+  }  
+  /* NAVIGATION DRAWER */
+  #navigation-drawer {
+    width: 180px;
+    min-width: 180px;
   }
   /* GENERAL */
   .two-col {
@@ -280,6 +288,11 @@
 /**************************************************************************************************************/
 /* Medium devices (desktops, 992px and up) */
 @media only screen and (min-width: 992px) {
+  /* NAVIGATION DRAWER */
+  #navigation-drawer {
+    width: 200px;
+    min-width: 200px;
+  }
   /* DATE / TIME PICKER */
   .cm-time-picker-panel {
     right: -100%;
