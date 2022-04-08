@@ -126,6 +126,15 @@ a {
   color: var(--cmg-color-white);
   text-decoration: none;
 }
+#user-defined-links-top ul {
+  display: flex;
+  column-gap: 1em;
+  margin: 0;
+  padding: 0 15px 0 0;
+}
+#user-defined-links-top li {
+  list-style: none;
+}
 /* TOP MENU (BLACK BAR) */
 #top-bar {
   display: flex;
