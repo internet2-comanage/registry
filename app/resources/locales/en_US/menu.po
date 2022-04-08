@@ -27,6 +27,18 @@
 msgid "co.configuration"
 msgstr "Configuration"
 
+msgid "co.connections"
+msgstr "Connections"
+
+msgid "co.groupings"
+msgstr "Groupings"
+
+msgid "co.lifecycle"
+msgstr "Lifecycle"
+
+msgid "co.operations"
+msgstr "Operations"
+
 msgid "co.people"
 msgstr "People"
 

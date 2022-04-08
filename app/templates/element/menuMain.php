@@ -40,7 +40,40 @@
           'controller' => 'people',
           'action'     => 'index',
           'icon'       => 'person',
+          'dropdown'   => 'true',
           'label'      => __d('menu', 'co.people')
+        ],
+        [
+          'permission' => 'configuration',
+          'controller' => 'dashboards',
+          'action'     => 'configuration',
+          'icon'       => 'group',
+          'dropdown'   => 'true',
+          'label' => __d('menu', 'co.groupings')
+        ],
+        [
+          'permission' => 'configuration',
+          'controller' => 'dashboards',
+          'action'     => 'configuration',
+          'icon'       => 'settings_power',
+          'dropdown'   => 'true',
+          'label' => __d('menu', 'co.lifecycle')
+        ],
+        [
+          'permission' => 'configuration',
+          'controller' => 'dashboards',
+          'action'     => 'configuration',
+          'icon'       => 'file_download',
+          'dropdown'   => 'true',
+          'label' => __d('menu', 'co.connections')
+        ],
+        [
+          'permission' => 'configuration',
+          'controller' => 'dashboards',
+          'action'     => 'configuration',
+          'icon'       => 'directions_run',
+          'dropdown'   => 'true',
+          'label' => __d('menu', 'co.operations')
         ],
         [
           'permission' => 'configuration',
@@ -56,8 +89,8 @@
           $linkContent = '<em class="material-icons" aria-hidden="true">' . $m['icon'] . '</em>'
             . '<span class="menu-title">' . $m['label'] . '</span>';
 
-          print '<li>'
-            . $this->Html->link(
+          print '<li>';
+          print $this->Html->link(
                 $linkContent,
                 ['plugin'       => null,
                  'controller'   => $m['controller'],
@@ -66,8 +99,11 @@
                    'co_id' => $vv_cur_co->id
                  ]],
                 ['escape' => false]
-              )
-            . '</li>';
+              );
+          if(!empty($m['dropdown'])) {
+            print '<em class="material-icons dropdown-chevron">chevron_left</em>';
+          }
+          print '</li>';
         }
       }
     }
