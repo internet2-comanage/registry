@@ -158,12 +158,12 @@ if(isset($_SERVER['HTTP_USER_AGENT']) && (strpos($_SERVER['HTTP_USER_AGENT'], 'M
 
         <main id="main">
           <div id="top-bar">
-            <?php /* if(!empty($vv_user) && !empty($vv_cur_co) && !$isCoSelectView): ?>
-              <div id="co-hamburger"><em class="material-icons">menu</em></div>
-            <?php endif; // vv_user */ ?>
-            <div id="global-search" class="topMenu">
-              <?= $this->element('searchGlobal'); ?>
-            </div>
+            <?php if(!empty($vv_user) && !empty($vv_cur_co) && !$isCoSelectView): ?>
+              <!--div id="co-hamburger"><em class="material-icons">menu</em></div-->
+              <div id="global-search" class="topMenu">
+                <?= $this->element('searchGlobal'); ?>
+              </div>
+            <?php endif; // vv_user ?>
             <div id="top-menu">   
               <?= $this->element('menuTop'); ?>
             </div>
