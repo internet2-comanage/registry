@@ -141,6 +141,10 @@ a {
   background-color: var(--cmg-color-blue-008);
   color: var(--cmg-color-white);
 }
+body.logged-out #top-bar {
+  justify-content: end;
+  padding-right: 15px;
+}
 #global-search form {
   display: flex;
   align-items: end;
