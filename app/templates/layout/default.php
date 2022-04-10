@@ -140,11 +140,13 @@ if(isset($_SERVER['HTTP_USER_AGENT']) && (strpos($_SERVER['HTTP_USER_AGENT'], 'M
           </div>
         </div>
         <!-- XXX Navigation Links here. -->
+        <?php if(!empty($vv_user) && !empty($vv_cur_co) && !$isCoSelectView): ?><!-- XXX temporary test -->
         <?php /* if(!empty($vv_NavLinks) || !empty($vv_CoNavLinks)): */ ?>
           <div id="user-defined-links-top">
             <?php print $this->element('links'); // XXX allow user to set this location (e.g. top or side) ?>
           </div>
         <?php /* endif; */ ?>
+        <?php endif ?>
       </header>
 
       <div id="main-wrapper">
