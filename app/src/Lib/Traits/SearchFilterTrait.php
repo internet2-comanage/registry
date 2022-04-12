@@ -42,7 +42,7 @@ trait SearchFilterTrait {
    * @todo   Merge this with _column_key from index.ctp
    */
   
-  public function getLabel($attribute) {
+  public function getLabel(string $attribute): string {
     if(isset($this->searchFilters[$attribute]['label'])
       && $this->searchFilters[$attribute]['label'] !== null) {
       return $this->searchFilters[$attribute]['label'];
@@ -66,7 +66,7 @@ trait SearchFilterTrait {
    * @return array Array of permitted search attributes and configuration elements needed for display
    */
   
-  public function getSearchableAttributes() {
+  public function getSearchableAttributes(): array {
     // Not every configuration element is necessary for the search form, and
     // some need to be calculated, so we do that work here.
     
@@ -94,7 +94,7 @@ trait SearchFilterTrait {
   public function setSearchFilter(string $attribute,
                                   bool   $caseSensitive=false,
                                   string $label=null,
-                                  bool   $substring=true) {
+                                  bool   $substring=true): void {
     $this->searchFilters[$attribute] = compact('caseSensitive', 'label', 'substring');
   }
   
@@ -108,7 +108,7 @@ trait SearchFilterTrait {
    * @return \Cake\ORM\Query            Cake ORM Query object
    */
   
-  public function whereFilter(\Cake\ORM\Query $query, string $attribute, string $q) {
+  public function whereFilter(\Cake\ORM\Query $query, string $attribute, string $q): object {
     if(!empty($this->searchFilters[$attribute])) {
       $cs = (isset($this->searchFilters[$attribute]['caseSensitive'])
         && $this->searchFilters[$attribute]['caseSensitive']);
