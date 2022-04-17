@@ -108,6 +108,9 @@ msgstr "Invalid character found"
 msgid "input.invalid.email"
 msgstr "The provided value is not a valid email address"
 
+msgid "input.invalid.prefix"
+msgstr "The provided value is not valid. \"{0}\" prefix is required"
+
 msgid "input.invalid.url"
 msgstr "The provided value is not a valid URL"
 
