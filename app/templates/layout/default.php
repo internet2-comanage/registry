@@ -148,28 +148,29 @@ if(isset($_SERVER['HTTP_USER_AGENT']) && (strpos($_SERVER['HTTP_USER_AGENT'], 'M
         <?php /* endif; */ ?>
         <?php endif ?>
       </header>
+      
+      <div id="top-bar">
+        <?php if(!empty($vv_user) && !empty($vv_cur_co) && !$isCoSelectView): ?>
+          <div id="co-hamburger"><em class="material-icons">menu</em></div>
+          <button id="global-search-toggle" class="top-menu-button">
+            <em class="material-icons">search</em>
+            <span class="sr-only"><?= __d('operation','search') ?></span>
+          </button>
+          <div id="search-bar">
+            <?= $this->element('searchGlobal'); ?>
+          </div>
+        <?php endif; // vv_user ?>
+        <div id="top-menu">
+          <?= $this->element('menuTop'); ?>
+        </div>
+      </div>
 
       <div id="main-wrapper">
         <?php if(!empty($vv_user) && !empty($vv_cur_co) && !$isCoSelectView): ?>
-          <div id="navigation-drawer">
-            <nav id="navigation" aria-label="main menu">
-              <?= $this->element('menuMain'); ?>
-            </nav>
-          </div>
+          <?= $this->element('menuMain'); ?>
         <?php endif ?>
 
         <main id="main">
-          <div id="top-bar">
-            <?php if(!empty($vv_user) && !empty($vv_cur_co) && !$isCoSelectView): ?>
-              <!--div id="co-hamburger"><em class="material-icons">menu</em></div-->
-              <div id="global-search" class="topMenu">
-                <?= $this->element('searchGlobal'); ?>
-              </div>
-            <?php endif; // vv_user ?>
-            <div id="top-menu">   
-              <?= $this->element('menuTop'); ?>
-            </div>
-          </div>
           <div id="content">
             <div id="content-inner">
               <?php if(!($isCoSelectView || $isDashboard)): ?>

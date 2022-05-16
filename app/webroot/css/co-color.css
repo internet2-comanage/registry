@@ -31,8 +31,8 @@
 
 :root {
   --cmg-color-blue-001: #06c;        /* primary hyperlink color; accessible on backgrounds down to #e7e7e7 */
-  --cmg-color-blue-002: #0067A3;     /* primary hyperlink hover color; accessible on backgrounds down to #dfdfdf */
-  --cmg-color-blue-003: #0c75c0;     /* Registry v5.x banner color, submit buttons, .btn-primary, pagination */
+  --cmg-color-blue-002: #0067A3;     /* Registry v5.x banner color, primary hyperlink hover color; pagination; accessible on backgrounds down to #dfdfdf */
+  --cmg-color-blue-003: #0c75c0;     /* submit buttons, .btn-primary */
   --cmg-color-blue-004: #9fc6e2;     /* spinner  */
   --cmg-color-blue-005: #53B1F4;     /* link focus borders for keyboard nav */
   --cmg-color-blue-006: #17a2b8;     /* info badge */
