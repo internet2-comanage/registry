@@ -34,10 +34,11 @@ $options = array(
 );
 
 print $this->Form->create(null, $options); /* XXX first param was 'CoDashboard' in v4 */
-print $this->Form->input('q',['placeholder' => __d('field','search.placeholder')]);
+print $this->Form->label('q', __d('field','search.placeholder'), ['class' => 'visually-hidden']);
+print $this->Form->input('q',['id' => 'q','placeholder' => __d('field','search.placeholder')]);
 print $this->Form->button(
   '<em class="material-icons">search</em><span class="sr-only">' . __d('operation','search') . '</span>', 
-  ['type' => 'submit', 'escapeTitle' => false]
+  ['type' => 'submit', 'escapeTitle' => false, 'class' => 'btn']
 );
 //print $this->Form->hidden('co', array('default' => $cur_co['Co']['id']));
 print $this->Form->end();
