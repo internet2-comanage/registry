@@ -239,7 +239,10 @@ class AppController extends Controller {
       
       if(!empty($permissions['related'])) {
         foreach($permissions['related'] as $rtable) {
-          $rpermissions = $table->$rtable->getPermissions();
+          // Pull the related permissions from each controller
+          $contrName = 'App\\Controller\\' . $rtable . 'Controller';
+          $contr = new $contrName();
+          $rpermissions = $contr->getPermissions();
           
           foreach($rpermissions['table'] as $action => $roles) {
             $ok = false;
