@@ -330,7 +330,6 @@ class StandardController extends AppController {
         $this->set('vv_title', __d('operation', 'edit.ai', __d('controller', $modelsName, [1])));
       }
     }
-    $this->set('vv_entity_id', __d('information', 'entity.id', $id));
     
     // Let the view render
     $this->render('/Standard/add-edit-view');
@@ -660,7 +659,6 @@ class StandardController extends AppController {
         $this->set('vv_title', __d('operation', 'view.ai', __d('controller', $modelsName, [1])));
       }
     }
-    $this->set('vv_entity_id', __d('information', 'entity.id', $id));
     
     // Let the view render
     $this->render('/Standard/add-edit-view');
