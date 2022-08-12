@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry CO Actions Menu Configuration
+ * COmanage Registry COS Actions Menu Configuration
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
