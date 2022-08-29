@@ -1080,7 +1080,8 @@ ul.form-list li.field-stack textarea {
   display: inline;
   margin: 0;
 }
-#content .material-icons {
+#content .material-icons,
+#content .material-icons-outlined {
   font-size: 17px;
   margin-top: 1px;
   vertical-align: top;
@@ -1370,6 +1371,7 @@ table.list-mode .read-only-link-container {
 }
 .linked-row .read-only-icon {
   color: var(--cmg-color-gray-003);
+  padding: 0 0.5em;
 }
 .menuitembutton {
   width: 250px;

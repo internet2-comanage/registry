@@ -566,7 +566,7 @@ function _column_key($modelsName, $c, $tz=null) {
                           $linkClass .= ' row-link-edit';
                         } elseif ($a == 'view') {
                           $linkClass .= ' row-link-view';
-                          $readOnlyIcon = ' <em class="material-icons read-only-icon">lock</em>';
+                          $readOnlyIcon = ' <em class="material-icons-outlined read-only-icon">edit_off</em>';
                         }
                         $args = ['class' => $linkClass];
                         $isFirstLink = false;
@@ -606,7 +606,7 @@ function _column_key($modelsName, $c, $tz=null) {
                             $linkClass .= ' row-link-edit';
                           } elseif ($a == 'view') {
                             $linkClass .= ' row-link-view';
-                            $readOnlyIcon = ' <em class="material-icons read-only-icon">lock</em>';
+                            $readOnlyIcon = ' <em class="material-icons-outlined read-only-icon">edit_off</em>';
                           }
                           $args = ['class' => $linkClass];
                           $isFirstLink = false;
