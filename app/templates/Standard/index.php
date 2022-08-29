@@ -558,13 +558,28 @@ function _column_key($modelsName, $c, $tz=null) {
                   foreach($tryActions as $a) {
                     // Does this user have permission for this action?
                     if($vv_permission_set[$entity->id][$a]) {
-                      $args = [];                        
+                      $args = [];
+                      $readOnlyIcon = '';                       
                       if($isFirstLink) {
-                        $args = ['class' => 'row-link'];
+                        $linkClass = 'row-link';
+                        if($a == 'edit') {
+                          $linkClass .= ' row-link-edit';
+                        } elseif ($a == 'view') {
+                          $linkClass .= ' row-link-view';
+                          $readOnlyIcon = ' <em class="material-icons read-only-icon">lock</em>';
+                        }
+                        $args = ['class' => $linkClass];
                         $isFirstLink = false;
                       }
                       // Output the link
+                      if(!empty($readOnlyIcon)) {
+                        print '<div class="read-only-link-container">';
+                      }
                       print $this->Html->link($label, ['action' => $a, $entity->id], $args);
+                      if(!empty($readOnlyIcon)) {
+                        print $readOnlyIcon;
+                        print '</div>';
+                      }
                       $linked = true;
                       break 2;
                     }
@@ -581,15 +596,30 @@ function _column_key($modelsName, $c, $tz=null) {
                     foreach($tryActions as $a) {
                       // Does this user have permission for this action?
   // XXX we actually need to know the permissions on the target (ie: actor person)
-                      if(true ||
+                      if(true || 
                          $vv_permission_set[$entity->id][$a]) {
                         $args = [];
+                        $readOnlyIcon = '';
                         if($isFirstLink) {
-                          $args = ['class' => 'row-link'];
+                          $linkClass = 'row-link';
+                          if($a == 'edit') {
+                            $linkClass .= ' row-link-edit';
+                          } elseif ($a == 'view') {
+                            $linkClass .= ' row-link-view';
+                            $readOnlyIcon = ' <em class="material-icons read-only-icon">lock</em>';
+                          }
+                          $args = ['class' => $linkClass];
                           $isFirstLink = false;
                         }
                         // Output the link
+                        if(!empty($readOnlyIcon)) {
+                          print '<div class="read-only-link-container">';
+                        }
                         print $this->Html->link($label, ['controller' => $c, 'action' => $a, $entity->$m->id], $args);
+                        if(!empty($readOnlyIcon)) {
+                          print $readOnlyIcon;
+                          print '</div>';
+                        }  
                         $linked = true;
                         break 2;
                       }
