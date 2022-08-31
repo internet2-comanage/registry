@@ -108,8 +108,12 @@ class FieldHelper extends Helper {
       $pickerType = $config['dateField'];
       if($pickerType == 'date') {
         $coptions['placeholder'] = 'YYYY-MM-DD';
+        $coptions['pattern'] = '\d{4}-\d{2}-\d{2}';
+        $coptions['title'] = __d('field', 'datepicker.enterDate');
       } else {
         $coptions['placeholder'] = 'YYYY-MM-DD HH:MM:SS';
+        $coptions['pattern'] = '\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}';
+        $coptions['title'] = __d('field', 'datepicker.enterDateTime');
       }
       $coptions['id'] = str_replace("_", "-", $fieldName);
       

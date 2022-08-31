@@ -98,6 +98,12 @@ msgstr "Created"
 msgid "datepicker.am"
 msgstr "AM"
 
+msgid "datepicker.enterDate"
+msgstr "Enter a date in YYYY-MM-DD format"
+
+msgid "datepicker.enterDateTime"
+msgstr "Enter a date in YYYY-MM-DD HH:MM:SS format"
+
 msgid "datepicker.hour"
 msgstr "Hour"
 
