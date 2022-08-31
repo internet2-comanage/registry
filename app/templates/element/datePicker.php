@@ -2,6 +2,7 @@
 // Get parameters
 $fieldName = $fieldName ?? "";
 $pickerDate = $pickerDate ?? "";
+$pickerType  = $pickerType ?? 'dateTime';
 
 // Create a date/time picker. The yyyy-MM-dd format is set above in $pickerDate.
 
@@ -10,7 +11,6 @@ $pickerDate = $pickerDate ?? "";
 // like the models that use the Tree behavior and have the column parent_id
 $pickerId     = 'datepicker-' . str_replace("_", "-", $fieldName);
 $pickerTarget = str_replace("_", "-", $fieldName);
-$pickerTimed  = $pickerTimed ?? true;
 $pickerAmPm   = $pickerAmPm ?? false; // TODO: allow change between AM/PM and 24-hour mode
 
 ?>
@@ -24,7 +24,7 @@ $pickerAmPm   = $pickerAmPm ?? false; // TODO: allow change between AM/PM and 24
         id: "<?= $pickerId ?>",
         target: "<?= $pickerTarget ?>",
         date: "<?= $pickerDate ?>",
-        timed: <?= ($pickerTimed ? 'true' : 'false') ?>,
+        type: "<?= $pickerType ?>",
         ampm: <?= ($pickerAmPm ? 'true' : 'false') ?>,
         txt: {
           hour: "<?= __d('field', 'datepicker.hour') ?>",
@@ -63,7 +63,7 @@ $pickerAmPm   = $pickerAmPm ?? false; // TODO: allow change between AM/PM and 24
     :id="id"
     :target="target"
     :date="date"
-    :timed="timed"
+    :type="type"
     :ampm="ampm"
     :txt="txt">
   </cm-date-time-picker>

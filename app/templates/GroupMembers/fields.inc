@@ -32,9 +32,8 @@ if($vv_action == 'add') {
   print $this->Form->hidden('person_id');
 }
 
-// XXX valid from should default to 00:00:00 time, valid through to 23:59:59
-print $this->Field->control('valid_from');
+print $this->Field->control('valid_from', [], '', ['dateField' => 'dateTime']);
 
-print $this->Field->control('valid_through');
+print $this->Field->control('valid_through', [], '', ['dateField' => 'endDateTime']);
 
 // XXX RFE: Add links to EIS or Nesting info

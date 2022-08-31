@@ -96,7 +96,7 @@ class FieldHelper extends Helper {
     }
 
     // Handle datetime controls specially
-    if($fieldName == 'valid_from' || $fieldName == 'valid_through' || $fieldName == 'date_of_birth') {
+    if(isset($config['dateField'])) {
       // Append the timezone to the label
       $label = __d('field', $fieldName.".tz", [$this->_View->get('vv_tz')]);
 
@@ -105,12 +105,11 @@ class FieldHelper extends Helper {
       // accessibility purposes.
       $coptions['class'] = 'form-control datepicker';
       
-      if(isset($config['dateonly']) && $config['dateonly']) {
+      $pickerType = $config['dateField'];
+      if($pickerType == 'date') {
         $coptions['placeholder'] = 'YYYY-MM-DD';
-        $pickerTimed = false;
       } else {
         $coptions['placeholder'] = 'YYYY-MM-DD HH:MM:SS';
-        $pickerTimed = true;
       }
       $coptions['id'] = str_replace("_", "-", $fieldName);
       
@@ -119,10 +118,10 @@ class FieldHelper extends Helper {
       $pickerDate = '';
       if(!empty($entity->$fieldName)) {
         // Adjust the time back to the user's timezone
-        if($pickerTimed) {
-          $coptions['value'] = $entity->$fieldName->i18nFormat("yyyy-MM-dd HH:mm:ss", $this->getView()->get('vv_tz'));
-        } else {
+        if($pickerType == 'date') {
           $coptions['value'] = $entity->$fieldName->i18nFormat("yyyy-MM-dd", $this->getView()->get('vv_tz'));
+        } else {
+          $coptions['value'] = $entity->$fieldName->i18nFormat("yyyy-MM-dd HH:mm:ss", $this->getView()->get('vv_tz'));
         }
         $pickerDate = $entity->$fieldName->i18nFormat("yyyy-MM-dd", $this->getView()->get('vv_tz'));
       }
@@ -130,7 +129,7 @@ class FieldHelper extends Helper {
       $date_args = [
         'fieldName' => $fieldName,
         'pickerDate' => $pickerDate,
-        'pickerTimed' => $pickerTimed
+        'pickerType' => $pickerType
       ];
       // Create a text field to hold our value.
       $controlCode = $this->Form->text($fieldName, $coptions)

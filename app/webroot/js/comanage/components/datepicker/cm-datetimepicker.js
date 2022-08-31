@@ -29,7 +29,7 @@ export default {
     id: String,
     target: String,
     date: String,
-    timed: Boolean,
+    type: String,
     ampm: Boolean,
     txt: Object
   },
@@ -47,11 +47,16 @@ export default {
       if(dateField.value === '') {
         // There's no existing value, so just format what's given.
         dateField.value = date;
-        if(this.timed) {
+        if(this.type == 'dateTime') {
           dateField.value += " 00:00:00";
         }
+        if(this.type == 'endDateTime') {
+          dateField.value += " 23:59:59";
+        }
       } else {
-        if(this.timed) {
+        if(this.type == 'date') {
+          dateField.value = date;
+        } else  {
           // We need to apply the given date to our existing field value so we can retain the time.
           const dateTime = dateField.value.split(' ');
           dateTime[0] = date;
@@ -61,8 +66,6 @@ export default {
             dateTime[1] = '00:00:00';
           }
           dateField.value = dateTime.join(' ');  
-        } else {
-          dateField.value = date; 
         }
       }
     },
@@ -72,7 +75,7 @@ export default {
       let formattedDate = date.getFullYear();
       formattedDate += '-' + ('0' + (date.getMonth()+1)).slice(-2);
       formattedDate += '-' + ('0' + date.getDate()).slice(-2);
-      if(this.timed) {
+      if(this.type == 'dateTime' || this.type == 'endDateTime') {
         formattedDate += ' ' + ('0' + date.getHours()).slice(-2);
         formattedDate += ':' + ('0' + date.getMinutes()).slice(-2);
         formattedDate += ':' + ('0' + date.getSeconds()).slice(-2);
@@ -171,7 +174,7 @@ export default {
         @duetChange="setFieldDate" 
         ref="curDuetPicker">
       </duet-date-picker>
-      <div v-if="this.timed" class="cm-time-picker">
+      <div v-if="this.type == 'dateTime' || this.type == 'endDateTime'" class="cm-time-picker">
         <button @click.stop.prevent="showTimePicker" type="button" class="btn">
           <em class="material-icons">schedule</em>
         </button>
