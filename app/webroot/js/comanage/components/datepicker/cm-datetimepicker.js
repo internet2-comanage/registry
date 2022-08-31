@@ -46,19 +46,24 @@ export default {
       const dateField = document.getElementById(this.target);
       if(dateField.value === '') {
         // There's no existing value, so just format what's given.
-        dateField.value = date + " 00:00:00";
-        // If using a Date object, use the following instead:
-        // dateField.value = this.formatDate(date);  
-      } else {
-        // We need to apply the given date to our existing field value so we can retain the time.
-        const dateTime = dateField.value.split(' ');
-        dateTime[0] = date;
-        // A sanity check to see if someone messed up the field.
-        // XXX Pattern should also be enforced by the browser.
-        if(dateTime[1] === undefined || dateTime[1] === '') {
-          dateTime[1] = '00:00:00';
+        dateField.value = date;
+        if(this.timed) {
+          dateField.value += " 00:00:00";
         }
-        dateField.value = dateTime.join(' ');
+      } else {
+        if(this.timed) {
+          // We need to apply the given date to our existing field value so we can retain the time.
+          const dateTime = dateField.value.split(' ');
+          dateTime[0] = date;
+          // A sanity check to see if someone messed up the field.
+          // XXX Pattern should also be enforced by the browser.
+          if(dateTime[1] === undefined || dateTime[1] === '') {
+            dateTime[1] = '00:00:00';
+          }
+          dateField.value = dateTime.join(' ');  
+        } else {
+          dateField.value = date; 
+        }
       }
     },
     formatDate(date) {
@@ -67,9 +72,11 @@ export default {
       let formattedDate = date.getFullYear();
       formattedDate += '-' + ('0' + (date.getMonth()+1)).slice(-2);
       formattedDate += '-' + ('0' + date.getDate()).slice(-2);
-      formattedDate += ' ' + ('0' + date.getHours()).slice(-2);
-      formattedDate += ':' + ('0' + date.getMinutes()).slice(-2);
-      formattedDate += ':' + ('0' + date.getSeconds()).slice(-2);
+      if(this.timed) {
+        formattedDate += ' ' + ('0' + date.getHours()).slice(-2);
+        formattedDate += ':' + ('0' + date.getMinutes()).slice(-2);
+        formattedDate += ':' + ('0' + date.getSeconds()).slice(-2);
+      }
       return(formattedDate);
     },
     showTimePicker() {

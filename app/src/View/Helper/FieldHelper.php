@@ -96,7 +96,7 @@ class FieldHelper extends Helper {
     }
 
     // Handle datetime controls specially
-    if($fieldName == 'valid_from' || $fieldName == 'valid_through') {
+    if($fieldName == 'valid_from' || $fieldName == 'valid_through' || $fieldName == 'date_of_birth') {
       // Append the timezone to the label
       $label = __d('field', $fieldName.".tz", [$this->_View->get('vv_tz')]);
 
@@ -104,7 +104,14 @@ class FieldHelper extends Helper {
       // that will interact with the field value. Allowing direct access to the input field is for
       // accessibility purposes.
       $coptions['class'] = 'form-control datepicker';
-      $coptions['placeholder'] = 'YYYY-MM-DD HH:MM:SS'; // TODO: test for date-only inputs and send only the date
+      
+      if(isset($config['dateonly']) && $config['dateonly']) {
+        $coptions['placeholder'] = 'YYYY-MM-DD';
+        $pickerTimed = false;
+      } else {
+        $coptions['placeholder'] = 'YYYY-MM-DD HH:MM:SS';
+        $pickerTimed = true;
+      }
       $coptions['id'] = str_replace("_", "-", $fieldName);
       
       $entity = $this->getView()->get('vv_obj');
@@ -112,13 +119,18 @@ class FieldHelper extends Helper {
       $pickerDate = '';
       if(!empty($entity->$fieldName)) {
         // Adjust the time back to the user's timezone
-        $coptions['value'] = $entity->$fieldName->i18nFormat("yyyy-MM-dd HH:mm:ss", $this->getView()->get('vv_tz'));
+        if($pickerTimed) {
+          $coptions['value'] = $entity->$fieldName->i18nFormat("yyyy-MM-dd HH:mm:ss", $this->getView()->get('vv_tz'));
+        } else {
+          $coptions['value'] = $entity->$fieldName->i18nFormat("yyyy-MM-dd", $this->getView()->get('vv_tz'));
+        }
         $pickerDate = $entity->$fieldName->i18nFormat("yyyy-MM-dd", $this->getView()->get('vv_tz'));
       }
       
       $date_args = [
         'fieldName' => $fieldName,
-        'pickerDate' => $pickerDate
+        'pickerDate' => $pickerDate,
+        'pickerTimed' => $pickerTimed
       ];
       // Create a text field to hold our value.
       $controlCode = $this->Form->text($fieldName, $coptions)

@@ -10,7 +10,7 @@ $pickerDate = $pickerDate ?? "";
 // like the models that use the Tree behavior and have the column parent_id
 $pickerId     = 'datepicker-' . str_replace("_", "-", $fieldName);
 $pickerTarget = str_replace("_", "-", $fieldName);
-$pickerTimed  = $pickerTimed ?? true; // TODO: set false if date-only
+$pickerTimed  = $pickerTimed ?? true;
 $pickerAmPm   = $pickerAmPm ?? false; // TODO: allow change between AM/PM and 24-hour mode
 
 ?>
