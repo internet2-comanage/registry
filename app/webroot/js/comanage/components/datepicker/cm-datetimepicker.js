@@ -64,7 +64,7 @@ export default {
           const dateTime = dateField.value.split(' ');
           dateTime[0] = date;
           // A sanity check to see if someone messed up the field.
-          // XXX Pattern should also be enforced by the browser.
+          // The pattern is also enforced by the browser via the "pattern" attribute.
           if(dateTime[1] === undefined || dateTime[1] === '') {
             dateTime[1] = '00:00:00';
           }
@@ -101,7 +101,7 @@ export default {
         // We need to apply the given time to our existing field value so we can retain the date.
         dateTime = dateField.value.split(' ');
         // A sanity check to see if someone messed up the field.
-        // XXX Pattern should also be enforced by the browser.
+        // The pattern is also enforced by the browser via the "pattern" attribute.
         if (dateTime[1] === undefined || dateTime[1] === '') {
           // Clear the field and start with today
           dateField.value = '';
