@@ -102,10 +102,10 @@ msgid "datepicker.chooseTime"
 msgstr "Choose time"
 
 msgid "datepicker.enterDate"
-msgstr "Enter a date in YYYY-MM-DD format"
+msgstr "Enter a date as YYYY-MM-DD"
 
 msgid "datepicker.enterDateTime"
-msgstr "Enter a date in YYYY-MM-DD HH:MM:SS format"
+msgstr "Enter a date as YYYY-MM-DD HH:MM:SS"
 
 msgid "datepicker.hour"
 msgstr "Hour"

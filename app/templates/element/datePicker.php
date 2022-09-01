@@ -1,8 +1,9 @@
 <?php
 // Get parameters
-$fieldName = $fieldName ?? "";
-$pickerDate = $pickerDate ?? "";
-$pickerType  = $pickerType ?? 'dateTime';
+$fieldName   = $fieldName ?? "";
+$pickerDate  = $pickerDate ?? "";
+$pickerType  = $pickerType ?? \App\Lib\Enum\DateTypeEnum::Standard;
+$pickerFloor = $pickerFloor ?? "";
 
 // Create a date/time picker. The yyyy-MM-dd format is set above in $pickerDate.
 
@@ -14,9 +15,8 @@ $pickerTarget = str_replace("_", "-", $fieldName);
 $pickerAmPm   = $pickerAmPm ?? false; // TODO: allow change between AM/PM and 24-hour mode
 
 // Set the min and max dates to allow for a wide range of year selections in the datepicker.
-// XXX For now, just hard code these to provide a wide but reasonable range of values.
-$pickerDateMin = '1900-01-01';
-$pickerDateMax = '2100-01-01';
+$pickerDateMin = $pickerFloor; // We are passing in -100 years from FieldHelper where the values are constructed.
+$pickerDateMax = ''; // If empty, the date picker will default to +10 years.
 
 ?>
 

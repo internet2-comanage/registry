@@ -57,9 +57,9 @@ if($vv_action == 'add' || $vv_action == 'edit') {
     print $this->Field->statusControl($f.'_person_id', $fname, $flink, __d('field', $f));
   }
   
-  print $this->Field->control('valid_from', [], '', ['dateField' => 'dateTime']);
+  print $this->Field->dateControl('valid_from');
   
-  print $this->Field->control('valid_through', [], '', ['dateField' => 'endDateTime']);
+  print $this->Field->dateControl('valid_through');
 }
 
 // XXX This is a placeholder for canvas... maybe it should become a separate page

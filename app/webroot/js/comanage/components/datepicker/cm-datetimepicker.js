@@ -49,14 +49,15 @@ export default {
       if(dateField.value === '') {
         // There's no existing value, so just format what's given.
         dateField.value = date;
-        if(this.type == 'dateTime') {
-          dateField.value += " 00:00:00";
-        }
-        if(this.type == 'endDateTime') {
-          dateField.value += " 23:59:59";
+        if(this.type != 'dateonly') {
+          if(this.type == 'throughtime') {
+            dateField.value += " 23:59:59";
+          } else {
+            dateField.value += " 00:00:00";  
+          }
         }
       } else {
-        if(this.type == 'date') {
+        if(this.type == 'dateonly') {
           dateField.value = date;
         } else  {
           // We need to apply the given date to our existing field value so we can retain the time.
@@ -72,12 +73,10 @@ export default {
       }
     },
     formatDate(date) {
-      // Consider using Luxon for JavaScript Date/Time formatting if
-      // we get any more complicated than this.
       let formattedDate = date.getFullYear();
       formattedDate += '-' + ('0' + (date.getMonth()+1)).slice(-2);
       formattedDate += '-' + ('0' + date.getDate()).slice(-2);
-      if(this.type == 'dateTime' || this.type == 'endDateTime') {
+      if(this.type != 'dateonly') {
         formattedDate += ' ' + ('0' + date.getHours()).slice(-2);
         formattedDate += ':' + ('0' + date.getMinutes()).slice(-2);
         formattedDate += ':' + ('0' + date.getSeconds()).slice(-2);
@@ -178,7 +177,7 @@ export default {
         @duetChange="setFieldDate" 
         ref="curDuetPicker">
       </duet-date-picker>
-      <div v-if="this.type == 'dateTime' || this.type == 'endDateTime'" class="cm-time-picker">
+      <div v-if="this.type != 'dateonly'" class="cm-time-picker">
         <button @click.stop.prevent="showTimePicker" type="button" class="btn">
           <em class="material-icons"  aria-hidden="true">schedule</em>
           <span class="visually-hidden">{{ this.txt.choosetime }}</span>

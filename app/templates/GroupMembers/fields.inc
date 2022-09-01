@@ -32,8 +32,8 @@ if($vv_action == 'add') {
   print $this->Form->hidden('person_id');
 }
 
-print $this->Field->control('valid_from', [], '', ['dateField' => 'dateTime']);
+print $this->Field->dateControl('valid_from');
 
-print $this->Field->control('valid_through', [], '', ['dateField' => 'endDateTime']);
+print $this->Field->dateControl('valid_through');
 
 // XXX RFE: Add links to EIS or Nesting info
