@@ -37,7 +37,8 @@ $pickerDateMax = '2100-01-01';
           hour: "<?= __d('field', 'datepicker.hour') ?>",
           minute: "<?= __d('field', 'datepicker.minute') ?>",
           am: "<?= __d('field', 'datepicker.am') ?>",
-          pm: "<?= __d('field', 'datepicker.pm') ?>"
+          pm: "<?= __d('field', 'datepicker.pm') ?>",
+          choosetime: "<?= __d('field', 'datepicker.chooseTime') ?>"
         }
       }
     },

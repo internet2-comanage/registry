@@ -180,7 +180,8 @@ export default {
       </duet-date-picker>
       <div v-if="this.type == 'dateTime' || this.type == 'endDateTime'" class="cm-time-picker">
         <button @click.stop.prevent="showTimePicker" type="button" class="btn">
-          <em class="material-icons">schedule</em>
+          <em class="material-icons"  aria-hidden="true">schedule</em>
+          <span class="visually-hidden">{{ this.txt.choosetime }}</span>
         </button>
         <Transition>
           <cm-time-picker
