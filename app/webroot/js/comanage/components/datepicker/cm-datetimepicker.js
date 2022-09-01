@@ -29,6 +29,8 @@ export default {
     id: String,
     target: String,
     date: String,
+    datemin: String,
+    datemax: String,
     type: String,
     ampm: Boolean,
     txt: Object
@@ -170,7 +172,9 @@ export default {
       <duet-date-picker 
         :name="this.id" 
         :identifier="this.id"
-        :value="this.date"    
+        :value="this.date"
+        :min="this.datemin"
+        :max="this.datemax"
         @duetChange="setFieldDate" 
         ref="curDuetPicker">
       </duet-date-picker>

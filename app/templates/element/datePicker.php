@@ -13,6 +13,11 @@ $pickerId     = 'datepicker-' . str_replace("_", "-", $fieldName);
 $pickerTarget = str_replace("_", "-", $fieldName);
 $pickerAmPm   = $pickerAmPm ?? false; // TODO: allow change between AM/PM and 24-hour mode
 
+// Set the min and max dates to allow for a wide range of year selections in the datepicker.
+// XXX For now, just hard code these to provide a wide but reasonable range of values.
+$pickerDateMin = '1900-01-01';
+$pickerDateMax = '2100-01-01';
+
 ?>
 
 <script type="module">
@@ -24,6 +29,8 @@ $pickerAmPm   = $pickerAmPm ?? false; // TODO: allow change between AM/PM and 24
         id: "<?= $pickerId ?>",
         target: "<?= $pickerTarget ?>",
         date: "<?= $pickerDate ?>",
+        datemin: "<?= $pickerDateMin ?>",
+        datemax: "<?= $pickerDateMax ?>",
         type: "<?= $pickerType ?>",
         ampm: <?= ($pickerAmPm ? 'true' : 'false') ?>,
         txt: {
@@ -63,6 +70,8 @@ $pickerAmPm   = $pickerAmPm ?? false; // TODO: allow change between AM/PM and 24
     :id="id"
     :target="target"
     :date="date"
+    :datemin="datemin"
+    :datemax="datemax"
     :type="type"
     :ampm="ampm"
     :txt="txt">
