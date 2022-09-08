@@ -764,6 +764,9 @@ a.action-menu-toggle {
 a.dropdown-item.deletebutton {
   color: var(--cmg-color-red-002);
 }
+.dropdown-item.bottom-border {
+  border-bottom: 1px solid var(--cmg-color-lightgray-005);
+}
 /* INDEX ACTION BULK EDIT */
 .field-actions.top-links #bulk-edit-switch-container {
   padding: 0.5em 1em;
