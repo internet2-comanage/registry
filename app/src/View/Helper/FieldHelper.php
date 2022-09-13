@@ -30,10 +30,10 @@ declare(strict_types = 1);
 
 namespace App\View\Helper;
 
-use \Cake\Utility\Inflector;
+use Cake\I18n\FrozenTime;
+use Cake\Utility\Inflector;
 use Cake\View\Helper;
 use App\Lib\Enum\DateTypeEnum;
-use Cake\I18n\FrozenTime;
 
 class FieldHelper extends Helper {
   public $helpers = ['Form', 'Html', 'Url', 'Alert'];
@@ -58,7 +58,7 @@ class FieldHelper extends Helper {
    * @return string       HTML for banner
    */
   
-  public function banner(string $info) {
+  public function banner(string $info): string {
     return '<li class="alert-banner">' .
       $this->Alert->alert($info, 'warning')
     . '</li>';
@@ -82,7 +82,7 @@ class FieldHelper extends Helper {
                           string $labelText=null,
                           array  $config=[],
                           string $ctrlCode=null,
-                          string $cssClass=''){
+                          string $cssClass=''): string {
     $coptions = $options;
     $coptions['label'] = false;
     $coptions['readonly'] = !$this->editable || (isset($options['readonly']) && $options['readonly']);
@@ -146,7 +146,7 @@ class FieldHelper extends Helper {
    * @return string  HTML for control
    */
   
-  public function dateControl(string $fieldName, string $dateType=DateTypeEnum::Standard) {
+  public function dateControl(string $fieldName, string $dateType=DateTypeEnum::Standard): string {
     // A datetime field will be rendered as a plain text input with adjacent date and time pickers
     // that will interact with the field value. Allowing direct access to the input field is for
     // accessibility purposes.
@@ -226,7 +226,7 @@ class FieldHelper extends Helper {
    * @return string Control Set end HTML
    */
   
-  public function endControlSet() {
+  public function endControlSet(): string {
     $this->modelName = null;
     
     return "</ul>\n";
@@ -239,7 +239,7 @@ class FieldHelper extends Helper {
    * @return string Line end HTML
    */
   
-  protected function endLine() {
+  protected function endLine(): string {
     return "</li>\n";
   }
   
@@ -251,7 +251,7 @@ class FieldHelper extends Helper {
    * @return string           Form Info HTML
    */
   
-  protected function formInfoDiv(string $content) {
+  protected function formInfoDiv(string $content): string {
     return '<div class="field-info">
       ' . $content . '
     </div>';
@@ -266,7 +266,7 @@ class FieldHelper extends Helper {
    * @return string           Form Info HTML
    */
 
-  protected function formInfoWithPrefixDiv(string $context, string $prefix) {
+  protected function formInfoWithPrefixDiv(string $context, string $prefix): string {
     $div =  '<div class="field-info">' . PHP_EOL
       . '<div class="input-group mb-3">' . PHP_EOL
       . '<div class="input-group-prepend">' . PHP_EOL
@@ -287,7 +287,7 @@ class FieldHelper extends Helper {
    * @return string             Form Name HTML
    */
   
-  protected function formNameDiv(string $fieldName, string $labelText=null) {
+  protected function formNameDiv(string $fieldName, string $labelText=null): string {
     $label = $labelText;
     $desc = null;
     
@@ -370,7 +370,10 @@ class FieldHelper extends Helper {
    * @return string
    */
   
-  public function statusControl(string $fieldName, string $status, array $link=[], string $labelText=null): string {
+  public function statusControl(string $fieldName, 
+                                string $status, 
+                                array $link=[], 
+                                string $labelText=null): string {
     $linkHtml = $status;
     
     if($link) {
@@ -414,7 +417,11 @@ class FieldHelper extends Helper {
    * @return string
    */
   
-  public function startControlSet(string $modelName, string $action, bool $editable, array $reqFields, $entity=null) {
+  public function startControlSet(string $modelName, 
+                                  string $action, 
+                                  bool $editable, 
+                                  array $reqFields, 
+                                  $entity=null): string {
     $this->editable = $editable;
     $this->modelName = $modelName;
     $this->reqFields = $reqFields;
@@ -431,7 +438,7 @@ class FieldHelper extends Helper {
    * @return string
    */
   
-  protected function startLine(string $class=null) {
+  protected function startLine(string $class=null): string {
     $ret = '<li';
     
     if($class) {
@@ -451,7 +458,7 @@ class FieldHelper extends Helper {
    * @return string
    */
   
-  public function submit(string $label) {
+  public function submit(string $label): string {
     return '<li class="fields-submit">
       <div class="field-name">
         <span class="required">* ' . __d('field', 'required') . '</span>
