@@ -527,6 +527,18 @@ function _column_key($modelsName, $c, $tz=null) {
                         $args = ['class' => $linkClass];
                         $isFirstLink = false;
                       }
+
+                      // Output the overview Link
+                      print '<div class="overview-link-container">';
+                      $overview_args = [
+                        'class' => 'row-link-overview',
+                        'escape' => false,
+                      ];
+
+                      $overviewLabel =  '<em class="material-icons-outlined overview-icon">preview</em>';
+                      print $this->Html->link($overviewLabel, ['action' => $a, $entity->id], $overview_args);
+                      print '</div>';
+
                       // Output the link
                       if(!empty($readOnlyIcon)) {
                         print '<div class="read-only-link-container">';

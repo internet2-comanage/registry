@@ -170,8 +170,10 @@
     $('#bulk-edit-switch').click(function() {
       if($("#bulk-edit-switch").is(':checked')) {
         $("table.index-table").removeClass('list-mode').addClass('bulk-edit-mode');
+        $(".overview-link-container").hide();
       } else {
         $("table.index-table").removeClass('bulk-edit-mode').addClass('list-mode');
+        $(".overview-link-container").show();
       }
     });
     
