@@ -51,9 +51,6 @@ $linkActions = ['edit', 'view'];
 
 // Read the index configuration ($indexColumns) and the associated actions for this model
 include(ROOT . DS . "templates" . DS . $modelsName . DS . "columns.inc");
-if(file_exists(ROOT . DS . "templates" . DS . $modelsName . DS . "actions.inc")) {
-  include(ROOT . DS . "templates" . DS . $modelsName . DS . "actions.inc");
-}
 
 // $linkFilter is used for models that belong to a specific parent model (eg: co_id)
 $linkFilter = [];
@@ -116,7 +113,7 @@ function _column_key($modelsName, $c, $tz=null) {
       'label' => __d('operation', 'add.a', __d('controller', $modelsName, [1])),
     ];
 
-    foreach(($indexTopLinks ?? []) as $t) {
+    foreach(($topLinks ?? []) as $t) {
       if($vv_permissions[ $t['link']['action'] ]) {
         // We need to inject $linkFilter, but not overwrite any existing query params
         if(!empty($t['link']['?'])) {
@@ -176,14 +173,14 @@ function _column_key($modelsName, $c, $tz=null) {
 <div class="table-container">
   <?php 
     $indexTableClasses = 'index-table list-mode';
-    if (!empty($actions)) {
+    if (!empty($rowActions)) {
       $indexTableClasses .= ' with-actions';  
     }
   ?>  
   <table id="<?= $tableName . '-table'; ?>" class="<?= $indexTableClasses; ?>">
     <thead>
       <tr>
-        <?php if(!empty($actions)): ?>
+        <?php if(!empty($rowActions)): ?>
           <th class="actions"></th>
         <?php endif; ?>
         <?php
@@ -232,7 +229,7 @@ function _column_key($modelsName, $c, $tz=null) {
     <tbody>
     <?php foreach($$tableName as $entity): ?>
       <tr>
-      <?php if(!empty($actions)): ?>
+      <?php if(!empty($rowActions)): ?>
       <?php
         // Action list for command menu dropdown / button listing
         $action_args = array();
@@ -241,7 +238,7 @@ function _column_key($modelsName, $c, $tz=null) {
     // Insert actions as per the .inc file
     // TODO: create an element or move this to MenuHelper so it can be used by topLinks as well as actions
         $actionOrderDefault = $this->Menu->getMenuOrder('Default');
-        foreach($actions as $a) {
+        foreach($rowActions as $a) {
           $ok = false;
           if(!empty($a['controller'])) {
             $tableName = Inflector::camelize($a['controller']);
