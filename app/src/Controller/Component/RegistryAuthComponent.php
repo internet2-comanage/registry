@@ -51,6 +51,7 @@ namespace App\Controller\Component;
 
 use \Cake\Controller\Component;
 use \Cake\Core\Configure;
+use \Cake\Chronos\Chronos;
 use \Cake\Datasource\Exception\RecordNotFoundException;
 use \Cake\Event\EventInterface;
 use \Cake\Http\Exception\ForbiddenException;
@@ -597,11 +598,11 @@ class RegistryAuthComponent extends Component
         
         $apiUser = $ApiUsers->find()
                             ->where([
-                              'ApiUsers.username' => $this->authenticateApiUser,
+                              'ApiUsers.username' => $this->authenticatedUser,
                               'ApiUsers.co_id'    => $coId,
                               'ApiUsers.status'   => SuspendableStatusEnum::Active
                             ])
-                            ->contain()
+                            ->contain(false)
                             ->first();
         
         if($apiUser) {
