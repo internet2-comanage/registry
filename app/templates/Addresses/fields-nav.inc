@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Groups Edit Navigation
+ * COmanage Registry Addresses Edit Navigation
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -25,14 +25,11 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-$topLinks = [
-  [
-    'icon' => 'sync',
-    'order' => 'Default',
-    'label' => __d('operation', 'reconcile'),
-    'link' => [
-      'action' => 'reconcile'
-    ],
-    'class' => ''
-  ]
+// XXX: if CFM-218 (Make fields.inc configuration only) is accepted, move the contents of this file into fields.inc
+$topLinks = [];
+
+$subnav = [
+  'name' => 'person',
+  'active' => 'attributes',
+  'subActive' => 'addresses'
 ];
