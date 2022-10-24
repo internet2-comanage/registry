@@ -26,7 +26,21 @@
  */
 
 // XXX: if CFM-218 (Make fields.inc configuration only) is accepted, move the contents of this file into fields.inc
-$topLinks = [];
+$topLinks = [
+  [
+    'icon' => 'history',
+    'order' => 'Default',
+    'label' => __d('operation', 'HistoryRecords'),
+    'link' => [
+      'controller' => 'history_records',
+      'action' => 'index',
+      '?' => [
+        'external_identity_id' => $vv_obj->id
+      ]
+    ],
+    'class' => ''
+  ]
+];
 
 $subnav = [
   'name' => 'person',
