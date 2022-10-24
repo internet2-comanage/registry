@@ -23,6 +23,10 @@
 * @package       registry
 * @since         COmanage Registry v5.0.0
 * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
+*
+* The subnavigation is structured in first, second, and third level blocks.
+* Only External Identity Roles have a third-level of navigation.
+* 
 */
 use Cake\View\Helper;
 
@@ -32,7 +36,7 @@ $curController = $this->request->getParam('controller');
 $curAction = $this->request->getParam('action');
 
 if(!empty($vv_primary_link) && !empty($this->request->getQuery($vv_primary_link))) {
-  // This will work for most index views
+  // This will work for most top-level index views
   $curId = $this->request->getQuery($vv_primary_link);
   $linkFilter = [$vv_primary_link => $curId];
   // For top-level nav
@@ -46,37 +50,16 @@ if(!empty($vv_primary_link) && !empty($this->request->getQuery($vv_primary_link)
   $curId = $vv_obj->id;
   if(!empty($vv_person_id)) {
     $curId = $vv_person_id;
-  } else
-  if(!empty($vv_primary_link_id)) {
+  } elseif(!empty($vv_primary_link_id)) {
     $curId = $vv_primary_link_id;
   }
-  // For top-level nav
+  // For top-level nav while in edit pages.
   if ($name == 'person') {
     $linkFilter = ['person_id' => $curId];
   } elseif ($name == 'group') {
     $linkFilter = ['group_id' => $curId];
   }
 }
-
-// Simplify our tests for roles and external identifiers (in Person subnav)
-$isPersonRole = (
-  $vv_primary_link == 'person_role_id'
-  || $vv_primary_link == 'person_role_id'
-  || ($curController == 'PersonRoles' && ($curAction == 'edit' || $curAction == 'view'))
-) ? true : false;
-
-$isExternalIdRole = (
-  $vv_primary_link == 'external_identity_role_id'
-  || ($curController == 'ExternalIdentityRoles' && ($curAction == 'edit' || $curAction == 'view'))
-) ? true : false;
-
-$isExternalId = (
-  $vv_primary_link == 'external_identity_id'
-  || $vv_primary_link == 'external_identity_role_id'
-  || ($curController == 'ExternalIdentities' && ($curAction == 'edit' || $curAction == 'view'))
-  || ($curController == 'ExternalIdentityRoles' && ($curAction == 'edit' || $curAction == 'view'))
-) ? true : false;
-
 ?>
   
 <!-- Top-Level Subnavigation Tabs -->  
@@ -84,8 +67,27 @@ $isExternalId = (
   <ul class="nav nav-tabs">
 
     <?php if ($name == 'person'): ?>      
-      <!-- Person Subnavigation -->
+    <!-- Person Subnavigation -->
       <?php
+        // Simplify our tests for roles and external identifiers
+        $isPersonRole = (
+          $vv_primary_link == 'person_role_id'
+          || $vv_primary_link == 'person_role_id'
+          || ($curController == 'PersonRoles' && ($curAction == 'edit' || $curAction == 'view'))
+        ) ? true : false;
+
+        $isExternalIdRole = (
+          $vv_primary_link == 'external_identity_role_id'
+          || ($curController == 'ExternalIdentityRoles' && ($curAction == 'edit' || $curAction == 'view'))
+        ) ? true : false;
+
+        $isExternalId = (
+          $vv_primary_link == 'external_identity_id'
+          || $vv_primary_link == 'external_identity_role_id'
+          || ($curController == 'ExternalIdentities' && ($curAction == 'edit' || $curAction == 'view'))
+          || ($curController == 'ExternalIdentityRoles' && ($curAction == 'edit' || $curAction == 'view'))
+        ) ? true : false;
+        
         // Determine active tab. This logic is necessitated by MVEAs (that are displayed in multiple contexts).
         $isPropertiesTab = ($active == 'properties') ? true : false;
         
@@ -109,7 +111,7 @@ $isExternalId = (
       
       <li class="nav-item">
         <?php
-          $linkClass = ($isPropertiesTab) ? 'nav-link active' : 'nav-link';
+          $linkClass = $isPropertiesTab ? 'nav-link active' : 'nav-link';
           print $this->Html->link(
             __d('controller', 'Properties', [99]),
             [ 'controller' => 'people',
@@ -122,7 +124,7 @@ $isExternalId = (
       </li>
       <li class="nav-item">
         <?php
-          $linkClass = ($isAttributesTab) ? 'nav-link active' : 'nav-link';
+          $linkClass = $isAttributesTab ? 'nav-link active' : 'nav-link';
           print $this->Html->link(
             __d('menu', 'Attributes', [99]),
             [ 'controller' => 'names',
@@ -148,7 +150,7 @@ $isExternalId = (
       </li>
       <li class="nav-item">
         <?php
-          $linkClass = ($isExternalIdentitiesTab) ? 'nav-link active' : 'nav-link';
+          $linkClass = $isExternalIdentitiesTab ? 'nav-link active' : 'nav-link';
           print $this->Html->link(
             __d('controller', 'ExternalIdentities', [99]),
             [ 'controller' => 'external-identities',
@@ -162,7 +164,7 @@ $isExternalId = (
     <?php endif; ?>
     
     <?php if ($name == 'group'): ?>
-      <!-- Group Subnavigation -->
+    <!-- Group Subnavigation -->
       <li class="nav-item">
         <?php
           $linkClass = ($active == 'properties') ? 'nav-link active' : 'nav-link';
@@ -228,7 +230,7 @@ $isExternalId = (
         $curId = $vv_ei_id;
       }
       // We display the role or external identity name above the subnav to show the hierarchy.
-      // Use this branch to also set the second-level $linkFilter
+      // We also use this structure to set the second-level $linkFilter
       print '<h2>';
       if(!empty($vv_ei_name)) {
         // We have an external identity name
@@ -254,9 +256,6 @@ $isExternalId = (
         }
         if($curController == 'ExternalIdentities') {
           $linkFilter = ['external_identity_id' => $curId];
-        }
-        if($curController == 'ExternalIdentityRoles') {
-          $linkFilter = ['external_identity_role_id' => $curId];
         }
       } else {
         // We shouldn't get here, but have a deafult in case.
@@ -426,8 +425,9 @@ $isExternalId = (
       <?php endif; ?>
     </ul>
   </nav>
+  
   <?php if($isExternalIdRole): ?>
-    <!-- Third-level subnavigation links -->
+  <!-- Third-level subnavigation links - only for External Identity Roles  -->
     <div id="external-id-role">
       <h3>
         <?php 
@@ -453,7 +453,10 @@ $isExternalId = (
           <li class="list-inline-item">
             <?php
               // Properties
-              $linkClass = ($subActive == 'properties') ? 'nav-link active' : 'nav-link';
+              $linkClass = (
+                $curController == 'ExternalIdentityRoles' 
+                && ($curAction == 'edit' || $curAction == 'view')
+              ) ? 'nav-link active' : 'nav-link';
               print $this->Html->link(
                 __d('controller', 'Properties', [99]),
                 [ 'controller' => 'external-identity-roles',
