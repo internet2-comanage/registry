@@ -80,7 +80,15 @@ if(!empty($vv_primary_link) && !empty($this->request->getQuery($vv_primary_link)
     <?php if(empty($subnav)): ?>
       <h1><?= $vv_title; ?></h1>
     <?php else: ?>
-      <h2><?= $vv_title; ?></h2>
+      <?php if(
+        // Subnavigation contains an h2 for these entities
+        $vv_primary_link == 'person_role_id'
+        || $vv_primary_link == 'external_identity_id'
+        || $vv_primary_link == 'external_identity_role_id'): ?>
+        <h3><?= $vv_title; ?></h3>
+      <?php else: ?>
+        <h2><?= $vv_title; ?></h2>
+      <?php endif; ?>
     <?php endif; ?>
   </div>
 

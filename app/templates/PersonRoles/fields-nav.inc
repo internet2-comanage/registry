@@ -30,5 +30,6 @@ $topLinks = [];
 
 $subnav = [
   'name' => 'person',
-  'active' => 'person_roles'
+  'active' => 'person_roles',
+  'subActive' => 'properties'
 ];

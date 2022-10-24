@@ -54,8 +54,8 @@ h2 {
   margin: 0;
 }
 h3 {
-  font-size: 1.6em;
-  line-height: 1.6em;
+  font-size: 1.4em;
+  line-height: 1.4em;
   margin: 0;
 }
 a {
@@ -567,6 +567,26 @@ ul.form-list li.alert-banner .co-alert {
 }
 .cm-subnav-links .nav-link.active {
   color: var(--cmg-color-gray-001);
+}
+.cm-subnav-links ul.list-inline {
+  margin: 0.5em 0 0 0;
+  font-size: 0.9em;
+}
+.cm-subnav-links .list-inline-item {
+  margin: 0;
+}
+.cm-subnav-links .list-inline-item a.nav-link {
+  padding: 0 1.5em 0.5em 0;
+}
+#external-id-role {
+  border-top: 1px solid var(--cmg-color-lightgray-006);
+}
+#external-id-role h3 {
+  padding: 0.5rem 1rem;
+  background-color: var(--cmg-color-lightgray-003);
+}
+#external-id-role-nav {
+  margin-left: 1rem;
 }
 /* INNER CONTENT - for non-table-based layouts */
 #content {
