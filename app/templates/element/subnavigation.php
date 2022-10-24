@@ -432,8 +432,8 @@ if(!empty($vv_primary_link) && !empty($this->request->getQuery($vv_primary_link)
       <h3>
         <?php 
           // Set the link filter for External Identity Roles
-          $curId = $this->request->getQuery($vv_primary_link);
-          if(!empty($vv_obj)) {
+          $curId = $vv_primary_link_obj->id;
+          if(!empty($vv_obj) && ($curController == 'ExternalIdentityRoles' && ($curAction == 'edit' || $curAction == 'view'))) {
             $curId = $vv_obj->id;  
           }
           $linkFilter = ['external_identity_role_id' => $curId];
