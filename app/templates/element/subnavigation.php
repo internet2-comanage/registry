@@ -411,6 +411,7 @@ if(!empty($vv_primary_link) && !empty($this->request->getQuery($vv_primary_link)
           <li class="list-inline-item">
             <?php
               // Pronouns
+              $linkClass = ($subActive == 'pronouns') ? 'nav-link active' : 'nav-link';
               print $this->Html->link(
                 __d('controller', 'Pronouns', [99]),
                 [ 'controller' => 'pronouns',
