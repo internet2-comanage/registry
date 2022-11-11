@@ -117,6 +117,12 @@ msgstr "Save"
 msgid "search"
 msgstr "Search"
 
+msgid "search.global"
+msgstr "Global Search"
+
+msgid "search.retry"
+msgstr "Please select an option from a menu, or try your search again."
+
 msgid "skip_to_content"
 msgstr "Skip to main content"
 
