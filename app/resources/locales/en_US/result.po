@@ -88,13 +88,10 @@ msgid "search.none"
 msgstr "No results found"
 
 msgid "search.result.found"
-msgstr "Found: "
+msgstr "Found"
 
-msgid "search.result.found.people"
-msgstr "{0,plural,=1{1 person} other{{1} people}}"
-
-msgid "search.result.found.groups"
-msgstr "{0,plural,=1{1 group} other{{1} groups}}"
+msgid "search.result.found.modelCount"
+msgstr "{0} {1}"
 
 msgid "search.result.id"
 msgstr "ID {0}"
@@ -104,3 +101,6 @@ msgstr "{0}: {1}, ID {2}"
 
 msgid "search.results"
 msgstr "Search Results"
+
+msgid "search.retry"
+msgstr "Please select an option from a menu, or try your search again."

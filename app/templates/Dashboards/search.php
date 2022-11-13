@@ -126,12 +126,12 @@
     <li class="search-results-found"><?= __d('result', 'search.result.found') ?></li>
     <?php if($peopleResultsCount): ?>
      <li>
-       <?= __d('result','search.result.found.people', [$peopleResultsCount,$peopleResultsCount]) ?>
+       <?= __d('result','search.result.found.modelCount', [$peopleResultsCount, __d('controller', "People", [$peopleResultsCount])]); ?>
      </li>
     <?php endif; ?>
     <?php if($groupsResultsCount): ?>
       <li>
-        <?= __d('result','search.result.found.groups', [$groupsResultsCount,$groupsResultsCount]) ?>
+        <?= __d('result','search.result.found.modelCount', [$groupsResultsCount, __d('controller', "Groups", [$groupsResultsCount])]); ?>
       </li>
     <?php endif; ?>
   </ul>
@@ -195,7 +195,7 @@
 
 <?php if($noResults): ?>
   <p>
-    <?= __d('operation','search.retry'); ?>
+    <?= __d('result','search.retry'); ?>
   </p>
 <?php endif; ?>
   
