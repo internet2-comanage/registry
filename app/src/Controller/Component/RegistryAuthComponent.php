@@ -597,11 +597,10 @@ class RegistryAuthComponent extends Component
         
         $apiUser = $ApiUsers->find()
                             ->where([
-                              'ApiUsers.username' => $this->authenticateApiUser,
+                              'ApiUsers.username' => $this->authenticatedUser,
                               'ApiUsers.co_id'    => $coId,
                               'ApiUsers.status'   => SuspendableStatusEnum::Active
                             ])
-                            ->contain()
                             ->first();
         
         if($apiUser) {
