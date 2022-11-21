@@ -521,6 +521,8 @@ if(!empty($banners)) {
                         } elseif ($a == 'view') {
                           $linkClass .= ' row-link-view';
                           $readOnlyIcon = ' <em class="material-icons-outlined read-only-icon">edit_off</em>';
+                        } else {
+                          $linkClass .= ' row-link-' . $a;
                         }
                         $args = ['class' => $linkClass];
                         $isFirstLink = false;
