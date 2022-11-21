@@ -257,7 +257,7 @@ class StandardController extends AppController {
    * @param  string $id Object ID
    */
   
-  public function edit(string $id) {
+  public function edit(string $id, bool $standardRender = true) {
     // $this->name = Models (ie: from ModelsTable)
     $modelsName = $this->name;
     // $table = the actual table object
@@ -331,8 +331,9 @@ class StandardController extends AppController {
     }
     catch(\Exception $e) {
       // findById throws Cake\Datasource\Exception\RecordNotFoundException
-      
       $this->Flash->error($e->getMessage());
+      // XXX This redirects to an Exception page because $id is not found.
+      // XXX A 404 with error would be better.
       return $this->generateRedirect((int)$id);
     }
     
@@ -365,7 +366,12 @@ class StandardController extends AppController {
     }
     
     // Let the view render
-    $this->render('/Standard/add-edit-view');
+    if($standardRender) {
+      // $standardRender can be set to false to allow CakePHP 
+      // to do it's normal controller::action->view::action.php mapping
+      $this->render('/Standard/add-edit-view');  
+    }
+    
   }
   
   /**
@@ -701,7 +707,7 @@ class StandardController extends AppController {
    * @param  Integer $id Object ID
    */
   
-  public function view($id = null) {
+  public function view($id = null, bool $standardRender = true) {
     // $this->name = Models
     $modelsName = $this->name;
     // $table = the actual table object
@@ -724,8 +730,9 @@ class StandardController extends AppController {
     }
     catch(\Exception $e) {
       // findById throws Cake\Datasource\Exception\RecordNotFoundException
-      
       $this->Flash->error($e->getMessage());
+      // XXX This redirects to an Exception page because $id is not found.
+      // XXX A 404 with error would be better.
       return $this->generateRedirect((int)$id);
     }
     
@@ -742,6 +749,9 @@ class StandardController extends AppController {
       // We don't use a trait for this since each table will implement different logic
       
       $this->set('vv_title', __d('operation', 'view.ai', $table->generateDisplayField($obj)));
+      $this->set('vv_supertitle', $table->generateDisplayField($obj));
+      // Pass the display field also into subtitle for dealing with External IDs
+      $this->set('vv_subtitle', $table->generateDisplayField($obj));
     } else {
       // Default view title is the object display field
       $field = $table->getDisplayField();
@@ -754,6 +764,10 @@ class StandardController extends AppController {
     }
     
     // Let the view render
-    $this->render('/Standard/add-edit-view');
+    if($standardRender) {
+      // $standardRender can be set to false to allow CakePHP 
+      // to do it's normal controller::action->view::action.php mapping
+      $this->render('/Standard/add-edit-view');
+    }  
   }
 }

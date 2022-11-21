@@ -85,7 +85,7 @@ if(!empty($banners)) {
 <div class="pageTitleContainer">
   <div class="pageTitle">
     <?php if(empty($subnav)): ?>
-    <h1><?= $vv_title; ?></h1>
+      <h1><?= $vv_title; ?></h1>
     <?php else: ?>
       <?php if(
         // Subnavigation contains an h2 for these entities
@@ -107,7 +107,8 @@ if(!empty($banners)) {
     $action_args['vv_attr_id'] =  $vv_obj->id;
     
     foreach(($topLinks ?? []) as $t) {
-      if($vv_permissions[ $t['link']['action'] ]) {
+      // TODO: fix the following test so that cross-model links can exist in top-links (e.g. History Records index)
+      //if($vv_permissions[ $t['link']['action'] ]) {
         // We need to inject $linkFilter, but not overwrite any existing query params
         if(!empty($t['link']['?'])) {
           $t['link']['?'] = array_merge($t['link']['?'], $linkFilter);
@@ -121,7 +122,7 @@ if(!empty($banners)) {
           'url' => $this->Url->build($t['link']),
           'label' => $t['label'],
         ];
-      }
+      //}
     }
   
     // Delete
