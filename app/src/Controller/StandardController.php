@@ -257,7 +257,7 @@ class StandardController extends AppController {
    * @param  string $id Object ID
    */
   
-  public function edit(string $id, bool $standardRender = true) {
+  public function edit(string $id) {
     // $this->name = Models (ie: from ModelsTable)
     $modelsName = $this->name;
     // $table = the actual table object
@@ -366,12 +366,7 @@ class StandardController extends AppController {
     }
     
     // Let the view render
-    if($standardRender) {
-      // $standardRender can be set to false to allow CakePHP 
-      // to do it's normal controller::action->view::action.php mapping
-      $this->render('/Standard/add-edit-view');  
-    }
-    
+    $this->render('/Standard/add-edit-view');
   }
   
   /**
@@ -707,7 +702,7 @@ class StandardController extends AppController {
    * @param  Integer $id Object ID
    */
   
-  public function view($id = null, bool $standardRender = true) {
+  public function view($id = null) {
     // $this->name = Models
     $modelsName = $this->name;
     // $table = the actual table object
@@ -764,10 +759,6 @@ class StandardController extends AppController {
     }
     
     // Let the view render
-    if($standardRender) {
-      // $standardRender can be set to false to allow CakePHP 
-      // to do it's normal controller::action->view::action.php mapping
-      $this->render('/Standard/add-edit-view');
-    }  
+    $this->render('/Standard/add-edit-view');
   }
 }
