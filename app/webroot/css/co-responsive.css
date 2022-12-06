@@ -246,12 +246,19 @@
   .menu-panel {
     left: calc(100% + 1px);
     padding: 1rem 1.5rem;
-    width: 60vw;
+    width: 80vw;
+    min-height: 520px;
     border-right: 1px solid var(--cmg-color-lightgray-006);
     border-bottom: 1px solid var(--cmg-color-lightgray-006);
   }
   .menu-panel-content {
     display: flex;
+    gap: 4em;
+    justify-content: left;
+    margin-top: 1.5em;
+  }
+  .menu-panel-links {
+    flex: 1;
   }
   /* GENERAL */
   .table-container {

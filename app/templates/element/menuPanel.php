@@ -95,7 +95,7 @@
     <h2><?= __d('menu','co.structure.panel.title') ?></h2>
     <p><?= __d('menu','co.structure.panel.desc') ?></p>
     <div class="menu-panel-content">
-      <ul class="menu-panel-lists">
+      <ul class="menu-panel-links">
         <li>
           <h3><?= __d('menu','co.structure.groups') ?></h3>
           <ul>
@@ -114,6 +114,68 @@
                 <?= __d('menu','co.structure.groups.all') ?>
               </a>  
             </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  <?php endif; ?>
+  <?php if($panel == 'config'): ?>
+    <h2>Configuration</h2>
+    <div class="AZ-switch form-check">
+      <input class="form-check-input" type="checkbox" value="" id="flexCheckDefault">
+      <label class="form-check-label" for="flexCheckDefault">
+        A-Z
+      </label>
+    </div>
+    <div class="menu-panel-content">
+      <ul class="menu-panel-links">
+        <li>
+          <h3>CO Setup</h3>
+          <p class="menu-panel-links-desc">These configurations control how your CO is managed.</p>
+          <ul>
+            <!-- The following is temporary; replace with real links -->
+            <li><a><em class="material-icons-outlined" aria-hidden="true">settings</em> CO Settings</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">vpn_key</em> API Users</a></li>
+            <!--<li><a><em class="material-icons" aria-hidden="true">people_outline</em> COUs</a></li>-->
+            <li><a><em class="material-icons" aria-hidden="true">filter_list</em> Data Filters</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">widgets</em> Extended Types</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">sync</em> External Identity Sources</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">extension</em> Plugins</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">apps</em> Services</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">assignment_late</em> Terms and Conditions</a></li>
+          </ul>
+        </li>
+      </ul>
+      <ul class="menu-panel-links">
+        <li>
+          <h3>Managing People</h3>
+          <p class="menu-panel-links-desc">How people are connected to, identified within, and authenticated to your CO.</p>
+          <ul>
+            <!-- The following is temporary; replace with real links -->
+            <li><a><em class="material-icons" aria-hidden="true">lock</em> Authenticators</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">forward</em> Enrollment Flows</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">access_alarm</em> Expiration Policies</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">developer_board</em> Extended Attributes</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">person_pin</em> Identifier Assignments</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">check_circle</em> Identifier Validators</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">cloud_upload</em> Provisioning Targets</a></li>
+          </ul>
+        </li>
+      </ul>
+      <ul class="menu-panel-links">
+        <li>
+          <h3>Personalization</h3>
+          <p class="menu-panel-links-desc">How individuals interact with the information in your CO.</p>
+          <ul>
+            <!-- The following is temporary; replace with real links -->
+            <li><a><em class="material-icons" aria-hidden="true">format_list_numbered</em> Attribute Enumerations</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">navigation</em> CO Navigation Links</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">dashboard</em> Dashboards</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">book</em> Dictionaries</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">translate</em> Localizations</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">email</em> Message Templates</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">room_service</em> Self Service Permissions</a></li>
+            <li><a><em class="material-icons" aria-hidden="true">wallpaper</em> Themes</a></li>
           </ul>
         </li>
       </ul>

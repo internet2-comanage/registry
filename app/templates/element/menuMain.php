@@ -82,7 +82,8 @@
               'controller' => 'dashboards',
               'action'     => 'configuration',
               'icon'       => 'settings',
-              'label' => __d('menu', 'co.configuration')
+              'label' => __d('menu', 'co.configuration'),
+              'panel'      => 'config'
             ]
           ];
     
