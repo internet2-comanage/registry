@@ -87,3 +87,9 @@ msgstr "All Groups"
 msgid "co.switch"
 msgstr "Switch CO"
 
+msgid "related.configurations"
+msgstr "Related Configurations"
+
+msgid "related.links"
+msgstr "Related Links"
+

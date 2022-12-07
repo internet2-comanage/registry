@@ -39,12 +39,10 @@
           $menuItems = [
             [
               'permission' => 'people',
-              'controller' => 'people',
-              'action'     => 'index',
               'icon'       => 'person',
               'dropdown'   => 'true',
-              'label'      => __d('menu', 'co.people') //,
-              //'panel'      => 'people' // XXX Uncomment this panel setting to enable panel menus
+              'label'      => __d('menu', 'co.people'),
+              'panel'      => 'people'
             ],
             [
               'permission' => 'groups',

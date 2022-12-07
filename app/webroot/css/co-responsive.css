@@ -260,6 +260,11 @@
   .menu-panel-links {
     flex: 1;
   }
+  .menu-panel-sidepanel {
+    padding: 0 2em 1em 3em;
+    margin-top: 0.5em;
+    border-left: 1px solid var(--cmg-color-lightgray-006);
+  }
   /* GENERAL */
   .table-container {
     overflow: unset;

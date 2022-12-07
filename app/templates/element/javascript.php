@@ -42,7 +42,13 @@
     });
     
     $('.menu-panel-toggle').click(function() {
-      $(this).next('.menu-panel').toggleClass('visible');  
+      panel = $(this).next('.menu-panel');
+      if($(panel).hasClass('visible')) {
+        $(panel).removeClass('visible'); 
+      } else {
+        $('.menu-panel').removeClass('visible');
+        $(panel).addClass('visible');
+      }
     });
 
     $('.menu-panel-close').click(function() {
