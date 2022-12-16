@@ -69,47 +69,48 @@
             </div>
           </a>
         </li>
-        <li>
-          <?php
-            $menuUrl = $this->Url->build(
-              ['plugin'       => null,
-               'controller'   => 'people',
-               'action'       => 'index',
-               '?'            => [
-                 'co_id' => $vv_cur_co->id
-               ]]
-            );
-          ?>
-          <a href="<?= $menuUrl ?>" class="menu-panel-primary-link">
-            <div class="material-icons-outlined">engineering</div>
-            <div class="menu-panel-primary-link-text">
-              <h3><?= __d('menu','co.people.external.source.records') ?></h3>
-              <div class="menu-panel-link-desc"><?= __d('menu','co.people.external.source.records.desc') ?></div>
-            </div>
-          </a>
-        </li>
-        <?php /* XXX Enable menu items as needed; plugins should fall below these */
-        /*
-        <li>
-          <?php
-          $menuUrl = $this->Url->build(
-            ['plugin'       => null,
-             'controller'   => 'people',
-             'action'       => 'index',
-             '?'            => [
-               'co_id' => $vv_cur_co->id
-             ]]
-          );
-          ?>
-          <a href="<?= $menuUrl ?>" class="menu-panel-primary-link">
-            <div class="menu-panel-primary-link-text">
-              <h3><?= __d('menu','co.people.enrollments.pending') ?></h3>
-              <div class="menu-panel-link-desc"><?= __d('menu','co.people.enrollments.pending.desc') ?></div>
-            </div>
-          </a>
-        </li>
-        */ ?>
+        <!--<li>
+          <ul class="menu-panel-common-items">
+            <li>
+              <?php
+/*                $menuUrl = $this->Url->build(
+                  ['plugin'       => null,
+                   'controller'   => 'people',
+                   'action'       => 'index',
+                   '?'            => [
+                     'co_id' => $vv_cur_co->id
+                   ]]
+                );
+              */?>
+              <a href="<?/*= $menuUrl */?>">
+                Vetting requests
+              </a>
+            </li>-->
+            <?php /* XXX Enable menu items as needed; plugins should fall below these */
+            /*
+            <li>
+              <?php
+              $menuUrl = $this->Url->build(
+                ['plugin'       => null,
+                 'controller'   => 'people',
+                 'action'       => 'index',
+                 '?'            => [
+                   'co_id' => $vv_cur_co->id
+                 ]]
+              );
+              ?>
+              <a href="<?= $menuUrl ?>" class="menu-panel-primary-link">
+                <div class="menu-panel-primary-link-text">
+                  <h3><?= __d('menu','co.people.enrollments.pending') ?></h3>
+                  <div class="menu-panel-link-desc"><?= __d('menu','co.people.enrollments.pending.desc') ?></div>
+                </div>
+              </a>
+            </li>
+            */ ?>
+         <!-- </ul>
+        </li>-->
       </ul>
+      
       <div class="menu-panel-sidepanel">
         <h3>
           <?= __d('menu','related.configurations') ?>
@@ -139,25 +140,6 @@
           <?php
             $menuUrl = $this->Url->build(
               ['plugin'       => null,
-               'controller'   => 'groups',
-               'action'       => 'index',
-               '?'            => [
-                 'co_id' => $vv_cur_co->id
-               ]]
-            );
-          ?>
-          <a href="<?= $menuUrl ?>" class="menu-panel-primary-link">
-            <div class="material-icons-outlined">people_outline</div>
-            <div class="menu-panel-primary-link-text">
-              <h3><?= __d('controller', 'Groups', [99]) ?></h3>
-              <div class="menu-panel-link-desc"><?= __d('menu','co.people.population.desc') ?></div>
-            </div>
-          </a>
-        </li>
-        <li>
-          <?php
-            $menuUrl = $this->Url->build(
-              ['plugin'       => null,
                'controller'   => 'cous',
                'action'       => 'index',
                '?'            => [
@@ -169,33 +151,58 @@
             <div class="material-icons-outlined">groups</div>
             <div class="menu-panel-primary-link-text">
               <h3><?= __d('controller', 'Cous', [99]) ?></h3>
-              <div class="menu-panel-link-desc"><?= __d('menu','co.people.population.desc') ?></div>
+              <div class="menu-panel-link-desc"><?= __d('menu','co.structure.cous.desc') ?></div>
             </div>
           </a>
         </li>
         <li>
-          <a href="#">
+          <?php
+            $menuUrl = $this->Url->build(
+              ['plugin'       => null,
+               'controller'   => 'groups',
+               'action'       => 'index',
+               '?'            => [
+                 'co_id' => $vv_cur_co->id
+               ]]
+            );
+          ?>
+          <a href="<?= $menuUrl ?>" class="menu-panel-primary-link">
+            <div class="material-icons-outlined">people_outline</div>
+            <div class="menu-panel-primary-link-text">
+              <h3><?= __d('controller', 'Groups', [99]) ?></h3>
+              <div class="menu-panel-link-desc"><?= __d('menu','co.structure.groups.desc') ?></div>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="menu-panel-primary-link">
             <div class="material-icons" aria-hidden="true">business</div>
             <div class="menu-panel-primary-link-text">
               <h3><?= __d('controller', 'Departments', [99]) ?></h3>
-              <div class="menu-panel-link-desc">
-                 test
-              </div>
+              <div class="menu-panel-link-desc"><?= __d('menu','co.structure.depts.desc') ?></div>
             </div>
           </a>
         </li>
         <li>
-          <a href="#">
+          <a href="#" class="menu-panel-primary-link">
             <div class="material-icons" aria-hidden="true">account_balance</div>
             <div class="menu-panel-primary-link-text">
               <h3><?= __d('controller', 'Organizations', [99]) ?></h3>
-              <div class="menu-panel-link-desc">
-                test
-              </div>
+              <div class="menu-panel-link-desc"><?= __d('menu','co.structure.orgs.desc') ?></div>
             </div>
           </a>
         </li>
       </ul>
+      <div class="menu-panel-sidepanel">
+        <h3>
+          <?= __d('menu','related.links') ?>
+        </h3>
+        <div class="menu-panel-sidepanel-content">
+          <ul class="menu-panel-links menu-panel-links-inner">
+            <li><a href="https://spaces.at.internet2.edu/display/COmanage/Representing+Organizational+Hierarchy+Through+COUs+and+Departments">Representing your organization with COUs, Departments, Organizations, and Groups</a></li>
+          </ul>
+        </div>
+      </div>
     </div>
   <?php endif; ?>
   <?php if($panel == 'config'): ?>

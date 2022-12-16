@@ -72,6 +72,18 @@ msgstr "Review and manage people in your collaboration (CO Person Records)"
 msgid "co.structure"
 msgstr "Structure"
 
+msgid "co.structure.cous.desc"
+msgstr "Collaborative Organizational Units (COUs) are the primary structural objects used to allow delegation of person management within a CO. COUs attach to a Person Role and imply specific Group memberships."
+
+msgid "co.structure.depts.desc"
+msgstr "Departments represent entities within a CO or COU and can store telephone numbers, email addresses, URLs, identifiers, and sets of people." 
+
+msgid "co.structure.groups.desc"
+msgstr "Groups attach to a Person. By default, any CO Person can create a new CO Group."
+
+msgid "co.structure.orgs.desc"
+msgstr "Organizations are like Departments but represent entities external to the CO."
+
 msgid "co.structure.panel.title"
 msgstr "Structure"
 

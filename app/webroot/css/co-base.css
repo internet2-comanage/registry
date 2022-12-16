@@ -216,8 +216,6 @@ body.cos.select #top-bar {
   z-index: 100;
 }
 #top-menu ul {
-  display: flex;
-  column-gap: 2em;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -272,9 +270,6 @@ body.cos.select #top-bar {
   float: left;
   font-size: 5em;
 }
-#user-panel ul {
-  padding-left: 2em;
-}
 #user-panel .co-info-topbox {
   background-color: var(--cmg-color-lightgray-004);
   margin-top: 2em;
@@ -327,6 +322,13 @@ body.cos.select #top-bar {
   font-size: 1.1em;
   display: block;
   padding: 1em;
+}
+#user-panel-user-settings {
+  float: right;
+  margin: 0 1rem 1rem 0;
+}
+#user-panel-user-settings .dropdown-divider {
+  margin: 0 0 0.25rem;
 }
 /* LOGIN & LOGOUT */
 #login {
@@ -563,6 +565,12 @@ ul.form-list li.alert-banner .co-alert {
 #main-menu .menu-panel-sidepanel ul li a:hover {
   text-decoration: underline;
   background-color: transparent;
+}
+#main-menu .menu-panel-common-items {
+  margin-top: 1rem;
+}
+#main-menu .menu-panel-common-items li {
+  list-style: disc;
 }
 /* CONTENT */
 #breadcrumbs {

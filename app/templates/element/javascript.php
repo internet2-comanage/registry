@@ -31,7 +31,12 @@
   $(function() {
     // Focus any designated form element
     $('.focusFirst').focus();
-
+    
+    // USER PANEL
+    $('#user-panel-user-settings').click(function(e) {
+      e.stopPropagation();  
+    });
+    
     // DESKTOP MENU DRAWER BEHAVIOR
     $('#co-menu-collapse').click(function(){
       $('#navigation-drawer').toggleClass('closed');
