@@ -6,7 +6,7 @@
 
 <?php if(!empty($message)): ?>
   <?php /* CFM-221: while a prefix such as "Error: " or "Success: " can be sent with the Alert, 
-    we avoid prefixes to better support LTR languages. Prefixes should be included directly in the 
-    language strings instead. */ ?>
+    we avoid prefixes to better support LTR languages. Prefixes, if desired, should be included 
+    directly in the language strings instead. */ ?>
   <?= $this->Alert->alert($message, 'danger', true) ?>
 <?php endif; ?>

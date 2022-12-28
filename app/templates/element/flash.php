@@ -33,12 +33,12 @@
   <?php if(!empty($vv_index_banners)): ?>
     <?php foreach($vv_index_banners as $b): ?>
       <?=  $this->Alert->alert($b, 'warning') ?>
-    <?php endforeach; // $indexBanners ?>
-  <?php endif; // $indexBanners ?>
+    <?php endforeach; // $vv_index_banners ?>
+  <?php endif; // $vv_index_banners ?>
   
   <?php if(!empty($vv_banners)): ?>
     <?php foreach($vv_banners as $b): ?>
       <?=  $this->Alert->alert($b, 'warning') ?>
-    <?php endforeach; // $banners ?>
-  <?php endif; // $banners ?>
+    <?php endforeach; // $vv_banners ?>
+  <?php endif; // $vv_banners ?>
 </div>
