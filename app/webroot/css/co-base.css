@@ -1027,6 +1027,12 @@ table.index-table .form-check {
   margin-top: 0;
   margin-bottom: 2em;
 }
+#person-canvas-attributes-js .badge {
+  margin-right: 0.5em;
+}
+#person-canvas-attributes-js .canvas-url-link {
+  margin-left: 1em;
+}
 #person-canvas-roles {
   margin-bottom: 2em;
 }
