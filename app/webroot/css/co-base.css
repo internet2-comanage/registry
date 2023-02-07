@@ -484,6 +484,17 @@ ul.form-list li.alert-banner .co-alert {
   -webkit-box-shadow: 5px 5px 8px 0px var(--cmg-color-lightgray-003);
   box-shadow: 5px 5px 8px 0px var(--cmg-color-lightgray-003);
 }
+#main-menu .menu-panel a {
+  color: var(--cmg-color-blue-001);
+}
+#main-menu .menu-panel li a:hover,
+#main-menu .menu-panel li a:focus {
+  background-color: transparent !important;
+}
+#main-menu .menu-panel li a:hover .menu-panel-link-text,
+#main-menu .menu-panel li a:focus .menu-panel-link-text {
+  text-decoration: underline;
+}
 .menu-panel.visible {
   display: block;
 }
@@ -518,7 +529,6 @@ ul.form-list li.alert-banner .co-alert {
 #main-menu ul.menu-panel-links ul li a {
   padding: 0.5em 1em;
   margin: 0;
-  color: var(--cmg-color-blue-001);
   display: flex;
   gap: 0.5em;
   align-items: center;
@@ -545,11 +555,17 @@ ul.form-list li.alert-banner .co-alert {
   margin-top: 0.5em;
   font-size: 0.9em;
 }
-.menu-panel .AZ-switch.form-check {
+.menu-panel-link-desc { 
+  color: var(--cmg-color-gray-001);
+}
+.menu-panel .az-link {
   position: absolute;
   right: 6em;
   top: 2em;
   font-size: 1.1em;
+}
+#main-menu .az-link a {
+  padding: 0;
 }
 .menu-panel-sidepanel {
   padding: 0 1em 2em 1.25em;
@@ -560,11 +576,6 @@ ul.form-list li.alert-banner .co-alert {
 #main-menu .menu-panel-sidepanel ul li a {
   display: inline;
   padding: 0;
-  color: var(--cmg-color-blue-002);
-}
-#main-menu .menu-panel-sidepanel ul li a:hover {
-  text-decoration: underline;
-  background-color: transparent;
 }
 #main-menu .menu-panel-common-items {
   margin-top: 1rem;
@@ -825,19 +836,23 @@ ul.form-list li.alert-banner .co-alert {
   margin-right: 0.5em;
 }
 /* CO CONFIGURATION DASHBOARD */
-#configuration-menu {
+.config-menu {
   list-style: none;
   padding: 0;
 }
-#configuration-menu a {
+.config-menu a {
   display: inline-block;
   padding: 0.5em;
   text-indent: -0.9em;
   padding-left: 2em;
 }
-#configuration-menu a .material-icons {
+.config-menu a .material-icons {
   color: var(--cmg-color-gray-001);
   margin-right: 0.5em;
+}
+#platform-menu {
+  border-bottom: 1px solid var(--cmg-color-lightgray-006);
+  padding-bottom: 1em;
 }
 /* INDEX ACTION COMMAND MENUS */
 a.action-menu-toggle {
