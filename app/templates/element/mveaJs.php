@@ -60,7 +60,12 @@ $token = $this->request->getAttribute('csrfToken');
           webroot: '<?= $this->request->getAttribute('webroot') ?>'
         },
         txt: {
-          status: '<?= __d('field', 'datepicker.hour') ?>'
+          login: '<?= __d('field','login') ?>',
+          none: '<?= __d('information','global.value.none') ?>',
+          primary: '<?= __d('field', 'primary') ?>',
+          status: '<?= __d('field', 'datepicker.hour') ?>',
+          unverified: '<?= __d('field', 'unverified') ?>',
+          visit: '<?= __d('information', 'global.visit.link') ?>'
         }
       }
     },
@@ -111,7 +116,7 @@ $token = $this->request->getAttribute('csrfToken');
   app.mount("#<?= $htmlId ?>");
 </script>
 
-<div id="<?= $htmlId ?>" class="col">
+<div id="<?= $htmlId ?>" class="col cm-mvea-col">
   <div class="card h-100">
     <div class="card-body">
       <h2 class="card-title"><?= $title ?></h2>
