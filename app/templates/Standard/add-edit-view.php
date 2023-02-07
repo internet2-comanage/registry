@@ -61,34 +61,24 @@ if(!empty($banners)) {
   //     the fields (which would be more consistent with how Views render...)
   $flashArgs['vv_banners'] = $banners;
 }
-?>
 
-<?php if(!empty($subnav)): ?>
-  <div id="subnavigation">
-    <div class="supertitle">
-      <h1>
-        <?php if(!empty($vv_supertitle)): ?>
-          <?= $vv_supertitle; ?>
-        <?php elseif(!empty($vv_obj)): ?>
-          <?= $vv_obj->$vv_display_field; ?>
-        <?php endif; ?>
-      </h1>
-    </div>
-    
-    <?php /* Flash Messages are placed below supertitle when subnavigation exists. */ ?>
-    <?= $this->element('flash', $flashArgs); ?>
-    
-    <?= $this->element('subnavigation', $subnav); ?>
-  </div>
-<?php endif; ?>
+// If subnavigation is present a supertitle and the subnavigation will be placed above
+// the normal page title. The flash messages will be shown up there as well.
+if(!empty($subnav)) {
+  // Include the $flashArgs for the subnavigation element
+  $subnav['flashArgs'] = $flashArgs;
+  // Generate the subnavigation title and tabs
+  print $this->element('subnavigation', $subnav);
+}
+?>
 
 <div class="pageTitleContainer">
   <div class="pageTitle">
     <?php if(empty($subnav)): ?>
-    <h1><?= $vv_title; ?></h1>
+      <h1><?= $vv_title; ?></h1>
     <?php else: ?>
       <?php if(
-        // Subnavigation contains an h2 for these entities
+        // Subnavigation contains an h2 for these entities, so we need an h3
         $vv_primary_link == 'person_role_id'
         || $vv_primary_link == 'external_identity_id'
         || $vv_primary_link == 'external_identity_role_id'
@@ -107,7 +97,8 @@ if(!empty($banners)) {
     $action_args['vv_attr_id'] =  $vv_obj->id;
     
     foreach(($topLinks ?? []) as $t) {
-      if($vv_permissions[ $t['link']['action'] ]) {
+      // TODO: fix the following test so that cross-model links can exist in top-links (e.g. History Records index)
+      //if($vv_permissions[ $t['link']['action'] ]) {
         // We need to inject $linkFilter, but not overwrite any existing query params
         if(!empty($t['link']['?'])) {
           $t['link']['?'] = array_merge($t['link']['?'], $linkFilter);
@@ -121,7 +112,7 @@ if(!empty($banners)) {
           'url' => $this->Url->build($t['link']),
           'label' => $t['label'],
         ];
-      }
+      //}
     }
   
     // Delete
