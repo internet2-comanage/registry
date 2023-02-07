@@ -34,73 +34,88 @@ export default {
     <!-- Names -->
     <li class="field-data-container" v-if="this.core.mveaType == 'names'">
       <div class="field-data force-wrap">
-        <a href="/registry/email_addresses/edit/1935" class="">names</a>                                              
+        <!-- XXX The following must be fixed after discussion of what we will return from the API. The output 
+             can either be properly assembled here (all name components, proper order) or the API can return 
+             a display name. The latter would be best. -->
+        <a href="#" class="nospin">{{ this.mvea.given }} {{ this.mvea.family }}</a>                                              
       </div>
       <div class="field-data data-label">
-        <span class="mr-1 badge bg-light">Personal</span>
+        <span v-if="this.mvea.primary_name" class="mr-1 badge bg-outline-secondary primary">{{ this.txt.primary }}</span>
+        <span class="mr-1 badge bg-light">type: {{ this.mvea.type_id }}</span>
       </div>
     </li>
     <!-- Email Addresses -->
     <li class="field-data-container" v-if="this.core.mveaType == 'email_addresses'">
       <div class="field-data force-wrap">
-        <a href="/registry/email_addresses/edit/1935" class="">email</a>                                              
+        <a href="#" class="nospin">{{ this.mvea.mail }}</a>                                              
       </div>
       <div class="field-data data-label">
-        <span class="mr-1 badge bg-light">Personal</span>
+        <span v-if="!(this.mvea.verified)" class="mr-1 badge bg-warning unverified">{{ this.txt.unverified }}</span>
+        <span class="mr-1 badge bg-light">type: {{ this.mvea.type_id }}</span>
       </div>
     </li>
     <!-- Identifiers -->
     <li class="field-data-container" v-if="this.core.mveaType == 'identifiers'">
       <div class="field-data force-wrap">
-        <a href="/registry/email_addresses/edit/1935" class="">urls</a>                                              
+        <a href="#" class="nospin">{{ this.mvea.identifier }}</a>                                              
       </div>
       <div class="field-data data-label">
-        <span class="mr-1 badge bg-light">Personal</span>
+        <span v-if="this.mvea.login" class="mr-1 badge bg-outline-secondary login">{{ this.txt.login }}</span>
+        <span class="mr-1 badge bg-light">type: {{ this.mvea.type_id }}</span>
       </div>
     </li>
     <!-- Ad Hoc Attributes -->
     <li class="field-data-container" v-if="this.core.mveaType == 'ad_hoc_attributes'">
       <div class="field-data force-wrap">
-        <a href="/registry/email_addresses/edit/1935" class="">ad_hoc</a>                                              
+        <a href="#" class="nospin">{{ this.mvea.value != '' ? this.mvea.value : this.txt.none }}</a>                                              
       </div>
-      <div class="field-data data-label">
-        <span class="mr-1 badge bg-light">Personal</span>
+      <div v-if="this.mvea.tag != ''" class="field-data data-label">
+        <span class="mr-1 badge bg-light ad-hoc">{{ this.mvea.tag }}</span>
       </div>
     </li>
     <!-- Addresses -->
     <li class="field-data-container" v-if="this.core.mveaType == 'addresses'">
       <div class="field-data force-wrap">
-        <a href="/registry/email_addresses/edit/1935" class="">addresses</a>                                              
+        <address>
+          <a href="#" class="nospin">{{ this.mvea.room }} {{ this.mvea.street }}</a>
+          <span v-if="this.mvea.locality != '' || this.mvea.state != ''" class="addr-locality-state">
+            <br>{{ this.mvea.locality }}{{ this.mvea.locality != '' && this.mvea.state != '' ? ', ' : ''}}{{ this.mvea.state }}
+          </span>
+          <span v-if="this.mvea.postal_code != '' || this.mvea.country != ''" class="addr-postalcode-country">
+            <br>{{ this.mvea.postal_code }} {{ this.mvea.country }}
+          </span>
+        </address>                                                
       </div>
       <div class="field-data data-label">
-        <span class="mr-1 badge bg-light">Personal</span>
+        <span class="mr-1 badge bg-light">type: {{ this.mvea.type_id }}</span>
       </div>
     </li>
     <!-- Telephone Numbers -->
     <li class="field-data-container" v-if="this.core.mveaType == 'telephone_numbers'">
       <div class="field-data force-wrap">
-        <a href="/registry/email_addresses/edit/1935" class="">phone</a>                                              
+        <a href="#" class="nospin">{{ this.mvea.country_code }} {{ this.mvea.area_code }} {{ this.mvea.number }}</a>                                              
       </div>
       <div class="field-data data-label">
-        <span class="mr-1 badge bg-light">Personal</span>
+        <span class="mr-1 badge bg-light">type: {{ this.mvea.type_id }}</span>
       </div>
     </li>
     <!-- Urls -->
     <li class="field-data-container" v-if="this.core.mveaType == 'urls'">
       <div class="field-data force-wrap">
-        <a :href="this.mvea.url">{{ this.mvea.description }}</a>                                              
+        <a href="#">{{ this.mvea.description != '' ? this.mvea.description : this.mvea.url }}</a>   
+        <a :href="this.mvea.url" class="canvas-url-link" :title="this.txt.visit"><span class="material-icons">north_east</span></a>                                      
       </div>
       <div class="field-data data-label">
-        <span class="mr-1 badge bg-light">Personal</span>
+        <span class="mr-1 badge bg-light">type: {{ this.mvea.type_id }}</span>
       </div>
     </li>
     <!-- Pronouns -->
     <li class="field-data-container" v-if="this.core.mveaType == 'pronouns'">
       <div class="field-data force-wrap">
-        <a href="{{this.mveas.Urls.}}" class="">pronouns</a>                                              
+        <a href="#" class="nospin">{{ this.mvea.type_id }}</a>                                              
       </div>
       <div class="field-data data-label">
-        <span class="mr-1 badge bg-light">Personal</span>
+        <span class="mr-1 badge bg-light">type: {{ this.mvea.type_id }}</span>
       </div>
     </li>
   `

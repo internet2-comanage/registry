@@ -59,3 +59,6 @@ msgstr "No title"
 
 msgid "global.value.none"
 msgstr "No value"
+
+msgid "global.visit.link"
+msgstr "Visit link"
