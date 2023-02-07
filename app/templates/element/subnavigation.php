@@ -31,6 +31,7 @@
 use Cake\View\Helper;
 
 $linkFilter = [];
+$flashArgs = [];
 $curId = NULL;
 $curController = $this->request->getParam('controller');
 $curAction = $this->request->getParam('action');
@@ -92,7 +93,8 @@ if(!empty($vv_supertitle)) {
           <?= __d('enumeration', 'StatusEnum.' . $vv_obj['status']); ?>
         </span>
       <?php endif; ?>
-    </div>  
+    </div>
+    
     <?php if($name == 'person'): ?>
       <!-- Specialty person dropdown menus - ADD and global actions -->
       <nav id="person-actions">
@@ -239,6 +241,9 @@ if(!empty($vv_supertitle)) {
       </nav>
     <?php endif; // person-actions ?>
   </div>
+
+  <?php /* Flash Messages are placed below supertitle when subnavigation exists. */ ?>
+  <?= $this->element('flash', $flashArgs); ?>
   
   <!-- Top-Level Subnavigation Tabs -->  
   <nav id="cm-<?= $name ?>-subnav-tabs" class="cm-subnav-tabs">
