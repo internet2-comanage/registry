@@ -254,9 +254,6 @@ function callRegistryAPI(
     url: apiUrl,
     method: httpMethod,
     dataType: dataType,
-    headers: {
-      "Authorization": "Basic " + btoa("co_1.xhruser:vkam-9163-jwjp-4732")
-    },
     data: data,
     encode: true
   })
