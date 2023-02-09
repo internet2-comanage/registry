@@ -24,11 +24,20 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
+import {
+  constructLanguageString
+} from '../utils/helpers.js';
+
 export default {
   props: {
     mvea: Object,
     core: Object,
     txt: Object
+  },
+  methods: {
+    calcLangHR(lang) {
+      return constructLanguageString(lang)
+    }
   },
   template: `
     <!-- Names -->
@@ -41,6 +50,7 @@ export default {
       </div>
       <div class="field-data data-label">
         <span v-if="this.mvea.primary_name" class="mr-1 badge bg-outline-secondary primary">{{ this.txt.primary }}</span>
+        <span v-if="this.mvea.language" class="mr-1 badge bg-light">{{ calcLangHR(this.mvea.language) }}</span>
         <span class="mr-1 badge bg-light">type: {{ this.mvea.type_id }}</span>
       </div>
     </li>
