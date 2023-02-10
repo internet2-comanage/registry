@@ -81,7 +81,9 @@ $token = $this->request->getAttribute('csrfToken');
         if(entityType == 'external_identity') {
           entityTypeIdRef = 'external_identity_id';
         }
-        let url = '<?= $this->Url->build(['controller' => 'api', 'action' => 'v2']) ?>/' + mveaType + '?' + entityTypeIdRef + '=<?php print $parentId ?>';
+        let url = '<?=
+          $this->Url->build(['controller' => 'api', 'action' => 'v2'])
+          ?>/' + mveaType + '?' + entityTypeIdRef + '=<?php print $parentId ?>&extended';
         let xhr = callRegistryAPI(
           url, 
           'GET', 
