@@ -50,7 +50,7 @@ export default {
       </div>
       <div class="field-data data-label">
         <span v-if="this.mvea.primary_name" class="mr-1 badge bg-outline-secondary primary">{{ this.txt.primary }}</span>
-        <span class="mr-1 badge bg-light">type: {{ this.mvea.type_id }}</span>
+        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
         <span v-if="this.mvea.language" class="mr-1 badge bg-light">{{ calcLangHR(this.mvea.language) }}</span>
       </div>
     </li>
@@ -61,7 +61,7 @@ export default {
       </div>
       <div class="field-data data-label">
         <span v-if="!(this.mvea.verified)" class="mr-1 badge bg-warning unverified">{{ this.txt.unverified }}</span>
-        <span class="mr-1 badge bg-light">type: {{ this.mvea.type_id }}</span>
+        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
       </div>
     </li>
     <!-- Identifiers -->
@@ -71,7 +71,7 @@ export default {
       </div>
       <div class="field-data data-label">
         <span v-if="this.mvea.login" class="mr-1 badge bg-outline-secondary login">{{ this.txt.login }}</span>
-        <span class="mr-1 badge bg-light">type: {{ this.mvea.type_id }}</span>
+        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
       </div>
     </li>
     <!-- Ad Hoc Attributes -->
@@ -97,7 +97,7 @@ export default {
         </address>                                                
       </div>
       <div class="field-data data-label">
-        <span class="mr-1 badge bg-light">type: {{ this.mvea.type_id }}</span>
+        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
       </div>
     </li>
     <!-- Telephone Numbers -->
@@ -106,7 +106,7 @@ export default {
         <a href="#" class="nospin">{{ this.mvea.country_code }} {{ this.mvea.area_code }} {{ this.mvea.number }}</a>                                              
       </div>
       <div class="field-data data-label">
-        <span class="mr-1 badge bg-light">type: {{ this.mvea.type_id }}</span>
+        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
       </div>
     </li>
     <!-- Urls -->
@@ -116,7 +116,7 @@ export default {
         <a :href="this.mvea.url" class="canvas-url-link" :title="this.txt.visit"><span class="material-icons">north_east</span></a>                                      
       </div>
       <div class="field-data data-label">
-        <span class="mr-1 badge bg-light">type: {{ this.mvea.type_id }}</span>
+        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
       </div>
     </li>
     <!-- Pronouns -->
@@ -125,7 +125,7 @@ export default {
         <a href="#" class="nospin">{{ this.mvea.type_id }}</a>                                              
       </div>
       <div class="field-data data-label">
-        <span class="mr-1 badge bg-light">type: {{ this.mvea.type_id }}</span>
+        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
       </div>
     </li>
   `
