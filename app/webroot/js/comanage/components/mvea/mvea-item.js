@@ -50,8 +50,8 @@ export default {
       </div>
       <div class="field-data data-label">
         <span v-if="this.mvea.primary_name" class="mr-1 badge bg-outline-secondary primary">{{ this.txt.primary }}</span>
-        <span v-if="this.mvea.language" class="mr-1 badge bg-light">{{ calcLangHR(this.mvea.language) }}</span>
         <span class="mr-1 badge bg-light">type: {{ this.mvea.type_id }}</span>
+        <span v-if="this.mvea.language" class="mr-1 badge bg-light">{{ calcLangHR(this.mvea.language) }}</span>
       </div>
     </li>
     <!-- Email Addresses -->
