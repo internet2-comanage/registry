@@ -43,10 +43,20 @@ export default {
     <!-- Names -->
     <li class="field-data-container" v-if="this.core.mveaType == 'names'">
       <div class="field-data force-wrap">
-        <!-- XXX The following must be fixed after discussion of what we will return from the API. The output 
-             can either be properly assembled here (all name components, proper order) or the API can return 
-             a display name. The latter would be best. -->
-        <a href="#" class="nospin">{{ this.mvea.given }} {{ this.mvea.family }}</a>                                              
+        <!-- If there is a display name use it. Otherwise, check language and produce right-to-left 
+          order or left-to-right order. This approach is similar to Model/Entity/Name.php::_getFullName(). 
+          If we need this construction in other components later, move this to a helper function. -->
+        <a href="#" class="nospin">
+          <span v-if="this.mvea.display_name" class="mvea-name-displayname">
+            {{ this.mvea.display_name }}
+          </span>
+          <span v-else-if="['hu', 'ja', 'ko', 'za-Hans', 'za-Hant'].indexOf(this.mvea.language) != -1" class="mvea-name-rtl">
+            {{ this.mvea.family }} {{ this.mvea.given }}
+          </span>
+          <span v-else class="mvea-name-ltr">
+            {{ this.mvea.honorific }} {{ this.mvea.given }} {{ this.mvea.middle }} {{ this.mvea.family }} {{ this.mvea.suffix }}
+          </span>
+        </a>                                                
       </div>
       <div class="field-data data-label">
         <span v-if="this.mvea.primary_name" class="mr-1 badge bg-outline-secondary primary">{{ this.txt.primary }}</span>
