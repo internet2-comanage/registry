@@ -66,7 +66,8 @@ $token = $this->request->getAttribute('csrfToken');
           status: '<?= __d('field', 'datepicker.hour') ?>',
           unverified: '<?= __d('field', 'unverified') ?>',
           visit: '<?= __d('information', 'global.visit.link') ?>'
-        }
+        },
+        isLoading: true
       }
     },
     components: {
@@ -121,8 +122,16 @@ $token = $this->request->getAttribute('csrfToken');
 <div id="<?= $htmlId ?>" class="col cm-mvea-col">
   <div class="card h-100">
     <div class="card-body">
-      <h2 class="card-title"><?= $title ?></h2>
+      <h2 class="card-title">
+        <?= $title ?>
+        <span v-show="isLoading" class="co-loading-mini" role="status">
+          <span></span><span></span><span></span>
+        </span>
+      </h2>
       <div class="card-text">
+        <ul v-show="isLoading" class="cm-mvea fields data-list skeleton-list">
+          <li><span class="visually-hidden">Loading...</span></li>
+        </ul>
         <mveas
           :mveas="this.mveas"
           :core="this.core"
