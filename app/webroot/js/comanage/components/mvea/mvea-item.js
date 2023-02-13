@@ -39,6 +39,9 @@ export default {
       return constructLanguageString(lang)
     }
   },
+  mounted() {
+    this.$parent.$parent.isLoading = false;
+  },
   template: `
     <!-- Names -->
     <li class="field-data-container" v-if="this.core.mveaType == 'names'">

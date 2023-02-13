@@ -1506,7 +1506,7 @@ table.list-mode .read-only-link-container {
   color: var(--cmg-color-gray-003);
   padding: 0 0.5em;
 }
-/* LOADING ANIMATION */
+/* LOADING ANIMATION & SKELETONS */
 @keyframes loading {
   0%   { opacity: 0.3; }
   30%  { opacity: 1.0; }
@@ -1575,6 +1575,9 @@ table.list-mode .read-only-link-container {
 #co-loading-redirect span:nth-child(3),
 .co-loading-mini span:nth-child(3) {
   animation-delay: 0.4s;
+}
+.skeleton-list li {
+  height: 2.2rem;
 }
 /* BUTTONS */
 .btn {
