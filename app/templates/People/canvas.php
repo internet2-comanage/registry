@@ -89,8 +89,8 @@
     ?>
   </div>
 
-  <!-- XXX Non-AJAX Approach: Keep the output below as a reference until the component approach above is complete. -->
-  <hr>
+  <?php /* 
+  <!-- XXX Non-AJAX Approach: Keep the output below as a reference until the component approach above is complete. --> 
   <!-- Person Attributes -->
   <div id="person-canvas-attributes" class="row row-cols-1 g-4 <?= ($widgetCount > 1) ? 'row-cols-md-2' : ''?>">
     <?php
@@ -109,7 +109,8 @@
       }
     ?>
   </div>
-  <!-- XXX End of Non-AJAX Approach: Keep the output below as a reference until the component approach above is complete. -->
+  <!-- XXX End of Non-AJAX Approach -->
+  */ ?>
   
   <!-- Person Roles -->
   <div id="person-canvas-roles" class="card">
