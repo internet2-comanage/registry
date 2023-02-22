@@ -37,6 +37,9 @@ $title = __d('controller', $mveaController, [99]);
 
 // Get the CSRF Token in JavaScript  
 $token = $this->request->getAttribute('csrfToken');
+// Load my helper functions
+$vueHelper = $this->loadHelper('Vue');
+
 
 // Create an MVEA component - typically this is represented as a card on a canvas page
 ?>
@@ -59,14 +62,7 @@ $token = $this->request->getAttribute('csrfToken');
           mveaController: '<?= $mveaController ?>',
           webroot: '<?= $this->request->getAttribute('webroot') ?>'
         },
-        txt: {
-          login: '<?= __d('field','login') ?>',
-          none: '<?= __d('information','global.value.none') ?>',
-          primary: '<?= __d('field', 'primary') ?>',
-          status: '<?= __d('field', 'datepicker.hour') ?>',
-          unverified: '<?= __d('field', 'unverified') ?>',
-          visit: '<?= __d('information', 'global.visit.link') ?>'
-        },
+        txt: JSON.parse('<?= json_encode($vueHelper->locales()) ?>'),
         isLoading: true
       }
     },
