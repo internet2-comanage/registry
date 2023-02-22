@@ -53,7 +53,8 @@ export default {
       <mvea-item 
         :txt="this.txt"
         :core="this.core"
-        v-for='mvea in mveaModel' :mvea="mvea">
+        v-for='mvea in mveaModel'
+        :mvea="mvea">
       </mvea-item>
     </ul>
   `
