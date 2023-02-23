@@ -59,7 +59,7 @@ $vueHelper = $this->loadHelper('Vue');
         core: {
           parentId: '<?= $parentId ?>',
           mveaType: '<?= $mveaType ?>',
-          mveaController: '<?= $mveaController ?>',
+          mveaController: '<?= Cake\Utility\Inflector::dasherize($mveaController) ?>',
           webroot: '<?= $this->request->getAttribute('webroot') ?>'
         },
         txt: JSON.parse('<?= json_encode($vueHelper->locales()) ?>'),

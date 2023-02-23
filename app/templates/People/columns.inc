@@ -30,7 +30,7 @@ $indexColumns = [
     'type' => 'link',
     'model' => 'primary_name',
     'field' => 'full_name',
-    'action' => 'canvas',
+    'action' => 'edit',
 // XXX see comments in the controller about sorting on given vs family
     'sortable' => 'PrimaryName.family'
   ],
