@@ -88,7 +88,7 @@ if(!empty($vv_supertitle)) {
   <div class="supertitle-container">
     <div class="supertitle">
       <h1><?= $supertitle ?></h1>
-      <?php if(!empty($vv_obj['status'])): ?>
+      <?php if(!empty($vv_obj['status']) && $active == 'person'): ?>
         <span class="person-status-badge mr-1 badge <?= $statusBadgeClass ?>">
           <?= __d('enumeration', 'StatusEnum.' . $vv_obj['status']); ?>
         </span>
@@ -296,19 +296,6 @@ if(!empty($vv_supertitle)) {
         
         <li class="nav-item">
           <?php
-            $linkClass = $isCanvasTab ? 'nav-link active' : 'nav-link';
-            print $this->Html->link(
-              __d('menu', 'overview'),
-              [ 'controller' => 'people',
-                'action' => 'canvas',
-                $curId
-              ],
-              ['class' => $linkClass]
-            );
-          ?>
-        </li>
-        <li class="nav-item">
-          <?php
             $linkClass = $isPersonTab ? 'nav-link active' : 'nav-link';
             print $this->Html->link(
               __d('controller', 'People', [1]),
@@ -426,6 +413,7 @@ if(!empty($vv_supertitle)) {
   <?php if(!empty($subActive) && !($curController == 'PersonRoles' && $curAction == 'add')): ?>
   <!-- Second Level Subnavigation Links -->
     <?php
+      $parentId = $curId;
       $curId = $this->request->getQuery($vv_primary_link);
       if($isPersonRole || $isExternalId) {
         if($isExternalId && !empty($vv_ei_id)) {
@@ -474,6 +462,9 @@ if(!empty($vv_supertitle)) {
               // Properties
               $cc = 'people';
               $cid = $curId;
+              if($isPersonTab) {
+                $cid = $parentId;
+              }
               if($isPersonRole) {
                 $cc = 'person-roles';
                 $cid = !empty($vv_person_role_id) ? $vv_person_role_id : $curId;

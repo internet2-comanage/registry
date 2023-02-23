@@ -34,9 +34,18 @@ export default {
     core: Object,
     txt: Object
   },
+  computed: {
+    mveaLink: function() {
+      // For now, link to the underlying PHP form. We will change this behavior as we develop the JS forms.
+      return this.core.webroot + this.core.mveaController + '/edit/' + this.mvea.id;
+    }
+  },
   methods: {
     calcLangHR(lang) {
       return constructLanguageString(lang)
+    },
+    followRowLink() {
+      location.href = this.mveaLink;
     }
   },
   mounted() {
@@ -44,12 +53,14 @@ export default {
   },
   template: `
     <!-- Names -->
-    <li class="field-data-container" v-if="this.core.mveaType == 'names'">
+    <li class="field-data-container linked-row" v-if="this.core.mveaType == 'names'" @click="followRowLink">
       <div class="field-data force-wrap">
-        <!-- If there is a display name use it. Otherwise, check language and produce right-to-left 
-          order or left-to-right order. This approach is similar to Model/Entity/Name.php::_getFullName(). 
-          If we need this construction in other components later, move this to a helper function. -->
-        <a href="#" class="nospin">
+        <a :href="mveaLink" class="row-link">
+          <!-- If there is a display name use it. Otherwise, check language and produce right-to-left 
+            order or left-to-right order. This approach is similar to Model/Entity/Name.php::_getFullName(). 
+            XXX We expect to get the full_name out of the API, so remove this logic when we have the full name. 
+            We don't need to have the classes that distinguish what "kind" of name it is (e.g. "mvea-name-rtl"): 
+            the name alone should be enough. -->
           <span v-if="this.mvea.display_name" class="mvea-name-displayname">
             {{ this.mvea.display_name }}
           </span>
@@ -68,9 +79,9 @@ export default {
       </div>
     </li>
     <!-- Email Addresses -->
-    <li class="field-data-container" v-if="this.core.mveaType == 'email_addresses'">
+    <li class="field-data-container linked-row" v-if="this.core.mveaType == 'email_addresses'" @click="followRowLink">
       <div class="field-data force-wrap">
-        <a href="#" class="nospin">{{ this.mvea.mail }}</a>                                              
+        <a :href="mveaLink" class="row-link">{{ this.mvea.mail }}</a>                                              
       </div>
       <div class="field-data data-label">
         <span v-if="!(this.mvea.verified)" class="mr-1 badge bg-warning unverified">{{ this.txt.unverified }}</span>
@@ -78,9 +89,9 @@ export default {
       </div>
     </li>
     <!-- Identifiers -->
-    <li class="field-data-container" v-if="this.core.mveaType == 'identifiers'">
+    <li class="field-data-container linked-row" v-if="this.core.mveaType == 'identifiers'" @click="followRowLink">
       <div class="field-data force-wrap">
-        <a href="#" class="nospin">{{ this.mvea.identifier }}</a>                                              
+        <a :href="mveaLink" class="nospin">{{ this.mvea.identifier }}</a>                                              
       </div>
       <div class="field-data data-label">
         <span v-if="this.mvea.login" class="mr-1 badge bg-outline-secondary login">{{ this.txt.login }}</span>
@@ -88,19 +99,19 @@ export default {
       </div>
     </li>
     <!-- Ad Hoc Attributes -->
-    <li class="field-data-container" v-if="this.core.mveaType == 'ad_hoc_attributes'">
+    <li class="field-data-container linked-row" v-if="this.core.mveaType == 'ad_hoc_attributes'" @click="followRowLink">
       <div class="field-data force-wrap">
-        <a href="#" class="nospin">{{ this.mvea.value != '' ? this.mvea.value : this.txt["global.value.none"] }}</a>
+        <a :href="mveaLink" class="row-link">{{ this.mvea.value != '' ? this.mvea.value : this.txt["global.value.none"] }}</a>
       </div>
       <div v-if="this.mvea.tag != ''" class="field-data data-label">
         <span class="mr-1 badge bg-light ad-hoc">{{ this.mvea.tag }}</span>
       </div>
     </li>
     <!-- Addresses -->
-    <li class="field-data-container" v-if="this.core.mveaType == 'addresses'">
+    <li class="field-data-container linked-row" v-if="this.core.mveaType == 'addresses'" @click="followRowLink">
       <div class="field-data force-wrap">
         <address>
-          <a href="#" class="nospin">{{ this.mvea.room }} {{ this.mvea.street }}</a>
+          <a :href="mveaLink" class="row-link">{{ this.mvea.room }} {{ this.mvea.street }}</a>
           <span v-if="this.mvea.locality != '' || this.mvea.state != ''" class="addr-locality-state">
             <br>{{ this.mvea.locality }}{{ this.mvea.locality != '' && this.mvea.state != '' ? ', ' : ''}}{{ this.mvea.state }}
           </span>
@@ -114,18 +125,18 @@ export default {
       </div>
     </li>
     <!-- Telephone Numbers -->
-    <li class="field-data-container" v-if="this.core.mveaType == 'telephone_numbers'">
+    <li class="field-data-container linked-row" v-if="this.core.mveaType == 'telephone_numbers'" @click="followRowLink">
       <div class="field-data force-wrap">
-        <a href="#" class="nospin">{{ this.mvea.country_code }} {{ this.mvea.area_code }} {{ this.mvea.number }}</a>                                              
+        <a :href="mveaLink" class="row-link">{{ this.mvea.country_code }} {{ this.mvea.area_code }} {{ this.mvea.number }}</a>                                              
       </div>
       <div class="field-data data-label">
         <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
       </div>
     </li>
     <!-- Urls -->
-    <li class="field-data-container" v-if="this.core.mveaType == 'urls'">
+    <li class="field-data-container linked-row" v-if="this.core.mveaType == 'urls'" @click="followRowLink">
       <div class="field-data force-wrap">
-        <a href="#">{{ this.mvea.description != '' ? this.mvea.description : this.mvea.url }}</a>   
+        <a :href="mveaLink" class="row-link">{{ this.mvea.description != '' ? this.mvea.description : this.mvea.url }}</a>   
         <a :href="this.mvea.url" class="canvas-url-link" :title="this.txt['global.visit.link']"><span class="material-icons">north_east</span></a>
       </div>
       <div class="field-data data-label">
@@ -133,9 +144,9 @@ export default {
       </div>
     </li>
     <!-- Pronouns -->
-    <li class="field-data-container" v-if="this.core.mveaType == 'pronouns'">
+    <li class="field-data-container linked-row" v-if="this.core.mveaType == 'pronouns'" @click="followRowLink">
       <div class="field-data force-wrap">
-        <a href="#" class="nospin">{{ this.mvea.type_id }}</a>                                              
+        <a :href="mveaLink" class="row-link">{{ this.mvea.type_id }}</a>                                              
       </div>
       <div class="field-data data-label">
         <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
