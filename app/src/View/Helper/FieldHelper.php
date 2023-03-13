@@ -99,6 +99,9 @@ class FieldHelper extends Helper {
     
     // Specify a class on the <li> form control wrapper
     $liClass = $cssClass;
+    
+    // Collect any supplemental markup and/or JavaScript to pass along for field construction
+    $fieldSupplement = !empty($config['supplement']) ? $config['supplement'] : '';
 
     // Remove prefix from field value
     if(isset($config['prefix'], $this->getView()->get('vv_obj')->$fieldName)) {
@@ -154,8 +157,8 @@ class FieldHelper extends Helper {
     return $this->startLine($liClass)
            . $this->formNameDiv($fieldName, $labelText)
            . ( !empty($config['prefix']) ?
-                 $this->formInfoWithPrefixDiv($controlCode, $config['prefix']) :
-                 $this->formInfoDiv($controlCode) )
+                 $this->formInfoWithPrefixDiv($controlCode, $config['prefix'], $fieldSupplement) :
+                 $this->formInfoDiv($controlCode, $fieldSupplement) )
            . $this->endLine();
   }
   
@@ -275,9 +278,9 @@ class FieldHelper extends Helper {
    * @return string           Form Info HTML
    */
   
-  protected function formInfoDiv(string $content): string {
+  protected function formInfoDiv(string $content, string $supplement): string {
     return '<div class="field-info">
-      ' . $content . '
+      ' . $content . $supplement . '
     </div>';
   }
 
@@ -290,14 +293,16 @@ class FieldHelper extends Helper {
    * @return string           Form Info HTML
    */
 
-  protected function formInfoWithPrefixDiv(string $context, string $prefix): string {
+  protected function formInfoWithPrefixDiv(string $context, string $prefix, string $supplement): string {
     $div =  '<div class="field-info">' . PHP_EOL
       . '<div class="input-group mb-3">' . PHP_EOL
       . '<div class="input-group-prepend">' . PHP_EOL
       . '<span class="input-group-text" id="basic-addon3">' . $prefix . '</span>'
       . '</div>' . PHP_EOL
       . $context
-      . '</div></div>';
+      . '</div>'
+      . $supplement
+      . '</div>';
 
     return $div;
   }
