@@ -408,7 +408,7 @@ class FieldHelper extends Helper {
     
     return '<div class="field-name">
       <div class="field-title">'
-      . ($this->editable && !($labelIsTextOnly) && ($fieldType != 'boolean')
+      . (!($labelIsTextOnly) && ($fieldType != 'boolean')
          ? $this->Form->label($fn, $label)
          : $label) 
       . ($this->editable
