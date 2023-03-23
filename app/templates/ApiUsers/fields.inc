@@ -50,7 +50,7 @@ if($vv_action == 'add' || $vv_action == 'edit') {
      'confirm' => __d('operation', 'api.key.generate.confirm')
     ];
     
-    $config = ['textOnlyLabel' => true];
+    $config = ['labelIsTextOnly' => true];
   }
   
   print $this->Field->statusControl('api_key',
