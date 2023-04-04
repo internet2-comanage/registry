@@ -36,8 +36,7 @@ export default {
   },
   computed: {
     mveaLink: function() {
-      // For now, link to the underlying PHP form. We will change this behavior as we develop the JS forms.
-      return this.core.webroot + this.core.mveaController + '/edit/' + this.mvea.id;
+      return this.core.webroot + this.core.mveaController + '/edit/' + this.mvea.id + '?iframe=true';
     }
   },
   methods: {
@@ -45,7 +44,9 @@ export default {
       return constructLanguageString(lang)
     },
     followRowLink() {
-      location.href = this.mveaLink;
+      //location.href = this.mveaLink;
+      var componentReference = 'mvea' + this.core.mveaType;
+      this.$parent.$parent.launchModal(this.core.mveaTitle,this.mveaLink,componentReference);
     }
   },
   mounted() {
