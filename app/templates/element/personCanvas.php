@@ -50,28 +50,31 @@
     $actionOrder = !empty($a['order']) ? $a['order'] : $actionOrderDefault++;
     $actionIcon = !empty($a['icon']) ? $a['icon'] : $this->Menu->getMenuIcon('Default');
     $actionIconClass = !empty($a['iconClass']) ? $a['iconClass'] : '';
-    $actionClass = !empty($a['class']) ? $a['class'] : '';
+    $actionClass = !empty($a['class']) ? $a['class'] . ' nospin' : 'nospin';
     $actionUrl = $this->Url->build(
       [
         'controller' => $a['controller'],
         'action' => $a['action'],
         '?' => [
-          'person_id' => $curId
+          'person_id' => $curId,
+          'iframe' => 'true'
         ]
       ]
     );
     $actionLabel = __d('controller', Cake\Utility\Inflector::camelize($a['controller']), [1]);
+    $actionDataAttrs = [['data-cm-mveatype',$a['controller']]];
     $action_args['vv_actions'][] = [
       'order' => $actionOrder,
       'icon' => $actionIcon,
       'iconClass' => $actionIconClass,
       'url' => $actionUrl,
       'class' => $actionClass,
-      'label' => $actionLabel
+      'label' => $actionLabel,
+      'dataAttrs' => $actionDataAttrs
     ];
   }
 ?>
-<div class="field-actions person-actions-add-menu-container">
+<div id="person-actions-add-menu-container" class="field-actions">
   <?= $this->element('menuAction', $action_args) ?>
 </div>
 
@@ -121,6 +124,7 @@
         }
       }
       // XXX Add the DOB as its own special card.
+      print $this->element('mveaModal');
     ?>
   </div>
 </div>
