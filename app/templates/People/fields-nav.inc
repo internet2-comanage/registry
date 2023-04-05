@@ -63,11 +63,6 @@ $addMenuLinks = [
     'icon' => 'fingerprint'
   ],
   [
-    'controller' => 'person_roles',
-    'action' => 'add',
-    'icon' => 'emoji_people'
-  ],
-  [
     'controller' => 'ad_hoc_attributes',
     'action' => 'add',
     'icon' => 'check_box',
