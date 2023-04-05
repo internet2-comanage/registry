@@ -1024,6 +1024,7 @@ table.index-table .form-check {
 }
 #person-actions-add-menu-container {
   float: right;
+  margin: 1em 0 0;
 }
 #person-canvas {
   clear: both;

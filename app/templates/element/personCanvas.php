@@ -123,7 +123,7 @@
           );
         }
       }
-      // XXX Add the DOB as its own special card.
+      // TODO: Add the DOB as its own special card (CFM-261)
       print $this->element('mveaModal');
     ?>
   </div>
