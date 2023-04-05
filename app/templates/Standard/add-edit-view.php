@@ -71,6 +71,10 @@ if(!empty($banners)) {
 if(!empty($subnav)) {
   // Include the $flashArgs for the subnavigation element
   $subnav['flashArgs'] = $flashArgs;
+  if(!empty($topLinks) && ($modelsName == 'People' &&  $vv_action == 'edit')) {
+    // We are in Person canvas mode: pass along the top links for building the Actions menu.
+    $subnav['topLinks'] = $topLinks;
+  }
   // Generate the subnavigation title and tabs
   print $this->element('subnavigation', $subnav);
 }
@@ -82,7 +86,7 @@ if(!empty($subnav)) {
     // The person canvas has $addMenuLinks defined in templates/People/fields-nav.inc config. 
     print $this->element('personCanvas', ['vv_add_menu_links' => $addMenuLinks]); 
   ?>
-<?php else: /** normal output **/ ?>
+<?php else: /** Normal output **/ ?>
   <div class="pageTitleContainer">
     <div class="pageTitle">
       <?php if(empty($subnav)): ?>

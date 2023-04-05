@@ -26,6 +26,8 @@
  */
 
 // XXX: if CFM-218 (Make fields.inc configuration only) is accepted, move the contents of this file into fields.inc
+
+// Output for $topLinks from this specific configuration is presented in the Person canvas "Actions" menu.   
 $topLinks = [
   [
     'icon' => 'history',
@@ -37,13 +39,13 @@ $topLinks = [
       '?' => [
         'person_id' => $vv_obj->id
       ]
-    ],
-    'class' => ''
+    ]
   ]
 ];
   
-// $addMenuLinks is given slightly different treatment from the typical $topLinks found in most views: 
-// it is a page-global menu used for adding MVEAs to the person canvas.
+// $addMenuLinks is also given slightly different treatment from the typical $topLinks found in most views: 
+// it is a page-global menu used for adding MVEAs to the person canvas and is given special treatment in
+// element/personCanvas.php.
 $addMenuLinks = [
   [
     'controller' => 'names',

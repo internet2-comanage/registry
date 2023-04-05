@@ -96,7 +96,7 @@ if(!empty($vv_supertitle)) {
     </div>
     
     <?php if($name == 'person'): ?>
-      <!-- Specialty person dropdown menus - ADD and global actions -->
+      <!-- Specialty person dropdown menus - global actions -->
       <nav id="person-actions">
         <?php
           // Build the global Person Actions menu
@@ -106,22 +106,16 @@ if(!empty($vv_supertitle)) {
           $action_args['vv_actions_title'] = __d('field','actions',[99]);
           $action_args['vv_actions_icon'] = 'settings';
           $action_args['vv_actions_class'] = 'person-actions-menu';
-          // history records
-          $actionUrl = $this->Url->build(
-            [
-              'controller' => 'history_records',
-              'action' => 'index',
-              '?' => [
-                'person_id' => $curId
-              ]
-            ]
-          );
-          $action_args['vv_actions'][] = array(
-            'order' => $this->Menu->getMenuOrder('Default'),
-            'icon' => 'history',
-            'url' => $actionUrl,
-            'label' => __d('operation', 'HistoryRecords')
-          );
+          if(!empty($topLinks)) {
+            foreach ($topLinks as $action) {
+              $action_args['vv_actions'][] = array(
+                'order' => $this->Menu->getMenuOrder($action['order']),
+                'icon' => $action['icon'],
+                'url' => $this->Url->build($action['link']),
+                'label' => $action['label']
+              );
+            }
+          }
           // delete
           $actionPostBtnArray = ['action' => 'delete', $curId];
           $actionUrl = $this->Url->build(['action' => 'delete', $curId]);
