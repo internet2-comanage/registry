@@ -66,14 +66,14 @@ $vueHelper = $this->loadHelper('Vue');
         this.modal.title = title;
         this.modal.url = url;
         this.componentRef = componentRef;
-        this.mveaModal.show();
+        this.mveaModal.show(); // this is a call to Bootstrap dialog set up in mounted()
       },
       refreshMveaComponent() {
         // Get a reference to the MVEA component we're updating
         const ref = window[this.componentRef];
         if (typeof (ref) === "undefined") {
           // The component doesn't exist, so reload the page to construct the new 
-          // MVEA component on the canvas (at least for now)
+          // MVEA component on the canvas
           location.reload();
         } else {
           // refresh the existing component via ajax
@@ -82,7 +82,6 @@ $vueHelper = $this->loadHelper('Vue');
         // Clear the modal after a refresh
         this.modal.title = '';
         this.modal.url = '';
-        //this.componentRef = null;
       }
     },
     mounted() {
@@ -91,7 +90,6 @@ $vueHelper = $this->loadHelper('Vue');
       var thisComponent = this;
       // When the modal is hidden, refresh the relevant component
       this.modalElement.addEventListener('hide.bs.modal', function (e) {
-        //e.stopPropagation();
         thisComponent.refreshMveaComponent();
       })
     }
