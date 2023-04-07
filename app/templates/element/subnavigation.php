@@ -318,7 +318,7 @@ if(!empty($vv_supertitle)) {
   <?php /* XXX Disable Person Canvas subnav by limiting the code below to Person Roles and 
         External IDs temporarily. We expect to remove all of this once the full conversion to modal editing 
         of MVEAs is complete. At that point, there will be no need for second-level subnavigation. */ ?>
-  <?php if($isPersonRole || $isExternalId): ?>
+  <?php if(!empty($subActive) && ($isPersonRole || $isExternalId)): ?>
   
   <?php if(!empty($subActive) && !($curController == 'PersonRoles' && $curAction == 'add')): ?>
   <!-- Second Level Subnavigation Links -->
