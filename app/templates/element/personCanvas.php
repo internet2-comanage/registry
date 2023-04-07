@@ -56,8 +56,7 @@
         'controller' => $a['controller'],
         'action' => $a['action'],
         '?' => [
-          'person_id' => $curId,
-          'iframe' => 'true'
+          'person_id' => $curId
         ]
       ]
     );

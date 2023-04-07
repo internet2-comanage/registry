@@ -58,7 +58,17 @@ class TelephoneNumbersTable extends Table {
   ];
   
   /**
-   * Provide the default redirect
+   * Provide the default layout
+   *
+   * @since  COmanage Registry v5.0.0
+   * @return string  Type of redirect
+   */
+  public function getLayout(): string {
+    return "iframe";
+  }
+  
+  /**
+   * Provide the default redirect goal
    *
    * @since  COmanage Registry v5.0.0
    * @return string  Type of redirect

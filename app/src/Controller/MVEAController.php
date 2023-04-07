@@ -121,12 +121,6 @@ class MVEAController extends StandardController {
         $this->set('vv_default_type', $settings->$defaultTypeField);
       }
     }
-  
-    // Check to see if we're in iframe mode
-    $isIframe = $this->request->getQuery('iframe',false);
-    if($isIframe){
-      $this->viewBuilder()->setLayout('iframe');  
-    }
     
     return parent::beforeRender($event);
   }
