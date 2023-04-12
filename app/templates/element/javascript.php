@@ -207,7 +207,7 @@
     
     // Person canvas "Add" links
     // Launch the MVEA modal window, load the Add url, and refresh the appropriate component when done.
-    $('#person-actions-add-menu-container ul a').click(function(e) {
+    $('#mvea-add-menu-container ul a').click(function(e) {
       e.preventDefault();
       e.stopPropagation();
       var title = $(this).find('.action-link-text').text();

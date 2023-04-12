@@ -1,6 +1,6 @@
 <?php
   /**
-   * COmanage Registry Person Canvas Element
+   * COmanage Registry MVEA Canvas Element
    *
    * Portions licensed to the University Corporation for Advanced Internet
    * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -40,10 +40,10 @@
   // Build the Add menu
   $action_args = array();
   $action_args['vv_attr_id'] =  $curId;
-  $action_args['vv_actions_type'] = 'person-actions-add-menu';
+  $action_args['vv_actions_type'] = 'mvea-add-menu';
   $action_args['vv_actions_title'] = __d('operation','add');
   $action_args['vv_actions_icon'] = 'add_circle';
-  $action_args['vv_actions_class'] = 'person-actions-add-menu';
+  $action_args['vv_actions_class'] = 'mvea-add-menu';
   $actionOrderDefault = $this->Menu->getMenuOrder('Default');
   $personAddMenuActions = $vv_add_menu_links;
   foreach(($personAddMenuActions ?? []) as $a) {
@@ -73,7 +73,7 @@
     ];
   }
 ?>
-<div id="person-actions-add-menu-container" class="field-actions">
+<div id="mvea-add-menu-container" class="field-actions">
   <?= $this->element('menuAction', $action_args) ?>
 </div>
 
@@ -81,16 +81,7 @@
 <?php
   // Construct the canvas using JavaScript components.
   // Person Attributes to display.
-  $attributes = [
-    'names',
-    'email_addresses',
-    'identifiers',
-    'ad_hoc_attributes',
-    'addresses',
-    'telephone_numbers',
-    'urls',
-    'pronouns'
-  ];
+  $attributes = $vv_mveas;
   
   // Count the number of widgets that will be displayed 
   $widgetCount = 0;

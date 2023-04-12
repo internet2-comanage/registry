@@ -80,11 +80,15 @@ if(!empty($subnav)) {
 }
 ?>
 
-<?php /** Special case the Person "canvas" **/ ?>
-<?php if($modelsName == 'People' &&  $vv_action == 'edit'): ?>
+<?php /**  MVEA Canvas output **/ ?>
+<?php if(!empty($mveas)): ?>
   <?php
-    // The person canvas has $addMenuLinks defined in templates/People/fields-nav.inc config. 
-    print $this->element('personCanvas', ['vv_add_menu_links' => $addMenuLinks]); 
+    // Pass along the $mveas and any $addMenuLinks defined in templates/.../fields-nav.inc config. 
+    print $this->element('mveaCanvas', 
+      [
+        'vv_mveas' => $mveas,
+        'vv_add_menu_links' => !empty($addMenuLinks) ? $addMenuLinks : ''
+      ]); 
   ?>
 <?php else: /** Normal output **/ ?>
   <div class="pageTitleContainer">
@@ -175,7 +179,7 @@ if(!empty($subnav)) {
       }
     ?>
   </div>
-<?php endif; /** end Person "canvas" vs. normal output **/?>
+<?php endif; /** end MVEA Canvas vs. normal output **/?>
 
 <?php if(empty($subnav)): ?>
   <?php /* Flash Messages are placed below the main title when there's no subnavigation. */ ?>
