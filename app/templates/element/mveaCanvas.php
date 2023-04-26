@@ -26,61 +26,62 @@
    */
   
   // Get the object ID
-  if (!empty($vv_obj)) {
-    // This will work for most top-level edit views
-    // XXX we might produce the $vv_primary_link for edit views so the approach below could be deprecated
-    $curId = $vv_obj->id;
-    if(!empty($vv_person_id)) {
-      $curId = $vv_person_id;
-    } elseif(!empty($vv_primary_link_id)) {
-      $curId = $vv_primary_link_id;
-    }
+  $objId = null;
+  if(!empty($vv_obj)) {
+    $objId = $vv_obj->id;
   }
   
   // Build the Add menu
-  $action_args = array();
-  $action_args['vv_attr_id'] =  $curId;
-  $action_args['vv_actions_type'] = 'mvea-add-menu';
-  $action_args['vv_actions_title'] = __d('operation','add');
-  $action_args['vv_actions_icon'] = 'add_circle';
-  $action_args['vv_actions_class'] = 'mvea-add-menu';
-  $actionOrderDefault = $this->Menu->getMenuOrder('Default');
-  $personAddMenuActions = $vv_add_menu_links;
-  foreach(($personAddMenuActions ?? []) as $a) {
-    $actionOrder = !empty($a['order']) ? $a['order'] : $actionOrderDefault++;
-    $actionIcon = !empty($a['icon']) ? $a['icon'] : $this->Menu->getMenuIcon('Default');
-    $actionIconClass = !empty($a['iconClass']) ? $a['iconClass'] : '';
-    $actionClass = !empty($a['class']) ? $a['class'] . ' nospin' : 'nospin';
-    $actionUrl = $this->Url->build(
-      [
-        'controller' => $a['controller'],
-        'action' => $a['action'],
-        '?' => [
-          'person_id' => $curId
+  if(!empty($vv_add_menu_links)) {
+    $action_args = array();
+    $action_args['vv_attr_id'] = $objId;
+    $action_args['vv_actions_type'] = 'mvea-add-menu';
+    $action_args['vv_actions_title'] = __d('operation', 'add');
+    $action_args['vv_actions_icon'] = 'add_circle';
+    $action_args['vv_actions_class'] = 'mvea-add-menu';
+    $actionOrderDefault = $this->Menu->getMenuOrder('Default');
+    $addMenuActions = $vv_add_menu_links;
+    foreach (($addMenuActions ?? []) as $a) {
+      $actionOrder = !empty($a['order']) ? $a['order'] : $actionOrderDefault++;
+      $actionIcon = !empty($a['icon']) ? $a['icon'] : $this->Menu->getMenuIcon('Default');
+      $actionIconClass = !empty($a['iconClass']) ? $a['iconClass'] : '';
+      $actionClass = !empty($a['class']) ? $a['class'] . ' nospin' : 'nospin';
+      $actionUrl = $this->Url->build(
+        [
+          'controller' => $a['controller'],
+          'action' => $a['action'],
+          '?' => [
+            $vv_entity_type . '_id' => $objId
+          ]
         ]
-      ]
-    );
-    $actionLabel = __d('controller', Cake\Utility\Inflector::camelize($a['controller']), [1]);
-    $actionDataAttrs = [['data-cm-mveatype',$a['controller']]];
-    $action_args['vv_actions'][] = [
-      'order' => $actionOrder,
-      'icon' => $actionIcon,
-      'iconClass' => $actionIconClass,
-      'url' => $actionUrl,
-      'class' => $actionClass,
-      'label' => $actionLabel,
-      'dataAttrs' => $actionDataAttrs
-    ];
+      );
+      $actionLabel = __d('controller', Cake\Utility\Inflector::camelize($a['controller']), [1]);
+      $actionDataAttrs = [['data-cm-mveatype', $a['controller']]];
+      $action_args['vv_actions'][] = [
+        'order' => $actionOrder,
+        'icon' => $actionIcon,
+        'iconClass' => $actionIconClass,
+        'url' => $actionUrl,
+        'class' => $actionClass,
+        'label' => $actionLabel,
+        'dataAttrs' => $actionDataAttrs
+      ];
+    }
   }
 ?>
-<div id="mvea-add-menu-container" class="field-actions">
-  <?= $this->element('menuAction', $action_args) ?>
+<div id="mvea-canvas-title-container">
+  <h2><?= __d('information','global.attributes') ?></h2>
+  <?php if(!empty($vv_add_menu_links)): ?>
+    <div id="mvea-add-menu-container" class="field-actions">
+      <?= $this->element('menuAction', $action_args) ?>
+    </div>
+  <?php endif; ?>
 </div>
 
 
 <?php
   // Construct the canvas using JavaScript components.
-  // Person Attributes to display.
+  // Attributes to display.
   $attributes = $vv_mveas;
   
   // Count the number of widgets that will be displayed 
@@ -90,25 +91,19 @@
       $widgetCount++;
     }
   }
-  
-  $objId = null;
-  if(!empty($vv_obj)) {
-    $objId = $vv_obj->id;
-  }
 ?>
-<div id="person-canvas" class="co-cards">
-  <!-- Person Attributes -->
-  <div id="person-canvas-attributes-js" class="row row-cols-1 g-4 <?= ($widgetCount > 1) ? 'row-cols-md-2' : ''?>">
+<div id="mvea-canvas" class="co-cards">
+  <div id="mvea-canvas-attributes-js" class="row row-cols-1 g-4 <?= ($widgetCount > 1) ? 'row-cols-md-2' : ''?>">
     <?php
       foreach($attributes as $attr) {
         if(!empty(($vv_obj[$attr]))) {
           print $this->element(
             'mveaJs',
             [
-              'htmlId' => 'person-canvas-' . $attr . '-js',
+              'htmlId' => 'mvea-canvas-' . $attr . '-js',
               'parentId' => $objId,
               'mveaType' => $attr,
-              'entityType' => 'person'
+              'entityType' => $vv_entity_type
             ]
           );
         }

@@ -37,6 +37,9 @@ $mveas = [
   'urls',
   'pronouns'
 ];
+
+// Name the MVEAs Entity Type
+$mveasEntityType = "person";  
   
 // Output for $topLinks from this specific configuration is presented in the mveaCanvas.php "Actions" menu.   
 $topLinks = [

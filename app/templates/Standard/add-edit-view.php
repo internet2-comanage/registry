@@ -80,17 +80,7 @@ if(!empty($subnav)) {
 }
 ?>
 
-<?php /**  MVEA Canvas output **/ ?>
-<?php if(!empty($mveas)): ?>
-  <?php
-    // Pass along the $mveas and any $addMenuLinks defined in templates/.../fields-nav.inc config. 
-    print $this->element('mveaCanvas', 
-      [
-        'vv_mveas' => $mveas,
-        'vv_add_menu_links' => !empty($addMenuLinks) ? $addMenuLinks : ''
-      ]); 
-  ?>
-<?php else: /** Normal output **/ ?>
+<?php if(empty($mveas)): /** Normal output **/ ?>
   <div class="pageTitleContainer">
     <div class="pageTitle">
       <?php if(empty($subnav)): ?>
@@ -246,5 +236,16 @@ if($vv_action == 'add' || $vv_action == 'edit') {
 print $this->Form->end();
 
 print $this->Field->endControlSet();
+
+/** MVEA Canvas output **/
+if($vv_action != 'add' && !empty($mveas)) {
+  // Pass along the $mveas and any $addMenuLinks defined in templates/.../fields-nav.inc config. 
+  print $this->element('mveaCanvas',
+    [
+      'vv_mveas' => $mveas,
+      'vv_add_menu_links' => !empty($addMenuLinks) ? $addMenuLinks : '',
+      'vv_entity_type' => $mveasEntityType
+    ]);
+}  
 
 // XXX insert changelog metadata (+nav? or maybe we should have a dedicate index view that shows all records in revision order?)

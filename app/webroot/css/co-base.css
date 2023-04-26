@@ -625,6 +625,9 @@ ul.form-list li.alert-banner .co-alert {
 .supertitle .person-status-badge {
   margin: 0;
 }
+#subnavigation + form {
+  margin-top: 1.5em;
+}
 #subnavigation nav {
   padding: 0.5em 0;
 }
@@ -1026,21 +1029,27 @@ table.index-table .form-check {
   float: right;
   margin: 1em 0 0;
 }
-#person-canvas {
+#mvea-canvas {
   clear: both;
 }
-#person-canvas-attributes,
-#person-canvas-attributes-js {
+#mvea-canvas-title-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 3em 0 -1.5em;
+}
+#mvea-canvas-attributes,
+#mvea-canvas-attributes-js {
   margin-top: 0;
   margin-bottom: 2em;
 }
-#person-canvas-attributes-js .badge {
+#mvea-canvas-attributes-js .badge {
   margin-right: 0.5em;
 }
-#person-canvas-attributes-js .canvas-url-link {
+#mvea-canvas-attributes-js .canvas-url-link {
   margin-left: 1em;
 }
-#person-canvas-roles {
+#mvea-canvas-roles {
   margin-bottom: 2em;
 }
 h2.card-title {
