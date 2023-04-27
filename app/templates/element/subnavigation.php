@@ -95,6 +95,7 @@ if(!empty($vv_supertitle)) {
       <?php endif; ?>
     </div>
     
+    <?php /* XXX Turn off the global actions menu but leave it here for now. We may restore it for a different purpose later.
     <?php if($name == 'person'): ?>
       <!-- Specialty person dropdown menus - global actions -->
       <nav id="person-actions">
@@ -145,6 +146,7 @@ if(!empty($vv_supertitle)) {
         </div>
       </nav>
     <?php endif; // person-actions ?>
+      */ ?>
   </div>
 
   <?php /* Flash Messages are placed below supertitle when subnavigation exists. */ ?>
