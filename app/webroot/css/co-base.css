@@ -50,7 +50,7 @@ h1.loginMsg {
 }
 h2 {
   font-size: 2em;
-  line-height: 2.5em;
+  line-height: 2em;
   margin: 0;
 }
 h3 {
@@ -631,6 +631,9 @@ ul.form-list li.alert-banner .co-alert {
 #cm-person-subnav-tabs {
   margin-bottom: 1.5em;
 }
+#cm-person-subnav-links {
+  margin-top: -2em;
+}
 .cm-subnav-tabs .nav-link {
   text-transform: uppercase;
   padding: 1em 1.5em;
@@ -1036,7 +1039,7 @@ table.index-table .form-check {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 3em 0 -1.5em;
+  margin: 3em 0 -0.5em;
 }
 #mvea-canvas-attributes,
 #mvea-canvas-attributes-js {

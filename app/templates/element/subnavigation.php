@@ -315,54 +315,18 @@ if(!empty($vv_supertitle)) {
     </ul>
   </nav>
 
-  <?php /* XXX Disable Person Canvas subnav by limiting the code below to Person Roles and 
-        External IDs temporarily. We expect to remove all of this once the full conversion to modal editing 
-        of MVEAs is complete. At that point, there will be no need for second-level subnavigation. */ ?>
-  <?php if(!empty($subActive) && ($isPersonRole || $isExternalId)): ?>
-  
-  <?php if(!empty($subActive) && !($curController == 'PersonRoles' && $curAction == 'add')): ?>
-  <!-- Second Level Subnavigation Links -->
+  <?php if(!empty($subActive) && $isExternalId): ?>
+    <!-- Second Level Subnavigation Links -->
     <?php
       $parentId = $curId;
       $curId = $this->request->getQuery($vv_primary_link);
-      if($isPersonRole || $isExternalId) {
-        if($isExternalId && !empty($vv_ei_id)) {
-          $curId = $vv_ei_id;
-        }
-        // We display the role or external identity name above the subnav to show the hierarchy.
-        // We also use this structure to set the second-level $linkFilter
-        print '<h2>';
-        if(!empty($vv_ei_name)) {
-          // We have an external identity name
-          print $vv_ei_name->full_name;
-          $linkFilter = ['external_identity_id' => $curId];
-        } elseif(!empty($vv_person_role)) {
-          // We have a person role
-          print $vv_person_role;
-          $linkFilter = ['person_role_id' => $curId];
-        } elseif(!empty($vv_obj)) {
-          // We are editing/viewing an object
-          if(!empty($vv_obj->title)) {
-            print $vv_obj->title;
-          } elseif (!empty($vv_subtitle)) {
-            print $vv_subtitle;
-          } else {
-            print print __d('information','global.title.none');
-          }
-          // Set up $linkFilter for edit/view on Roles and External Identities
-          $curId = $vv_obj->id;
-          if($curController == 'PersonRoles') {
-            $linkFilter = ['person_role_id' => $curId];
-          }
-          if($curController == 'ExternalIdentities') {
-            $linkFilter = ['external_identity_id' => $curId];
-          }
-        } else {
-          // We shouldn't get here, but have a deafult in case.
-          print __d('information','global.title.none');
-        }
-        print '</h2>'; 
-      }
+      if(!empty($vv_ei_id)) {
+        $curId = $vv_ei_id;
+        $linkFilter = ['external_identity_id' => $curId];
+      } elseif(!empty($vv_obj)) {
+        $curId = $vv_obj->id;
+        $linkFilter = ['external_identity_id' => $curId];
+      } 
     ?>
     <?php if($isExternalId): ?>
     <nav id="cm-<?= $name ?>-subnav-links" class="cm-subnav-links">
@@ -502,9 +466,7 @@ if(!empty($vv_supertitle)) {
           </ul>  
         </nav>
       </div>
-    <?php endif; // external identity 2nd level subnav ?>
-  <?php endif; // 2nd level subnav ?>
-  
-  <?php endif; // end $isPersonRole || $isExternalId -- the temporary limit for subnavigation ?>
+    <?php endif; // end $isExternalIdRole ?>
+  <?php endif; // end  $isExternalId ?>
 </div>
   
