@@ -39,7 +39,7 @@ export default {
             <button type="button" className="btn-close nospin" data-bs-dismiss="modal"
                     :aria-label="txt.close"></button>
           </div>
-          <div id="dialog-text" className="modal-body">
+          <div id="mvea-modal-text" className="modal-body">
             <iframe :src="this.modal.url"/>
           </div>
         </div>
