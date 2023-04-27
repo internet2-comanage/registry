@@ -625,11 +625,11 @@ ul.form-list li.alert-banner .co-alert {
 .supertitle .person-status-badge {
   margin: 0;
 }
-#subnavigation + form {
-  margin-top: 1.5em;
-}
 #subnavigation nav {
   padding: 0.5em 0;
+}
+#cm-person-subnav-tabs {
+  margin-bottom: 1.5em;
 }
 .cm-subnav-tabs .nav-link {
   text-transform: uppercase;
