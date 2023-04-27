@@ -396,14 +396,14 @@ if(!empty($vv_supertitle)) {
               );
             ?>
           </li>
-          <?php if(!$isPersonRole): ?>
+          <?php if($isExternalId): ?>
             <li class="list-inline-item">
               <?php
-                // Names
-                $linkClass = ($subActive == 'names') ? 'nav-link active' : 'nav-link';
+                // External Identity Roles
+                $linkClass = ($subActive == 'external_identity_roles' ||  $isExternalIdRole) ? 'nav-link active' : 'nav-link';
                 print $this->Html->link(
-                  __d('controller', 'Names', [99]),
-                  [ 'controller' => 'names',
+                  __d('controller', 'ExternalIdentityRoles', [99]),
+                  [ 'controller' => 'external_identity_roles',
                     'action' => 'index',
                     '?' => $linkFilter
                   ],
@@ -411,101 +411,15 @@ if(!empty($vv_supertitle)) {
                 );
               ?>
             </li>
-            <li class="list-inline-item">
-              <?php
-                // Email Addresses
-                $linkClass = ($subActive == 'email_addresses') ? 'nav-link active' : 'nav-link';
-                print $this->Html->link(
-                  __d('controller', 'EmailAddresses', [99]),
-                  [ 'controller' => 'email_addresses',
-                    'action' => 'index',
-                    '?' => $linkFilter
-                  ],
-                  ['class' => $linkClass]
-                );
-              ?>  
-            </li>
-            <li class="list-inline-item">
-              <?php
-                // Identifiers
-                $linkClass = ($subActive == 'identifiers') ? 'nav-link active' : 'nav-link';
-                print $this->Html->link(
-                  __d('controller', 'Identifiers', [99]),
-                  [ 'controller' => 'identifiers',
-                    'action' => 'index',
-                    '?' => $linkFilter
-                  ],
-                  ['class' => $linkClass]
-                );
-              ?>
-            </li>
-            <?php if($isExternalId): ?>
-              <li class="list-inline-item">
-                <?php
-                  // External Identity Roles
-                  $linkClass = ($subActive == 'external_identity_roles' ||  $isExternalIdRole) ? 'nav-link active' : 'nav-link';
-                  print $this->Html->link(
-                    __d('controller', 'ExternalIdentityRoles', [99]),
-                    [ 'controller' => 'external_identity_roles',
-                      'action' => 'index',
-                      '?' => $linkFilter
-                    ],
-                    ['class' => $linkClass]
-                  );
-                ?>
-              </li>
-            <?php endif; ?>
           <?php endif; ?>
-          <li class="list-inline-item">
-            <?php
-              // Ad-Hoc Attributes
-              $linkClass = ($subActive == 'ad_hoc_attributes' && !($isExternalIdRole)) ? 'nav-link active' : 'nav-link';
-              print $this->Html->link(
-                __d('controller', 'AdHocAttributes', [99]),
-                [ 'controller' => 'ad_hoc_attributes',
-                  'action' => 'index',
-                  '?' => $linkFilter
-                ],
-                ['class' => $linkClass]
-              );
-            ?>
-          </li>
-          <li class="list-inline-item">
-            <?php
-              // Addresses
-              $linkClass = ($subActive == 'addresses' && !($isExternalIdRole)) ? 'nav-link active' : 'nav-link';
-              print $this->Html->link(
-                __d('controller', 'Addresses', [99]),
-                [ 'controller' => 'addresses',
-                  'action' => 'index',
-                  '?' => $linkFilter
-                ],
-                ['class' => $linkClass]
-              );
-            ?>
-          </li>
-          <li class="list-inline-item">
-            <?php
-              // Telephone Numbers
-              $linkClass = ($subActive == 'telephone_numbers' && !($isExternalIdRole)) ? 'nav-link active' : 'nav-link';
-              print $this->Html->link(
-                __d('controller', 'TelephoneNumbers', [99]),
-                [ 'controller' => 'telephone_numbers',
-                  'action' => 'index',
-                  '?' => $linkFilter
-                ],
-                ['class' => $linkClass]
-              );
-            ?>
-          </li>
-          <?php if(!$isPersonRole): ?>
+          <?php if($isPersonRole): ?>
             <li class="list-inline-item">
               <?php
-                // URLs
-                $linkClass = ($subActive == 'urls') ? 'nav-link active' : 'nav-link';
+                // Ad-Hoc Attributes
+                $linkClass = ($subActive == 'ad_hoc_attributes' && !($isExternalIdRole)) ? 'nav-link active' : 'nav-link';
                 print $this->Html->link(
-                  __d('controller', 'Urls', [99]),
-                  [ 'controller' => 'urls',
+                  __d('controller', 'AdHocAttributes', [99]),
+                  [ 'controller' => 'ad_hoc_attributes',
                     'action' => 'index',
                     '?' => $linkFilter
                   ],
@@ -515,11 +429,25 @@ if(!empty($vv_supertitle)) {
             </li>
             <li class="list-inline-item">
               <?php
-                // Pronouns
-                $linkClass = ($subActive == 'pronouns') ? 'nav-link active' : 'nav-link';
+                // Addresses
+                $linkClass = ($subActive == 'addresses' && !($isExternalIdRole)) ? 'nav-link active' : 'nav-link';
                 print $this->Html->link(
-                  __d('controller', 'Pronouns', [99]),
-                  [ 'controller' => 'pronouns',
+                  __d('controller', 'Addresses', [99]),
+                  [ 'controller' => 'addresses',
+                    'action' => 'index',
+                    '?' => $linkFilter
+                  ],
+                  ['class' => $linkClass]
+                );
+              ?>
+            </li>
+            <li class="list-inline-item">
+              <?php
+                // Telephone Numbers
+                $linkClass = ($subActive == 'telephone_numbers' && !($isExternalIdRole)) ? 'nav-link active' : 'nav-link';
+                print $this->Html->link(
+                  __d('controller', 'TelephoneNumbers', [99]),
+                  [ 'controller' => 'telephone_numbers',
                     'action' => 'index',
                     '?' => $linkFilter
                   ],
