@@ -82,6 +82,10 @@ $vueHelper = $this->loadHelper('Vue');
         // Clear the modal after a refresh
         this.modal.title = '';
         this.modal.url = '';
+      },
+      hide() {
+        // Can be called from inner iframe with window.parent.cmMveaModal.hide()
+        this.mveaModal.hide();
       }
     },
     mounted() {

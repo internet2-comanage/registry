@@ -132,6 +132,20 @@ if(isset($_SERVER['HTTP_USER_AGENT']) && (strpos($_SERVER['HTTP_USER_AGENT'], 'M
 
     <!-- COmanage JavaScript onload scripts -->
     <?php print $this->element('javascript'); ?>
+  
+    <!-- COmanage iframe-specific JavaScript -->
+    <script>
+      $(document).keyup(function(e) {
+        if (e.key === "Escape") {
+          // If we're in a modal, dismiss it when the escape key is pressed
+          if(window.parent === top 
+            && typeof window.parent.cmMveaModal !== 'undefined'
+            && typeof window.parent.cmMveaModal.hide === 'function') {
+            window.parent.cmMveaModal.hide();
+          }
+        }
+      });
+    </script>
 
   </body>
 </html>
