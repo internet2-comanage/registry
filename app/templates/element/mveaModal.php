@@ -52,7 +52,7 @@ $vueHelper = $this->loadHelper('Vue');
         },
         isLoading: true,
         modal: {
-          title: '',
+          title: '<?= __d('information','global.attribute.modal') ?>',
           url: ''
         },
         txt: JSON.parse('<?= json_encode($vueHelper->locales()) ?>')
