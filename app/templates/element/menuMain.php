@@ -150,7 +150,7 @@
         }
       ?>
     </ul>
-    <button id="co-menu-collapse">
+    <button id="co-menu-collapse" aria-label="<?= __d('menu','menu.toggle') ?>">
       <em class="material-icons-outlined co-menu-collapse-icon" aria-hidden="true">
         expand_circle_down
       </em>

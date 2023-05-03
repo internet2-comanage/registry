@@ -168,6 +168,9 @@ msgstr "Main Menu"
 msgid "menu.user"
 msgstr "User Menu"
 
+msgid "menu.toggle"
+msgstr "Toggle menu collapse button"
+
 msgid "registries"
 msgstr "Available {0} Registries"
 
