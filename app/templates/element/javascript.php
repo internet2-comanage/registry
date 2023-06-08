@@ -252,6 +252,19 @@
 
     });
     
+    // SETTINGS (from User Menu)
+    // Dark Mode toggle
+    $("#dark-mode-toggle").click(function(e) {
+      e.preventDefault();
+      $('html').toggleClass('dark-mode');
+    });
+    
+    // Test for dark mode OS preference, and add the 'dark-mode' body class by default if it is present.
+    const darkModeOsEnabled = window.matchMedia("(prefers-color-scheme: dark)");
+    if(darkModeOsEnabled.matches) {
+      $('html').addClass('dark-mode');
+    }
+    
   });
 
   // Define default text for confirm dialog
