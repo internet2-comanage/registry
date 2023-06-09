@@ -191,6 +191,7 @@ body.cos.select #top-bar {
   width: 100%;
   border-radius: 0;
   border: 1px solid var(--cmg-color-bg-006);
+  color: var(--cmg-color-body-txt);
 }
 #global-search-button {
   background-color: var(--cmg-color-btn-bg-001);
@@ -653,13 +654,19 @@ ul.form-list li.alert-banner .co-alert {
 #cm-person-subnav-links {
   margin-top: -2em;
 }
+.cm-subnav-tabs .nav-tabs {
+  border-bottom-color: var(--cmg-color-bg-006);
+}
 .cm-subnav-tabs .nav-link {
   text-transform: uppercase;
   padding: 1em 1.5em;
   color: var(--cmg-color-link);
 }
+.cm-subnav-tabs .nav-link.active,
 .cm-subnav-links .nav-link.active {
   color: var(--cmg-color-body-txt);
+  background-color: var(--cmg-color-body-bg);
+  border-color: var(--cmg-color-bg-006) var(--cmg-color-bg-006) var(--cmg-color-body-bg) var(--cmg-color-bg-006);
 }
 .cm-subnav-links ul.list-inline {
   margin: 0.5em 0 0 0;
@@ -942,6 +949,9 @@ table.index-table .form-check {
   color: var(--cmg-color-txt-inverse);
   text-align: center;
 }
+html.dark-mode #pagination {
+  background-color: var(--cmg-color-bg-003);
+}
 #pagination ul,
 #pagination li { /* override defaults */
   display: inline-block;
@@ -1167,6 +1177,8 @@ ul.form-list input[type="password"] {
   border-radius: 0;
   border: 1px solid var(--cmg-color-bg-007);
   padding: 4px 6px;
+  color: var(--cmg-color-body-txt);
+  background-color: var(--cmg-color-body-bg);
 }
 ul.form-list input[type="text"]:focus,
 ul.form-list input[type="number"]:focus,
@@ -1175,6 +1187,9 @@ ul.form-list input[type="password"]:focus {
 }
 ul.form-list select {
   font-size: 0.9em;
+  color: var(--cmg-color-body-txt);
+  background-color: var(--cmg-color-body-bg);
+  border-color: var(--cmg-color-bg-007);
 }
 ul.form-list li.fields-submit .required {
   font-style: italic;
@@ -1369,6 +1384,10 @@ ul.form-list .cm-time-picker-vals li {
 }
 #dialog .modal-footer {
   border-top: none;
+}
+.btn-close {
+  background-color: var(--cmg-color-txt-inverse);
+  border: 1px solid var(--cmg-color-bg-007);
 }
 /* MVEA MODAL */
 .mvea-modal .modal-dialog {
@@ -1639,6 +1658,9 @@ table.list-mode .read-only-link-container {
   height: 2.2rem;
 }
 /* BUTTONS */
+button, .btn, .btn:hover {
+  color: var(--cmg-color-body-txt);
+}
 .btn {
   text-transform: uppercase;
   font-weight: 500;
@@ -1753,9 +1775,27 @@ table.list-mode .read-only-link-container {
   color: var(--cmg-color-btn-bg-003);
   border: 1px solid var(--cmg-color-btn-bg-003);
 }
-/* Bootstrap Accordion */
+/* Other Bootstrapisms */
+.accordion-item {
+  background-color: var(--cmg-color-body-bg);
+  border-color: var(--cmg-color-bg-006);
+}
+.accordion-button {
+  color: var(--cmg-color-link);
+  background-color: var(--cmg-color-body-bg);
+}
 .accordion-button:not(.collapsed) {
+  color: var(--cmg-color-link);
   background-color: var(--cmg-color-bg-001);
+}
+.dropdown-menu, .dropdown-item {
+  color: var(--cmg-color-body-txt);
+}
+.card,
+.modal-content {
+  color: var(--cmg-color-body-txt);
+  background-color: var(--cmg-color-body-bg);
+  border-color: var(--cmg-color-bg-006);
 }
 /* FOOTER */
 footer {

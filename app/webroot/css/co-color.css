@@ -32,13 +32,8 @@
  * :root sets the global defaults. body.dark-mode sets the dark mode defaults.  
  */
 
+/* COmanage Light Color Scheme (default) */
 :root {
-  /* COmanage Light Color Scheme (default) */ 
-  
-  /* White and Black */
-  --cmg-color-white: #fff;          /* white */
-  --cmg-color-black: #000;          /* black */
-
   /* Basics */
   --cmg-color-body-bg: #fff;         /* Body background color (white) */
   --cmg-color-body-txt: #222;        /* Body text color (dark gray) */
@@ -111,8 +106,69 @@
   --duet-z-index: 600;
 }
 
+/* COmange Dark Color Scheme */
 html.dark-mode {
-  /* COmange Dark Color Scheme */
-  --cmg-color-body-bg: #222;
-  --cmg-color-body-txt: #f2f2f2;
+  /* Basics */
+  --cmg-color-body-bg: #121212;      /* Body background color (very dark gray) */
+  --cmg-color-body-txt: #86868b;     /* Body text color (light gray) */
+  --cmg-color-headings: #a6a6ab;     /* Headings color, material icons, de-emphasized links (light gray) */
+  --cmg-color-txt-soft: #666;        /* Disabled text or form fields (light gray) */
+  --cmg-color-txt-inverse: #ddd;     /* Default color for inverted text (i.e. on dark backgrounds) - this remains similar */
+
+  /* Banner and Spinner */
+  --cmg-color-banner: #22222a;       /* Registry v5.x banner color (dark gray/blue) */
+  --cmg-color-spinner: #4880bb;      /* spinner / loading animation (blue) */
+
+  /* Links (primary) */
+  --cmg-color-link: #4880bb;         /* primary hyperlink color (a less saturated blue); */
+  --cmg-color-link-hover: #4880bb;   /* primary hyperlink hover color (blue); */
+
+  /* Buttons */
+  --cmg-color-btn-bg-001: #0d4573;   /* primary button background color (blue), submit buttons, .btn-primary, pagination */
+  --cmg-color-btn-bg-002: #333;      /* primary button hover color (black) */
+  --cmg-color-btn-bg-003: #444;      /* common background color (gray) */
+  --cmg-color-btn-004: #c33;         /* button (red) */
+
+  /* General Background and Border Colors (Grayscale) */
+  --cmg-color-bg-001: #121212; /* background color */
+  --cmg-color-bg-002: #151515; /* background color */
+  --cmg-color-bg-003: #181818; /* background color */
+  --cmg-color-bg-004: #1a1a1a; /* background color */
+  --cmg-color-bg-005: #222;    /* background color */
+  --cmg-color-bg-006: #333;    /* border color */
+  --cmg-color-bg-007: #444;    /* border color */
+  --cmg-color-bg-008: #555;    /* border color */
+  --cmg-color-bg-009: #222;    /* data-list background color */
+
+  /* Highlights: Alerts, Notices, and Badges */
+  --cmg-color-highlight-001: #bc6262; /* forms: required and error icons (red) */
+  --cmg-color-highlight-002: #ffd;    /* forms: focused input (yellow) */
+
+  --cmg-color-highlight-003: #0B3556; /* alert: info text color (blue) */
+  --cmg-color-highlight-004: #d4ecff; /* search bar active (blue) */
+  --cmg-color-highlight-005: #212529; /* badge light (light gray) */
+
+  --cmg-color-highlight-006: #7aad7e; /* alert: success (green) */
+  --cmg-color-highlight-007: #28a745; /* alert: success text color, badge outline (green) */
+  --cmg-color-highlight-008: #acf4b2; /* alert: success border color (green) */
+
+  --cmg-color-highlight-009: #fffeb4; /* alert: warning (yellow) */
+  --cmg-color-highlight-010: #41412e; /* alert: warning text color (yellow) */
+  --cmg-color-highlight-011: #f6f5ae; /* alert: warning border color (yellow) */
+
+  --cmg-color-highlight-012: #ffd4d4; /* alert: danger (red) */
+  --cmg-color-highlight-013: #e33;    /* title for deleted/archived (red) */
+  --cmg-color-highlight-014: #dc3545; /* danger badge (red) */
+  --cmg-color-highlight-015: #842029; /* alert: danger text color (red) */
+  --cmg-color-highlight-016: #f8cece; /* alert: danger border color (red) */
+
+  /* Duet Date Picker Colors */
+  --duet-color-primary: #06c;
+  --duet-color-text: #222;
+  --duet-color-text-active: #fff;
+  --duet-color-placeholder: #666;
+  --duet-color-button: #f5f5f5;
+  --duet-color-surface: #fff;
+  --duet-color-overlay: rgba(0, 0, 0, 0.8);
+  --duet-color-border: #222;
 }
