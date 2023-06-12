@@ -83,11 +83,12 @@ a {
 }
 #skip-to-content {
   position: relative;
-  background-color: var(--cmg-color-link);
+  background-color: var(--cmg-color-btn-bg-001);
   color: var(--cmg-color-txt-inverse);
   padding: 0 1em 0.25em ;
   border-bottom-left-radius: 10px;
   border-bottom-right-radius: 10px;
+  border-color: var(--cmg-color-btn-bg-001);
   top: -40px;
   text-decoration: underline;
 }
@@ -235,6 +236,12 @@ body.cos.select #top-bar {
 }
 #top-menu .dropdown-item {
   padding: 0.5em 1em;
+  background-color: var(--cmg-color-body-bg);
+  color: var(--cmg-color-body-txt);
+}
+#top-menu .dropdown-item:focus,
+#top-menu .dropdown-item:hover {
+  background-color: var(--cmg-color-bg-003);
 }
 #top-menu .dropdown-item .material-icons {
   margin-right: 0.25em;
@@ -800,6 +807,7 @@ ul.form-list li.alert-banner .co-alert {
   padding: 2px 4px;
   border: 1px solid var(--cmg-color-bg-006);
   background-color: var(--cmg-color-body-bg);
+  color: var(--cmg-color-body-txt);
 }
 .top-filters label {
   margin-bottom: 0;
@@ -1011,6 +1019,7 @@ html.dark-mode #pagination {
   height: unset;
   border: 1px solid var(--cmg-color-bg-001);
   background-color: var(--cmg-color-bg-001);
+  color: var(--cmg-color-body-txt);
 }
 #pagination .pagination-form option {
   padding: 0;
@@ -1385,9 +1394,10 @@ ul.form-list .cm-time-picker-vals li {
 #dialog .modal-footer {
   border-top: none;
 }
-.btn-close {
+.modal-header .btn-close {
   background-color: var(--cmg-color-txt-inverse);
   border: 1px solid var(--cmg-color-bg-007);
+  margin: 0;
 }
 /* MVEA MODAL */
 .mvea-modal .modal-dialog {
@@ -1703,6 +1713,10 @@ button, .btn, .btn:hover {
   background-color: var(--cmg-color-bg-005);
   box-shadow: 0 2px 2px 0 rgba(0,0,0,.14),0 3px 1px -2px rgba(0,0,0,.2),0 1px 5px 0 rgba(0,0,0,.12);
 }
+html.dark-mode .btn-default,
+html.dark-mode .btn-default:active {
+  background-color: var(--cmg-color-bg-005);
+}
 .btn-default:hover {
   background-color: var(--cmg-color-btn-bg-001);
   color: var(--cmg-color-txt-inverse) !important;
@@ -1790,6 +1804,10 @@ button, .btn, .btn:hover {
 }
 .dropdown-menu, .dropdown-item {
   color: var(--cmg-color-body-txt);
+  background-color: var(--cmg-color-body-bg);
+}
+.alert-success {
+  color: var(--cmg-color-highlight-007);
 }
 .card,
 .modal-content {
