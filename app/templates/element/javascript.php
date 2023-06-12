@@ -154,6 +154,7 @@
     $("select").addClass("form-select");
 
     // Use select2 library everywhere except
+    // XXX TODO: Find a replacement for Select2 - it is not accessible.
     // - duet-date
     // $("select").not("#limit").not(".duet-date__select--month").not(".duet-date__select--year").select2({
     //   width: '100%',
@@ -260,6 +261,7 @@
     });
     
     // Test for dark mode OS preference, and add the 'dark-mode' body class by default if it is present.
+    // XXX TODO: Replace this with setting an application variable (when available) so we do not flash the light color briefly on each page load
     const darkModeOsEnabled = window.matchMedia("(prefers-color-scheme: dark)");
     if(darkModeOsEnabled.matches) {
       $('html').addClass('dark-mode');
