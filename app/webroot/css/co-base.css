@@ -573,7 +573,7 @@ ul.form-list li.alert-banner .co-alert {
 #advanced-menu li a {
   display: block;
   padding: 0.5em 0;
-  color: var(--cmg-color-gray-003);
+  color: var(--cmg-color-txt-soft);
 }
 #advanced-menu .menu-title-char {
   display: none;
@@ -640,6 +640,9 @@ ul.form-list li.alert-banner .co-alert {
 }
 .pageTitle .archived {
   background-color: var(--cmg-color-txt-soft);
+}
+#introduction {
+  margin-top: 1em;
 }
 /* SUBNAVIGATION & TABS */
 .supertitle {
