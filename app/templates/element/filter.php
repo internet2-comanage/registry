@@ -199,7 +199,7 @@ $hasActiveFilters = false;
             <div class="top-search-date-label"><?= Inflector::humanize($key) ?></div>
             <div class="top-filters-fields-dates">
               <!--     Start at       -->
-              <div class="top-search-date-fields">
+              <div class="top-search-start-date">
                 <div class="d-flex">
                   <?php
                   // A datetime field will be rendered as plain text input with adjacent date and time pickers
@@ -233,7 +233,7 @@ $hasActiveFilters = false;
                 </div>
               </div>
               <!--     Ends at       -->
-              <div class="top-search-checkbox-fields">
+              <div class="top-search-end-date">
                 <div class="d-flex">
                   <?php
                   // A datetime field will be rendered as plain text input with adjacent date and time pickers
