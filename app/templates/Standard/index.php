@@ -363,7 +363,9 @@ if(!empty($subnav)) {
                 break;
               case 'datetime':
     // XXX dates can be rendered as eg $entity->created->format(DATE_RFC850);
-                print !empty($entity->$col) ? $this->Time->nice($entity->$col, $vv_tz) . $suffix : "";
+                if(!empty($entity->$col)) {
+                  print $this->Time->nice($entity->$col, $vv_tz) . $suffix;
+                }
                 break;
               case 'enum':
                 if($entity->$col) {
@@ -427,38 +429,6 @@ if(!empty($subnav)) {
                 $fn = $cfg['function'];
                 print $fn($entity);
                 break;
-              case 'datetime':
-    // XXX dates can be rendered as eg $entity->created->format(DATE_RFC850);
-                if(!empty($entity->$col)) {
-                  print $this->Time->nice($entity->$col, $vv_tz) . $suffix;
-                }
-                break;
-              case 'enum':
-                if($entity->$col) {
-                  // XXX Need to add badging - see index.php in Match
-                  print __d('enumeration', $cfg['class'].'.'.$entity->$col) . $suffix;
-                }
-                break;
-              case 'fk':
-                // Assuming $col is of the form foo_id, look to see if the corresponding
-                // AutoViewVar $foos is set, and if so render the lookup value instead
-                $f = null;
-                if(preg_match('/^(.*?)_id$/', $col, $f)) {
-                  $avv = Inflector::variable(Inflector::pluralize($f[1]));
-                  
-                  if(!empty(${$avv}[$entity->$col])) {
-                    // We found the viewvar (eg: $foos), and it has a corresponding value
-                    // (eg: $foos[3]), so render it
-                    print ${$avv}[$entity->$col]. $suffix;  // XXX filter_var?
-                  } else {
-                    // No match, just render the value
-                    print $entity->$col. $suffix;
-                  }
-                } else {
-                  // Just print the value
-                  print $entity->$col. $suffix;
-                }
-                break;
               case 'link':
               case 'relatedLink':
               case 'echo':
@@ -503,23 +473,24 @@ if(!empty($subnav)) {
                 
                 if($cfg['type'] == 'link') {
                   foreach($tryActions as $a) {
+                    // Handle $isFirstLink before checking permissions
+                    $args = [];
+                    $readOnlyIcon = '';
+                    if($isFirstLink) {
+                      $linkClass = 'row-link';
+                      if($a == 'edit') {
+                        $linkClass .= ' row-link-edit';
+                      } elseif ($a == 'view') {
+                        $linkClass .= ' row-link-view';
+                        $readOnlyIcon = ' <em class="material-icons-outlined read-only-icon">edit_off</em>';
+                      } else {
+                        $linkClass .= ' row-link-' . $a;
+                      }
+                      $args = ['class' => $linkClass];
+                      $isFirstLink = false;
+                    }
                     // Does this user have permission for this action?
                     if($vv_permission_set[$entity->id][$a]) {
-                      $args = [];
-                      $readOnlyIcon = '';                       
-                      if($isFirstLink) {
-                        $linkClass = 'row-link';
-                        if($a == 'edit') {
-                          $linkClass .= ' row-link-edit';
-                        } elseif ($a == 'view') {
-                          $linkClass .= ' row-link-view';
-                          $readOnlyIcon = ' <em class="material-icons-outlined read-only-icon">edit_off</em>';
-                        } else {
-                          $linkClass .= ' row-link-' . $a;
-                        }
-                        $args = ['class' => $linkClass];
-                        $isFirstLink = false;
-                      }
                       // Output the link
                       if(!empty($readOnlyIcon)) {
                         print '<div class="read-only-link-container">';
@@ -543,23 +514,24 @@ if(!empty($subnav)) {
                     $c = Inflector::tableize(substr(get_class($entity->$m), strrpos(get_class($entity->$m), '\\')+1));
                     
                     foreach($tryActions as $a) {
+                      // Handle $isFirstLink before checking permissions
+                      $args = [];
+                      $readOnlyIcon = '';
+                      if($isFirstLink) {
+                        $linkClass = 'row-link';
+                        if($a == 'edit') {
+                          $linkClass .= ' row-link-edit';
+                        } elseif ($a == 'view') {
+                          $linkClass .= ' row-link-view';
+                          $readOnlyIcon = ' <em class="material-icons-outlined read-only-icon">edit_off</em>';
+                        }
+                        $args = ['class' => $linkClass];
+                        $isFirstLink = false;
+                      }
                       // Does this user have permission for this action?
   // XXX we actually need to know the permissions on the target (ie: actor person)
                       if(true || 
                          $vv_permission_set[$entity->id][$a]) {
-                        $args = [];
-                        $readOnlyIcon = '';
-                        if($isFirstLink) {
-                          $linkClass = 'row-link';
-                          if($a == 'edit') {
-                            $linkClass .= ' row-link-edit';
-                          } elseif ($a == 'view') {
-                            $linkClass .= ' row-link-view';
-                            $readOnlyIcon = ' <em class="material-icons-outlined read-only-icon">edit_off</em>';
-                          }
-                          $args = ['class' => $linkClass];
-                          $isFirstLink = false;
-                        }
                         // Output the link
                         if(!empty($readOnlyIcon)) {
                           print '<div class="read-only-link-container">';
