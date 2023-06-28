@@ -473,24 +473,24 @@ if(!empty($subnav)) {
                 
                 if($cfg['type'] == 'link') {
                   foreach($tryActions as $a) {
-                    // Handle $isFirstLink before checking permissions
-                    $args = [];
-                    $readOnlyIcon = '';
-                    if($isFirstLink) {
-                      $linkClass = 'row-link';
-                      if($a == 'edit') {
-                        $linkClass .= ' row-link-edit';
-                      } elseif ($a == 'view') {
-                        $linkClass .= ' row-link-view';
-                        $readOnlyIcon = ' <em class="material-icons-outlined read-only-icon">edit_off</em>';
-                      } else {
-                        $linkClass .= ' row-link-' . $a;
-                      }
-                      $args = ['class' => $linkClass];
-                      $isFirstLink = false;
-                    }
                     // Does this user have permission for this action?
                     if($vv_permission_set[$entity->id][$a]) {
+                      // Handle $isFirstLink
+                      $args = [];
+                      $readOnlyIcon = '';
+                      if($isFirstLink) {
+                        $linkClass = 'row-link';
+                        if($a == 'edit') {
+                          $linkClass .= ' row-link-edit';
+                        } elseif ($a == 'view') {
+                          $linkClass .= ' row-link-view';
+                          $readOnlyIcon = ' <em class="material-icons-outlined read-only-icon">edit_off</em>';
+                        } else {
+                          $linkClass .= ' row-link-' . $a;
+                        }
+                        $args = ['class' => $linkClass];
+                        $isFirstLink = false;
+                      }
                       // Output the link
                       if(!empty($readOnlyIcon)) {
                         print '<div class="read-only-link-container">';
@@ -514,24 +514,24 @@ if(!empty($subnav)) {
                     $c = Inflector::tableize(substr(get_class($entity->$m), strrpos(get_class($entity->$m), '\\')+1));
                     
                     foreach($tryActions as $a) {
-                      // Handle $isFirstLink before checking permissions
-                      $args = [];
-                      $readOnlyIcon = '';
-                      if($isFirstLink) {
-                        $linkClass = 'row-link';
-                        if($a == 'edit') {
-                          $linkClass .= ' row-link-edit';
-                        } elseif ($a == 'view') {
-                          $linkClass .= ' row-link-view';
-                          $readOnlyIcon = ' <em class="material-icons-outlined read-only-icon">edit_off</em>';
-                        }
-                        $args = ['class' => $linkClass];
-                        $isFirstLink = false;
-                      }
                       // Does this user have permission for this action?
   // XXX we actually need to know the permissions on the target (ie: actor person)
                       if(true || 
                          $vv_permission_set[$entity->id][$a]) {
+                        // Handle $isFirstLink
+                        $args = [];
+                        $readOnlyIcon = '';
+                        if($isFirstLink) {
+                          $linkClass = 'row-link';
+                          if($a == 'edit') {
+                            $linkClass .= ' row-link-edit';
+                          } elseif ($a == 'view') {
+                            $linkClass .= ' row-link-view';
+                            $readOnlyIcon = ' <em class="material-icons-outlined read-only-icon">edit_off</em>';
+                          }
+                          $args = ['class' => $linkClass];
+                          $isFirstLink = false;
+                        }
                         // Output the link
                         if(!empty($readOnlyIcon)) {
                           print '<div class="read-only-link-container">';
@@ -551,6 +551,7 @@ if(!empty($subnav)) {
                 if(!$linked) {
                   // Just echo the value
                   print $label;
+                  $isFirstLink = false;
                 }
                 break;
             }
