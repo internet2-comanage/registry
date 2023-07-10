@@ -33,9 +33,6 @@ msgstr "Add"
 msgid "add.a"
 msgstr "Add a New {0}"
 
-msgid "add.attribute"
-msgstr "Add Attribute"
-
 msgid "api.key.generate"
 msgstr "Generate API Key"
 
