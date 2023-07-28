@@ -36,6 +36,12 @@ msgstr "You are not an active member in any collaboration. If your request for e
 msgid "cos.select"
 msgstr "Please select the collaboration (CO) you wish to manage."
 
+msgid "cmp.config.notice"
+msgstr "Looking for <a href="{0}">platform-wide configurations</a>? Those are found in the <a href="{1}">COmanage CO</a>."
+
+msgid "cmp.welcome"
+msgstr "The COmanage CO provides platform-wide <a href="{0}">configurations</a>."
+
 msgid "entity.id"
 msgstr "ID: {0}"
 

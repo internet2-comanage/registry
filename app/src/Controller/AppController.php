@@ -146,6 +146,9 @@ class AppController extends Controller {
     if(isset($this->RegistryAuth)) {
       // Components might not be loaded on error, so check
       $this->set('vv_menu_permissions', $this->RegistryAuth->getMenuPermissions($this->getCOID()));
+  
+      // Provide the user's application roles to the views.
+      $this->set('vv_user_roles', $this->RegistryAuth->getApplicationUserRoles($this->getCOID()));
     }
     
     return parent::beforeRender($event);
