@@ -981,6 +981,20 @@ h2.config-subtitle {
 .config-platform-notice {
   margin: 4em 0 -3em;
 }
+#main-menu .menu-panel .config-platform-notice {
+  margin: 0 0 1em;
+}
+#main-menu .menu-panel .config-platform-notice a {
+  display: inline;
+  padding: 0;
+}
+#main-menu .menu-panel .config-platform-notice a:hover {
+  background-color: unset;
+  text-decoration: underline;
+}
+#main-menu .menu-panel .config-platform-notice .material-icons-outlined {
+  font-size: 24px;
+}
 /* INDEX ACTION COMMAND MENUS */
 th.with-field-actions {
   padding-left: 2.75em;
