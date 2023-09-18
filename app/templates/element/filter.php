@@ -145,12 +145,17 @@ $hasActiveFilters = false;
         $field_booleans_columns = [];
         $field_datetime_columns = [];
         
+        $inactiveFiltersCount = 0; // for re-balancing the columns and submit buttons
+        
         if(!empty($columns)) {
           // To make our filters consistently ordered with the index columns, sort the $vv_searchable_attributes
           // by the keys of columns.inc $indexColumns (passed in to this View element as $indexColumns and referenced
           // as "$columns"). The fields found in $columns will be placed first in the resulting array.
           // The result should only include fields that exist in the original $vv_searchable_attributes array.
-          $vv_searchable_attributes = array_intersect_key(array_replace(array_flip(array_keys($columns)), $vv_searchable_attributes), $vv_searchable_attributes);
+          
+          // XXX Turn this off. We should have more arbitrary control over the order of the filters, and for the moment
+          //     it is better (at least for now) to let the explicitly defined filters come first.
+          // $vv_searchable_attributes = array_intersect_key(array_replace(array_flip(array_keys($columns)), $vv_searchable_attributes), $vv_searchable_attributes);
         }
         
         foreach($vv_searchable_attributes as $key => $options) {
@@ -188,8 +193,15 @@ $hasActiveFilters = false;
               'pickerType' => \App\Lib\Enum\DateTypeEnum::DateOnly,
               'pickerFloor' => $pickerFloor
             ];
+
+            $wrapperCssClass = 'filter-active';
+            if(empty($options['active'])) {
+              $wrapperCssClass = 'filter-inactive';
+              $inactiveFiltersCount++;
+            }
+            
             // Create a text field to hold our date value.
-            print '<div class="top-filters-fields-date">';
+            print '<div class="top-filters-fields-date ' . $wrapperCssClass . '">';
             print $this->Form->label($key, !empty($columns[$key]['label']) ? $columns[$key]['label'] : $options['label']);
             print '<div class="d-flex">';
             print $this->Form->text($key, $opts) . $this->element('datePicker', $date_args);
@@ -219,26 +231,36 @@ $hasActiveFilters = false;
             $formParams['empty'] = true;
           }
 
+          $wrapperCssClass = 'filter-active';
+          if(empty($options['active'])) {
+            $wrapperCssClass = 'filter-inactive';
+            $inactiveFiltersCount++;
+          }
+          
           if($options['type'] != 'date') {
+            print '<div class="' . $wrapperCssClass . '">';
             print $this->Form->control($key, $formParams);
+            print '</div>';
           }
         }
       ?>
       <?php if(!empty($field_booleans_columns)): ?>
-        <div class="top-search-checkboxes input">
-          <div class="top-search-checkbox-fields">
+        <div class="top-filters-checkboxes input">
+          <div class="top-filters-checkbox-fields">
             <?php foreach($field_booleans_columns as $key => $options): ?>
-              <div class="form-check form-check-inline">
-                <?php
-                  print $this->Form->label(!empty($columns[$key]['label']) ? $columns[$key]['label'] : $key);
-                  print $this->Form->checkbox($key, [
-                    'id' => str_replace("_", "-", $key),
-                    'class' => 'form-check-input',
-                    'checked' => $query[$key] ?? 0,
-                    'hiddenField' => false,
-                    'required' => false
-                  ]);
-                ?>
+              <div class="<?= empty($options['active']) ? 'filter-active' : 'filter-inactive' ?>">
+                <div class="form-check form-check-inline">
+                  <?php
+                    print $this->Form->label(!empty($columns[$key]['label']) ? $columns[$key]['label'] : $key);
+                    print $this->Form->checkbox($key, [
+                      'id' => str_replace("_", "-", $key),
+                      'class' => 'form-check-input',
+                      'checked' => $query[$key] ?? 0,
+                      'hiddenField' => false,
+                      'required' => false
+                    ]);
+                  ?>
+                </div>
               </div>
             <?php endforeach; ?>
           </div>
@@ -332,26 +354,58 @@ $hasActiveFilters = false;
         </div>
       <?php endif; ?>
 
-      <?php $rebalanceColumns = ((count($vv_searchable_attributes)) % 2 != 0) ? ' class="tss-rebalance"' : ''; ?>
+      <?php $rebalanceColumns = ((count($vv_searchable_attributes) - $inactiveFiltersCount) % 2 != 0) ? ' class="tss-rebalance"' : ''; ?>
       <div id="top-filters-submit"<?php print $rebalanceColumns ?>>
+        
         <?php
-          $args = array();
+          // Order of the submit buttons is important here: the Enter key will submit the first (and we want the tab order to follow suit).  
+          // We reverse the visual order of all these buttons with CSS (flex-direction: row-reverse;).
+          
           // search button (submit)
+          $args = array();
           $args['id'] = 'top-filters-filter-button';
           $args['aria-label'] = __d('operation', 'filter');
           $args['class'] = 'submit-button spin btn btn-primary';
           print $this->Form->submit(__d('operation', 'filter'),$args);
 
           // clear button
+          $args = array();
           $args['id'] = 'top-filters-clear';
           $args['class'] = 'clear-button spin btn btn-default';
           $args['aria-label'] = __d('operation', 'clear');
           $args['onclick'] = 'clearTopSearch(this.form)';
           print $this->Form->button(__d('operation', 'clear'),$args);
         ?>
+        
+        <?php if(!empty($vv_searchable_attributes)): ?>
+          <div id="top-filters-options-container">
+            <button id="top-filters-options-button" class="btn btn-default options-button dropdown-toggle" 
+                    type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <?= __d('menu', 'options') ?>
+            </button>
+            <div class="dropdown-menu dropdown-menu-lg-end" aria-labelledby="top-filters-options-button">
+              <h4><?= __d('menu','available.filters') ?></h4>
+              <div id="top-filters-options">
+                <?php foreach($vv_searchable_attributes as $key => $options): ?>
+                <?php if($options['type'] == 'timestamp') continue; // skip timestamp types ?>
+                <div class="form-check filter-selector">
+                  <input class="form-check-input" type="checkbox" value="<?= Cake\Utility\Inflector::dasherize($key) ?>" id="filter-selector-<?= $key ?>"<?= !empty($options['active']) ? ' checked' : '' ?>>
+                  <label class="form-check-label" for="filter-selector-<?= $key ?>">
+                    <?= $options['label'] ?>
+                  </label>
+                </div>
+                <?php endforeach; ?>
+              </div>
+            </div>
+          </div>
+        <?php endif; ?>
       </div>
     </div>
   </fieldset>
 </div>
 
 <?= $this->Form->end(); ?>
+
+<!--<pre>-->
+<!--  --><?//= print_r($vv_searchable_attributes) ?>
+<!--</pre>-->

@@ -154,6 +154,34 @@ class PeopleTable extends Table {
       ]
     ]);
     
+    // XXX expand/revise this as needed to work best with looking up the related models
+    $this->setFilterConfig([
+      'family' => [
+        'type' => 'relatedModel',
+        'model' => 'names',
+        'active' => true
+      ],
+      'given' => [
+        'type' => 'relatedModel',
+        'model' => 'names',
+        'active' => true
+      ],
+      'mail' => [
+        'type' => 'relatedModel',
+        'model' => 'email_addresses',
+        'active' => true
+      ],
+      'identifier' => [
+        'type' => 'relatedModel',
+        'model' => 'identifiers',
+        'active' => true
+      ],
+      'timezone' => [
+        'type' => 'field',
+        'active' => false
+      ]      
+    ]);
+    
     $this->setPermissions([
       // Actions that operate over an entity (ie: require an $id)
 // See also CFM-126
