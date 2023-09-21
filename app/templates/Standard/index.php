@@ -179,7 +179,8 @@ if(!empty($subnav)) {
     <thead>
       <tr>
         <?php
-          // The first heading will get the bulk select all checkbox.
+          // The first heading will get the bulk select all checkbox
+          // and will contain extra padding when row actions are present.
           $firstHeading = true;
         ?>
         <?php foreach($indexColumns as $col => $cfg): ?>
@@ -224,12 +225,11 @@ if(!empty($subnav)) {
                   <?= $label; ?>
                 </label>
               </div>
-              <?php
-              // The first heading has been used.
-              $firstHeading = false;
-              ?>
             <?php endif; ?>
           </th>
+          <?php
+            $firstHeading = false;
+          ?>
         <?php endforeach; ?>
       </tr>
     </thead>
@@ -333,7 +333,19 @@ if(!empty($subnav)) {
         $isFirstLink = true; 
       ?>  
       <?php foreach($indexColumns as $col => $cfg): ?>
-        <td<?= !empty($cfg['cssClass']) ? ' class="' . $cfg['cssClass'] . '"' : ''; ?>>
+        <?php
+          $cellClass = '';
+          if(!empty($cfg['cssClass'])) {
+            $cellClass = $cfg['cssClass'];
+          }
+          if($isFirstLink && !empty($rowActions)) {
+            if(!empty($cellClass)) {
+              $cellClass .= ' ';
+            }
+            $cellClass .= 'with-field-actions';
+          }
+        ?>
+        <td<?= !empty($cellClass) ? ' class="' . $cellClass . '"' : ''; ?>>
           <?php
             $suffix = "";
             

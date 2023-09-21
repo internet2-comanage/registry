@@ -942,6 +942,10 @@ ul.form-list li.alert-banner .co-alert {
 th.with-field-actions {
   padding-left: 2.75em;
 }
+td.with-field-actions {
+  display: flex;
+  align-items: center;
+}
 .field-actions {
   float: left;
   padding-left: 1.5em;
