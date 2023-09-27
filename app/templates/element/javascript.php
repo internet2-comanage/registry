@@ -73,7 +73,7 @@
     $('#global-search-clear').click(function(e) {
       e.stopPropagation();
       $('#q').val('');
-      $('#q').removeClass('has-value');
+      $('#q').removeClass('hasValue');
       $('#q').focus();
     });
     // Select search text on focus
@@ -83,9 +83,9 @@
     // Hide and reveal clear button
     $('#q').on('input', function(e) {
       if($(this).val() != '') {
-        $(this).addClass('has-value');
+        $(this).addClass('hasValue');
       } else {
-        $(this).removeClass('has-value');
+        $(this).removeClass('hasValue');
       }
     });
 

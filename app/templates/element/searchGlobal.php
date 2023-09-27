@@ -26,7 +26,7 @@
 */
 
 $options = [
-  'type' => 'get',
+  'type' => 'post',
   'url' => [
     'plugin'      => null,
     'controller'  => 'dashboards',
@@ -51,17 +51,16 @@ $options = [
       __d('field','search.global'), 
       ['class' => 'visually-hidden']
     );
-    $globalSearchInputClass = 'global-search-query';
-    if(!empty($this->request->getQuery('q'))) {
-      $globalSearchInputClass .= ' has-value';
+    $globalSearchInputClass = '';
+    if(!empty($this->request->getData('q'))) {
+      $globalSearchInputClass = 'hasValue';
     }
     print $this->Form->input(
       'q',
       [
         'id' => 'q', 
         'class' => $globalSearchInputClass, 
-        'placeholder' => __d('field','search.placeholder'),
-        'value' => $this->request->getQuery('q')
+        'placeholder' => __d('field','search.placeholder')
       ]
     );
     print $this->Form->button(
