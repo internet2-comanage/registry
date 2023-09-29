@@ -35,6 +35,19 @@ use Cake\I18n\FrozenTime;
 trait SearchFilterTrait {
   // Array (and configuration) of permitted search filters
   private $searchFilters = array();
+  // Optional filter configuration that dictates display state and allows for related models
+  private $filterConfig = array();
+  
+  /**
+   * Get explicilty defined filter configuration defined in the table class.
+   *
+   * @since  COmanage Registry v5.0.0
+   */
+  
+  public function getFilterConfig(): array {
+    return $this->filterConfig;
+  }
+    
   /**
    * Obtain the set of permitted search attributes.
    *
@@ -44,14 +57,42 @@ trait SearchFilterTrait {
   
   public function getSearchableAttributes(string $controller, string $vv_tz=null): array {
     $modelname = Inflector::classify(Inflector::underscore($controller));
+    $filterConfig = $this->getFilterConfig();
+  
+    // Gather up related models defined in the $filterConfig
+    // XXX For now, we'll list these first - but we should probably provide a better way to order these.
+    foreach ($filterConfig as $field => $f) {
+      if($f['type'] == 'relatedModel') {
+        $fieldName = Inflector::classify(Inflector::underscore($field));
+        $this->searchFilters[$field] = [
+          'type' => 'string', // XXX for now - this needs to be looked up.
+          'label' => \App\Lib\Util\StringUtilities::columnKey($fieldName, $field, $vv_tz, true),
+          'active' => isset($f['active']) ? $f['active'] : true
+        ];
+      }
+    }
+    
     foreach ($this->filterMetadataFields() as $column => $type) {
       // If the column is an array then we are accessing the Metadata fields. Skip
       if(is_array($type)) {
         continue;
       }
+      
+      // Set defaults
+      $fieldIsActive = true;
+      
+      // Gather filter configurations, if any, for local table fields.
+      // An active field is visible in the filter form. An inactive field is not but can be enabled.
+      if(!empty($filterConfig[$column])) {
+        if(isset($filterConfig[$column]['active'])) {
+          $fieldIsActive = $filterConfig[$column]['active'];
+        }
+      }
+      
       $this->searchFilters[$column] = [
         'type' => $type,
-        'label' => \App\Lib\Util\StringUtilities::columnKey($modelname, $column, $vv_tz, true)
+        'label' => \App\Lib\Util\StringUtilities::columnKey($modelname, $column, $vv_tz, true),
+        'active' => $fieldIsActive
       ];
 
       // For the date fields we search ranges
@@ -62,6 +103,16 @@ trait SearchFilterTrait {
     }
 
     return $this->searchFilters ?? [];
+  }
+  
+  /**
+   * Set explicilty defined filter configuration defined in the table class.
+   * 
+   * @since  COmanage Registry v5.0.0
+   */
+  
+  public function setFilterConfig(array $filterConfig): void {
+    $this->filterConfig = $filterConfig;
   }
 
   /**
