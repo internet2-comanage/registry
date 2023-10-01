@@ -158,22 +158,22 @@ class PeopleTable extends Table {
     $this->setFilterConfig([
       'family' => [
         'type' => 'relatedModel',
-        'model' => 'names',
+        'model' => 'Name',
         'active' => true
       ],
       'given' => [
         'type' => 'relatedModel',
-        'model' => 'names',
+        'model' => 'Name',
         'active' => true
       ],
       'mail' => [
         'type' => 'relatedModel',
-        'model' => 'email_addresses',
+        'model' => 'EmailAddress',
         'active' => true
       ],
       'identifier' => [
         'type' => 'relatedModel',
-        'model' => 'identifiers',
+        'model' => 'Identifier',
         'active' => true
       ],
       'timezone' => [
