@@ -406,6 +406,3 @@ $hasActiveFilters = false;
 
 <?= $this->Form->end(); ?>
 
-<!--<pre>-->
-<!--  --><?//= print_r($vv_searchable_attributes) ?>
-<!--</pre>-->

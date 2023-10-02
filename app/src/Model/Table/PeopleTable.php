@@ -93,6 +93,7 @@ class PeopleTable extends Table {
          ->setDependent(true)
          ->setCascadeCallbacks(true);
     $this->hasMany('GroupOwners')
+         ->setClassName('GroupMembers')
          ->setDependent(true)
          ->setCascadeCallbacks(true);
     $this->hasMany('HistoryRecords')
@@ -247,6 +248,29 @@ class PeopleTable extends Table {
     }
 
     return true;
+  }
+
+  /**
+   * Customized finder for the Index Population View
+   *
+   * @param   Query  $query    Cake ORM Query
+   * @param   array  $options  Cake ORM Query options
+   *
+   * @return CakeORMQuery          Cake ORM Query
+   * @since  COmanage Registry v5.0.0
+   */
+  public function findIndexed(Query $query, array $options): Query {
+    return $query->select([
+                            'People.id',
+                            'PrimaryName.given',
+                            'PrimaryName.family',
+                            'People.status',
+                            'People.created',
+                            'People.modified',
+                            'People.timezone',
+                            'People.date_of_birth'
+                          ])
+                  ->distinct();
   }
 
   /**
