@@ -68,7 +68,8 @@ trait SearchFilterTrait {
           'type' => 'string', // XXX for now - this needs to be looked up.
           'label' => \App\Lib\Util\StringUtilities::columnKey($fieldName, $field, $vv_tz, true),
           'active' => isset($f['active']) ? $f['active'] : true,
-          'model' => $f['model']
+          'model' => $f['model'],
+          'order' => $f['order']
         ];
       }
     }
@@ -93,7 +94,8 @@ trait SearchFilterTrait {
       $this->searchFilters[$column] = [
         'type' => $type,
         'label' => \App\Lib\Util\StringUtilities::columnKey($modelname, $column, $vv_tz, true),
-        'active' => $fieldIsActive
+        'active' => $fieldIsActive,
+        'order' => 99 // this is the default
       ];
 
       // For the date fields we search ranges

@@ -160,26 +160,31 @@ class PeopleTable extends Table {
       'family' => [
         'type' => 'relatedModel',
         'model' => 'Name',
-        'active' => true
+        'active' => true,
+        'order' => 2
       ],
       'given' => [
         'type' => 'relatedModel',
         'model' => 'Name',
-        'active' => true
+        'active' => true,
+        'order' => 1
       ],
       'mail' => [
         'type' => 'relatedModel',
         'model' => 'EmailAddress',
-        'active' => true
+        'active' => true,
+        'order' => 3
       ],
       'identifier' => [
         'type' => 'relatedModel',
         'model' => 'Identifier',
-        'active' => true
+        'active' => true,
+        'order' => 4
       ],
       'timezone' => [
         'type' => 'field',
-        'active' => false
+        'active' => false,
+        'order' => 99
       ]      
     ]);
     
@@ -437,9 +442,9 @@ class PeopleTable extends Table {
 
       $identifiers = [];
 
-      foreach($ret['data']->identifiers as $id) {
-        if($id->status == SuspendableStatusEnum::Active) {
-          $identifiers[] = $id;
+      foreach($ret['data']->identifiers as $ident) {
+        if($ident->status == SuspendableStatusEnum::Active) {
+          $identifiers[] = $ident;
         }
       }
 
@@ -462,9 +467,9 @@ class PeopleTable extends Table {
 
       $identifiers = [];
 
-      foreach($ret['data']->identifiers as $id) {
-        if($id->status == SuspendableStatusEnum::Active) {
-          $identifiers[] = $id;
+      foreach($ret['data']->identifiers as $ident) {
+        if($ident->status == SuspendableStatusEnum::Active) {
+          $identifiers[] = $ident;
         }
       }
 
