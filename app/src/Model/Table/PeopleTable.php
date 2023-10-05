@@ -97,6 +97,10 @@ class PeopleTable extends Table {
     $this->hasMany('GroupMembers')
          ->setDependent(true)
          ->setCascadeCallbacks(true);
+    $this->hasMany('GroupOwners')
+         ->setClassName('GroupMembers')
+         ->setDependent(true)
+         ->setCascadeCallbacks(true);
     $this->hasMany('HistoryRecords')
          ->setDependent(true)
          ->setCascadeCallbacks(true);
@@ -160,27 +164,32 @@ class PeopleTable extends Table {
     $this->setFilterConfig([
       'family' => [
         'type' => 'relatedModel',
-        'model' => 'names',
-        'active' => true
+        'model' => 'Name',
+        'active' => true,
+        'order' => 2
       ],
       'given' => [
         'type' => 'relatedModel',
-        'model' => 'names',
-        'active' => true
+        'model' => 'Name',
+        'active' => true,
+        'order' => 1
       ],
       'mail' => [
         'type' => 'relatedModel',
-        'model' => 'email_addresses',
-        'active' => true
+        'model' => 'EmailAddress',
+        'active' => true,
+        'order' => 3
       ],
       'identifier' => [
         'type' => 'relatedModel',
-        'model' => 'identifiers',
-        'active' => true
+        'model' => 'Identifier',
+        'active' => true,
+        'order' => 4
       ],
       'timezone' => [
         'type' => 'field',
-        'active' => false
+        'active' => false,
+        'order' => 99
       ]      
     ]);
     
@@ -271,6 +280,29 @@ class PeopleTable extends Table {
     }
 
     return true;
+  }
+
+  /**
+   * Customized finder for the Index Population View
+   *
+   * @param   Query  $query    Cake ORM Query
+   * @param   array  $options  Cake ORM Query options
+   *
+   * @return CakeORMQuery          Cake ORM Query
+   * @since  COmanage Registry v5.0.0
+   */
+  public function findIndexed(Query $query, array $options): Query {
+    return $query->select([
+                            'People.id',
+                            'PrimaryName.given',
+                            'PrimaryName.family',
+                            'People.status',
+                            'People.created',
+                            'People.modified',
+                            'People.timezone',
+                            'People.date_of_birth'
+                          ])
+                  ->distinct();
   }
 
   /**
@@ -457,9 +489,9 @@ class PeopleTable extends Table {
 
       $identifiers = [];
 
-      foreach($ret['data']->identifiers as $id) {
-        if($id->status == SuspendableStatusEnum::Active) {
-          $identifiers[] = $id;
+      foreach($ret['data']->identifiers as $ident) {
+        if($ident->status == SuspendableStatusEnum::Active) {
+          $identifiers[] = $ident;
         }
       }
 
@@ -482,9 +514,9 @@ class PeopleTable extends Table {
 
       $identifiers = [];
 
-      foreach($ret['data']->identifiers as $id) {
-        if($id->status == SuspendableStatusEnum::Active) {
-          $identifiers[] = $id;
+      foreach($ret['data']->identifiers as $ident) {
+        if($ident->status == SuspendableStatusEnum::Active) {
+          $identifiers[] = $ident;
         }
       }
 
