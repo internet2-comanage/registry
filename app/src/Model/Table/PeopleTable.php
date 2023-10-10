@@ -97,10 +97,6 @@ class PeopleTable extends Table {
     $this->hasMany('GroupMembers')
          ->setDependent(true)
          ->setCascadeCallbacks(true);
-    $this->hasMany('GroupOwners')
-         ->setClassName('GroupMembers')
-         ->setDependent(true)
-         ->setCascadeCallbacks(true);
     $this->hasMany('HistoryRecords')
          ->setDependent(true)
          ->setCascadeCallbacks(true);
