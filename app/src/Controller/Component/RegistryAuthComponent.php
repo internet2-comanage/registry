@@ -436,7 +436,7 @@ class RegistryAuthComponent extends Component
     // True for platform administrator
     $appUserRoles['platform'] = $this->isPlatformAdmin();
     
-    // True for CO administrator
+    // True for administrator of the current CO
     $appUserRoles['co'] = $this->isCoAdmin($coId);
     
     // TODO: add other application roles such as 'cou' and 'support'
@@ -580,10 +580,7 @@ class RegistryAuthComponent extends Component
    */
   
   public function isAuthenticatedUser(): bool {
-    if(!empty($this->getAuthenticatedUser())) {
-      return true;
-    }
-    return false;
+    return !empty($this->authenticatedUser);
   }
   
   /**

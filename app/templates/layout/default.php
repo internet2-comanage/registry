@@ -166,17 +166,8 @@ if(isset($_SERVER['HTTP_USER_AGENT']) && (strpos($_SERVER['HTTP_USER_AGENT'], 'M
       </div>
       
       <?php if($isPlatformCO): ?>
-        <?php
-        $platformConfigUrl = $this->Url->build([
-          'plugin'       => null,
-          'controller'   => 'dashboards',
-          'action'       => 'configuration',
-          '?'            => [
-            'co_id' => 1
-          ]]);
-        ?>
         <div id="platform-notice">
-          <?= __d('information','cmp.welcome', [$platformConfigUrl]) ?>
+          <?= __d('information','cmp.co.notice') ?>
         </div>
       <?php endif; ?>
 

@@ -324,8 +324,8 @@
       <?php endif; // $vv_platform_menu_items ?>
       <ul class="menu-panel-links">
         <li>
-          <h3><?= __d('menu','co.configuration.panel.setup') ?></h3>
-          <p class="menu-panel-links-desc"><?= __d('menu','co.configuration.panel.setup.desc') ?></p>
+          <h3><?= __d('menu','co.configuration.title') ?></h3>
+          <p class="menu-panel-links-desc"><?= __d('menu','co.configuration.desc') ?></p>
           <ul class="menu-panel-links-inner">
             <li>
               <?php

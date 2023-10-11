@@ -53,7 +53,8 @@
         </li>
       <?php endforeach; // $vv_configuration_menu_items ?>
     </ul>
-    <h2 class="config-subtitle mb-2"><?= __d('menu','co.configuration.title.common') ?></h2>
+    <h2 class="config-subtitle mb-2"><?= __d('menu','co.configuration.title') ?></h2>
+    <p class="menu-panel-links-desc"><?= __d('menu','co.configuration.desc') ?></p>
   <?php endif; // $vv_platform_menu_items ?>
   <ul id="configuration-menu" class="config-menu">
     <?php foreach($vv_configuration_menu_items as $label => $cfg): ?>
