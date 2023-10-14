@@ -261,12 +261,31 @@ class SchemaManager {
           // $flags and $options as passed to Index(), but otherwise undocumented
           $flags = [];
           $options = [];
+
+          // XXX DBAL does not support expression indexes. We will trick DBAL by
+          //     temporary adding the virtual column in the table. This will make
+          //     no difference to the table end result since the actual query list
+          //     will be executed later. What we actually do is treat the expression
+          //     as a temporary virtual column
+          //     https://www.postgresql.org/docs/14/indexes-expressional.html
+          $tempColumns = [];
+          foreach ($iCfg->columns as $clm_name) {
+            if (! $table->hasColumn($clm_name)) {
+              $table->addColumn($clm_name, "string");
+              $tempColumns[] = $clm_name;
+            }
+          }
           
           if(isset($iCfg->unique) && $iCfg->unique) {
             $table->addUniqueConstraint($iCfg->columns, $iName, $flags, $options);
           } else {
             $table->addIndex($iCfg->columns, $iName, $flags, $options);
           }
+
+          foreach ($tempColumns as $clm_name) {
+            $table->dropColumn($clm_name);
+          }
+          $tempColumns = [];
         }
       }
       
