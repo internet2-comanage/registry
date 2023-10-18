@@ -40,7 +40,7 @@ msgid "cmp.config.notice"
 msgstr "<a href="{0}">Platform-wide configurations</a> are available in the <a href="{1}">COmanage CO</a>."
 
 msgid "cmp.co.notice"
-msgstr "You are viewing the platform-level COmanage CO."
+msgstr "This is the COmanage CO, which is used for platform wide <a href="{0}">configurations</a>."
 
 msgid "entity.id"
 msgstr "ID: {0}"
