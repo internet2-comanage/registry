@@ -20,7 +20,7 @@ class CmgPostgreSQLSchemaManager extends PostgreSQLSchemaManager {
     foreach ($tableIndexes as $row) {
       $colNumbers    = array_map('intval', explode(' ', $row['indkey']));
       $colNames      = explode("," , trim($row["indkey_names"], "{,}"));
-      $colNumName = array_combine($colNumbers, $colNames);
+      $colNumName    = array_combine($colNumbers, $colNames);
 
       // required for getting the order of the columns right.
       foreach ($colNumName as $colNum => $colName) {

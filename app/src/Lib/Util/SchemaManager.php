@@ -271,9 +271,23 @@ class SchemaManager {
           //     will be executed later. What we actually do is treat the expression
           //     as a temporary virtual column
           //     https://www.postgresql.org/docs/14/indexes-expressional.html
+          //     https://dev.mysql.com/doc/refman/8.0/en/create-index.html#create-index-functional-key-parts
+          //     https://www.sqlite.org/expridx.html
+          //     XXX MariadBD is not supported
           $tempColumns = [];
-          foreach ($iCfg->columns as $clm_name) {
+          foreach ($iCfg->columns as $idx => $clm_name) {
             if (! $table->hasColumn($clm_name)) {
+              if(in_array($this->driver, array(
+                  "Cake\Database\Driver\Mysql",
+                  "Cake\Database\Driver\Sqlite",
+                ))) {
+                // MySQL requires the column name to be wrapped with parenthesis
+                // Instead of indexing a simple column, you can create the index on the result
+                // of any function applied to a column or multiple columns.
+                // Be aware of the double parentheses. The syntax is correct since the expression
+                // must be enclosed within parentheses to distinguish it from columns or column prefixes.
+                $iCfg->columns[$idx] = $clm_name = "({$clm_name})";
+              }
               $table->addColumn($clm_name, "string");
               $tempColumns[] = $clm_name;
             }
@@ -294,7 +308,7 @@ class SchemaManager {
       
       // (For Registry) If an attribute is "sourced" it is a CO Person attribute
       // that is copied via a Pipeline from an External Identity that was created from
-      // an External Identity Source, so we need a foreign key into ourself.
+      // an External Identity Source, so we need a foreign key into ourselves.
       
       if(isset($tCfg->sourced) && $tCfg->sourced) {
         $sColumn = "source_" . $tablePrefix.\Cake\Utility\Inflector::singularize($tName) . "_id";
@@ -332,7 +346,7 @@ class SchemaManager {
     // SchemaManager provides info about the database
     $sm = $this->conn->createSchemaManager();
     
-    // The is the current database representation
+    // This is the current database representation
     $curSchema = $sm->introspectSchema();
     
     $fromSql = $curSchema->toSql($this->conn->getDatabasePlatform());
