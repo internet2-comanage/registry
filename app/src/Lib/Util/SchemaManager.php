@@ -32,6 +32,7 @@ namespace App\Lib\Util;
 use Cake\Console\ConsoleIo;
 use Cake\Datasource\ConnectionInterface;
 use Cake\Datasource\ConnectionManager;
+use App\Lib\Util\CmgSchemaManagerFactory;
 
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Comparator;
@@ -79,7 +80,9 @@ class SchemaManager {
     $cfg = $db->config();
     
     $config = new \Doctrine\DBAL\Configuration();
-    
+    // Load the COmanage  custom CmgSchemaManagerFactory
+    $config->setSchemaManagerFactory(new CmgSchemaManagerFactory());
+
     $cfargs = [
       'dbname'   => $cfg['database'],
       'user'     => $cfg['username'],
@@ -325,12 +328,12 @@ class SchemaManager {
     
     // This is the SQL that represents the desired state of the database
     $toSql = $schema->toSql($this->conn->getDatabasePlatform());
-    
+
     // SchemaManager provides info about the database
     $sm = $this->conn->createSchemaManager();
     
     // The is the current database representation
-    $curSchema = $sm->createSchema();
+    $curSchema = $sm->introspectSchema();
     
     $fromSql = $curSchema->toSql($this->conn->getDatabasePlatform());
     
