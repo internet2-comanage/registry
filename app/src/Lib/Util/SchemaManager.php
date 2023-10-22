@@ -345,7 +345,7 @@ class SchemaManager {
     }
     
     // This is the SQL that represents the desired state of the database
-    $toSql = $schema->toSql($this->conn->getDatabasePlatform());
+    $toSql = $schema->toSql($this->platform);
 
     // SchemaManager provides info about the database
     $sm = $this->conn->createSchemaManager();
@@ -353,7 +353,7 @@ class SchemaManager {
     // This is the current database representation
     $curSchema = $sm->introspectSchema();
     
-    $fromSql = $curSchema->toSql($this->conn->getDatabasePlatform());
+    $fromSql = $curSchema->toSql($this->platform);
     
     try {
       // We manually call compare so we can get the SchemaDiff object. We need
