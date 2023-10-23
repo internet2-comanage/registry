@@ -53,7 +53,7 @@ class CmgMySQLSchemaManager extends MySQLSchemaManager {
     $sql .= <<<'SQL'
         NON_UNIQUE  AS Non_Unique,
         INDEX_NAME  AS Key_name,
-        CONCAT(COALESCE(COLUMN_NAME, ''), COALESCE(EXPRESSION, '')) AS Column_Name,
+        CONCAT(COALESCE(COLUMN_NAME, ''), COALESCE(CONCAT('(', EXPRESSION, ')' ), '')) AS Column_Name,
         SUB_PART    AS Sub_Part,
         INDEX_TYPE  AS Index_Type,
         EXPRESSION  AS Expression 

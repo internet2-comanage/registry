@@ -54,9 +54,12 @@ class CmgPostgreSQLSchemaManager extends PostgreSQLSchemaManager {
                    i.indexprs,
                    i.indrelid,
                    ARRAY(
-                       SELECT pg_get_indexdef(i.indexrelid, k + 1, true)
-                       FROM generate_subscripts(i.indkey, 1) AS k
-                       ORDER BY k
+                      SELECT regexp_replace(pg_get_indexdef(i.indexrelid, k + 1, true),
+                                            '::.*[^()]', -- regular expression tha matches the type of the column
+                                            '',          -- replace with empty space
+                                            'g')
+                      FROM generate_subscripts(i.indkey, 1) as k
+                      ORDER BY k
                    )                              AS indkey_names,
                    pg_get_expr(indpred, indrelid) AS "where"
               FROM pg_index i

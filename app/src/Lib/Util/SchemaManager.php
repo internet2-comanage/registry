@@ -349,7 +349,7 @@ class SchemaManager {
 
     // SchemaManager provides info about the database
     $sm = $this->conn->createSchemaManager();
-    
+
     // This is the current database representation
     $curSchema = $sm->introspectSchema();
     
