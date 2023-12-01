@@ -554,6 +554,12 @@ class TransmogrifyCommand extends Command {
     }
     
     $this->inconn = DriverManager::getConnection($cargs, $inconfig);
+
+    // If a PostgreSQL schema is configured force DBAL to respect it
+    // by setting the SEARCH_PATH.
+    if(!empty($incfg['schema']) && ($incfg['driver'] == 'Cake\Database\Driver\Postgres')) {
+      $this->inconn->exec("SET SEARCH_PATH TO " . $incfg['schema'] . ";");
+    }
     
     $outconfig = new \Doctrine\DBAL\Configuration();
     
@@ -572,6 +578,13 @@ class TransmogrifyCommand extends Command {
     }
     
     $this->outconn = DriverManager::getConnection($cargs, $outconfig);
+
+    // If a PostgreSQL schema is configured force DBAL to respect it
+    // by setting the SEARCH_PATH.
+    if(!empty($outcfg['schema']) && ($outcfg['driver'] == 'Cake\Database\Driver\Postgres')) {
+      $this->outconn->exec("SET SEARCH_PATH TO " . $outcfg['schema'] . ";");
+    }
+
     $this->outdriver = $cargs['driver'];
     
     // We accept a list of table names, mostly for testing purposes

@@ -94,6 +94,13 @@ class SchemaManager {
     }
     
     $this->conn = DriverManager::getConnection($cfargs, $config);
+
+    // If a PostgreSQL schema is configured force DBAL to respect it
+    // by setting the SEARCH_PATH.
+    if(!empty($cfg['schema']) && ($cfg['driver'] == 'Cake\Database\Driver\Postgres')) {
+      $this->conn->exec("SET SEARCH_PATH TO " . $cfg['schema'] . ";");
+    }
+
     $this->driver = $cfg['driver'];
   }
 
