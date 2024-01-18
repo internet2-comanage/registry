@@ -352,7 +352,7 @@ class TransmogrifyCommand extends Command {
   
   // Table specific field mapping cache
   protected $cache = [];
-  
+
   // Make some objects more easily accessible
   protected $inconn = null;
   protected $outconn = null;
@@ -414,8 +414,10 @@ class TransmogrifyCommand extends Command {
           
           $this->cache[$table][$label][$key] = $row['id'];
         } else {
-          // Map id to the requested field
-          $this->cache[$table]['id'][ $row['id'] ][$field] = $row[$field];
+          if(!empty($row[$field])) {
+            // Map id to the requested field
+            $this->cache[$table]['id'][ $row['id'] ][$field] = $row[$field];
+          }
         }
       }
     }
@@ -601,6 +603,11 @@ class TransmogrifyCommand extends Command {
         continue;
       
       $io->info(Inflector::classify($t) . "(" . $t . ")");
+
+      // Reset the sequence for the table to the maximum
+      // of the source table plus one so that any new rows
+      // can be inserted without an id.
+      $this->sequenceReset($t);
       
       // Run any pre processing functions for the table.
       
@@ -611,7 +618,7 @@ class TransmogrifyCommand extends Command {
       }
       
       $count = $this->inconn->fetchOne("SELECT COUNT(*) FROM " . $this->tables[$t]['source']);
-      
+
       $insql = "SELECT * FROM " . $this->tables[$t]['source'] . " ORDER BY id ASC";
       $stmt = $this->inconn->executeQuery($insql);
 
@@ -694,21 +701,6 @@ class TransmogrifyCommand extends Command {
       $io->out("<warning>(Warnings: " . $warns . ")</warning>");
       $io->out("<error>(Errors: " . $err . ")</error>");
 
-      // Reset sequence to next value after current max.
-      $max = $this->outconn->fetchOne('SELECT MAX(id) FROM ' . $t);
-      $max++;
-      $this->io->info("Resetting sequence for $t to $max");
-      
-      // Strictly speaking we should use prepared statements, but we control the
-      // data here, and also we're executing a maintenance operation (so query
-      // optimization is less important)
-      if($this->outdriver == 'mysqli') {
-        $outsql = "ALTER TABLE `" . $t . "` AUTO_INCREMENT = " . $max;
-      } else {
-        $outsql = "ALTER SEQUENCE " . $t . "_id_seq RESTART WITH " . $max;
-      }
-      $this->outconn->executeQuery($outsql);
-      
       // Run any post processing functions for the table.
       if(!empty($this->tables[$t]['postTable'])) {
         $p = $this->tables[$t]['postTable'];
@@ -1296,6 +1288,35 @@ class TransmogrifyCommand extends Command {
         }
       }
     }
+  }
+
+  /**
+   * Reset the sequence for a table to the next value after
+   * the current maximum value from the source table.
+   *
+   * @since  COmanage Registry v5.0.0
+   * @param  string $table Table to update
+   */
+
+  protected function sequenceReset($table)
+  {
+      // Determine the maximum value for the id column in the source table.
+      $max = $this->inconn->fetchOne('SELECT MAX(id) FROM ' . $this->tables[$table]['source']);
+
+      // Start the sequence at the current maximum plus one.
+      $max++;
+
+      // Strictly speaking we should use prepared statements, but we control the
+      // data here, and also we're executing a maintenance operation (so query
+      // optimization is less important)
+      if($this->outdriver == 'mysqli') {
+        $outsql = "ALTER TABLE `" . $table . "` AUTO_INCREMENT = " . $max;
+      } else {
+        $outsql = "ALTER SEQUENCE " . $table . "_id_seq RESTART WITH " . $max;
+      }
+
+      $this->io->info("Resetting sequence for $table to $max");
+      $this->outconn->executeQuery($outsql);
   }
   
   /**
