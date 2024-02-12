@@ -73,7 +73,8 @@ class ExtIdentitySourceRecordsTable extends Table {
     $this->setRequiresCO(true);
 
     $this->setViewContains([
-      'ExternalIdentitySources'
+      'ExternalIdentitySources',
+      'ExternalIdentities'  => ['People' => ['PrimaryName']],
     ]);
     
     $this->setPermissions([
