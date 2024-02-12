@@ -131,7 +131,10 @@ class CosTable extends Table {
       ],
       // Related models whose permissions we'll need, typically for table views
       'related' => [
-        'Dashboards'
+        'entity' => [],
+        'table' => [
+          'Dashboards'
+        ]
       ]
     ]);
   }
