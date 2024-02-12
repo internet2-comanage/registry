@@ -50,15 +50,15 @@ if(!empty($vv_obj->external_identity_id)) {
       ]
     ]
   ];
-}
-
-$subnav = [
-  'name' => 'plugin',
-  'active' => 'search'
-];
-
-if(!empty($vv_obj->external_identity_source_id)) {
-  $subnav['tabsId'] = $vv_obj->external_identity_source_id;
-  $subnav['tabsController'] = 'external_identity_sources';
-  $subnav['tabsSupertitle'] = $vv_obj->external_identity_source->description;
+  
+  $subnav = [
+    'name' => 'person',
+    'active' => 'external_identities',
+    'subActive' => 'external_identity_roles',
+    'tabsId' => $vv_obj->person_id,
+    'tabsController' => 'people',
+    'subTabsId' => $vv_obj->external_identity_id,
+    'subTabsController' => 'external_identities',
+    'tabsSupertitle' =>  $vv_obj->external_identity->description
+  ];
 }
