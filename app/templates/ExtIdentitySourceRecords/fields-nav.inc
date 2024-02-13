@@ -26,7 +26,7 @@
  */
   
 $topLinks = [];
-if(!empty($vv_obj->external_identity_id)) {
+if(!empty($vv_obj->external_identity->id)) {
   $topLinks[] = [
     'icon' => 'visibility',
     'order' => 'Default',
@@ -34,9 +34,10 @@ if(!empty($vv_obj->external_identity_id)) {
     'link' => [
       'controller'  => 'external_identities',
       'action'      => 'view',
-      $vv_obj->external_identity_id
+      $vv_obj->external_identity->id
     ]
   ];
+  
   $topLinks[] = [
     'icon' => 'visibility',
     'order' => 'Default',
@@ -50,16 +51,15 @@ if(!empty($vv_obj->external_identity_id)) {
       ]
     ]
   ];
-
-  // primary name: $vv_obj->external_identity->person->primary_name->full_name
+  
   $subnav = [
     'name' => 'person',
     'active' => 'external_identities',
-    'subActive' => 'external_identity_roles',
+    'subActive' => 'external_identity_source_record',
     'tabsId' => $vv_obj->external_identity->person->id,
     'tabsController' => 'people',
     'subTabsId' => $vv_obj->external_identity->id,
     'subTabsController' => 'external_identities',
-    'tabsSupertitle' =>  $vv_obj->external_identity->description
+    'tabsSupertitle' => $vv_obj->external_identity->person->primary_name->full_name
   ];
 }

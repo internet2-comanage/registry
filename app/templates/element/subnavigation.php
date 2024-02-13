@@ -385,6 +385,7 @@ if(!empty($tabsSupertitle)) {
       $curId = $this->request->getQuery($vv_primary_link);
       if(!empty($subTabsId)) {
         $curId = $subTabsId;
+        $linkFilter = ['external_identity_id' => $curId];
       } elseif(!empty($vv_ei_id)) {
         $curId = $vv_ei_id;
         $linkFilter = ['external_identity_id' => $curId];
@@ -430,6 +431,31 @@ if(!empty($tabsSupertitle)) {
               );
             ?>
           </li>
+          <?php /* XXX We'd like to include "Source Record" (pointing at the cached External Identity Source Record)
+                       in the External Identity subnavigation, but to persist it, we need to know how to get to 
+                       the EIS Record from the External Identity Roles screens as well. For now, we'll keep a link to 
+                       the cached record as just a topLink. Keep this block here for now in case we revisit this choice.
+          // XXX need a test for the existence of the Source Record here also.
+          <li class="list-inline-item">
+            <?php
+              // External Identity Source Record (cached)
+              $linkClass = ($subActive == 'external_identity_source_record') ? 'nav-link active' : 'nav-link';
+              if($curController == 'ExternalIdentities' && ($curAction == 'edit' || $curAction == 'view')) {
+                $curId = $vv_obj->ext_identity_source_record->id;
+              } else {
+                $curId = $vv_obj->id;
+              }
+              print $this->Html->link(
+                __d('field', 'source_record'),
+                [ 'controller' => 'ext_identity_source_records',
+                  'action' => 'view',
+                  $curId
+                ],
+                ['class' => $linkClass]
+              );
+            ?>
+          </li>
+          */ ?>
           <?php endif; ?>
         <?php endif; // person subnav ?>
       </ul>
@@ -437,3 +463,9 @@ if(!empty($tabsSupertitle)) {
     
   <?php endif; // end  $isExternalId ?>
 </div>
+
+<?php
+//  print '<div style="white-space: pre;">';
+//  print print_r(get_defined_vars());
+//  print '</div>';
+?>
