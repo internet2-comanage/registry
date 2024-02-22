@@ -164,7 +164,6 @@ class GroupsTable extends Table {
       ],
       // Related models whose permissions we'll need, typically for table views
       'related' => [
-        'entity' => [],
         'table' => [
 // XXX As a first pass, this (combined with the implementation in AppController::calculatePermissions)
 //     will render a link to group-members?group_id=X for all groups in the index view
