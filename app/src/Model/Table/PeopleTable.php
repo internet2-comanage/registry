@@ -128,6 +128,10 @@ class PeopleTable extends Table {
     $this->hasMany('PersonRoles')
          ->setDependent(true)
          ->setCascadeCallbacks(true);
+    $this->hasMany('Petitions')
+         ->setDependent(true)
+         ->setCascadeCallbacks(true)
+         ->setForeignKey('enrollee_person_id');
     $this->hasMany('Pronouns')
          ->setDependent(true)
          ->setCascadeCallbacks(true);

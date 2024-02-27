@@ -105,6 +105,9 @@ msgstr "Configure {0}"
 msgid "configure.plugin"
 msgstr "Configure Plugin"
 
+msgid "continue"
+msgstr "Continue"
+
 msgid "copy"
 msgstr "Copy"
 
@@ -192,6 +195,9 @@ msgstr "Display records"
 msgid "page.goto"
 msgstr "Go to page"
 
+msgid "Petitions.rerun"
+msgstr "Rerun"
+
 msgid "pick"
 msgstr "Pick"
 
@@ -228,6 +234,9 @@ msgstr "Remove"
 msgid "resend"
 msgstr "Resend"
 
+msgid "resume"
+msgstr "Resume"
+
 msgid "save"
 msgstr "Save"
 
@@ -242,6 +251,9 @@ msgstr "Please select..."
 
 msgid "skip_to_content"
 msgstr "Skip to main content"
+
+msgid "EnrollmentFlows.start"
+msgstr "Start"
 
 msgid "Cos.switch"
 msgstr "Switch To This CO"
