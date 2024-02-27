@@ -50,13 +50,11 @@
             </div>
           </a>
         </li>
-        <?php 
-          /* XXX Enable highlighted menu items as needed:
         <li>
           <?php
             $menuUrl = $this->Url->build(
               ['plugin'       => null,
-               'controller'   => 'people',
+               'controller'   => 'petitions',
                'action'       => 'index',
                '?'            => [
                  'co_id' => $vv_cur_co->id
@@ -66,12 +64,11 @@
           <a href="<?= $menuUrl ?>" class="menu-panel-primary-link">
             <div class="material-icons-outlined" aria-hidden="true">pending_actions</div>
             <div class="menu-panel-primary-link-text">
-              <h3><?= __d('menu','co.people.enrollments.pending') ?></h3>
+              <h3><?= __d('controller', 'Petitions', [99]) ?></h3>
               <div class="menu-panel-link-desc"><?= __d('menu','co.people.enrollments.pending.desc') ?></div>
             </div>
           </a>
         </li>
-        */ ?>
       </ul>
       
       <?php /* XXX These sidepanel links are disabled until needed, but we will leave them in the code to 
@@ -86,8 +83,24 @@
         <div class="menu-panel-sidepanel-content">
           <ul class="menu-panel-links menu-panel-links-inner">
             <?php /* Placeholders below. Replace with real links and text replacement:
-            <li><a href="#"><em class="material-icons" aria-hidden="true">lock</em> Authenticators</a></li>
-            <li><a href="#"><em class="material-icons" aria-hidden="true">forward</em> Enrollment Flows</a></li>
+            <li><a href="#"><em class="material-icons" aria-hidden="true">lock</em> Authenticators</a></li> */ ?>
+            <li>
+              <?php
+                $menuUrl = $this->Url->build(
+                  ['plugin'       => null,
+                   'controller'   => 'enrollment_flows',
+                   'action'       => 'index',
+                   '?'            => [
+                     'co_id' => $vv_cur_co->id
+                   ]]
+                );
+              ?>
+              <a href="<?= $menuUrl ?>" class="menu-panel-secondary-link">
+                <div class="material-icons" aria-hidden="true">subscriptions</div>
+                <div class="menu-panel-secondary-link-title"><?= __d('controller', 'EnrollmentFlows', [99]) ?></div>
+              </a>
+            </li>
+            <?php /*
             <li><a href="#"><em class="material-icons" aria-hidden="true">access_alarm</em> Expiration Policies</a></li>
             <li><a href="#"><em class="material-icons" aria-hidden="true">developer_board</em> Extended Attributes</a></li>
             */ ?>
@@ -102,7 +115,10 @@
                    ]]
                 );
               ?>
-              <a href="<?= $menuUrl ?>"><em class="material-icons" aria-hidden="true">badge</em> <?= __d('controller', 'IdentifierAssignments', [99]) ?></a>
+              <a href="<?= $menuUrl ?>" class="menu-panel-secondary-link">
+                <div class="material-icons" aria-hidden="true">badge</div>
+                <div class="menu-panel-secondary-link-title"><?= __d('controller', 'IdentifierAssignments', [99]) ?></div>
+              </a>
             </li>
             <?php /*
             <li><a href="#"><em class="material-icons" aria-hidden="true">check_circle</em> Identifier Validators</a></li>
@@ -259,9 +275,9 @@
                    ]]
                 );
               ?>
-              <a href="<?= $menuUrl ?>" class="nospin">
-                <em class="material-icons" aria-hidden="true">assignment</em> 
-                <?= __d('controller','ExtIdentitySourceRecords', [99]) ?>
+              <a href="<?= $menuUrl ?>" class="menu-panel-secondary-link">
+                <div class="material-icons" aria-hidden="true">assignment</div>
+                <div class="menu-panel-secondary-link-title"><?= __d('controller','ExtIdentitySourceRecords', [99]) ?></div>
               </a>
             </li>
             <li>
@@ -275,9 +291,9 @@
                    ]]
                 );
               ?>
-              <a href="<?= $menuUrl ?>" class="nospin">
-                <em class="material-icons" aria-hidden="true">computer</em>
-                <?= __d('controller','Servers', [2]) ?>
+              <a href="<?= $menuUrl ?>" class="menu-panel-secondary-link">
+                <div class="material-icons" aria-hidden="true">computer</div>
+                <div class="menu-panel-secondary-link-title"><?= __d('controller','Servers', [2]) ?></div>
               </a>
             </li>
           </ul>
