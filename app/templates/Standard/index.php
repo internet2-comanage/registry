@@ -263,6 +263,7 @@ if(!empty($subnav)) {
           // Action list for command menu dropdown / button listing
           $action_args = array();
           $action_args['vv_attr_id'] = $entity->id;
+          $action_args['vv_actions'] = [];
   
           // Insert actions as per the .inc file
           // TODO: create an element or move this to MenuHelper so it can be used by topLinks as well as actions
@@ -475,6 +476,12 @@ if(!empty($subnav)) {
                 // By default our label is the column value, but it might be overridden
                 $label = $entity->$col . $suffix;
                 
+                // If there is no calculated default value but a default is configured,
+                // use that instead
+                if(empty($label) && !empty($cfg['default'])) {
+                  $label = $cfg['default'];
+                }
+
                 if(!empty($cfg['model']) && !empty($cfg['field'])) {
                   $m = $cfg['model'];
                   $f = $cfg['field'];

@@ -63,6 +63,9 @@ msgstr "Cannot change co_id of an existing object"
 msgid "coid.mismatch"
 msgstr "Requested CO does not match CO of {0} {1}"
 
+msgid "Cos.active"
+msgstr "Requested CO {0} is not active"
+
 msgid "cou.parent"
 msgstr "COU Parent ID not valid"
 
@@ -120,6 +123,9 @@ msgstr "Email Address is already verified"
 
 msgid "EmailAddresses.mail.verify.force.person"
 msgstr "Email Addresses not associated with People cannot be force verified"
+
+msgid "EnrollmentFlowSteps.none"
+msgstr "This Enrollment Flow has no Active steps and so cannot be run"
 
 msgid "GroupNestings.active"
 msgstr "Group {0} is not active and so cannot be nested"
@@ -259,6 +265,9 @@ msgstr "Notification status {0} is not a valid resolution"
 msgid "notprov"
 msgstr "{0} not provided"
 
+msgid "ordr.unique"
+msgstr "Each {0} must have a unique order"
+
 msgid "pagenum.exceeded"
 msgstr "Page number may not be larger than {0}"
 
@@ -270,6 +279,12 @@ msgstr "Permission Denied"
 
 msgid "PersonRoles.valid_from.after"
 msgstr "Valid From date must be earlier than Valid Through date"
+
+msgid "Petitions.completed"
+msgstr "Petition {0} has been completed and cannot be changed"
+
+msgid "Petitions.enrollee_email"
+msgstr "An Email Address for the Enrollee is required by this Enrollment Flow"
 
 msgid "Pipelines.plugin.notimpl"
 msgstr "Pipeline plugin does not implement {0}"
