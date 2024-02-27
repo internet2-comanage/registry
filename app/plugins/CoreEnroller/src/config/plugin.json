@@ -1,0 +1,58 @@
+{
+  "types": {
+    "enroller": [
+      "AttributeCollectors"
+    ]
+  },
+  "schema": {
+    "tables": {
+      "attribute_collectors": {
+        "columns": {
+          "id": {},
+          "enrollment_flow_step_id": {},
+          "description": { "temporary": true, "type": "string", "size": 80 }
+        },
+        "indexes": {
+          "attribute_collectors_i1": { "columns": [ "enrollment_flow_step_id" ] }
+        }
+      },
+      "enrollment_attributes": {
+        "columns": {
+          "id": {},
+          "attribute_collector_id": { "type": "integer", "foreignkey": { "table": "attribute_collectors", "column": "id" } },
+          "attribute": { "type": "string", "size": 80 },
+          "attribute_type": { "type": "integer", "foreignkey": { "table": "types", "column": "id" } },
+          "attribute_language": { "type": "string", "size": 16 },
+          "attribute_mvea_parent": { "type": "string", "size": 32 },
+          "attribute_required_fields": { "type": "string", "size": 160 },
+          "attribute_tag": { "type": "string", "size": 128 },
+          "status": {},
+          "label": { "type": "string", "size": 80 },
+          "description": {},
+          "required": { "type": "boolean" },
+          "ordr": {},
+          "default_value": { "type": "string", "size": 160 },
+          "default_value_datetime": { "type": "datetime" },
+          "default_value_env_name": { "type": "string", "size": 80 },
+          "modifiable": { "type": "boolean" },
+          "hidden": { "type": "boolean" }
+        },
+        "indexes": {
+          "enrollment_attributes_i1": { "columns": [ "attribute_collector_id" ] }
+        }
+      },
+      "petition_attributes": {
+        "columns": {
+          "id": {},
+          "petition_id": {},
+          "enrollment_attribute_id": { "type": "integer", "foreignkey": { "table": "enrollment_attributes", "column": "id" } },
+          "value": { "type": "string", "size": 160 }
+        },
+        "indexes": {
+          "petition_attributes_i1": { "columns": [ "petition_id" ] },
+          "petition_attributes_i2": { "needed": false, "columns": [ "enrollment_attribute_id" ] }
+        }
+      }
+    }
+  }
+}

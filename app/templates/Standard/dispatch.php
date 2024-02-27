@@ -1,0 +1,67 @@
+<?php
+/**
+ * COmanage Registry Generic View Template For Enrollment Flow Actions
+ *
+ * Portions licensed to the University Corporation for Advanced Internet
+ * Development, Inc. ("UCAID") under one or more contributor license agreements.
+ * See the NOTICE file distributed with this work for additional information
+ * regarding copyright ownership.
+ *
+ * UCAID licenses this file to you under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with the
+ * License. You may obtain a copy of the License at:
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * @link          https://www.internet2.edu/comanage COmanage Project
+ * @package       registry
+ * @since         COmanage Registry v5.0.0
+ * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
+ */
+
+declare(strict_types = 1);
+
+// $this->name = Models
+$modelsName = $this->name;
+// $tablename = models
+$tableName = \Cake\Utility\Inflector::tableize(\Cake\Utility\Inflector::singularize($this->name));
+
+// $vv_template_path will be set for plugins
+$templatePath = $vv_template_path ?? ROOT . DS . "templates" . DS . $modelsName;
+
+// By default, the form will POST to the current controller
+// Note we need to open the form for view so Cake will autopopulate values
+print $this->Form->create();
+
+print $this->Field->startControlSet(
+  modelName: $this->name,
+  action: $vv_action,
+  editable: true,
+  reqFields: [], 
+  pluginName: $this->getPlugin()
+);
+
+// Inject the Petition ID into the form, though it will most likely
+// still be available in the URL.
+print $this->Form->hidden('petition_id', ['value' => $vv_petition->id]);
+
+// Inject the token, if indicated.
+if(isset($vv_token_ok) && $vv_token_ok && !empty($vv_petition->token)) {
+  print $this->Form->hidden('token', ['value' => $vv_petition->token]);
+}
+
+if(file_exists($templatePath . DS . "dispatch.inc")) {
+  include($templatePath . DS . "dispatch.inc");
+}
+
+print $this->Field->submit(__d('operation', 'save'));
+
+print $this->Form->end();
+
+print $this->Field->endControlSet();

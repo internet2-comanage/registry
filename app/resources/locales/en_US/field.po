@@ -125,6 +125,9 @@ msgstr "Given Name"
 msgid "group_membership"
 msgstr "{0} Membership in {1}"
 
+msgid "hidden"
+msgstr "Hidden"
+
 msgid "honorific"
 msgstr "Honorific"
 
@@ -160,6 +163,9 @@ msgstr "Manager"
 
 msgid "middle"
 msgstr "Middle"
+
+msgid "modifiable"
+msgstr "Modifiable"
 
 msgid "name"
 msgstr "Name"
@@ -221,6 +227,9 @@ msgstr "Clear global search"
 
 msgid "search.placeholder"
 msgstr "Search..."
+
+msgid "sor_label"
+msgstr "System of Record Label"
 
 msgid "source"
 msgstr "Source"
@@ -357,6 +366,27 @@ msgstr "Limit Global Search Scope"
 msgid "CoSettings.search_global_limited_models.desc"
 msgstr "If true, Global Search will only search Names, Email Addresses, and Identifiers. This may result in faster searches for larger deployments."
 
+msgid "EnrollmentFlows.authz_cou_id"
+msgstr "Authorized COU"
+
+msgid "EnrollmentFlows.authz_group_id"
+msgstr "Authorized Group"
+
+msgid "EnrollmentFlows.authz_type"
+msgstr "Petitioner Authorization"
+
+msgid "EnrollmentFlows.collect_enrollee_email"
+msgstr "Collect Enrollee Email"
+
+msgid "EnrollmentFlows.enrollee_email"
+msgstr "Enrollee Email"
+
+msgid "EnrollmentFlows.redirect_on_finalize"
+msgstr "Redirect on Finalize"
+
+msgid "EnrollmentFlowSteps.actor_type"
+msgstr "Actor Type"
+
 msgid "ExternalIdentitySources.source_record.empty"
 msgstr "The source record is empty. This suggests the record is no longer available from the datasource."
 
@@ -470,6 +500,16 @@ msgstr "Start Summary"
 
 msgid "Jobs.start_time"
 msgstr "Started"
+
+msgid "Petitions.enrollee.new"
+msgstr "New Enrollee"
+
+msgid "Petitions.enrollee_person_id"
+msgstr "Enrollee"
+
+msgid "Petitions.petitioner_person_id"
+msgstr "Petitioner"
+
 msgid "Pipelines.match_email_address_type_id"
 msgstr "Email Address Type"
 

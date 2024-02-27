@@ -83,7 +83,8 @@ class FieldHelper extends Helper {
    * @param  string  $beforeField Markup to be placed before/above the field
    * @param  string  $afterField  Markup to be placed after/below the field
    * @param  string  $prefix      Field prefix - used for API Usernames
-   * @param  bool    $labelIsTextOnly For fields that should not include <label> markup
+   * @param  bool    $labelIsText Only For fields that should not include <label> markup
+   * @param  bool    $controlType Override automatic control type with this type, if specified
    * @return string  HTML for control
    */
   
@@ -202,16 +203,22 @@ class FieldHelper extends Helper {
    * This is a wrapper function for $this->control()
    *
    * @since  COmanage Registry v5.0.0
-   * @param  string $fieldName Form field
-   * @param  string $dateType Standard, DateOnly, FromTime, ThroughTime
+   * @param  string $fieldName  Form field
+   * @param  string $dateType   Standard, DateOnly, FromTime, ThroughTime
+   * @param  array  $options    FormHelper control options
    * 
    * @return string  HTML for control
    */
   
-  public function dateControl(string $fieldName, string $dateType=DateTypeEnum::Standard): string {
+  public function dateControl(
+    string $fieldName,
+    string $dateType=DateTypeEnum::Standard,
+    array  $options=[]
+  ): string {
+    $coptions = $options;
+
     if($this->action == 'view') {
       // return the date as plaintext
-      $coptions = [];
       $entity = $this->getView()->get('vv_obj');
       if (!empty($entity->$fieldName)) {
         // Adjust the time back to the user's timezone
@@ -224,8 +231,12 @@ class FieldHelper extends Helper {
         $controlCode = '<div class="not-set">' . __d('information', 'notset') . '</div>';
       }
       // Return this to the generic control() function
-      return $this->control($fieldName, $coptions, ctrlCode: $controlCode, labelIsTextOnly: true);
-      
+      return $this->control(
+        fieldName:        $fieldName, 
+        options:          $coptions,
+        ctrlCode:         $controlCode,
+        labelIsTextOnly:  true
+      );
     } else {
       // A datetime field will be rendered as a plain text input with adjacent date and time pickers
       // that will interact with the field value. Allowing direct access to the input field is for
@@ -245,7 +256,6 @@ class FieldHelper extends Helper {
       $label = __d('field', $fieldName . ".tz", [$this->_View->get('vv_tz')]);
   
       // Create the options array for the (text input) form control
-      $coptions = [];
       $coptions['class'] = 'form-control datepicker';
   
       if ($pickerType == DateTypeEnum::DateOnly) {
@@ -296,7 +306,13 @@ class FieldHelper extends Helper {
       $liClass = "fields-datepicker";
       
       // Pass everything to the generic control() function
-      return $this->control($fieldName, $coptions, ctrlCode: $controlCode, cssClass: $liClass);
+      return $this->control(
+        fieldName:        $fieldName, 
+        options:          $coptions,
+        ctrlCode:         $controlCode,
+        cssClass:         $liClass,
+        controlType:      'text'
+      );
     }
   }
   

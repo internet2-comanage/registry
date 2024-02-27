@@ -43,10 +43,10 @@ class IdentifiersTable extends Table {
   use \App\Lib\Traits\PrimaryLinkTrait;
   use \App\Lib\Traits\ProvisionableTrait;
   use \App\Lib\Traits\QueryModificationTrait;
+  use \App\Lib\Traits\SearchFilterTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\TypeTrait;
   use \App\Lib\Traits\ValidationTrait;
-  use \App\Lib\Traits\SearchFilterTrait;
   use \App\Lib\Traits\QueryModificationTrait;
 
   // Default "out of the box" types for this model. Entries here should be
@@ -208,6 +208,32 @@ class IdentifiersTable extends Table {
                ->firstOrFail();
     
     return $id->person_id;
+  }
+
+  /**
+   * Lookup a Person ID from a login identifier. Only active Identifiers can
+   * be used for lookups.
+   * 
+   * @since  COmanage Registry v5.0.0
+   * @param  string $identifier Identifier
+   * @param  int    $coId       CO ID
+   * @return int                Person ID or null
+   */
+
+  public function lookupPersonForLogin(string $identifier, int $coId): ?int {
+    $id = $this->find()
+               ->where([
+                'Identifiers.identifier'  => $identifier,
+                'Identifiers.status'      => SuspendableStatusEnum::Active,
+                'Identifiers.login'       => true,
+                'Identifiers.person_id IS NOT NULL'
+               ])
+               ->matching('People', function ($q) use ($coId) {
+                return $q->where(['People.co_id' => $coId]);
+               })
+               ->firstOrFail();
+
+    return $id->person_id ?? null;
   }
 
   /**
