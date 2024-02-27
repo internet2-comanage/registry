@@ -108,6 +108,9 @@ msgstr "Job canceled by {0}"
 msgid "Jobs.registered"
 msgstr "Started via JobCommand by {0} (uid {1})"
 
+msgid "People.added.petition"
+msgstr "Created new Person via Enrollment Flow {0} ({1}), Petition {2}"
+
 msgid "People.added.pipeline"
 msgstr "Created new Person via Pipeline {0} ({1}) using Source {2} ({3}) Key {4}"
 
@@ -116,6 +119,9 @@ msgstr "Person status recalculated from {0} to {1}"
 
 msgid "PersonRoles.status.recalculated"
 msgstr "Person Role status recalculated from {0} to {1}"
+
+msgid "Petitions.finalized"
+msgstr "Petition Finalized"
 
 msgid "Pipelines.complete"
 msgstr "Pipeline {0} complete for EIS {1} source key {2}"
@@ -128,6 +134,9 @@ msgstr "Created new External Identity via Pipeline {0} ({1}) using Source {2} ({
 
 msgid "Pipelines.started"
 msgstr "Pipeline {0} ({1}) started for EIS {2} ({3}) source key {4}"
+
+msgid "result"
+msgstr "Result"
 
 msgid "saved"
 msgstr "Saved"
