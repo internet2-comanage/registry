@@ -90,6 +90,9 @@ msgstr "Configure {0}"
 msgid "configure.plugin"
 msgstr "Configure Plugin"
 
+msgid "continue"
+msgstr "Continue"
+
 msgid "dashboard.configuration"
 msgstr "{0} Configuration"
 
@@ -156,6 +159,9 @@ msgstr "Display records"
 msgid "page.goto"
 msgstr "Go to page"
 
+msgid "Petitions.rerun"
+msgstr "Rerun"
+
 msgid "previous"
 msgstr "Previous"
 
@@ -183,6 +189,9 @@ msgstr "Are you sure you want to reconcile this group ({0})?"
 msgid "remove"
 msgstr "Remove"
 
+msgid "resume"
+msgstr "Resume"
+
 msgid "save"
 msgstr "Save"
 
@@ -194,6 +203,9 @@ msgstr "Global Search"
 
 msgid "skip_to_content"
 msgstr "Skip to main content"
+
+msgid "EnrollmentFlows.start"
+msgstr "Start"
 
 msgid "Cos.switch"
 msgstr "Switch To This CO"

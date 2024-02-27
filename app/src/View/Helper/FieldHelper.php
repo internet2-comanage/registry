@@ -83,7 +83,7 @@ class FieldHelper extends Helper {
    * @param   string       $afterField       Markup to be placed after/below the field
    * @param   string       $prefix           Field prefix - used for API Usernames
    * @param   bool         $labelIsTextOnly  For fields that should not include <label> markup
-   * @param   string|null  $controlType
+   * @param   string|null  $controlType      Override automatic control type with this type, if specified
    *
    * @return string  HTML for control
    * @since  COmanage Registry v5.0.0

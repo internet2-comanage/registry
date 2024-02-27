@@ -96,6 +96,9 @@ msgstr "No value"
 msgid "global.visit.link"
 msgstr "Visit link"
 
+msgid "HistoryRecords.xref"
+msgstr "Additional History Records may be available via Petitions and Provisioning Status"
+
 msgid "pagination.format"
 msgstr "Page {{page}} of {{pages}}, Viewing {{start}}-{{end}} of {{count}}"
 

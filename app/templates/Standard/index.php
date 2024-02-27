@@ -257,17 +257,18 @@ if(!empty($subnav)) {
           // Action list for command menu dropdown / button listing
           $action_args = array();
           $action_args['vv_attr_id'] = $entity->id;
+          $action_args['vv_actions'] = [];
   
           // Insert actions as per the .inc file
           // TODO: create an element or move this to MenuHelper so it can be used by topLinks as well as actions
           $actionOrderDefault = $this->Menu->getMenuOrder('Default');
           foreach ($rowActions as $a) {
             $ok = false;
-            if (!empty($a['controller'])) {
-              $tableName = Inflector::camelize($a['controller']);
+            if (!empty($a['controller']) && $a['controller'] != $tableName) {
+              $relTableName = Inflector::camelize($a['controller']);
   
-              if (isset($vv_permission_set[$entity->id][$tableName][$a['action']])) {
-                $ok = $vv_permission_set[$entity->id][$tableName][$a['action']];
+              if (isset($vv_permission_set[$entity->id][$relTableName][$a['action']])) {
+                $ok = $vv_permission_set[$entity->id][$relTableName][$a['action']];
               }
             } else {
               $ok = $vv_permission_set[$entity->id][$a['action']];
@@ -288,7 +289,7 @@ if(!empty($subnav)) {
               $actionUrl = ['action' => $a['action'], $entity->id];
               $actionLabel = !empty($a['label']) ? $a['label'] : __d('operation', $a['action']);
   
-              if (!empty($a['controller'])) {
+              if (!empty($a['controller']) && $a['controller'] != $tableName) {
                 // We're linking into a related controller
                 $actionLabel = !empty($a['label']) ? $a['label'] : __d('controller', Inflector::camelize(Inflector::pluralize($a['controller'])), [99]);
                 $actionUrl = [
@@ -379,9 +380,9 @@ if(!empty($subnav)) {
             }
             
             // Output the row actions if present
-            if($isFirstLink && !empty($rowActions)) {
+            if($isFirstLink && !empty($action_args['vv_actions'])) {
               print '<div class="field-actions">';
-              print  $this->element('menuAction', $action_args);
+              print $this->element('menuAction', $action_args);
               print '</div>';
             }
             
@@ -468,6 +469,12 @@ if(!empty($subnav)) {
                 // By default our label is the column value, but it might be overridden
                 $label = $entity->$col . $suffix;
                 
+                // If there is no calculated default value but a default is configured,
+                // use that instead
+                if(empty($label) && !empty($cfg['default'])) {
+                  $label = $cfg['default'];
+                }
+
                 if(!empty($cfg['model']) && !empty($cfg['field'])) {
                   $m = $cfg['model'];
                   $f = $cfg['field'];

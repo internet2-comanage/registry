@@ -92,6 +92,11 @@ class DashboardsController extends StandardController {
         'controller'    => 'cous',
         'action'        => 'index'
       ],
+      __d('controller', 'EnrollmentFlows', [99]) => [
+        'icon'          => 'subscriptions',
+        'controller'    => 'enrollment_flows',
+        'action'        => 'index'
+      ],
       __d('controller', 'ExternalIdentitySources', [99]) => [
         'icon'          => 'cloud_download',
         'controller'    => 'external_identity_sources',
@@ -186,13 +191,18 @@ class DashboardsController extends StandardController {
 
     $artifactMenuItems = [
       __d('controller', 'ExtIdentitySourceRecords', [99]) => [
-        'icon'          => 'assignment',
+        'icon'          => 'badge',
         'controller'    => 'ext_identity_source_records',
         'action'        => 'index'
       ],
       __d('controller', 'Jobs', [99]) => [
-        'icon'          => 'assignment',
+        'icon'          => 'work_history',
         'controller'    => 'jobs',
+        'action'        => 'index'
+      ],
+      __d('controller', 'Petitions', [99]) => [
+        'icon'          => 'receipt_long',
+        'controller'    => 'petitions',
         'action'        => 'index'
       ]
     ];
