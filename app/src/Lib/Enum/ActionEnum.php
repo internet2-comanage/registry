@@ -46,6 +46,7 @@ class ActionEnum extends StandardEnum {
   const MVEADeleted                   = 'DMVE';
   const MVEAEdited                    = 'EMVE';
   const NamePrimary                   = 'PNAM';
+  const PersonAddedPetition           = 'ACPP';
   const PersonAddedPipeline           = 'ACPL';
   const PersonMatchedPipeline         = 'MCPL';
   const PersonPipelineComplete        = 'CCPL';
