@@ -25,8 +25,8 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-// This view does currently not support read-only
-if($vv_action == 'add' || $vv_action == 'edit') {
+// This view is intended to work with dispatch
+if($vv_action == 'dispatch') {
   foreach($vv_enrollment_attributes as $attr) {
     $options = [];
 
