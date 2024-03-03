@@ -105,7 +105,9 @@ class EnrollmentFlowStepsTable extends Table {
         'index' =>    ['platformAdmin', 'coAdmin']
       ],
       'related' => [
-        'EnrollmentFlowSteps'
+        'table' => [
+          'EnrollmentFlowSteps'
+        ]
       ]
     ]);
   }
