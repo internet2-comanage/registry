@@ -387,6 +387,9 @@ msgstr "{0} Members"
 msgid "Groups.desc.members.active"
 msgstr "{0} Active Members"
 
+msgid "Groups.desc.member.me"
+msgstr "Groups I\'m a member of"
+
 msgid "Groups.group_type"
 msgstr "Group Type"
 

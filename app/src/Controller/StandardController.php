@@ -563,6 +563,11 @@ class StandardController extends AppController {
     // $tableName = models
     $tableName = $table->getTable();
 
+    $request = $this->getRequest();
+    $session = $request->getSession();
+    $username = $session->read('Auth.external.user');
+    $IdentifiersTable = $this->getTableLocator()->get('Identifiers');
+
     $query = null;
     
     // PrimaryLinkTrait
@@ -597,6 +602,7 @@ class StandardController extends AppController {
         // Here we iterate over the attributes, and we add a new where clause for each one
         foreach($searchableAttributes as $attribute => $options) {
           if(!empty($this->request->getQuery($attribute))) {
+//            $ret['person_id'] = $IdentifiersTable->lookupPerson(identifier: $username, coId: $this->getCOID());
             $query = $table->whereFilter($query, $attribute, $this->request->getQuery($attribute));
           } elseif (!empty($this->request->getQuery($attribute . "_starts_at"))
                     || !empty($this->request->getQuery($attribute . "_ends_at"))) {

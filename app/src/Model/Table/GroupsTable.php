@@ -145,11 +145,19 @@ class GroupsTable extends Table {
 
     $this->setFilterConfig([
       'identifier' => [
-        'type' => 'relatedModel',
+        'type' => 'string',
         'model' => 'Identifier',
         'active' => true,
         'order' => 4
-      ]
+      ],
+      'person_id' => [ // Here the association key is ignored
+        'label' => __d('field', 'Groups.desc.member.me'),
+        'type' => 'boolean',
+        'self' => true,  // The self key means that the search will focus on the logged-in user and not everyone
+        'model' => 'GroupMember',
+        'active' => true,
+        'order' => 10
+      ],
     ]);
     
     $this->setPermissions([

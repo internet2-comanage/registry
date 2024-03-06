@@ -181,27 +181,67 @@ class IdentifiersTable extends Table {
   }
 
   /**
-   * Look up a Person ID from an identifier and identifier type ID.
+   * Lookup a Person ID from an identifier and identifier type ID.
    * Only active Identifiers can be used for lookups.
-   * 
-   * @since  COmanage Registry v5.0.0
-   * @param  int    $typeId     Identifier Type ID
-   * @param  string $identifier Identifier
+   *
+   * @param   int|null  $typeId      Identifier Type ID
+   * @param   string    $identifier  Identifier
+   * @param   int|null  $coId        CO ID
+   *
    * @return int                Person ID
-   * @throws Cake\Datasource\Exception\RecordNotFoundException
+   * @since  COmanage Registry v5.0.0
    */
 
-  public function lookupPerson(int $typeId, string $identifier): int {
+  public function lookupPerson(?int $typeId, string $identifier, ?int $coId): int {
+    $whereClause = [
+      'identifier'  => $identifier,
+      'status'      => SuspendableStatusEnum::Active,
+      'person_id IS NOT NULL'
+    ];
+
+    if($typeId) {
+      $whereClause['type_id'] = $typeId;
+    }
+
+    $query = $this->find()
+               ->where($whereClause);
+
+    if($coId) {
+      $query->matching('People', function ($q) use ($coId) {
+        return $q->where(['People.co_id' => $coId]);
+      });
+    }
+
+    $id = $query->firstOrFail();
+
+    return $id->person_id;
+  }
+
+  /**
+   * Lookup a Person ID from a login identifier. Only active Identifiers can
+   * be used for lookups.
+   *
+   * @param   string  $identifier  Identifier
+   * @param   int     $coId        CO ID
+   *
+   * @return int|null Person ID or null
+   * @since  COmanage Registry v5.0.0
+   */
+
+  public function lookupPersonForLogin(string $identifier, int $coId): ?int {
     $id = $this->find()
                ->where([
-                'identifier'  => $identifier,
-                'type_id'     => $typeId,
-                'status'      => SuspendableStatusEnum::Active,
-                'person_id IS NOT NULL'
+                'Identifiers.identifier'  => $identifier,
+                'Identifiers.status'      => SuspendableStatusEnum::Active,
+                'Identifiers.login'       => true,
+                'Identifiers.person_id IS NOT NULL'
                ])
+               ->matching('People', function ($q) use ($coId) {
+                return $q->where(['People.co_id' => $coId]);
+               })
                ->firstOrFail();
-    
-    return $id->person_id;
+
+    return $id->person_id ?? null;
   }
 
   /**

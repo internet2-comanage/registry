@@ -59,19 +59,16 @@ trait SearchFilterTrait {
     $modelname = Inflector::classify(Inflector::underscore($controller));
     $filterConfig = $this->getFilterConfig();
   
-    // Gather up related models defined in the $filterConfig
-    // XXX For now, we'll list these first - but we should probably provide a better way to order these.
+    // Gather related models defined in the $filterConfig
     foreach ($filterConfig as $field => $f) {
-      if($f['type'] == 'relatedModel') {
-        $fieldName = Inflector::classify(Inflector::underscore($field));
-        $this->searchFilters[$field] = [
-          'type' => 'string', // XXX for now - this needs to be looked up.
-          'label' => \App\Lib\Util\StringUtilities::columnKey($fieldName, $field, $vv_tz, true),
-          'active' => isset($f['active']) ? $f['active'] : true,
-          'model' => $f['model'],
-          'order' => $f['order']
-        ];
-      }
+      $fieldName = Inflector::classify(Inflector::underscore($field));
+      $this->searchFilters[$field] = [
+        'type' => $f['type'] ?? 'string',
+        'label' => $f['label'] ?? \App\Lib\Util\StringUtilities::columnKey($fieldName, $field, $vv_tz, true),
+        'active' => $f['active'] ?? true,
+        'model' => $f['model'],
+        'order' => $f['order']
+      ];
     }
     
     foreach ($this->filterMetadataFields() as $column => $type) {
