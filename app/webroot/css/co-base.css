@@ -1302,6 +1302,7 @@ ul.form-list .field-desc {
   font-size: 0.9em;
   font-style: italic;
   padding-bottom: 1em;
+  color: var(--cmg-color-txt-soft);
 }
 ul.form-list .fields-header {
   background-color: var(--cmg-color-body-bg);
@@ -1523,6 +1524,32 @@ ul.form-list .cm-time-picker-vals li {
 }
 .cm-time-picker-colon {
   padding: 0 1em;
+}
+/* Autocomplete */
+.cm-autocomplete-panel {
+}
+.cm-autocomplete-panel ul {
+  padding: 0;
+  margin: 0;
+  background-color: var(--cmg-color-body-bg);
+  border: 1px solid var(--cmg-color-bg-008);
+}
+.cm-autocomplete-panel li {
+  padding: 1em;
+  list-style: none;
+  border-collapse: collapse;
+  border-bottom: 1px solid var(--cmg-color-bg-006);
+}
+.cm-autocomplete-panel li[data-p-focus=true] {
+  background-color: var(--cmg-color-bg-001);
+  box-shadow: inset 0 0 0.5em var(--cmg-color-highlight-017);
+}
+.cm-autocomplete-panel .cm-ac-subitems {
+  font-size: 0.9em;
+  margin-left: 1em;
+}
+.cm-autocomplete-panel .cm-ac-item-primary {
+  
 }
 /* Vue transitions */
 .v-enter-active,

@@ -501,6 +501,77 @@ class FieldHelper extends Helper {
       ' . ($desc ? '<div class="field-desc">' . $desc . '</div>' : "") .'
     </div>';
   }
+  
+  /**
+   * Emit a People Autocomplete (PrimeVue) control for selecting a person
+   *
+   * @since  COmanage Registry v5.0.0
+   * @param  string $fieldName Field name of input field
+   * @param  string $type      Type of person autocomplete to use (XXX should be an enum, and a default should be set) 
+   * @return string            Source HTML
+   */
+  
+  public function peopleAutocompleteControl(string $fieldName, string $type = 'coperson'): string {
+    if($this->action == 'view') {
+      // return the member name value as plaintext
+      $coptions = ['type' => 'text'];
+      $entity = $this->getView()->get('vv_obj');
+      $controlCode = $entity->$fieldName;
+      
+      // Return this to the generic control() function
+      return $this->control($fieldName, $coptions, ctrlCode: $controlCode, labelIsTextOnly: true);
+      
+    } else {
+      // Create the options array for the (text input) form control
+      $coptions = [];
+      $coptions['class'] = 'form-control people-autocomplete';
+      $coptions['placeholder'] = __d('operation','autocomplete.people.placeholder');
+      $coptions['id'] = $fieldName;
+      $coptions['value'] =  '';
+      
+      $entity = $this->getView()->get('vv_obj');
+      
+      // Get the existing values, if present
+      if(!empty($entity->$fieldName)) {
+        $coptions['value'] =  ''; // XXX put the ID here.
+      }
+            
+      // Create a field name for the autocomplete input
+      $autoCompleteFieldName = 'cm_autocomplete_' . $fieldName;
+      
+      // Because we use JavaScript to set the value of the hidden field,
+      // disable form-tamper checking for the autocomplete fields.
+      // XXX We ought not have to do this for the hidden field ($fieldName) at least
+      $this->Form->unlockField($fieldName);
+      $this->Form->unlockField($autoCompleteFieldName);
+      
+      $autocompleteArgs = [
+        'fieldName' => $fieldName,
+        'type' => $type,
+        'htmlId' => $autoCompleteFieldName 
+      ];
+      
+      // Create a hidden field to hold our value and emit the autocomplete widget
+      $controlCode = $this->Form->hidden($fieldName, $coptions)
+        . $this->getView()->element('autocompletePeople', $autocompleteArgs);
+      
+      // XXX the numeric value passed to 'autocomplete.people.desc' should be derived from config; it is the minLength value for starting autocomplete.
+      $autoCompleteDesc = '<div class="field-desc"><span class="material-icons">info</span> ' . __d('operation','autocomplete.people.desc',['2']) . '</div>';
+      
+      // Specify a class on the <li> form control wrapper
+      $liClass = "fields-people-autocomplete";
+      
+      // Pass everything to the generic control() function
+      return $this->control(
+        $fieldName, 
+        $coptions, 
+        ctrlCode: $controlCode, 
+        afterField: $autoCompleteDesc, 
+        cssClass: $liClass, 
+        labelIsTextOnly: true
+      );
+    }
+  }
 
   /**
    * Emit a source control for an MVEA that has a source_foo_id field pointing

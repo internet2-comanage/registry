@@ -26,8 +26,12 @@
  */
 
 if($vv_action == 'add') {
-  // As a temporary hack for development, we accept a manually entered Person ID
-  print $this->Field->control('person_id', ['type' => 'text']);
+  // Produce the autocomplete people selector on 'add'
+  print $this->Field->peopleAutocompleteControl('person_id');
+  
+  // XXX As a temporary hack for development, we accept a manually entered Person ID
+  // XXX leave here temporarily.
+  //print $this->Field->control('person_id', ['type' => 'text']);
 } else {
   print $this->Form->hidden('person_id');
 }
