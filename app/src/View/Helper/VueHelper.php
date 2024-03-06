@@ -50,6 +50,8 @@ class VueHelper extends Helper {
       'datepicker.hour'
     ],
     'operation' => [
+      'autocomplete.people.label',
+      'autocomplete.people.placeholder',
       'close'
     ]
   ];
