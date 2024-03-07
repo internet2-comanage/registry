@@ -57,3 +57,8 @@ $rowActions = [
     'icon'    => 'electrical_services'
   ]
 ];
+  
+$subnav = [
+  'name' => 'enrollment_flow',
+  'active' => 'steps'
+];
