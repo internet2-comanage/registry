@@ -112,7 +112,7 @@ msgid "co.people.enrollments.pending"
 msgstr "Pending Enrollments"
 
 msgid "co.people.enrollments.pending.desc"
-msgstr "See and manage in-progress enrollments (CO Petitions)"
+msgstr "See and manage pending enrollments"
 
 msgid "co.people.external.source.records"
 msgstr "External Source Records"
