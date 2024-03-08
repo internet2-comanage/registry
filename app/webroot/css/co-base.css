@@ -621,8 +621,9 @@ ul.form-list li.alert-banner .co-alert {
 #main-menu .menu-panel-sidepanel h3 {
   margin-bottom: 0.5em;
 }
-#main-menu .menu-panel-sidepanel ul li a {
-  display: inline;
+#main-menu a.menu-panel-secondary-link {
+  display: flex !important;
+  align-items: center;
   padding: 0;
 }
 #main-menu .menu-panel-common-items {

@@ -201,7 +201,7 @@ class DashboardsController extends StandardController {
         'action'        => 'index'
       ],
       __d('controller', 'Petitions', [99]) => [
-        'icon'          => 'receipt_long',
+        'icon'          => 'pending_actions',
         'controller'    => 'petitions',
         'action'        => 'index'
       ]
