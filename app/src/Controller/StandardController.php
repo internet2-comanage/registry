@@ -572,27 +572,24 @@ class StandardController extends AppController {
     
     // AutoViewVarsTrait
     $this->populateAutoViewVars();
-    
+
+    $query = $table->find($this->paginate['finder'] ?? 'all');
     if(!empty($link->attr)) {
       // If a link attribute is defined but no value is provided, then query
       // where the link attribute is NULL
       // "all" is the default finder. But since we are utilizing the paginator here, we will check the configuration
       // for any custom finder.
-      $query = $table->find(
-        $this->paginate['finder'] ?? "all"
-      )->where([$table->getAlias().'.'.$link->attr => $link->value]);
-    } else {
-      $query = $table->find($this->paginate['finder'] ?? "all");
+      $query = $query->where([$table->getAlias().'.'.$link->attr => $link->value]);
     }
     
     // QueryModificationTrait
-    if(method_exists($table, "getIndexContains")
+    if(method_exists($table, 'getIndexContains')
        && $table->getIndexContains()) {
       $query->contain($table->getIndexContains());
     }
   
     // SearchFilterTrait
-    if(method_exists($table, "getSearchableAttributes")) {
+    if(method_exists($table, 'getSearchableAttributes')) {
       $searchableAttributes = $table->getSearchableAttributes($this->name, $this->viewBuilder()->getVar('vv_tz'));
     
       if(!empty($searchableAttributes)) {
@@ -600,12 +597,12 @@ class StandardController extends AppController {
         foreach($searchableAttributes as $attribute => $options) {
           if(!empty($this->request->getQuery($attribute))) {
             $query = $table->whereFilter($query, $attribute, $this->request->getQuery($attribute));
-          } elseif (!empty($this->request->getQuery($attribute . "_starts_at"))
-                    || !empty($this->request->getQuery($attribute . "_ends_at"))) {
+          } elseif (!empty($this->request->getQuery($attribute . '_starts_at'))
+                    || !empty($this->request->getQuery($attribute . '_ends_at'))) {
             $search_date = [];
             // We allow empty for dates since we might refer to infinity (from whenever or to always)
-            $search_date[] = $this->request->getQuery($attribute . "_starts_at") ?? "";
-            $search_date[] = $this->request->getQuery($attribute . "_ends_at") ?? "";
+            $search_date[] = $this->request->getQuery($attribute . '_starts_at') ?? '';
+            $search_date[] = $this->request->getQuery($attribute . '_ends_at') ?? '';
             $query = $table->whereFilter($query, $attribute, $search_date);
           }
         }
