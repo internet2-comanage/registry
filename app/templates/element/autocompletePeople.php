@@ -26,9 +26,9 @@
    */
 
   // Get parameters
-  $fieldName = $fieldName ?? "";
-  $type = $type ?? "";
-  $htmlId = $htmlId ?? "";
+  $fieldName = $fieldName ?? '';
+  $type = $type ?? '';
+  $htmlId = $htmlId ?? '';
   
   // Get the CSRF Token in JavaScript  
   $token = $this->request->getAttribute('csrfToken');
@@ -54,13 +54,17 @@
           minLength: 2, // XXX probably should be set by config and default to 3
           htmlId: '<?= $htmlId ?>'
         },
-        error: '',
-        core: {
-          webroot: '<?= $this->request->getAttribute('webroot') ?>'
-        },
-        txt: JSON.parse('<?= json_encode($vueHelper->locales()) ?>')
+        error: ''
+        coId: <?=$vv_cur_co ?>
       }
     },
+    provide: {
+      txt: JSON.parse('<?= json_encode($vueHelper->locales()) ?>')
+      api: {
+        webroot: '<?= $this->request->getAttribute('webroot') ?>',
+        searchPeople: `<?= $this->request->getAttribute('webroot') ?>/api/ajax/v2/people?co_id=<?= $vv_cur_co ?>?PrimaryName,Identifiers,EmailAddresses&picker=on`,
+      }
+    }
     components: {
       AutocompletePeople
     },

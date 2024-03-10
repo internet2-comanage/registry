@@ -68,8 +68,9 @@ trait SearchFilterTrait {
       'table' => $mtable_name,
       'conditions' => [
         $mtable_alias . '.' . $fk . '=' .  $this->_alias . '.id',
-        $mtable_alias . '.' . 'deleted IS NOT TRUE',
-        $mtable_alias . '.' . $changelog_fk . ' IS NULL'
+// XXX Moved to changelong Behavior
+//        $mtable_alias . '.' . 'deleted IS NOT TRUE',
+//        $mtable_alias . '.' . $changelog_fk . ' IS NULL'
       ],
       'type' => 'INNER'
     ]]);

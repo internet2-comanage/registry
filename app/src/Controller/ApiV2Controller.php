@@ -305,8 +305,13 @@ class ApiV2Controller extends AppController {
     // $table = the actual table object
     $table = $this->$modelsName;
 
+    $pickerMode = false;
+    if($this->request->getQuery('picker') !== null
+       && $this->request->is('restful')) {
+      $pickerMode = filter_var($this->request->getQuery('picker'), FILTER_VALIDATE_BOOLEAN);
+    }
     // Construct the Query
-    $query = $this->getIndexQuery();
+    $query = $this->getIndexQuery($pickerMode);
 
     // This magically makes REST calls paginated... can use eg direction=,
     // sort=, limit=, page= 

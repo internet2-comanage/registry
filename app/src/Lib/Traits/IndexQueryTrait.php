@@ -57,6 +57,7 @@ trait IndexQueryTrait {
     // Examples:
     // 1. GET https://example.com/registry-pe/api/v2/people?co_id=2&limit=10&extended=PrimaryName,EmailAddresses,Identifiers
     // 2. GET https://example.com/registry-pe/api/v2/people?co_id=2&limit=10&extended=on
+    // 2. GET https://example.com/registry-pe/api/v2/people?co_id=2&limit=10&extended=all
     // 1. GET https://example.com/registry-pe/api/v2/people?co_id=2&limit=10
     if($this->request->is('restful')|| $this->request->is('ajax')) {
       // Restfull and ajax do not include the IndexContains by default.
@@ -67,9 +68,20 @@ trait IndexQueryTrait {
         filter_var($this->request->getQuery('extended'), FILTER_VALIDATE_BOOLEAN)
       ) {
         $containClause = $table->getIndexContains();
-      } elseif($this->request->getQuery('extended')
-               && \is_string($this->request->getQuery('extended'))) {
-        // This is a string. We will parse the csv and continue
+      } elseif(
+        $this->request->getQuery('extended') &&
+        $this->request->getQuery('extended') === 'all'
+      ) {
+        // Get all the associated models
+        $associations = $table->associations();
+        foreach($associations->getIterator() as $a) {
+          $containClause[] = $a->getName();
+        }
+      } elseif (
+        $this->request->getQuery('extended')
+        && \is_string($this->request->getQuery('extended'))
+      ) {
+        // Get ONLY the associated models requested
         $associations = $table->associations();
         $containQueryList = str_getcsv($this->request->getQuery('extended'));
         foreach($associations->getIterator() as $a) {
@@ -86,11 +98,12 @@ trait IndexQueryTrait {
   /**
    * Build the Index Query
    *
+   * @params boolean $mode  True for OR and False for AND. AND is the default behavior
    *
    * @return object Cake ORM Query object
    * @since  COmanage Registry v5.0.0
    */
-  public function getIndexQuery(): object {
+  public function getIndexQuery(bool $mode = false): object {
     // $this->name = Models
     $modelsName = $this->name;
     // $table = the actual table object
@@ -101,9 +114,9 @@ trait IndexQueryTrait {
     $query = $table->find($this->paginate['finder'] ?? 'all');
     // Get a pointer to my expressions list
     $newexp = $query->newExpr();
-    // The searchable attributes can have an AND or an OR conjuction. The first one is used from the filtering block
+    // The searchable attributes can have an AND or an OR conjunction. The first one is used from the filtering block
     // while the second one from the picker vue module.
-    $newexp = $newexp->setConjunction(true ? 'AND' : 'OR');
+    $newexp = $newexp->setConjunction($mode ? 'OR' : 'AND');
 
     if(!empty($link->attr) && !empty($link->value)) {
       // If a link attribute is defined but no value is provided, then query
