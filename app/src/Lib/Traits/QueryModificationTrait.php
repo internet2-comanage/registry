@@ -82,17 +82,6 @@ trait QueryModificationTrait {
   }
   
   /**
-   * Obtain the index filter for this model.
-   *
-   * @since  COmanage Registry v5.0.0
-   * @return array|Closure Array of index filters or closure that generates an array
-   */
-  
-  public function getIndexFilter(): array|\Closure|null {
-    return $this->indexFilter;
-  }
-  
-  /**
    * Obtain the set of associated models to save during a patch.
    *
    * @since  COmanage Registry v5.0.0
