@@ -37,6 +37,8 @@ use \App\Lib\Enum\SuspendableStatusEnum;
 use \App\Lib\Util\StringUtilities;
 
 class StandardController extends AppController {
+  use \App\Lib\Traits\IndexQueryTrait;
+
   // Pagination defaults should be set in each controller
   public $pagination = [];
 
@@ -565,64 +567,17 @@ class StandardController extends AppController {
     $table = $this->$modelsName;
     // $tableName = models
     $tableName = $table->getTable();
-    // PrimaryLinkTrait
-    $link = $this->getPrimaryLink(true);
-    
-    // AutoViewVarsTrait
-    $this->populateAutoViewVars();
-    // Initialize the Query Object
-    $query = $table->find($this->paginate['finder'] ?? 'all');
-    // Get a pointer to my expressions list
-    $newexp = $query->newExpr();
-
-    if(!empty($link->attr)) {
-      // If a link attribute is defined but no value is provided, then query
-      // where the link attribute is NULL
-      // "all" is the default finder. But since we are utilizing the paginator here, we will check the configuration
-      // for any custom finder.
-      $newexp->add([$table->getAlias().'.'.$link->attr => $link->value]);
-    }
-    
-    // QueryModificationTrait
-    if(method_exists($table, 'getIndexContains')
-       && $table->getIndexContains()) {
-      $query->contain($table->getIndexContains());
-    }
-  
-    // SearchFilterTrait
-    if(method_exists($table, 'getSearchableAttributes')) {
-      $searchableAttributes = $table->getSearchableAttributes($this->name,
-                                                              $this->viewBuilder()->getVar('vv_tz'));
-    
-      if(!empty($searchableAttributes)) {
-        // Here we iterate over the attributes, and we add a new where clause for each one
-        foreach($searchableAttributes as $attribute => $options) {
-          // Add the Join Clauses
-          $query = $table->addJoins($query, $attribute, $this->request);
-
-          // Construct and apply the where Clause
-          if(!empty($this->request->getQuery($attribute))) {
-            $newexp = $table->expressionsConstructor($query, $newexp, $attribute, $this->request->getQuery($attribute));
-          } elseif (!empty($this->request->getQuery($attribute . '_starts_at'))
-                    || !empty($this->request->getQuery($attribute . '_ends_at'))) {
-            $search_date = [];
-            // We allow empty for dates since we might refer to infinity (from whenever or to always)
-            $search_date[] = $this->request->getQuery($attribute . '_starts_at') ?? '';
-            $search_date[] = $this->request->getQuery($attribute . '_ends_at') ?? '';
-            $newexp = $table->expressionsConstructor($query, $newexp, $attribute, $search_date);
-          }
-        }
-      
-        $this->set('vv_searchable_attributes', $searchableAttributes);
-      }
-    }
-
-    $query = $query->where($newexp);
+    // Construct the Query
+    $query = $this->getIndexQuery();
+    // Fetch the data and paginate
     $resultSet = $this->paginate($query);
-    
+
+    // Pass vars to the View
     $this->set($tableName, $resultSet);
     $this->set('vv_permission_set', $this->RegistryAuth->calculatePermissionsForResultSet($resultSet));
-    
+    // AutoViewVarsTrait
+    $this->populateAutoViewVars();
+
     // Default index view title is model name
     [$title, , ] = StringUtilities::entityAndActionToTitle($resultSet, $modelsName, 'index');
     $this->set('vv_title', $title);
@@ -769,7 +724,7 @@ class StandardController extends AppController {
             break;
           default:
 // XXX I18n? and in match?
-            throw new \LogicException('Unknonwn Auto View Var Type {0}', [$avv['type']]);
+            throw new \LogicException('Unknonwn Auto View Var Type {0}', $avv['type']);
             break;
         }
       }
