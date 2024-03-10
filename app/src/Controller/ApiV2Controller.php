@@ -307,7 +307,7 @@ class ApiV2Controller extends AppController {
 
     $pickerMode = false;
     if($this->request->getQuery('picker') !== null
-       && $this->request->is('restful')) {
+       && $this->request->is('ajax')) {
       $pickerMode = filter_var($this->request->getQuery('picker'), FILTER_VALIDATE_BOOLEAN);
     }
     // Construct the Query
@@ -318,7 +318,7 @@ class ApiV2Controller extends AppController {
     $this->set($this->tableName, $this->paginate($query));
     
     // Let the view render
-    $this->render('/Standard/api/v2/json/index');
+    $this->render($this->request->is('ajax') ? '/Standard/api/ajax/v2/json/index' : '/Standard/api/v2/json/index');
   }
 
   /**

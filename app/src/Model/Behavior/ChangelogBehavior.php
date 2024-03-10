@@ -104,9 +104,10 @@ class ChangelogBehavior extends Behavior
     // XXX add support for archived, revision, etc
     // XXX if specific id is requested, do not modify query
 
+    // Take into account all joined associations
     if(!empty($query->clause('join'))) {
       foreach($query->clause('join') as $mdl => $opts) {
-        $ascParentfk = Inflector::singularize($opts['table']) . "_id";
+        $ascParentfk = Inflector::singularize($opts['table']) . '_id';
 
         $query->where([$opts['alias'] . '.deleted IS NOT true'])
               ->where([$opts['alias'] . '.' . $ascParentfk . ' IS NULL']);

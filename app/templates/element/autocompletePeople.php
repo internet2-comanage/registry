@@ -55,16 +55,16 @@
           htmlId: '<?= $htmlId ?>'
         },
         error: ''
-        coId: <?=$vv_cur_co ?>
       }
     },
     provide: {
-      txt: JSON.parse('<?= json_encode($vueHelper->locales()) ?>')
+      txt: JSON.parse('<?= json_encode($vueHelper->locales()) ?>'),
+      coId: <?= $vv_cur_co->id ?>,
       api: {
         webroot: '<?= $this->request->getAttribute('webroot') ?>',
-        searchPeople: `<?= $this->request->getAttribute('webroot') ?>/api/ajax/v2/people?co_id=<?= $vv_cur_co ?>?PrimaryName,Identifiers,EmailAddresses&picker=on`,
+        searchPeople: `<?= $this->request->getAttribute('webroot') ?>api/ajax/v2/people?co_id=<?= $vv_cur_co->id ?>&extended=PrimaryName,Identifiers,EmailAddresses&picker=on`
       }
-    }
+    },
     components: {
       AutocompletePeople
     },

@@ -29,65 +29,59 @@ import { camelize } from '../utils/helpers.js';
 export default {
   props: {
     options: Object,
-    core: Object,
-    txt: Object
+    core: Object
   },
+  inject: ['txt', 'api'],
   components: {
     AutoComplete : primevue.autocomplete
   },
   data() {
     return {
       people: [],
-      person: ''
+      person: '',
+      loading: false,
+      error: null
     }
   },
   methods: {
-    search() {
-      this.people = [
-        {
-          "value": 16,
-          "label": "Test J Testington IV",
-          "email": "test.testington@myvo.org 1",
-          "emailLabel": "Email (official): ",
-          "identifier": "50010",
-          "identifierLabel": "Identifier (employeenumber): "
+    async searchPeople(event) {
+      this.loading = true;
+      this.error = null;
+      debugger;
+      let queryParams = `identifier=${event.query}&mail=${event.query}&name=${event.query}`
+      const resp = await fetch(`${this.api.searchPeople}&${queryParams}`, {
+        headers: {
+          "Accept": "application/json",
         },
-        {
-          "value": 17,
-          "label": "Test JR Testington V",
-          "email": "test.testington@myvo.org 1",
-          "emailLabel": "Email (official): ",
-          "identifier": "50002",
-          "identifierLabel": "Identifier (employeenumber): "
-        },
-        {
-          "value": 280,
-          "label": "Test C Testington",
-          "email": "test.testington@myvo.org 1",
-          "emailLabel": "Email (official): ",
-          "identifier": "50052",
-          "identifierLabel": "Identifier (employeenumber): "
-        }
-      ];
+        method: "GET"
+      });
+      if (resp.ok) {
+        this.people = await resp.json();
+        console.log('people', this.people)
+      } else {
+        this.error = resp;
+      }
+      this.loading = false;
     },
     setPerson() {
       const field = document.getElementById(this.options.fieldName);
+      debugger;
       field.value = this.person.value;
     }
   },
   template: `
     <label :for="this.inputId">{{ this.txt['autocomplete.people.label'] }}</label>
     <AutoComplete 
-      v-model="person" 
+      v-model="person"
+      @complete="searchPeople"
       inputClass="cm-autocomplete"
       panelClass="cm-autocomplete-panel"
       :inputId="this.options.htmlId" 
-      :suggestions="this.people" 
       optionLabel="label"
-      @complete="search" 
       :minLength="this.options.minLength"
       :placeholder="this.txt['autocomplete.people.placeholder']"
-      forceSelection
+      :loading="loading"
+      :delay="500"
       @item-select="setPerson">
       <template #option="slotProps">
         <div class="cm-ac-item">
