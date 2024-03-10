@@ -595,6 +595,10 @@ class StandardController extends AppController {
       if(!empty($searchableAttributes)) {
         // Here we iterate over the attributes, and we add a new where clause for each one
         foreach($searchableAttributes as $attribute => $options) {
+          // Add the Join Clauses
+          $query = $table->addJoins($query, $attribute);
+
+          // Construct and apply the where Clause
           if(!empty($this->request->getQuery($attribute))) {
             $query = $table->whereFilter($query, $attribute, $this->request->getQuery($attribute));
           } elseif (!empty($this->request->getQuery($attribute . '_starts_at'))

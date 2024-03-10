@@ -136,36 +136,52 @@ trait SearchFilterTrait {
   }
 
   /**
+   * Build the query join associations
+   *
+   * @param   Query   $query
+   * @param   string  $attribute
+   *
+   * @return object Cake ORM Query object
+   * * @since  COmanage Registry v5.0.0
+   */
+  public function addJoins(Query $query, string $attribute): object {
+    // not a permitted attribute
+    if(empty($this->searchFilters[$attribute])
+       || !isset($this->searchFilters[$attribute]['model'])) {
+      return $query;
+    }
+
+    $changelog_fk = strtolower(Inflector::underscore($this->searchFilters[$attribute]['model'])) . '_id';
+    $fk = strtolower(Inflector::underscore(Inflector::singularize($this->_alias))) . '_id';
+    $mtable_name = Inflector::tableize(Inflector::pluralize($this->searchFilters[$attribute]['model']));
+    $mtable_alias = Inflector::pluralize($this->searchFilters[$attribute]['model']);
+
+    return $query->join([$mtable_alias => [
+      'table' => $mtable_name,
+      'conditions' => [
+        $mtable_alias . '.' . $fk . '=' .  $this->_alias . '.id',
+        $mtable_alias . '.' . 'deleted IS NOT TRUE',
+        $mtable_alias . '.' . $changelog_fk . ' IS NULL'
+      ],
+      'type' => 'INNER'
+    ]]);
+  }
+
+  /**
    * Build a query where() clause for the configured attribute.
    *
-   * @param   Query  $query      Cake ORM Query object
-   * @param   string           $attribute  Attribute to filter on (database name)
-   * @param   string|array     $q          Value to filter on
+   * @param   Query         $query      Cake ORM Query object
+   * @param   string        $attribute  Attribute to filter on (database name)
+   * @param   string|array  $q          Value to filter on
    *
-   * @return Query            Cake ORM Query object
+   * @return object Cake ORM Query object
    * @since  COmanage Registry v5.0.0
    */
-  
+
   public function whereFilter(Query $query, string $attribute, string|array $q): object {
     // not a permitted attribute
     if(empty($this->searchFilters[$attribute])) {
       return $query;
-    }
-
-    if(isset($this->searchFilters[$attribute]['model'])) {
-      $changelog_fk = strtolower(Inflector::underscore($this->searchFilters[$attribute]['model'])) . '_id';
-      $fk = strtolower(Inflector::underscore(Inflector::singularize($this->_alias))) . '_id';
-      $mtable_name = Inflector::tableize(Inflector::pluralize($this->searchFilters[$attribute]['model']));
-      $mtable_alias = Inflector::pluralize($this->searchFilters[$attribute]['model']);
-      $query->join([$mtable_alias => [
-        'table' => $mtable_name,
-        'conditions' => [
-          $mtable_alias . '.' . $fk . '=' .  $this->_alias . '.id',
-          $mtable_alias . '.' . 'deleted IS NOT TRUE',
-          $mtable_alias . '.' . $changelog_fk . ' IS NULL'
-        ],
-        'type' => 'INNER'
-      ]]);
     }
 
     // Prepend the Model name to the attribute
