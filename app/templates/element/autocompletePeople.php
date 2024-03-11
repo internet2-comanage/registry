@@ -59,7 +59,11 @@
     },
     provide: {
       txt: JSON.parse('<?= json_encode($vueHelper->locales()) ?>'),
-      coId: <?= $vv_cur_co->id ?>,
+      app: {
+        coId: <?= $vv_cur_co->id ?>,
+        types: <?= json_encode($types) ?>,
+        cosettings: <?= json_encode($cosettings) ?>,
+      },
       api: {
         webroot: '<?= $this->request->getAttribute('webroot') ?>',
         searchPeople: `<?= $this->request->getAttribute('webroot') ?>api/ajax/v2/people?co_id=<?= $vv_cur_co->id ?>&extended=PrimaryName,Identifiers,EmailAddresses&picker=on`

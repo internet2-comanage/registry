@@ -30,6 +30,7 @@ declare(strict_types = 1);
 namespace App\Controller;
 
 use Cake\Database\Expression\QueryExpression;
+use Cake\ORM\TableRegistry;
 use InvalidArgumentException;
 use \Cake\Http\Exception\BadRequestException;
 use \App\Lib\Enum\ProvisioningContextEnum;
@@ -648,10 +649,9 @@ class StandardController extends AppController {
           case 'auxiliary':
 // XXX add list as in match?
           case 'select':
-            // We assume $modelName has a direct relationship to $avv['model']
             $avvmodel = $avv['model'];
-            $this->$avvmodel = $this->fetchTable($avvmodel);
-            
+            $this->$avvmodel = TableRegistry::getTableLocator()->get($avvmodel);
+
             if($avv['type'] == 'auxiliary') {
               $query = $this->$avvmodel->find();
             } else {

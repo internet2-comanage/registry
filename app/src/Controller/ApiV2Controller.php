@@ -318,7 +318,7 @@ class ApiV2Controller extends AppController {
     $this->set($this->tableName, $this->paginate($query));
     
     // Let the view render
-    $this->render($this->request->is('ajax') ? '/Standard/api/ajax/v2/json/index' : '/Standard/api/v2/json/index');
+    $this->render('/Standard/api/v2/json/index');
   }
 
   /**

@@ -70,21 +70,23 @@ class FieldHelper extends Helper {
       $this->Alert->alert($info, 'warning')
     . '</li>';
   }
-  
+
   /**
    * Emit a form control.
    *
-   * @since  COmanage Registry v5.0.0
-   * @param  string  $fieldName   Form field
-   * @param  array   $options     FormHelper control options
-   * @param  string  $labelText   Label text (fieldName language key used by default)
-   * @param  string  $ctrlCode    Control code passed in from wrapper functions
-   * @param  string  $cssClass    Start li css class passed in from wrapper functions
-   * @param  string  $beforeField Markup to be placed before/above the field
-   * @param  string  $afterField  Markup to be placed after/below the field
-   * @param  string  $prefix      Field prefix - used for API Usernames
-   * @param  bool    $labelIsTextOnly For fields that should not include <label> markup
+   * @param   string       $fieldName        Form field
+   * @param   array        $options          FormHelper control options
+   * @param   string|null  $labelText        Label text (fieldName language key used by default)
+   * @param   string|null  $ctrlCode         Control code passed in from wrapper functions
+   * @param   string       $cssClass         Start li css class passed in from wrapper functions
+   * @param   string       $beforeField      Markup to be placed before/above the field
+   * @param   string       $afterField       Markup to be placed after/below the field
+   * @param   string       $prefix           Field prefix - used for API Usernames
+   * @param   bool         $labelIsTextOnly  For fields that should not include <label> markup
+   * @param   string|null  $controlType
+   *
    * @return string  HTML for control
+   * @since  COmanage Registry v5.0.0
    */
   
   public function control(string $fieldName,
@@ -97,50 +99,19 @@ class FieldHelper extends Helper {
                           string $prefix = '',
                           bool   $labelIsTextOnly = false,
                           string $controlType = null): string {
-    $coptions = $options;
-    $coptions['label'] = false;
-    $coptions['readonly'] = 
-      !$this->editable 
-      || (isset($options['readonly']) && $options['readonly'])
-      // Plugins can't be changed after the parent object is instantiated
-      || ($fieldName == 'plugin' && $this->action == 'edit');
-    // Selects, Checkboxes, and Radio Buttons use "disabled"
-    $coptions['disabled'] = $coptions['readonly'];
-    
     // Specify a class on the <li> form control wrapper
     $liClass = $cssClass;
-  
     // Get the field type from the map of fields (e.g. 'boolean', 'string', 'timestamp')
     $fieldMap = $this->getView()->get('vv_field_types');
     $fieldType = $controlType ?: $fieldMap[$fieldName];
 
-    // Remove prefix from field value
-    if(!empty($prefix) && !empty($this->getView()->get('vv_obj')->$fieldName)) {
-      $vv_obj = $this->getView()->get('vv_obj');
-      $fieldValue = $vv_obj->$fieldName;
-      $fieldValueTemp = str_replace($prefix, '', $fieldValue);
-      $vv_obj->$fieldName = $fieldValueTemp;
-      $this->getView()->set('vv_obj', $vv_obj);
-    }
-    
-    if($fieldName != 'status' 
-       && !isset($options['empty'])
-       && (!isset($options['suppressBlank']) || !$options['suppressBlank'])) {
-      // Cause any select (except status) to render with a blank option, even
-      // if the field is required. This makes it clear when a value need to be set.
-      // Note this will be ignored for non-select controls.
-      $coptions['empty'] = true;
-    }
-  
-    // A boolean field is a checkbox. Set the label and class to improve rendering
-    // and accessibility.
-    if($fieldType == 'boolean') {
-      $coptions['label'] = $labelText;
-      $coptions['class'] = 'form-check-input';
-    }
-    
     // Generate the form control or pass along the markup generated in a wrapper function
-    $controlCode = empty($ctrlCode) ? $this->Form->control($fieldName, $coptions) : $ctrlCode;
+    $controlCode = $this->formControl($fieldName,
+                                      $options,
+                                      $labelText ,
+                                      $ctrlCode,
+                                      $prefix,
+                                      $controlType);
     
     $vv_obj = $this->getView()->get('vv_obj');
 
@@ -323,7 +294,71 @@ class FieldHelper extends Helper {
   protected function endLine(): string {
     return "</div></li>\n";
   }
-  
+
+  /**
+   * Create the actual Form element
+   *
+   * @param   string       $fieldName  Form field
+   * @param   array        $options    FormHelper control options
+   *                                   By setting the options you are requesting a select field
+   * @param   string|null  $labelText  Label text (fieldName language key used by default)
+   * @param   string|null  $ctrlCode   Control code passed in from wrapper functions
+   * @param   string       $prefix     Field prefix - used for API Usernames
+   * @param   string|null  $controlType
+   *
+   * @return string  HTML for control
+   * @since  COmanage Registry v5.0.0
+   */
+  protected function formControl(string $fieldName,
+                                 array  $options = [],
+                                 string $labelText = null,
+                                 string $ctrlCode = null,
+                                 string $prefix = '',
+                                 string $controlType = null): string {
+    $coptions = $options;
+    $coptions['label'] = $options['label'] ?: false;
+    $coptions['readonly'] =
+      !$this->editable
+      || (isset($options['readonly']) && $options['readonly'])
+      // Plugins can't be changed after the parent object is instantiated
+      || ($fieldName == 'plugin' && $this->action == 'edit');
+    // Selects, Checkboxes, and Radio Buttons use "disabled"
+    $coptions['disabled'] = $coptions['readonly'];
+
+    // Get the field type from the map of fields (e.g. 'boolean', 'string', 'timestamp')
+    $fieldMap = $this->getView()->get('vv_field_types');
+    $fieldType = $controlType ?: $fieldMap[$fieldName];
+
+    // Remove prefix from field value
+    if(!empty($prefix) && !empty($this->getView()->get('vv_obj')->$fieldName)) {
+      $vv_obj = $this->getView()->get('vv_obj');
+      $fieldValue = $vv_obj->$fieldName;
+      $fieldValueTemp = str_replace($prefix, '', $fieldValue);
+      $vv_obj->$fieldName = $fieldValueTemp;
+      $this->getView()->set('vv_obj', $vv_obj);
+    }
+
+    if($fieldName != 'status'
+      && !isset($options['empty'])
+      && (!isset($options['suppressBlank']) || !$options['suppressBlank'])) {
+      // Cause any select (except status) to render with a blank option, even
+      // if the field is required. This makes it clear when a value need to be set.
+      // Note this will be ignored for non-select controls.
+      $coptions['empty'] = true;
+    }
+
+    // A boolean field is a checkbox. Set the label and class to improve rendering
+    // and accessibility.
+    if($fieldType == 'boolean') {
+      $coptions['label'] = $labelText;
+      $coptions['class'] = 'form-check-input';
+    }
+
+    // Generate the form control or pass along the markup generated in a wrapper function
+    return empty($ctrlCode) ? $this->Form->control($fieldName, $coptions) : $ctrlCode;
+
+  }
+
   /**
    * Generate a form info (control, value) box.
    *
@@ -348,6 +383,50 @@ class FieldHelper extends Helper {
     $div .= '</div>' . PHP_EOL;
     
     return $div;
+  }
+
+  /**
+   * Generate a form info (control, value) box.
+   *
+   * @param   array   $fields
+   * @param   string  $pseudoFieldName
+   * @param   string  $beforeField  Markup to be placed before/above the field
+   * @param   string  $afterField   Markup to be placed after/below the field
+   *
+   * @return string              Form Info HTML
+   * @since  COmanage Registry v5.0.0
+   */
+
+  public function formInfoWithMultipleControls(array $fields,
+                                               string $pseudoFieldName,
+                                               string $beforeField = '',
+                                               string $afterField = ''): string {
+    $content = '';
+    foreach ($fields as $fieldName => $fieldOptions) {
+     if(isset($fieldOptions['type'])
+        && $fieldOptions['type'] == 'checkbox') {
+        $content .= '<div class="checkbox">' . PHP_EOL;
+        $content .= $this->formControl($fieldName) . PHP_EOL;
+        $content .= '</div>' . PHP_EOL;
+      } else {
+       $content .= '<div class="subfield subfield-cols">' . PHP_EOL;
+       $content .= '<div class="field-col">' . PHP_EOL;
+       $content .= $this->formControl($fieldName, $fieldOptions['options'] ?? []) . PHP_EOL;
+       $content .= '</div>' . PHP_EOL;
+       $content .= '</div>' . PHP_EOL;
+     }
+    }
+    $mn = $this->modelName;
+
+    return $this->startLine()
+      . $this->formNameDiv(
+        fieldName: $pseudoFieldName,
+        labelText: __d('field', $mn . '.' . $pseudoFieldName),
+        fieldType: 'string',
+        fieldNameClasses: 'field-name align-top'
+      )
+      . $this->formInfoDiv($content, $beforeField, $afterField)
+      . $this->endLine();
   }
 
   /**
@@ -382,19 +461,30 @@ class FieldHelper extends Helper {
 
     return $div;
   }
-  
+
   /**
    * Generate a form name (label, description) box.
    *
-   * @since  COmanage Registry v5.0.0
-   * @param  string  $fieldName Form field
-   * @param  string  $labelText Label text (fieldName language key used by default)
-   * @param  string  $fieldType Type of field (string, boolean, timestamp, etc)
-   * @param  boolean $labelIsTextOnly True if label should be text only. Otherwise false.
+   * @param   string       $fieldName         Form field
+   * @param   string|null  $labelText         Label text (fieldName language key used by default)
+   * @param   string       $fieldType         Type of field (string, boolean, timestamp, etc.)
+   * @param   boolean      $labelIsTextOnly   True if label should be text only. Otherwise, false.
+   * @param   string|null  $fieldNameClasses  Override the field-name classes
+   * @param   string|null  $fieldTitleClasses Override the field-title classes
+   * @param   string|null  $fieldDescClasses  Override the field-description classes
+   *
    * @return string             Form Name HTML
+   * @since  COmanage Registry v5.0.0
    */
   
-  protected function formNameDiv(string $fieldName, string $labelText=null, string $fieldType, bool $labelIsTextOnly=false): string {
+  protected function formNameDiv(string $fieldName,
+                                 ?string $labelText,
+                                 string $fieldType,
+                                 bool $labelIsTextOnly = false,
+                                 ?string $fieldNameClasses = null,
+                                 ?string $fieldTitleClasses = null,
+                                 ?string $fieldDescClasses = null
+  ): string {
     $label = $labelText;
     $desc = null;
     
@@ -405,7 +495,7 @@ class FieldHelper extends Helper {
     $mn = $this->modelName;
     $fn = $fieldName;
     
-    if(strpos($fieldName, '.') !== false) {
+    if(str_contains($fieldName, '.')) {
       // othermodels.0.field
       
       $bits = explode('.', $fieldName, 3);
@@ -435,7 +525,7 @@ class FieldHelper extends Helper {
 
         // Is there a model specific key? For plugins, this will be in field.Model.Field
 
-        $key = (!$core ? "field." : "") . "$mn.$fn";
+        $key = (!$core ? 'field.' : '') . "$mn.$fn";
         $label = __d(($core ? 'field' : $pluginDomain), $key);
 
         if($label == $key) {
@@ -445,7 +535,7 @@ class FieldHelper extends Helper {
 
           if(preg_match('/^(.*?)_id$/', $fn, $f)) {
             // Map foreign keys (foo_id) to the controller label
-            $key = (!$core ? "controller." : "") . Inflector::camelize(Inflector::pluralize($f[1]));
+            $key = (!$core ? 'controller.' : '') . Inflector::camelize(Inflector::pluralize($f[1]));
             $label = __d(($core ? 'controller' : $pluginDomain), $key, [1]);
 
             if($key != $label) {
@@ -454,7 +544,7 @@ class FieldHelper extends Helper {
           }
           
           // Just look up the key
-          $key = (!$core ? "field." : "") . $fn;
+          $key = (!$core ? 'field.' : '') . $fn;
           $label = __d(($core ? 'field' : $pluginDomain), $key);
 
           if($key != $label) {
@@ -487,8 +577,8 @@ class FieldHelper extends Helper {
       }
     }
     
-    return '<div class="field-name">
-      <div class="field-title">'
+    return '<div class="'. ($fieldNameClasses  ?? 'field-name') . '">'
+      . '<div class="'. ($fieldTitleClasses  ?? 'field-title') . '">'
       . (!($labelIsTextOnly) && ($fieldType != 'boolean')
          ? $this->Form->label($fn, $label)
          : $label) 
@@ -498,7 +588,7 @@ class FieldHelper extends Helper {
          . '<span class="visually-hidden">' . __d('field','required') . '</span>' 
          : '') . '
       </div>
-      ' . ($desc ? '<div class="field-desc">' . $desc . '</div>' : "") .'
+      ' . ($desc ? '<div class="'. ($fieldDescClasses  ?? 'field-desc') . '">' . $desc . '</div>' : '') .'
     </div>';
   }
   
@@ -559,15 +649,15 @@ class FieldHelper extends Helper {
       $autoCompleteDesc = '<div class="field-desc"><span class="material-icons">info</span> ' . __d('operation','autocomplete.people.desc',['2']) . '</div>';
       
       // Specify a class on the <li> form control wrapper
-      $liClass = "fields-people-autocomplete";
+      $liClass = 'fields-people-autocomplete';
       
       // Pass everything to the generic control() function
       return $this->control(
-        $fieldName, 
-        $coptions, 
-        ctrlCode: $controlCode, 
-        afterField: $autoCompleteDesc, 
-        cssClass: $liClass, 
+                         $fieldName,
+                         $coptions,
+        ctrlCode:        $controlCode,
+        cssClass:        $liClass,
+        afterField:      $autoCompleteDesc,
         labelIsTextOnly: true
       );
     }

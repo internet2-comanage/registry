@@ -77,13 +77,25 @@ class GroupMembersTable extends Table {
     $this->setRequiresCO(true);
     
     $this->setEditContains(['Groups', 'People.PrimaryName']);
-    
+    $this->setViewContains(['Groups', 'People.PrimaryName']);
+
     $this->setIndexContains([
       'GroupNestings' => 'Groups',
       'Groups', 
       'People.PrimaryName'
     ]);
-    
+
+    $this->setAutoViewVars([
+      'cosettings' => [
+        'type' => 'auxiliary',
+        'model' => 'CoSettings'
+      ],
+      'types' => [
+        'type' => 'auxiliary',
+        'model' => 'Types'
+      ]
+    ]);
+
     $this->setPermissions([
   // XXX update for couAdmins, group owners, etc
       // Actions that operate over an entity (ie: require an $id)
