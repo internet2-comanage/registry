@@ -316,7 +316,7 @@ class FieldHelper extends Helper {
                                  string $prefix = '',
                                  string $controlType = null): string {
     $coptions = $options;
-    $coptions['label'] = $options['label'] ?: false;
+    $coptions['label'] = $options['label'] ?? false;
     $coptions['readonly'] =
       !$this->editable
       || (isset($options['readonly']) && $options['readonly'])
