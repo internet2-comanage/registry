@@ -576,20 +576,16 @@ class FieldHelper extends Helper {
         break;
       }
     }
-    
+
     return '<div class="'. ($fieldNameClasses  ?? 'field-name') . '">'
-      . '<div class="'. ($fieldTitleClasses  ?? 'field-title') . '">'
-      . (!($labelIsTextOnly) && ($fieldType != 'boolean')
-         ? $this->Form->label($fn, $label)
-         : $label) 
-      . ($this->editable
-           && in_array($fn, $this->reqFields)
-         ? ' <span class="required" aria-hidden="true">*</span>'
-         . '<span class="visually-hidden">' . __d('field','required') . '</span>' 
-         : '') . '
-      </div>
-      ' . ($desc ? '<div class="'. ($fieldDescClasses  ?? 'field-desc') . '">' . $desc . '</div>' : '') .'
-    </div>';
+             . '<div class="'. ($fieldTitleClasses  ?? 'field-title') . '">'
+             // Form Label
+             . (!($labelIsTextOnly) && ($fieldType != 'boolean') ? $this->Form->label($fn, $label) : $label)
+             . ($this->editable && in_array($fn, $this->reqFields) ? $this->requiredSpanElement() : '')
+             . '</div>' // field-title div
+             // Description element
+             . ($desc ? '<div class="'. ($fieldDescClasses  ?? 'field-desc') . '">' . $desc . '</div>' : '') .'
+           </div>';
   }
   
   /**
@@ -664,6 +660,17 @@ class FieldHelper extends Helper {
   }
 
   /**
+   * Static required Span Element
+   *
+   * @return string
+   * @since  COmanage Registry v5.0.0
+   */
+  protected function requiredSpanElement() {
+    return "<span class='required' aria-hidden='true'>*</span>"
+           . "<span class='visually-hidden'>{__d('field', 'required')}</span>";
+  }
+
+  /**
    * Emit a source control for an MVEA that has a source_foo_id field pointing
    * to an External Identity attribute.
    * 
@@ -720,14 +727,15 @@ class FieldHelper extends Helper {
 
   /**
    * Generate a status control (a read only status with an optional link button).
-   * 
-   * @since  Registry Registry v5.0.0
-   * @param  string  $fieldName Form field
-   * @param  string  $status    Status text
-   * @param  array   $link      Link information, including 'url', 'label', 'class', 'confirm'
-   * @param  string  $labelText Label text (fieldName language key used by default)
-   * @param  boolean $labelIsTextOnly true if <label> wrapper should not be included in the markup
+   *
+   * @param   string       $fieldName        Form field
+   * @param   string       $status           Status text
+   * @param   array        $link             Link information, including 'url', 'label', 'class', 'confirm'
+   * @param   string|null  $labelText        Label text (fieldName language key used by default)
+   * @param   boolean      $labelIsTextOnly  true if <label> wrapper should not be included in the markup
+   *
    * @return string
+   * @since  COmanage Registry v5.0.0
    */
   
   public function statusControl(string $fieldName, 
@@ -743,7 +751,7 @@ class FieldHelper extends Helper {
       if(!empty($link['label'])) {
         // Create a separate link after $status
         
-        $linkHtml .= " " . $this->Html->link(
+        $linkHtml .= ' ' . $this->Html->link(
           $link['label'],
           $link['url'],
           $link
@@ -765,17 +773,19 @@ class FieldHelper extends Helper {
            . $this->formInfoDiv($linkHtml)
            . $this->endLine();
   }
-  
+
   /**
    * Start a set of form controls.
    *
-   * @since  COmanage Registry v5.0.0
-   * @param  string  $modelName Model name for form
-   * @param  string  $action    Current action
-   * @param  boolean $editable  True if controls are read/write, false for read only
-   * @param  array   $reqFields Array of required fields
-   * @param  object  $entity    Entity object (if set, null on add)
+   * @param   string       $modelName  Model name for form
+   * @param   string       $action     Current action
+   * @param   boolean      $editable   True if controls are read/write, false for read only
+   * @param   array        $reqFields  Array of required fields
+   * @param   null         $entity     Entity object (if set, null on add)
+   * @param   string|null  $pluginName
+   *
    * @return string
+   * @since  COmanage Registry v5.0.0
    */
   
   public function startControlSet(string $modelName, 
@@ -793,13 +803,14 @@ class FieldHelper extends Helper {
 
     return '<ul id="' . $action . '_' . $modelName . '" class="fields form-list">' . "\n";
   }
-  
+
   /**
    * Start a form line.
    *
-   * @since  COmanage Registry v5.0.0
-   * @param  string  $class Optional class to apply to the line
+   * @param   string|null  $class  Optional class to apply to the line
+   *
    * @return string
+   * @since  COmanage Registry v5.0.0
    */
   
   protected function startLine(string $class=null): string {
@@ -817,7 +828,7 @@ class FieldHelper extends Helper {
   /**
    * Emit a submit control.
    *
-   * @since  Registry Registry v6.0.0
+   * @since  COmanage Registry v5.0.0
    * @param  string  $label Text for submit button
    * @return string
    */
