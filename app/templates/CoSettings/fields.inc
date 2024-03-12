@@ -54,7 +54,7 @@ if($vv_action == 'edit') {
   
   print $this->Field->control('search_global_limited_models');
 
-  print $this->Field->formInfoWithMultipleControls(
+  print $this->Field->groupedControls(
     [
       'person_picker_email_address_type_id' => [
         'options' => [
@@ -69,8 +69,8 @@ if($vv_action == 'edit') {
         ],
       ],
       'person_picker_display_types' => [
-        'type' => 'checkbox'
-      ],
+        'singleRowItem' => true
+      ]
     ],
     'person_picker_display_fields'
   );

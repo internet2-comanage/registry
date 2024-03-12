@@ -386,7 +386,10 @@ class FieldHelper extends Helper {
   }
 
   /**
-   * Generate a form info (control, value) box.
+   * Create grouped control elements. By default, the elements will be placed one after the other, inline,
+   * with a direction left to right. For that need to occupy the whole row we defined the 'singleRowItem'
+   * configuration property that will add an inline Bootstrap css rule. The rule will override the default
+   * behavior
    *
    * @param   array   $fields
    * @param   string  $pseudoFieldName
@@ -397,24 +400,18 @@ class FieldHelper extends Helper {
    * @since  COmanage Registry v5.0.0
    */
 
-  public function formInfoWithMultipleControls(array $fields,
-                                               string $pseudoFieldName,
-                                               string $beforeField = '',
-                                               string $afterField = ''): string {
+  public function groupedControls(array $fields,
+                                  string $pseudoFieldName,
+                                  string $beforeField = '',
+                                  string $afterField = ''): string {
     $content = '';
     foreach ($fields as $fieldName => $fieldOptions) {
-     if(isset($fieldOptions['type'])
-        && $fieldOptions['type'] == 'checkbox') {
-        $content .= '<div class="checkbox">' . PHP_EOL;
-        $content .= $this->formControl($fieldName) . PHP_EOL;
-        $content .= '</div>' . PHP_EOL;
-      } else {
-       $content .= '<div class="subfield subfield-cols">' . PHP_EOL;
-       $content .= '<div class="field-col">' . PHP_EOL;
-       $content .= $this->formControl($fieldName, $fieldOptions['options'] ?? []) . PHP_EOL;
-       $content .= '</div>' . PHP_EOL;
-       $content .= '</div>' . PHP_EOL;
-     }
+      $dblock = isset($fieldOptions['singleRowItem']) && $fieldOptions['singleRowItem'] ? 'd-block' : '';
+      $content .= "<div class='subfield subfield-cols {$dblock}'>" . PHP_EOL;
+      $content .= '<div class="field-col">' . PHP_EOL;
+      $content .= $this->formControl($fieldName, $fieldOptions['options'] ?? []) . PHP_EOL;
+      $content .= '</div>' . PHP_EOL;
+      $content .= '</div>' . PHP_EOL;
     }
     $mn = $this->modelName;
 
