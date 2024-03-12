@@ -237,8 +237,13 @@ class BreadcrumbComponent extends Component
 
     // Find the allowed action
     $breadcrumbAction = method_exists($linkObj, 'isReadOnly') ?
-                        ($linkObj->isReadOnly() ? 'view' : $mappedRequestAction) :
+                        ($linkObj->isReadOnly() ? 'view' : 'edit') :
                         $mappedRequestAction;
+
+    // We specifically need to check for the add action
+    if($mappedRequestAction == 'add') {
+      $breadcrumbAction = 'add';
+    }
 
 
     // The action in the following injectParents dictates the action here
