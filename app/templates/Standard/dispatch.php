@@ -35,11 +35,25 @@ $tableName = \Cake\Utility\Inflector::tableize(\Cake\Utility\Inflector::singular
 // $vv_template_path will be set for plugins
 $templatePath = $vv_template_path ?? ROOT . DS . "templates" . DS . $modelsName;
 
+$action_args['vv_actions'][] = [
+  'order' => $this->Menu->getMenuOrder('Default'),
+  'icon' =>  'list',
+  'url' => [
+    'plugin' => null,
+    'controller' => 'petitions',
+    'action' => 'resume', 
+    $vv_petition->id
+  ],
+  'label' => __d('controller', 'EnrollmentFlowSteps', 99)
+];
 ?>
   
 <div class="page-title-container">
   <div class="page-title">
     <h1><?= $vv_title; ?></h1>
+  </div>
+  <div class="field-actions top-links">
+    <?= $this->element('menuAction', $action_args) ?>
   </div>
 </div>
 
@@ -87,7 +101,7 @@ if(file_exists($templatePath . DS . "dispatch.inc")) {
   include($templatePath . DS . "dispatch.inc");
 }
 
-print $this->Field->submit(__d('operation', 'save'));
+print $this->Field->submit(__d('operation', 'continue'));
 
 print $this->Form->end();
 
