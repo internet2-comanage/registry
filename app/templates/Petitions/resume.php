@@ -30,33 +30,66 @@ declare(strict_types = 1);
 // Track when we've rendered the current/next step so we know when to stop rendering links
 $seenNextStep = false;
 ?>
-<table>
-<tr>
-  <th><?= __d('field', 'ordr') ?></th>
-  <th><?= __d('controller', 'EnrollmentFlowSteps', [1]) ?></th>
-  <th><?= __d('result', 'result') ?></th>
-  <th><?= __d('field', 'EnrollmentFlows.authz_type') ?></th>
-  <th><?= __d('field', 'action') ?></th>
-</tr>
-<?php foreach($vv_steps as $step): ?>
-<tr>
-  <td><?= $step->ordr ?? "" ?></td>
-  <td><?= $step->description ?></td>
-<!-- this could be a link to the detailed step result -->
-  <td><?= $step->petition_step_results[0]->comment ?? "" ?></td>
-  <td><?= __d('enumeration', 'EnrollmentActorEnum.'.$step->actor_type) ?></td>
-  <td><?php
-    if(!$seenNextStep && !empty($vv_dispatch_urls[ $step->id ])) {
-      print $this->Html->link(
-        ($step->id == $vv_next_step_id) ? __d('operation', 'continue') : __d('operation', 'Petitions.rerun'),
-        $vv_dispatch_urls[ $step->id ]
-      );
 
-      if($step->id == $vv_next_step_id) {
-        $seenNextStep = true;
+<div class="page-title-container">
+  <div class="page-title">
+    <h1><?= $vv_primary_link_obj->name; // this is the Enrollment Flow name ?></h1>
+  </div>
+</div>
+
+<!-- Flash Messages and defined Info Banners -->
+<div class="alert-container" id="flash-messages">
+  <?= $this->Flash->render() ?>
+
+  <?php if(!empty($indexBanners)): ?>
+    <?php foreach($indexBanners as $b): ?>
+      <?=  $this->Alert->alert($b, 'warning') ?>
+    <?php endforeach; // $indexBanners ?>
+  <?php endif; // $indexBanners ?>
+
+  <?php if(!empty($banners)): ?>
+    <?php foreach($banners as $b): ?>
+      <?= $this->Alert->alert($b, 'warning') ?>
+    <?php endforeach; // $banners ?>
+  <?php endif; // $banners ?>
+</div>
+
+<!-- Our view is similar to index.php -->
+<div class="table-container">
+  <table id="petition-resume" class="index-table list-mode with-actions">
+  <tr>
+    <th><?= __d('field', 'ordr') ?></th>
+    <th><?= __d('controller', 'EnrollmentFlowSteps', [1]) ?></th>
+    <th><?= __d('result', 'result') ?></th>
+    <th><?= __d('field', 'EnrollmentFlows.authz_type') ?></th>
+    <th><?= __d('field', 'action') ?></th>
+  </tr>
+  <?php foreach($vv_steps as $step): ?>
+  <tr>
+    <td><?= $step->ordr ?? "" ?></td>
+    <td><?= $step->description ?></td>
+  <!-- this could be a link to the detailed step result -->
+    <td><?= $step->petition_step_results[0]->comment ?? "" ?></td>
+    <td><?= __d('enumeration', 'EnrollmentActorEnum.'.$step->actor_type) ?></td>
+    <td><?php
+      if(!$seenNextStep && !empty($vv_dispatch_urls[ $step->id ])) {
+        print $this->Html->link(
+          ($step->id == $vv_next_step_id) ? 
+            __d('operation', 'continue') . ' <span class="material-icons-outlined">arrow_forward</span>' : 
+            __d('operation', 'Petitions.rerun') . ' <span class="material-icons-outlined">restart_alt</span>',
+          $vv_dispatch_urls[ $step->id ],
+          [
+            'class' => 'btn btn-sm ' . (($step->id == $vv_next_step_id) ? 'btn-tertiary ef-continue-step' : 'btn-default ef-rerun-step'),
+            'escape' => false
+          ]
+        );
+  
+        if($step->id == $vv_next_step_id) {
+          $seenNextStep = true;
+        }
       }
-    }
-  ?></td>
-</tr>
-<?php endforeach; // $vv_steps ?>
-</table>
+    ?></td>
+  </tr>
+  <?php endforeach; // $vv_steps ?>
+  </table>
+</div>
