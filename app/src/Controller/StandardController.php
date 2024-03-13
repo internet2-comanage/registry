@@ -570,6 +570,11 @@ class StandardController extends AppController {
     $tableName = $table->getTable();
     // Construct the Query
     $query = $this->getIndexQuery();
+
+    if(method_exists($table, 'findIndexed')) {
+      $query = $table->findIndexed($query);
+    }
+
     // Fetch the data and paginate
     $resultSet = $this->paginate($query);
 

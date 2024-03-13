@@ -166,6 +166,7 @@ export default {
       :minLength="this.options.minLength"
       :placeholder="this.txt['autocomplete.people.placeholder']"
       :delay="500"
+      loadingIcon=null
       forceSelection
       @item-select="setPerson">
       <template #option="slotProps">

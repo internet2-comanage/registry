@@ -313,7 +313,10 @@ class ApiV2Controller extends AppController {
     // Construct the Query
     $query = $this->getIndexQuery($pickerMode);
 
-    // This magically makes REST calls paginated... can use eg direction=,
+    if(method_exists($table, 'findIndexed')) {
+      $query = $table->findIndexed($query);
+    }
+      // This magically makes REST calls paginated... can use eg direction=,
     // sort=, limit=, page= 
     $this->set($this->tableName, $this->paginate($query));
     
