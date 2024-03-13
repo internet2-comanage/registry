@@ -29,12 +29,45 @@ declare(strict_types = 1);
 
 // Track when we've rendered the current/next step so we know when to stop rendering links
 $seenNextStep = false;
+
+$action_args = [];
+if(!empty($vv_cur_co) && $vv_user_roles['authuser']) {
+  if($vv_user_roles['co'] || $vv_user_roles['platform']) {
+    $action_args['vv_actions'][] = [
+      'order' => $this->Menu->getMenuOrder('Default'),
+      'icon' => 'pending_actions',
+      'url' => [
+        'plugin' => null,
+        'controller' => 'Petitions',
+        'action' => 'index',
+        '?' => ['co_id' => $vv_cur_co->id]
+      ],
+      'label' => __d('controller', 'Petitions', 99)
+    ];
+  }
+  $action_args['vv_actions'][] = [
+    'order' => $this->Menu->getMenuOrder('Default'),
+    'icon' => 'home',
+    'url' => [
+      'plugin' => null,
+      'controller' => 'Dashboards',
+      'action' => 'dashboard',
+      '?' => ['co_id' => $vv_cur_co->id]
+    ],
+    'label' => __d('menu', 'menu.home')
+  ];
+}
 ?>
 
 <div class="page-title-container">
   <div class="page-title">
     <h1><?= $vv_primary_link_obj->name; // this is the Enrollment Flow name ?></h1>
   </div>
+  <?php if(!empty($action_args)): ?>
+    <div class="field-actions top-links">
+      <?= $this->element('menuAction', $action_args) ?>
+    </div>
+  <?php endif; ?>
 </div>
 
 <!-- Flash Messages and defined Info Banners -->
