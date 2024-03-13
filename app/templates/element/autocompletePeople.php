@@ -76,16 +76,16 @@
       setError(txt) {
         this.error = txt;
       },
-      generalXhrFailCallback(xhr) {
-        stopSpinner();
+      handleNetworkError () {
         this.successTxt = '';
-        if(xhr.statusText != undefined && xhr.statusText != '') {
-          this.setError(xhr.statusText)
-          console.log('Status Code: ', xhr.status)
-        } else {
-          console.error(xhr);
-          this.setError(this.txt.error500);
-        }
+        this.setError('Network Error')
+        console.log('Status Code: 400')
+      },
+      handleError (res) {
+        this.successTxt = '';
+        this.setError(res?.message ?? this.txt.error500)
+        console.error(res);
+        console.log('Status Code: ', res.status)
       }
     }
   });
