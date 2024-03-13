@@ -1311,7 +1311,7 @@ ul.form-list .subfield-title {
   font-weight: bold;
 }
 ul.form-list .subfield-cols {
-  display: flex;
+  display: inline-flex;
 }
 ul.form-list .field-col .subfield-title {
   display: block;
