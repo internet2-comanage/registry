@@ -49,10 +49,6 @@ if($vv_action == 'edit' || $vv_action == 'view' || !empty($vv_bc_parent_obj) || 
   }  
 }
 
-if(file_exists($templatePath . DS . "fields-links.inc")) {
-  include($templatePath . DS . "fields-links.inc");
-}
-
 // $linkFilter is used for models that belong to a specific parent model (eg: co_id)
 $linkFilter = [];
 
