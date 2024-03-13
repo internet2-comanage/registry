@@ -78,6 +78,33 @@ $action_args['vv_actions'][] = [
 $this->set('vv_fields_inc', 'dispatch.inc');
 $this->set('vv_submit_button_label', __d('operation', 'continue'));
 
+?>
+  
+<div class="page-title-container">
+  <div class="page-title">
+    <h1><?= $vv_title; ?></h1>
+  </div>
+</div>
+
+<!-- Flash Messages and defined Info Banners -->
+<div class="alert-container" id="flash-messages">
+  <?= $this->Flash->render() ?>
+  
+  <?php if(!empty($indexBanners)): ?>
+    <?php foreach($indexBanners as $b): ?>
+      <?=  $this->Alert->alert($b, 'warning') ?>
+    <?php endforeach; // $indexBanners ?>
+  <?php endif; // $indexBanners ?>
+  
+  <?php if(!empty($banners)): ?>
+    <?php foreach($banners as $b): ?>
+      <?= $this->Alert->alert($b, 'warning') ?>
+    <?php endforeach; // $banners ?>
+  <?php endif; // $banners ?>
+</div>
+  
+<?php
+
 // By default, the form will POST to the current controller
 // Note we need to open the form for view so Cake will autopopulate values
 print $this->Form->create();
