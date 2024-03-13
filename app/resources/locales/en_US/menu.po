@@ -192,6 +192,9 @@ msgstr "medium"
 msgid "menu.density.large"
 msgstr "large"
 
+msgid "menu.home"
+msgstr "Home"
+
 msgid "menu.introduction"
 msgstr "Please select an action from the menu."
 
