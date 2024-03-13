@@ -29,6 +29,8 @@ declare(strict_types = 1);
 
 namespace App\Lib\Traits;
 
+use App\Lib\Enum\StatusEnum;
+use Cake\Database\Expression\QueryExpression;
 use Cake\ORM\Query;
 
 trait IndexQueryTrait {
@@ -98,12 +100,12 @@ trait IndexQueryTrait {
   /**
    * Build the Index Query
    *
-   * @params boolean $mode  True for OR and False for AND. AND is the default behavior
+   * @params boolean $picker_mode  True for OR and False for AND. AND is the default behavior
    *
    * @return object Cake ORM Query object
    * @since  COmanage Registry v5.0.0
    */
-  public function getIndexQuery(bool $mode = false): object {
+  public function getIndexQuery(bool $picker_mode = false): object {
     // $this->name = Models
     $modelsName = $this->name;
     // $table = the actual table object
@@ -116,7 +118,7 @@ trait IndexQueryTrait {
     $newexp = $query->newExpr();
     // The searchable attributes can have an AND or an OR conjunction. The first one is used from the filtering block
     // while the second one from the picker vue module.
-    $newexp = $newexp->setConjunction($mode ? 'OR' : 'AND');
+    $newexp = $newexp->setConjunction($picker_mode ? 'OR' : 'AND');
 
     if(!empty($link->attr) && !empty($link->value)) {
       // If a link attribute is defined but no value is provided, then query
@@ -153,6 +155,12 @@ trait IndexQueryTrait {
             $search_date[] = $this->request->getQuery($attribute . '_ends_at') ?? '';
             $newexp = $table->expressionsConstructor($query, $newexp, $attribute, $search_date);
           }
+        }
+
+        if($picker_mode) {
+          // Get only the active People
+          // XXX Perhaps we need to make this a configuration
+          $query = $query->where(fn(QueryExpression $exp, Query $query) => $exp->in($table->getAlias().'.status', [StatusEnum::Active, StatusEnum::GracePeriod]));
         }
 
         // Append the new conditions

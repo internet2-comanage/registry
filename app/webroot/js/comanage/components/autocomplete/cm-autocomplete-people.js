@@ -95,7 +95,8 @@ export default {
       const queryParams =
         `identifier=${event.query}` +
         `&mail=${event.query}` +
-        `&name=${event.query}` +
+        `&family=${event.query}` +
+        `&given=${event.query}` +
         `&limit=10`
 
       // AJAX Request
