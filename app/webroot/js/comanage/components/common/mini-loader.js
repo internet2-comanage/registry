@@ -36,7 +36,7 @@ export default {
     }
   },
   template: `
-    <!-- Wrapping inside a dive in order to have better stylish handling -->
+    <!-- Wrapping inside a div in order to have better stylistic handling -->
     <div :class="classes">
       <span v-show="isLoading" class="co-loading-mini" role="status">
         <span></span><span></span><span></span>
