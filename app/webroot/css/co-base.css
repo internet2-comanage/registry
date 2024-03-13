@@ -1897,6 +1897,15 @@ li[data-pc-section="emptymessage"] {
 .eis-meta.eis-item {
   width: 50%;
 }
+/* PETITIONS */
+#petition-resume td {
+  vertical-align: middle;
+}
+.btn.ef-continue-step,
+.btn.ef-rerun-step {
+  padding-right: 1em;
+  white-space: nowrap;
+}
 /* GENERAL */
 .hidden,
 .invisible,
@@ -2173,14 +2182,37 @@ button, .btn, .btn:hover {
   color: var(--cmg-color-txt-inverse);
   border-color: var(--cmg-color-btn-bg-001);
 }
-.btn-primary,
-.btn-primary:active,
 .btn-secondary,
+.btn-secondary:focus,
 .btn-secondary:active {
+  background-color: var(--cmg-color-btn-bg-004);
+  color: var(--cmg-color-txt-inverse);
+}
+.btn-tertiary,
+.btn-tertiary:focus,
+.btn-tertiary:active {
+  background-color: var(--cmg-color-btn-bg-005);
+  color: var(--cmg-color-txt-inverse);
+}
+.btn-default,
+.btn-default:focus,
+.btn-default:active {
+  background-color: var(--cmg-color-bg-005);
+}
+.btn-primary,
+.btn-secondary,
+.btn-tertiary,
+.btn-default,
+.btn-primary:active,
+.btn-secondary:active,
+.btn-tertiary:active,
+.btn-default:active {
   box-shadow: 0 2px 2px 0 rgba(0,0,0,.14),0 3px 1px -2px rgba(0,0,0,.2),0 1px 5px 0 rgba(0,0,0,.12);
 }
 .btn-primary:hover,
-.btn-secondary:hover {
+.btn-secondary:hover,
+.btn-tertiary:hover,
+.btn-default:hover {
   background-color: var(--cmg-color-btn-bg-002);
   color: var(--cmg-color-txt-inverse) !important;
   border-color: var(--cmg-color-btn-bg-002);
