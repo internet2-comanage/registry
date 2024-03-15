@@ -160,7 +160,7 @@ export default {
     }
   },
   template: `
-    <label class="mr-2" :for="this.inputId">{{ this.txt['autocomplete.people.label'] }}</label>
+    <label class="mr-2" :for="this.options.htmlId">{{ this.txt['autocomplete.people.label'] }}</label>
     <MiniLoader :isLoading="loading" classes="d-inline ms-1"/>
     <AutoComplete 
       v-model="person"
