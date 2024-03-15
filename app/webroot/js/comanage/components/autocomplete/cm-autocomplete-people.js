@@ -53,28 +53,6 @@ export default {
     }
   },
   methods: {
-    shortenString(str) {
-      if(str.length > 30) {
-        return str.substring(0,30) + '...'
-      }
-      return str
-    },
-    constructEmailCsv(emailList) {
-      const emailWithType = emailList.map( (mail) => {
-          return mail.mail + " (" + this.app.types?.find((t) => t.id == mail.type_id)?.display_name + ")"
-        }
-      )
-
-      return emailWithType.join(", ")
-    },
-    constructIdentifierCsv(identifierList) {
-      const emailWithType = identifierList.map( (ident) => {
-          return ident.identifier + " (" + this.app.types?.find((t) => t.id == ident.type_id)?.display_name + ")"
-        }
-      )
-
-      return emailWithType.join(", ")
-    },
     async searchPeople(event) {
       if(event.query == undefined || event.query == "") {
         return []
@@ -120,6 +98,22 @@ export default {
       this.people = this.parseResponse(this.rawData)
       this.loading = false;
     },
+    constructEmailCsv(emailList) {
+      const emailWithType = emailList.map( (mail) => {
+          return mail.mail + " (" + this.app.types?.find((t) => t.id == mail.type_id)?.display_name + ")"
+        }
+      )
+
+      return emailWithType.join(", ")
+    },
+    constructIdentifierCsv(identifierList) {
+      const emailWithType = identifierList.map( (ident) => {
+          return ident.identifier + " (" + this.app.types?.find((t) => t.id == ident.type_id)?.display_name + ")"
+        }
+      )
+
+      return emailWithType.join(", ")
+    },
     highlightedquery(str, query) {
       const pattern = new RegExp(query, "i")
       const matchingstr = str.match(pattern)?.pop()
@@ -145,6 +139,12 @@ export default {
     setPerson() {
       const field = document.getElementById(this.options.fieldName);
       field.value = this.person.value;
+    },
+    shortenString(str) {
+      if(str.length > 30) {
+        return str.substring(0,30) + '...'
+      }
+      return str
     }
   },
   template: `
