@@ -126,7 +126,7 @@ export default {
       return data?.People?.map((item) => {
        return {
          "value": item.id,
-         "label": `${item?.primary_name?.given} ${item?.primary_name?.family}`,
+         "label": `${item?.primary_name?.given} ${item?.primary_name?.family} (ID: ${item?.id})`,
          "email": item?.email_addresses,
          "emailPretty": this.shortenString(this.constructEmailCsv(item?.email_addresses)),
          "emailLabel": this.txt['email'] + ": ",
@@ -167,7 +167,7 @@ export default {
       <template #option="slotProps">
         <div class="cm-ac-item">
           <div class="cm-ac-item-primary cm-ac-name">
-            <span v-html="this.highlightedquery(slotProps.option.label, query)"></span> (ID: {{ slotProps.option.value }})</div>
+            <span v-html="this.highlightedquery(slotProps.option.label, query)"></span></div>
           <div class="cm-ac-subitems">
             <div class="cm-ac-subitem cm-ac-email" v-if="slotProps.option.email">
               <span class="cm-ac-label" v-if="slotProps.option.emailLabel">{{ slotProps.option.emailLabel }}</span>

@@ -1583,11 +1583,8 @@ ul.form-list .cm-time-picker-vals li {
   font-size: 0.9em;
   font-style: italic;
 }
-.cm-autocomplete-panel .cm-ac-item-primary {
-  
-}
 .query-highlight {
-  background-color: yellow;
+  background-color: var(--cmg-color-highlight-018);
   color: black;
 }
 /* Vue transitions */

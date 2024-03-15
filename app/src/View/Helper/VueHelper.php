@@ -77,6 +77,8 @@ class VueHelper extends Helper {
     foreach ($this->locales_list as $domain => $key_list) {
       foreach ($key_list as $key) {
         if(getType($key) == 'array') {
+          // for getting plural or singular instances of a language string; 
+          // XXX we should do better than this so we can use both.
           $locales[$key['0']] = __d($domain, $key[0], $key[1]);
         } else {
           $locales[$key] = __d($domain, $key);
