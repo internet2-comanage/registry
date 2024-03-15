@@ -45,9 +45,7 @@
     import AutocompletePeople from "<?= $this->Url->script('comanage/components/autocomplete/cm-autocomplete-people.js') ?>";
   <?php endif; ?>
 
-  // XXX We can not access the object of the provided directive in the component that they are declared
-  //     As a result we create the provided properties list outside of the application and we both provide and
-  //     explode in the data
+  // XXX Probably move this to comanage.js
   const provided = {
     txt: JSON.parse('<?= json_encode($vueHelper->locales()) ?>'),
     app: {
@@ -70,13 +68,13 @@
           minLength: 2, // XXX probably should be set by config and default to 3
           htmlId: '<?= $htmlId ?>'
         },
-        error: '',
-        ...provided
+        error: ''
       }
     },
     components: {
       AutocompletePeople
     },
+    inject: ['txt', 'api', 'app'],
     methods: {
       setError(txt) {
         this.error = txt;

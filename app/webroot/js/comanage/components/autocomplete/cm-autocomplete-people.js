@@ -101,9 +101,11 @@ export default {
       queryParams.append('given', event.query)
       queryParams.append('family', event.query)
       // Pagination
+      // XXX Move this to configuration
       queryParams.append('limit', '7')
       queryParams.append('page', this.page)
       // Even though this is the default I will add it here
+      // XXX Move this to configuration
       queryParams.append('direction', 'desc')
 
       // AJAX Request
