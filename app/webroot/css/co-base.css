@@ -1567,6 +1567,15 @@ ul.form-list .cm-time-picker-vals li {
   border-bottom: 1px solid var(--cmg-color-bg-006);
   padding-bottom: 2px;
 }
+.cm-ac-pager a {
+  display: block;
+  padding: 1em;
+  text-align: center;
+}
+.cm-ac-pager a:focus,
+.cm-ac-pager a:hover {
+  text-decoration: underline;
+}
 .item-with-type {
   display: grid;
   grid-template-columns: 1fr 1fr;

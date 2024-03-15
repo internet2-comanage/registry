@@ -147,6 +147,18 @@ export default {
       return str
     }
   },
+  computed: {
+    hasMorePages: function() {
+      if(this.rawData.responseMeta !== undefined) {
+        let pageCount = this.rawData.responseMeta.pageCount;
+        let currentPage = this.rawData.responseMeta.currentPage;
+        if (pageCount > 1 && pageCount !== currentPage) {
+          return true;
+        }
+      }
+      return false;
+    }
+  },
   template: `
     <label class="mr-2" :for="this.inputId">{{ this.txt['autocomplete.people.label'] }}</label>
     <MiniLoader :isLoading="loading" classes="d-inline ms-1"/>
@@ -194,6 +206,11 @@ export default {
               </span>
             </div>
           </div>
+        </div>
+      </template>
+      <template #footer="slotProps" v-if="hasMorePages">
+        <div class="cm-ac-pager">
+          <a href="#">{{ this.txt['autocomplete.pager.show.more'] }}</a>
         </div>
       </template>
     </AutoComplete>
