@@ -53,22 +53,20 @@ export default {
     }
   },
   methods: {
-    async searchPeople(event) {
-      if(event.query == undefined || event.query == "") {
-        return []
+    async findPeople(query, reset = false) {
+      if(reset) {
+        this.page = 1;
       }
-
-      this.query = event.query
       this.loading = true;
       // Construct the url
       const urlString = window.location.protocol + "//" + window.location.host + this.api.searchPeople;
       const url = new URL(urlString);
       let queryParams = url.searchParams;
       // Query parameters
-      queryParams.append('identifier', event.query)
-      queryParams.append('mail', event.query)
-      queryParams.append('given', event.query)
-      queryParams.append('family', event.query)
+      queryParams.append('identifier', query)
+      queryParams.append('mail', query)
+      queryParams.append('given', query)
+      queryParams.append('family', query)
       // Pagination
       // XXX Move this to configuration
       queryParams.append('limit', this.limit)
@@ -95,8 +93,25 @@ export default {
       }
 
       this.rawData = await resp.json();
-      this.people = this.parseResponse(this.rawData)
+      if(reset) {
+        this.people = this.parseResponse(this.rawData)
+        this.page = 1;
+      } else {
+        this.people = this.people.concat(this.parseResponse(this.rawData))
+      }
       this.loading = false;
+    },
+    async fetchMorePeople() {
+      this.page = this.page + 1;
+      await this.findPeople(this.query, false)
+    },
+    async searchPeople(event) {
+      if(event.query == undefined || event.query == "") {
+        return []
+      }
+
+      this.query = event.query
+      await this.findPeople(event.query, true)
     },
     constructEmailCsv(emailList) {
       const emailWithType = emailList.map( (mail) => {
@@ -116,7 +131,7 @@ export default {
     },
     highlightedquery(str, query) {
       const pattern = new RegExp(query, "i")
-      const matchingstr = str.match(pattern)?.pop()
+      const matchingstr = str?.match(pattern)?.pop()
       if(matchingstr != undefined && matchingstr != "") {
         return str.replaceAll(matchingstr, '<span class="query-highlight">' + matchingstr + '</span>')
       }
@@ -152,6 +167,7 @@ export default {
       if(this.rawData.responseMeta !== undefined) {
         let pageCount = this.rawData.responseMeta.pageCount;
         let currentPage = this.rawData.responseMeta.currentPage;
+        this.page = currentPage;
         if (pageCount > 1 && pageCount !== currentPage) {
           return true;
         }
@@ -210,7 +226,7 @@ export default {
       </template>
       <template #footer="slotProps" v-if="hasMorePages">
         <div class="cm-ac-pager">
-          <a href="#">{{ this.txt['autocomplete.pager.show.more'] }}</a>
+          <a href="#" @click="this.fetchMorePeople()">{{ this.txt['autocomplete.pager.show.more'] }}</a>
         </div>
       </template>
     </AutoComplete>
