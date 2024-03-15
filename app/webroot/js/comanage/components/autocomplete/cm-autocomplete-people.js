@@ -92,7 +92,7 @@ export default {
       this.emailType = this.calculateTypeValue(this.app.types, this.app.cosettings, 'mail')
       this.identifierType = this.calculateTypeValue(this.app.types, this.app.cosettings, 'identifier')
       // Construct the url
-      const urlString = window.location.protocol + "//" + window.location.host + "/" + this.api.searchPeople;
+      const urlString = window.location.protocol + "//" + window.location.host + this.api.searchPeople;
       const url = new URL(urlString);
       let queryParams = url.searchParams;
       // Query parameters
