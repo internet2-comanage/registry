@@ -120,6 +120,14 @@ export default {
       this.people = this.parseResponse(this.rawData)
       this.loading = false;
     },
+    highlightedquery(str, query) {
+      const pattern = new RegExp(query, "i")
+      const matchingstr = str.match(pattern)?.pop()
+      if(matchingstr != undefined && matchingstr != "") {
+        return str.replaceAll(matchingstr, '<span class="query-highlight">' + matchingstr + '</span>')
+      }
+      return str
+    },
     parseResponse(data) {
       return data?.People?.map((item) => {
        return {
@@ -158,7 +166,8 @@ export default {
       @item-select="setPerson">
       <template #option="slotProps">
         <div class="cm-ac-item">
-          <div class="cm-ac-item-primary cm-ac-name">{{ slotProps.option.label }} (ID: {{ slotProps.option.value }})</div>
+          <div class="cm-ac-item-primary cm-ac-name">
+            <span v-html="this.highlightedquery(slotProps.option.label, query)"></span> (ID: {{ slotProps.option.value }})</div>
           <div class="cm-ac-subitems">
             <div class="cm-ac-subitem cm-ac-email" v-if="slotProps.option.email">
               <span class="cm-ac-label" v-if="slotProps.option.emailLabel">{{ slotProps.option.emailLabel }}</span>
@@ -168,6 +177,7 @@ export default {
                   :item="item"
                   kind="email"  
                   :query="query"
+                  :highlightedquery="highlightedquery"
                 />
               </span>
             </div>
@@ -178,7 +188,8 @@ export default {
                   v-for="item in slotProps.option.identifier"
                   :query="query"
                   :item="item"
-                  kind="identifier" 
+                  kind="identifier"
+                  :highlightedquery="highlightedquery"
                 />
               </span>
             </div>
