@@ -45,6 +45,7 @@ export default {
       identifierType: {},
       emailType: {},
       loading: false,
+      page: 1
     }
   },
   methods: {
@@ -90,17 +91,23 @@ export default {
       this.loading = true;
       this.emailType = this.calculateTypeValue(this.app.types, this.app.cosettings, 'mail')
       this.identifierType = this.calculateTypeValue(this.app.types, this.app.cosettings, 'identifier')
-
-      // construct the query params list
-      const queryParams =
-        `identifier=${event.query}` +
-        `&mail=${event.query}` +
-        `&family=${event.query}` +
-        `&given=${event.query}` +
-        `&limit=10`
+      // Construct the url
+      const urlString = window.location.protocol + "//" + window.location.host + "/" + this.api.searchPeople;
+      const url = new URL(urlString);
+      let queryParams = url.searchParams;
+      // Query parameters
+      queryParams.append('identifier', event.query)
+      queryParams.append('mail', event.query)
+      queryParams.append('given', event.query)
+      queryParams.append('family', event.query)
+      // Pagination
+      queryParams.append('limit', '7')
+      queryParams.append('page', this.page)
+      // Even though this is the default I will add it here
+      queryParams.append('direction', 'desc')
 
       // AJAX Request
-      const request = new Request(`${this.api.searchPeople}&${queryParams}`, {
+      const request = new Request(url, {
         headers: new Headers({
           'X-Requested-With': 'XMLHttpRequest',
           "Accept": "application/json",
@@ -108,10 +115,10 @@ export default {
         method: "GET"
       });
 
-      const resp = await (fetch(request).catch(error => this.$refs.handleNetworkError()));
+      const resp = await (fetch(request).catch(error => this.$parent.handleNetworkError()));
 
       if(!resp.ok) {
-        this.$refs.handleError(resp)
+        this.$parent.handleError(resp)
         this.loading = false;
         return;
       }
@@ -133,7 +140,6 @@ export default {
       //    }, ...
       // ]
 
-      // todo: Add fetch more data at the end of the options list
       return data?.People?.map((item) => {
        return {
          "value": item.id,

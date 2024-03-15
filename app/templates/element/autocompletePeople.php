@@ -45,6 +45,22 @@
     import AutocompletePeople from "<?= $this->Url->script('comanage/components/autocomplete/cm-autocomplete-people.js') ?>";
   <?php endif; ?>
 
+  // XXX We can not access the object of the provided directive in the component that they are declared
+  //     As a result we create the provided properties list outside of the application and we both provide and
+  //     explode in the data
+  const provided = {
+    txt: JSON.parse('<?= json_encode($vueHelper->locales()) ?>'),
+    app: {
+      coId: <?= $vv_cur_co->id ?>,
+      types: <?= json_encode($types) ?>,
+      cosettings: <?= json_encode($cosettings) ?>
+    },
+    api: {
+      webroot: '<?= $this->request->getAttribute('webroot') ?>',
+      searchPeople: `<?= $this->request->getAttribute('webroot') ?>api/ajax/v2/people?co_id=<?= $vv_cur_co->id ?>&extended=PrimaryName,Identifiers,EmailAddresses&picker=on`
+    }
+  }
+
   const app = Vue.createApp({
     data() {
       return {
@@ -54,19 +70,8 @@
           minLength: 2, // XXX probably should be set by config and default to 3
           htmlId: '<?= $htmlId ?>'
         },
-        error: ''
-      }
-    },
-    provide: {
-      txt: JSON.parse('<?= json_encode($vueHelper->locales()) ?>'),
-      app: {
-        coId: <?= $vv_cur_co->id ?>,
-        types: <?= json_encode($types) ?>,
-        cosettings: <?= json_encode($cosettings) ?>,
-      },
-      api: {
-        webroot: '<?= $this->request->getAttribute('webroot') ?>',
-        searchPeople: `<?= $this->request->getAttribute('webroot') ?>api/ajax/v2/people?co_id=<?= $vv_cur_co->id ?>&extended=PrimaryName,Identifiers,EmailAddresses&picker=on`
+        error: '',
+        ...provided
       }
     },
     components: {
@@ -89,8 +94,13 @@
       }
     }
   });
-  
+
+
   app.use(primevue.config.default, {unstyled: true});
+  // For core configurations and texts globally
+  for (const [key, value] of Object.entries(provided)) {
+    app.provide( key, value);
+  }
 
   // Mount the component and provide a global reference for this app instance.
   window.<?= $htmlId ?> = app.mount("#<?= $htmlId ?>-container");
