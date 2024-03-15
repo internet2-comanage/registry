@@ -1,5 +1,5 @@
 /**
- * COmanage Registry MVEA Vue.js Component / Card
+ * COmanage Registry Mini-Loader Vue.js Component
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.

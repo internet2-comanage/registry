@@ -1552,11 +1552,36 @@ ul.form-list .cm-time-picker-vals li {
 }
 .cm-autocomplete-panel li[data-p-focus=true] {
   background-color: var(--cmg-color-bg-001);
-  box-shadow: inset 0 0 0.5em var(--cmg-color-highlight-017);
+  box-shadow: inset 0 0 0.5em var(--cmg-color-btn-bg-001);
 }
 .cm-autocomplete-panel .cm-ac-subitems {
   font-size: 0.9em;
   margin-left: 1em;
+}
+.cm-ac-subitem {
+  display: grid;
+  grid-template-columns: 1fr 8fr;
+  padding: 0.25em 0 0;
+}
+.cm-ac-subitem.cm-ac-email {
+  border-bottom: 1px solid var(--cmg-color-bg-006);
+  padding-bottom: 2px;
+}
+.item-with-type {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0.1em;
+  border-bottom: 1px solid var(--cmg-color-bg-006);
+}
+.item-with-type:last-child {
+  border-bottom: none;
+}
+.item-with-type .value {
+  word-break: break-all;
+}
+.item-with-type .type {
+  font-size: 0.9em;
+  font-style: italic;
 }
 .cm-autocomplete-panel .cm-ac-item-primary {
   

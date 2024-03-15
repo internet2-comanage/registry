@@ -482,6 +482,10 @@
   .config-menu {
     column-count: 4;
   }
+  /* AUTOCOMPLETE */
+  .item-with-type {
+    grid-template-columns: 1fr 2fr;
+  }
 }
 
 /* SPECIAL */

@@ -26,6 +26,7 @@
 
 import { camelize } from '../utils/helpers.js';
 import MiniLoader from "../common/mini-loader.js";
+import ItemWithType from "./item-with-type.js";
 
 export default {
   props: {
@@ -35,6 +36,7 @@ export default {
   inject: ['txt', 'api', 'app'],
   components: {
     AutoComplete : primevue.autocomplete,
+    ItemWithType,
     MiniLoader
   },
   data() {
@@ -77,7 +79,7 @@ export default {
         }
       )
 
-      return emailWithType.join(",")
+      return emailWithType.join(", ")
     },
     constructIdentifierCsv(identifierList) {
       const emailWithType = identifierList.map( (ident) => {
@@ -85,7 +87,7 @@ export default {
         }
       )
 
-      return emailWithType.join(",")
+      return emailWithType.join(", ")
     },
     async searchPeople(event) {
       this.loading = true;
@@ -146,12 +148,14 @@ export default {
        return {
          "value": item.id,
          "label": `${item?.primary_name?.given} ${item?.primary_name?.family}`,
-         "email": this.constructEmailCsv(item?.email_addresses),
+         //"email": this.constructEmailCsv(item?.email_addresses),
+         "email": item?.email_addresses,
          "emailPretty": this.shortenString(this.constructEmailCsv(item?.email_addresses)),
-         "emailLabel": "Email: ",
-         "identifier": this.constructIdentifierCsv(item?.identifiers),
+         "emailLabel": this.txt['email'] + ": ",
+         //"identifier": this.constructIdentifierCsv(item?.identifiers),
+         "identifier": item?.identifiers,
          "identifierPretty": this.shortenString(this.constructIdentifierCsv(item?.identifiers)),
-         "identifierLabel": "Identifier: "
+         "identifierLabel": this.txt['Identifiers'] + ": "
         }
       })
     },
@@ -162,8 +166,7 @@ export default {
   },
   template: `
     <label class="mr-2" :for="this.inputId">{{ this.txt['autocomplete.people.label'] }}</label>
-    <MiniLoader :isLoading="loading"
-                classes="d-inline ms-1"/>
+    <MiniLoader :isLoading="loading" classes="d-inline ms-1"/>
     <AutoComplete 
       v-model="person"
       @complete="searchPeople"
@@ -184,11 +187,23 @@ export default {
           <div class="cm-ac-subitems">
             <div class="cm-ac-subitem cm-ac-email" v-if="slotProps.option.email">
               <span class="cm-ac-label" v-if="slotProps.option.emailLabel">{{ slotProps.option.emailLabel }}</span>
-              <span class="cm-ac-value">{{ slotProps.option.email }}</span>
+              <span class="cm-ac-value">
+                <ItemWithType 
+                  v-for="item in slotProps.option.email" 
+                  :item="item"
+                  kind="email"  
+                />
+              </span>
             </div>
             <div class="cm-ac-subitem cm-ac-id" v-if="slotProps.option.identifier">
               <span class="cm-ac-label" v-if="slotProps.option.identifierLabel">{{ slotProps.option.identifierLabel }}</span>
-              <span class="cm-ac-value">{{ slotProps.option.identifier }}</span>
+              <span class="cm-ac-value">
+                <ItemWithType 
+                  v-for="item in slotProps.option.identifier" 
+                  :item="item"
+                  kind="identifier" 
+                />
+              </span>
             </div>
           </div>
         </div>

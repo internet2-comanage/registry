@@ -36,10 +36,14 @@ use Cake\I18n\I18n;
 
 class VueHelper extends Helper {
   private array $locales_list = [
+    'controller' => [
+      ['Identifiers', 1]
+    ],
     'enumeration' => [
       'SuspendableStatusEnum.S'
     ],
     'field' => [
+      'email',
       'login',
       'primary',
       'datepicker.hour',
@@ -72,7 +76,11 @@ class VueHelper extends Helper {
     $locales = [];
     foreach ($this->locales_list as $domain => $key_list) {
       foreach ($key_list as $key) {
-        $locales[$key] = __d($domain, $key);
+        if(getType($key) == 'array') {
+          $locales[$key['0']] = __d($domain, $key[0], $key[1]);
+        } else {
+          $locales[$key] = __d($domain, $key);
+        }
       }
     }
 

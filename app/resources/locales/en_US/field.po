@@ -101,6 +101,9 @@ msgstr "Display Name"
 msgid "edupersonaffiliation"
 msgstr "eduPersonAffiliation"
 
+msgid "email"
+msgstr "Email"
+
 msgid "ends_at"
 msgstr "Ends at:"
 
