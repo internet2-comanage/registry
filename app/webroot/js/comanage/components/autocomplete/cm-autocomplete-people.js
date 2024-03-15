@@ -47,7 +47,9 @@ export default {
       identifierType: {},
       emailType: {},
       loading: false,
-      page: 1
+      page: 1,
+      limit: 7,
+      query: null
     }
   },
   methods: {
@@ -56,22 +58,6 @@ export default {
         return str.substring(0,30) + '...'
       }
       return str
-    },
-    calculateTypeValue(types, settings, field) {
-      let ppadr_id = -1
-      if(field == 'mail') {
-        ppadr_id = settings[0].person_picker_email_address_type_id
-      } else if(field == 'identifier') {
-        ppadr_id = settings[0].person_picker_identifier_type_id
-      }
-
-      const type = types.filter((item) => ppadr_id == item.id)
-
-      return {
-        'id': type?.[0]?.id,
-        'value': type?.[0]?.value,
-        'display_name': type?.[0]?.display_name
-      }
     },
     constructEmailCsv(emailList) {
       const emailWithType = emailList.map( (mail) => {
@@ -90,9 +76,12 @@ export default {
       return emailWithType.join(", ")
     },
     async searchPeople(event) {
+      if(event.query == undefined || event.query == "") {
+        return []
+      }
+
+      this.query = event.query
       this.loading = true;
-      this.emailType = this.calculateTypeValue(this.app.types, this.app.cosettings, 'mail')
-      this.identifierType = this.calculateTypeValue(this.app.types, this.app.cosettings, 'identifier')
       // Construct the url
       const urlString = window.location.protocol + "//" + window.location.host + this.api.searchPeople;
       const url = new URL(urlString);
@@ -104,7 +93,7 @@ export default {
       queryParams.append('family', event.query)
       // Pagination
       // XXX Move this to configuration
-      queryParams.append('limit', '7')
+      queryParams.append('limit', this.limit)
       queryParams.append('page', this.page)
       // Even though this is the default I will add it here
       // XXX Move this to configuration
@@ -132,27 +121,13 @@ export default {
       this.loading = false;
     },
     parseResponse(data) {
-      // Sample:
-      // [
-      //   {
-      //           "value": 16,
-      //           "label": "Test J Testington IV",
-      //           "email": "test.testington@myvo.org 1",
-      //           "emailLabel": "Email (official): ",
-      //           "identifier": "50010",
-      //           "identifierLabel": "Identifier (employeenumber): "
-      //    }, ...
-      // ]
-
       return data?.People?.map((item) => {
        return {
          "value": item.id,
          "label": `${item?.primary_name?.given} ${item?.primary_name?.family}`,
-         //"email": this.constructEmailCsv(item?.email_addresses),
          "email": item?.email_addresses,
          "emailPretty": this.shortenString(this.constructEmailCsv(item?.email_addresses)),
          "emailLabel": this.txt['email'] + ": ",
-         //"identifier": this.constructIdentifierCsv(item?.identifiers),
          "identifier": item?.identifiers,
          "identifierPretty": this.shortenString(this.constructIdentifierCsv(item?.identifiers)),
          "identifierLabel": this.txt['Identifiers'] + ": "
@@ -192,6 +167,7 @@ export default {
                   v-for="item in slotProps.option.email" 
                   :item="item"
                   kind="email"  
+                  :query="query"
                 />
               </span>
             </div>
@@ -199,7 +175,8 @@ export default {
               <span class="cm-ac-label" v-if="slotProps.option.identifierLabel">{{ slotProps.option.identifierLabel }}</span>
               <span class="cm-ac-value">
                 <ItemWithType 
-                  v-for="item in slotProps.option.identifier" 
+                  v-for="item in slotProps.option.identifier"
+                  :query="query"
                   :item="item"
                   kind="identifier" 
                 />

@@ -27,7 +27,8 @@
 export default {
   props: {
     item: Object,
-    kind: ''
+    kind: '',
+    query: ''
   },
   inject: ['app'],
   computed: {
@@ -47,10 +48,20 @@ export default {
       return "item-with-type item-type-" + this.item.type_id; 
     }
   },
+  methods: {
+    highlightedquery(str, query) {
+      const pattern = new RegExp(query, "i")
+      const matchingstr = str.match(pattern)?.pop()
+      if(matchingstr != undefined && matchingstr != "") {
+        return str.replaceAll(matchingstr, '<span class="query-highlight">' + matchingstr + '</span>')
+      }
+      return str
+    }
+  },
   template: `
     <div :class="itemClasses">
       <span class="value">
-        {{ this.val }}
+        <span v-html="this.highlightedquery(this.val, query)"></span>
       </span>
       <span class="type">
        {{ this.type }}

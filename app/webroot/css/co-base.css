@@ -1586,6 +1586,10 @@ ul.form-list .cm-time-picker-vals li {
 .cm-autocomplete-panel .cm-ac-item-primary {
   
 }
+.query-highlight {
+  background-color: yellow;
+  color: black;
+}
 /* Vue transitions */
 .v-enter-active,
 .v-leave-active {
