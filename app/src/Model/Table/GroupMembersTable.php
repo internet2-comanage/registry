@@ -164,22 +164,19 @@ class GroupMembersTable extends Table {
                            bool $checkValidity=true): bool {
     // This function is here (instead of GroupsTable) because we need it for
     // rule validation on new GroupMember save.
-    
-    $conditions = [
-      'group_id' => $groupId,
-      'person_id' => $personId
-    ];
+
+    $query = $this->find()
+                  ->where(['group_id' => $groupId])
+                  ->where(['person_id' => $personId]);
 
     if($direct) {
 // XXX need to add pipelines here eventually
-      $conditions[] = 'group_nesting_id IS NULL';
+      $query = $query->where(fn(QueryExpression $exp, Query $query) => $exp->isNull('group_nesting_id'));
     }
 
-    $query = $this->find()->where($conditions);
-
     if($checkValidity) {
-      $queryExp = $this->checkValidity($query);
-      $query = $query->where($queryExp);
+      $queryCheckValidityExp = $this->checkValidity($query);
+      $query = $query->where($queryCheckValidityExp);
     }
 
     $count = $query->count();
