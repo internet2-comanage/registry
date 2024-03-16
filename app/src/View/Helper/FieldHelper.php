@@ -588,13 +588,16 @@ class FieldHelper extends Helper {
   /**
    * Emit a People Autocomplete (PrimeVue) control for selecting a person
    *
-   * @since  COmanage Registry v5.0.0
-   * @param  string $fieldName Field name of input field
-   * @param  string $type      Type of person autocomplete to use (XXX should be an enum, and a default should be set) 
+   * @param  string $fieldName            Field name of input field
+   * @param  array  $viewConfigParameters
+   * @param  string $type                 Type of person autocomplete to use (XXX should be an enum, and a default should be set)
+   *
    * @return string            Source HTML
+   * @since  COmanage Registry v5.0.0
+   *
    */
   
-  public function peopleAutocompleteControl(string $fieldName, string $type = 'coperson'): string {
+  public function peopleAutocompleteControl(string $fieldName, array $viewConfigParameters = [], string $type = 'coperson'): string {
     if($this->action == 'view') {
       // return the member name value as plaintext
       $coptions = ['type' => 'text'];
@@ -631,7 +634,8 @@ class FieldHelper extends Helper {
       $autocompleteArgs = [
         'fieldName' => $fieldName,
         'type' => $type,
-        'htmlId' => $autoCompleteFieldName 
+        'htmlId' => $autoCompleteFieldName,
+        'viewConfigParameters' => $viewConfigParameters
       ];
       
       // Create a hidden field to hold our value and emit the autocomplete widget

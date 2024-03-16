@@ -305,13 +305,18 @@ class ApiV2Controller extends AppController {
     // $table = the actual table object
     $table = $this->$modelsName;
 
+    $reqParameters = [];
     $pickerMode = false;
-    if($this->request->getQuery('picker') !== null
-       && $this->request->is('ajax')) {
-      $pickerMode = filter_var($this->request->getQuery('picker'), FILTER_VALIDATE_BOOLEAN);
+    if($this->request->is('ajax')) {
+      $reqParameters = [...$this->request->getQuery()];
+      if($this->request->getQuery('picker') !== null) {
+        $pickerMode = filter_var($this->request->getQuery('picker'), FILTER_VALIDATE_BOOLEAN);
+      }
     }
+
+
     // Construct the Query
-    $query = $this->getIndexQuery($pickerMode);
+    $query = $this->getIndexQuery($pickerMode, $reqParameters);
 
     if(method_exists($table, 'findIndexed')) {
       $query = $table->findIndexed($query);

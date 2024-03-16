@@ -29,9 +29,12 @@ declare(strict_types = 1);
 
 namespace App\Model\Table;
 
+use App\Model\Entity\GroupMember;
+use Cake\Database\Expression\QueryExpression;
 use Cake\ORM\Query;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
+use Cake\Utility\Inflector;
 use Cake\Validation\Validator;
 use \App\Lib\Enum\ActionEnum;
 use \App\Lib\Enum\GroupTypeEnum;
@@ -138,7 +141,7 @@ class GroupMembersTable extends Table {
    * @return string         Display field
    */
 
-  public function generateDisplayField(\App\Model\Entity\GroupMember $entity): string {
+  public function generateDisplayField(GroupMember $entity): string {
     // Pull the group and person information to build a more useful display string
     
     return __d('field', 'group_membership', [$entity->person->primary_name->full_name, $entity->group->name]);
@@ -166,30 +169,20 @@ class GroupMembersTable extends Table {
       'group_id' => $groupId,
       'person_id' => $personId
     ];
-    
-    if($checkValidity) {
-      // Only pull currently valid group memberships
-      
-      $conditions['AND'][] = [
-        'OR' => [
-          'valid_from IS NULL',
-          'valid_from < ' => date('Y-m-d H:i:s', time())
-        ]
-      ];
-      $conditions['AND'][] = [
-        'OR' => [
-          'valid_through IS NULL',
-          'valid_through > ' => date('Y-m-d H:i:s', time())
-        ]
-      ];
-    }
-    
+
     if($direct) {
 // XXX need to add pipelines here eventually
       $conditions[] = 'group_nesting_id IS NULL';
     }
-    
-    $count = $this->find()->where($conditions)->count();
+
+    $query = $this->find()->where($conditions);
+
+    if($checkValidity) {
+      $queryExp = $this->checkValidity($query);
+      $query = $query->where($queryExp);
+    }
+
+    $count = $query->count();
     
     // When !$direct, we could get more than one row back
     return ($count > 0);

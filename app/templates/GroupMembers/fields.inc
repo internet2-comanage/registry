@@ -27,7 +27,11 @@
 
 if($vv_action == 'add') {
   // Produce the autocomplete people selector on 'add'
-  print $this->Field->peopleAutocompleteControl('person_id');
+  print $this->Field->peopleAutocompleteControl('person_id', [
+    'for' => 'GroupMembers',
+    'action' => $vv_action,
+    'groupId' => $this->getRequest()?->getQuery('group_id')
+  ]);
   
   // XXX As a temporary hack for development, we accept a manually entered Person ID
   // XXX leave here temporarily.

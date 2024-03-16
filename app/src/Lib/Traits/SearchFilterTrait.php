@@ -40,18 +40,19 @@ trait SearchFilterTrait {
   private array $searchFilters = [];
   // Optional filter configuration that dictates display state and allows for related models
   private array $filterConfig = [];
-  
+
   /**
    * Build the query join associations
    *
    * @param   Query          $query
    * @param   string         $attribute
    * @param   ServerRequest  $request
+   * @param   string         $joinType
    *
    * @return object Cake ORM Query object
    * @since  COmanage Registry v5.0.0
    */
-  public function addJoins(Query $query, string $attribute, ServerRequest $request): object {
+  public function addJoins(Query $query, string $attribute, ServerRequest $request, string $joinType = 'INNER'): object {
     // not a permitted attribute
     if(empty($this->searchFilters[$attribute])
        || $request->getQuery($attribute) === null
@@ -72,7 +73,7 @@ trait SearchFilterTrait {
 //        $mtable_alias . '.' . 'deleted IS NOT TRUE',
 //        $mtable_alias . '.' . $changelog_fk . ' IS NULL'
       ],
-      'type' => 'INNER'
+      'type' => $joinType
     ]]);
   }
 

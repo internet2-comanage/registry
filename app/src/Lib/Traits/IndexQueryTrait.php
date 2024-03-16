@@ -30,6 +30,7 @@ declare(strict_types = 1);
 namespace App\Lib\Traits;
 
 use App\Lib\Enum\StatusEnum;
+use App\Lib\Util\StringUtilities;
 use Cake\Database\Expression\QueryExpression;
 use Cake\ORM\Query;
 
@@ -100,12 +101,13 @@ trait IndexQueryTrait {
   /**
    * Build the Index Query
    *
-   * @params boolean $picker_mode  True for OR and False for AND. AND is the default behavior
+   * @params  boolean $pickerMode  True for OR and False for AND. AND is the default behavior
+   * @params  array $requestParams
    *
    * @return object Cake ORM Query object
    * @since  COmanage Registry v5.0.0
    */
-  public function getIndexQuery(bool $picker_mode = false): object {
+  public function getIndexQuery(bool $pickerMode = false, array $requestParams = []): object {
     // $this->name = Models
     $modelsName = $this->name;
     // $table = the actual table object
@@ -118,7 +120,7 @@ trait IndexQueryTrait {
     $newexp = $query->newExpr();
     // The searchable attributes can have an AND or an OR conjunction. The first one is used from the filtering block
     // while the second one from the picker vue module.
-    $newexp = $newexp->setConjunction($picker_mode ? 'OR' : 'AND');
+    $newexp = $newexp->setConjunction($pickerMode ? 'OR' : 'AND');
 
     if(!empty($link->attr) && !empty($link->value)) {
       // If a link attribute is defined but no value is provided, then query
@@ -131,7 +133,7 @@ trait IndexQueryTrait {
     // Get Associated Model Data
     $query = $this->constructGetIndexContains($query);
 
-    // SearchFilterTrait
+    // Attributes to search for
     if(method_exists($table, 'getSearchableAttributes')) {
       $searchableAttributes = $table->getSearchableAttributes($this->name,
                                                               $this->viewBuilder()->getVar('vv_tz'));
@@ -157,15 +159,26 @@ trait IndexQueryTrait {
           }
         }
 
-        if($picker_mode) {
-          // Get only the active People
-          // XXX Perhaps we need to make this a configuration
-          $query = $query->where(fn(QueryExpression $exp, Query $query) => $exp->in($table->getAlias().'.status', [StatusEnum::Active, StatusEnum::GracePeriod]));
-        }
-
         // Append the new conditions
         $query = $query->where($newexp);
       }
+    }
+
+    // Filter results that will occur from the searchable attributes
+    if($pickerMode) {
+      // Get only the active People
+      // XXX Perhaps we need to make this a configuration
+      $query = $query->where(fn(QueryExpression $exp, Query $query) => $exp->in($table->getAlias().'.status', [StatusEnum::Active, StatusEnum::GracePeriod]));
+
+      // Specific expressions per view
+      $query = match($requestParams['for'] ?? '') {
+        // GroupMembers Add view: We need to filter the active members
+        'GroupMembers' => $query->leftJoinWith('GroupMembers', fn($q) => $q->where(['GroupMembers.group_id' => (int)$requestParams['groupid'] ?? -1]))
+                                ->where($this->getTableLocator()->get('GroupMembers')->checkValidity($query))
+                                ->where(fn(QueryExpression $exp, Query $query) => $exp->isNull('GroupMembers.' . StringUtilities::classNameToForeignKey($table->getAlias()))),
+        // Just return the query
+        default => $query
+      };
     }
 
     // Special Authenticated Identifier filtering
@@ -177,7 +190,7 @@ trait IndexQueryTrait {
       // populated by the table (or something similar).
 
       if($this->getRequest()->getQuery('authenticated_identifier')) {
-        $query = $query->where(['authenticated_identifier' => \App\Lib\Util\StringUtilities::urlbase64decode($this->getRequest()->getQuery('authenticated_identifier'))]);
+        $query = $query->where(['authenticated_identifier' => StringUtilities::urlbase64decode($this->getRequest()->getQuery('authenticated_identifier'))]);
       } else {
         // We only allow unfiltered queries for platform users
 

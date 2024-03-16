@@ -29,7 +29,8 @@
   $fieldName = $fieldName ?? '';
   $type = $type ?? '';
   $htmlId = $htmlId ?? '';
-  
+  $viewConfigParameters = $viewConfigParameters ?? [];
+
   // Get the CSRF Token in JavaScript  
   $token = $this->request->getAttribute('csrfToken');
   // Load my helper functions
@@ -54,8 +55,9 @@
       cosettings: <?= json_encode($cosettings) ?>
     },
     api: {
+      viewConfigParameters: <?= json_encode($viewConfigParameters) ?>,
       webroot: '<?= $this->request->getAttribute('webroot') ?>',
-      searchPeople: `<?= $this->request->getAttribute('webroot') ?>api/ajax/v2/people?co_id=<?= $vv_cur_co->id ?>&extended=PrimaryName,Identifiers,EmailAddresses&picker=on`
+      searchPeople: `<?= $this->request->getAttribute('webroot') ?>api/ajax/v2/people?co_id=<?= $vv_cur_co->id ?>&picker=on&for=<?= $viewConfigParameters['for'] ?>`
     }
   }
 

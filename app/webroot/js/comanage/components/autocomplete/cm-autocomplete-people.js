@@ -63,10 +63,17 @@ export default {
       const url = new URL(urlString);
       let queryParams = url.searchParams;
       // Query parameters
+      queryParams.append('extended', 'PrimaryName,Identifiers,EmailAddresses')
       queryParams.append('identifier', query)
       queryParams.append('mail', query)
       queryParams.append('given', query)
       queryParams.append('family', query)
+      if(this.api.viewConfigParameters.groupId != undefined) {
+        queryParams.append('groupid', this.api.viewConfigParameters.groupId)
+      }
+      if(this.api.viewConfigParameters.action != undefined) {
+        queryParams.append('action', this.api.viewConfigParameters.action)
+      }
       // Pagination
       // XXX Move this to configuration
       queryParams.append('limit', this.limit)
