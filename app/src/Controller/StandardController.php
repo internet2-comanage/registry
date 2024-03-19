@@ -213,7 +213,7 @@ class StandardController extends AppController {
 
     // Check to see if the model names a specific layout
     if(method_exists($table, "getLayout")) {
-       $this->viewBuilder()->setLayout($table->getLayout());
+      $this->viewBuilder()->setLayout($table->getLayout($this->request->getParam('action')));
     }
 
     return parent::beforeRender($event);

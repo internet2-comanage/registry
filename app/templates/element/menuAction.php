@@ -62,6 +62,12 @@ $actionsIcon = !empty($vv_actions_icon) ? $vv_actions_icon : 'settings';
     
   ?>
   <ul id="action-list_<?= $actionsMenuUid; ?>" class="dropdown-menu nospin">
+    <?php if(!empty($vv_people_picker)):?>
+      <li class="action-list-item">
+        <!-- XXX This is a stub for further development -->
+        <?= $this->element('autocompletePeople', ['vv_picker_options' => $vv_people_picker]); ?>
+      </li>
+    <?php endif; ?>
     <?php foreach($vv_actions as $action): ?>
       <?php 
         $actionUrl = $this->Url->build($action['url']);

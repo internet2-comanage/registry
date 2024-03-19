@@ -27,10 +27,14 @@
 
 $indexColumns = [
  'name' => [
-    'type' => 'relatedLink',
+    'type' => 'link',
     'model' => 'person',
     'submodel' => 'primary_name',
     'field' => 'full_name',
+    'class' => 'cm-modal-link nospin', // launch this in a modal 
+    'dataAttrs' => [
+      ['data-cm-modal-title', __d('controller', 'GroupMembers', 1)]
+    ]
 // XXX not clear how to sort on submodel, but maybe just leave it for UX revisions?
 //    'sortable' => 'PrimaryName.family'
   ],
@@ -57,6 +61,27 @@ $indexColumns = [
   ]
 ];
 
+// Suppress the default add link
+  $suppressAddLink = true;
+// XXX We are temporarily overriding the default "Add" link - it will be replaced with the autocomplete people picker
+// $topLinks appear as an upper right menu
+$topLinks = [
+  [
+    'icon' => 'Add',
+    'order' => 'Default',
+    'label' => __d('operation', 'add.a', [__d('controller', 'GroupMembers', 1)]),
+    'link' => [
+      'controller' => 'GroupMembers',
+      'action' => 'add',
+      $vv_obj->id
+    ],
+    'class' => 'cm-modal-link nospin', 
+    'dataAttrs' => [
+      ['data-cm-modal-title', __d('controller', 'GroupMembers', 1)]
+    ]
+  ]
+];
+
 /*
 // When the $bulkActions variable exists in a columns.inc config, the "Bulk edit" switch will appear in the index. 
 $bulkActions = [
@@ -69,3 +94,13 @@ $subnav = [
   'name' => 'group',
   'active' => 'members'
 ];
+
+// Page options
+/*  
+$peoplePicker = [
+  'actionUrl' => 'url',
+  'htmlId' => 'memberpicker',
+  'label' => __d('operation','add.member'),
+  'type' => 'add' // can be 'add' or 'field'
+];
+*/

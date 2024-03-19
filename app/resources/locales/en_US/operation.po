@@ -33,6 +33,15 @@ msgstr "Add"
 msgid "add.a"
 msgstr "Add a New {0}"
 
+msgid "add.bulk"
+msgstr "Bulk add"
+
+msgid "add.member"
+msgstr "Add member: "
+
+msgid "add.owner"
+msgstr "Add owner: "
+
 msgid "autocomplete.pager.show.more"
 msgstr "show more"
 

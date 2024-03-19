@@ -1596,6 +1596,12 @@ ul.form-list .cm-time-picker-vals li {
   background-color: var(--cmg-color-highlight-018);
   color: black;
 }
+.cm-people-picker-add {
+  display: flex;
+  flex-direction: column;
+  padding: 1em;
+  gap: 4px;
+}
 /* Vue transitions */
 .v-enter-active,
 .v-leave-active {
@@ -1627,22 +1633,22 @@ ul.form-list .cm-time-picker-vals li {
   border: 1px solid var(--cmg-color-bg-007);
   margin: 0;
 }
-/* MVEA MODAL */
-.mvea-modal .modal-dialog {
+/* MVEA & STANDARD MODAL */
+.cm-modal .modal-dialog {
   max-width: 90vw;
 }
-.mvea-modal .modal-header {
+.cm-modal .modal-header {
   padding: 0.5rem 1rem;
   background-color: var(--cmg-color-bg-004);
   border-bottom: none;
 }
-.mvea-modal .modal-content {
+.cm-modal .modal-content {
   height: 80vh;
 }
-.mvea-modal .modal-body {
+.cm-modal .modal-body {
   padding-top: 0;
 }
-.mvea-modal iframe {
+.cm-modal iframe {
   width: 100%;
   height: 100%;
 }

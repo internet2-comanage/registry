@@ -295,6 +295,16 @@
   #main-menu .menu-panel .config-platform-notice {
     margin: 10em 0 4em;
   }
+  /* PEOPLE PICKER */
+  .cm-people-picker-add {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0;
+  }
+  .cm-people-picker-add .cm-people-picker-input {
+    width: 100px;
+  }
   /* GENERAL */
   .table-container {
     overflow: unset;
@@ -464,6 +474,10 @@
   .config-menu {
     column-count: 3;
   }
+  /* PEOPLE PICKER */
+  .cm-people-picker-add .cm-people-picker-input {
+    width: 200px;
+  }
 }
 
 /* EXTRA LARGE */
@@ -482,7 +496,10 @@
   .config-menu {
     column-count: 4;
   }
-  /* AUTOCOMPLETE */
+  /* PEOPLE PICKER */
+  .cm-people-picker-add .cm-people-picker-input {
+    width: 300px;
+  }
   .item-with-type {
     grid-template-columns: 1fr 2fr;
   }

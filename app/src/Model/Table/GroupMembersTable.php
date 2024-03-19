@@ -54,6 +54,19 @@ class GroupMembersTable extends Table {
   use \App\Lib\Traits\ValidationTrait;
   
   /**
+   * Provide the default layout
+   *
+   * @since  COmanage Registry v5.0.0
+   * @return string  Type of redirect
+   */
+  public function getLayout(string $action = ''): string {
+    return match($action) {
+      'add','edit','view' => 'iframe',  
+      default => 'default'
+    };
+  }
+  
+  /**
    * Perform Cake Model initialization.
    *
    * @since  COmanage Registry v5.0.0
@@ -78,6 +91,7 @@ class GroupMembersTable extends Table {
     
     $this->setPrimaryLink(['group_id', 'person_id']);
     $this->setRequiresCO(true);
+    $this->setRedirectGoal('self');
     
     $this->setEditContains(['Groups', 'People.PrimaryName']);
     $this->setViewContains(['Groups', 'People.PrimaryName']);

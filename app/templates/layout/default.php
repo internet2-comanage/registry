@@ -219,8 +219,9 @@ if(isset($_SERVER['HTTP_USER_AGENT']) && (strpos($_SERVER['HTTP_USER_AGENT'], 'M
     <!-- loading animation -->
     <div id="co-loading"><span></span><span></span><span></span></div>
 
-    <!-- modal dialog box -->
-    <?= $this->element('dialog') ?>
+    <!-- modal dialog boxes -->
+    <?= $this->element('dialog') // used for confirmations ?>
+    <?= $this->element('modal')  // used for standard lightbox modals ?>
 
     <!-- Get timezone detection -->
     <?= $this->Html->script('jstimezonedetect/jstz.min.js') ?>
