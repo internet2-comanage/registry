@@ -1546,6 +1546,8 @@ ul.form-list .cm-time-picker-vals li {
 }
 /* Autocomplete */
 .cm-autocomplete-panel {
+  overflow-y: scroll;
+  max-height: 50vh !important;
 }
 .cm-autocomplete-panel ul {
   padding: 0;
