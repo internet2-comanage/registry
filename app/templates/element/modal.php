@@ -33,7 +33,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h2 class="modal-title" id="cm-modal-title"><?= __d('information','global.no.title') ?></h2>
+        <h2 class="modal-title" id="cm-modal-title"><?= __d('default','registry.meta.registry') ?></h2>
         <button type="button" class="btn-close nospin" data-bs-dismiss="modal"
                 aria-label="<?= __d('operation','close') ?>"></button>
       </div>
