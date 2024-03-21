@@ -590,14 +590,14 @@ class FieldHelper extends Helper {
    *
    * @param  string $fieldName            Field name of input field
    * @param  array  $viewConfigParameters
-   * @param  string $type                 Type of person autocomplete to use (XXX should be an enum, and a default should be set)
+   * @param  string $personType           Type of person autocomplete to use (XXX should be an enum, and a default should be set)
    *
    * @return string            Source HTML
    * @since  COmanage Registry v5.0.0
    *
    */
   
-  public function peopleAutocompleteControl(string $fieldName, array $viewConfigParameters = [], string $type = 'coperson'): string {
+  public function peopleAutocompleteControl(string $fieldName, array $viewConfigParameters = [], string $personType = 'coperson'): string {
     if($this->action == 'view') {
       // return the member name value as plaintext
       $coptions = ['type' => 'text'];
@@ -632,15 +632,16 @@ class FieldHelper extends Helper {
       $this->Form->unlockField($autoCompleteFieldName);
       
       $autocompleteArgs = [
+        'type' => 'field',
         'fieldName' => $fieldName,
-        'type' => $type,
+        'personType' => $personType,
         'htmlId' => $autoCompleteFieldName,
         'viewConfigParameters' => $viewConfigParameters
       ];
       
       // Create a hidden field to hold our value and emit the autocomplete widget
       $controlCode = $this->Form->hidden($fieldName, $coptions)
-        . $this->getView()->element('autocompletePeople', $autocompleteArgs);
+        . $this->getView()->element('peopleAutocomplete', $autocompleteArgs);
       
       // XXX the numeric value passed to 'autocomplete.people.desc' should be derived from config; it is the minLength value for starting autocomplete.
       $autoCompleteDesc = '<div class="field-desc"><span class="material-icons">info</span> ' . __d('operation','autocomplete.people.desc',['2']) . '</div>';

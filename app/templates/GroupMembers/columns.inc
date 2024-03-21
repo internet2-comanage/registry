@@ -62,24 +62,25 @@ $indexColumns = [
 ];
 
 // Suppress the default add link
-  $suppressAddLink = true;
-// XXX We are temporarily overriding the default "Add" link - it will be replaced with the autocomplete people picker
-// $topLinks appear as an upper right menu
+$suppressAddLink = true;
 $topLinks = [
+/* 
+  // This "Add" link launches the add form in a modal with a autocomplete people picker as a field. 
+  // Leave it here as a reference until we have a similar field such as "sponsor" created. 
   [
     'icon' => 'Add',
     'order' => 'Default',
     'label' => __d('operation', 'add.a', [__d('controller', 'GroupMembers', 1)]),
     'link' => [
       'controller' => 'GroupMembers',
-      'action' => 'add',
-      $vv_obj->id
+      'action' => 'add'
     ],
     'class' => 'cm-modal-link nospin', 
     'dataAttrs' => [
       ['data-cm-modal-title', __d('controller', 'GroupMembers', 1)]
     ]
   ]
+  */
 ];
 
 /*
@@ -96,11 +97,19 @@ $subnav = [
 ];
 
 // Page options
-/*  
 $peoplePicker = [
-  'actionUrl' => 'url',
-  'htmlId' => 'memberpicker',
   'label' => __d('operation','add.member'),
-  'type' => 'add' // can be 'add' or 'field'
+  'viewConfigParameters' => [
+    'for' => 'GroupMembers',
+    'action' => $vv_action,
+    'groupId' => $this->getRequest()?->getQuery('group_id')
+  ],
+  'actionUrl' => [
+    'plugin'     => null,
+    'controller' => 'GroupMembers',
+    'action' => 'add',
+    '?' => [
+      'group_id' => $this->getRequest()?->getQuery('group_id')
+    ]
+  ]
 ];
-*/

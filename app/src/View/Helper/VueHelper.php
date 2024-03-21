@@ -37,7 +37,11 @@ use Cake\I18n\I18n;
 class VueHelper extends Helper {
   private array $locales_list = [
     'controller' => [
+      ['GroupMembers', 1],
       ['Identifiers', 1]
+    ],
+    'default' => [
+      'registry.meta.registry'
     ],
     'enumeration' => [
       'SuspendableStatusEnum.S'

@@ -49,6 +49,9 @@ h1.loginMsg {
   margin: 1em 0;
   text-align: center;
 }
+body.in-iframe h1 {
+  font-size: 2em;
+}
 h2 {
   font-size: 2em;
   line-height: 2em;
@@ -637,7 +640,8 @@ ul.form-list li.alert-banner .co-alert {
   display: flex;
   justify-content: space-between;
   margin: 1em 0 0.5em;
-  align-items: baseline;
+  align-items: flex-end;
+  flex-wrap: wrap;
 }
 #select-co.page-title-container {
   margin: 0;
@@ -1008,7 +1012,12 @@ td.with-field-actions {
   float: left;
   padding-left: 1.5em;
   margin-left: -1.5em;
+}
+.field-actions-menu {
   margin-right: 0.75em;
+}
+.field-actions-menu.actions-expanded {
+  margin-right: 0;
 }
 .field-actions .dropdown-menu {
   padding: 0;
@@ -1596,11 +1605,16 @@ ul.form-list .cm-time-picker-vals li {
   background-color: var(--cmg-color-highlight-018);
   color: black;
 }
-.cm-people-picker-add {
+/* PEOPLE PICKER */
+#cm-people-picker {
   display: flex;
   flex-direction: column;
   padding: 1em;
   gap: 4px;
+}
+.group-member-to-add-name {
+  margin-right: 0.5em;
+  font-size: 1.4em;
 }
 /* Vue transitions */
 .v-enter-active,

@@ -159,8 +159,19 @@ export default {
       })
     },
     setPerson() {
-      const field = document.getElementById(this.options.fieldName);
-      field.value = this.person.value;
+      if(this.options.type == 'field') {
+        // The picker is part of a standard form field
+        const field = document.getElementById(this.options.fieldName);
+        field.value = this.person.value;  
+      } else {
+        // The picker is stand-alone, and should render the configured page in a modal on @item-select
+        const urlForModal = this.options.actionUrl + '&person_id=' + this.person.value;
+        let titleForModal = this.txt['registry.meta.registry'];
+        if(this.api.viewConfigParameters.groupId != undefined) {
+          titleForModal = this.txt['GroupMembers'];
+        }
+        launchCmModal(urlForModal, titleForModal);
+      }
     },
     shortenString(str) {
       if(str.length > 30) {
@@ -180,11 +191,19 @@ export default {
         }
       }
       return false;
+    },
+    autoCompleteLabel: function() {
+      // Check to see if a label has been passed in
+      if(this.options.label !== undefined) {
+        return this.options.label;
+      }
+      // Otherwise return the default
+      return this.txt['autocomplete.people.label'];
     }
   },
   template: `
-    <label class="mr-2" :for="this.options.htmlId">{{ this.txt['autocomplete.people.label'] }}</label>
-    <MiniLoader :isLoading="loading" classes="d-inline ms-1"/>
+    <label class="mr-2" :for="this.options.htmlId">{{ this.autoCompleteLabel }}</label>
+    <MiniLoader :isLoading="loading" classes="co-loading-mini-container d-inline ms-1"/>
     <AutoComplete 
       v-model="person"
       @complete="searchPeople"

@@ -1,6 +1,6 @@
 <?php
   /**
-   * COmanage Registry People Autocomplete Vue.js Component
+   * COmanage Registry People Autocomplete Vue.js component field for forms
    *
    * Portions licensed to the University Corporation for Advanced Internet
    * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -26,15 +26,24 @@
    */
 
   // Get parameters
-  $fieldName = $fieldName ?? '';
-  $type = $type ?? '';
-  $htmlId = $htmlId ?? '';
+  $type = $type ?? 'stand-alone'; // autocomplete person picker type: 'stand-alone' or 'field', defaults to 'stand-alone'.
+  $label = $label ?? __d('operation','autocomplete.people.label');
+  $fieldName = $fieldName ?? 'person_id';
+  $personType = $personType ?? 'coperson';
+  $htmlId = $htmlId ?? 'cmPersonPickerId';
+  $actionUrl = $actionUrl ?? []; // the url of the page to launch on select for a stand-alone picker
   $viewConfigParameters = $viewConfigParameters ?? [];
 
   // Get the CSRF Token in JavaScript  
   $token = $this->request->getAttribute('csrfToken');
   // Load my helper functions
   $vueHelper = $this->loadHelper('Vue');
+  
+  // If we have the $actionUrl array, construct the URL
+  $constructedActionUrl = '';
+  if(!empty($actionUrl)) {
+    $constructedActionUrl = $this->Url->build($actionUrl);
+  }
     
   // Create a people autocomplete text input.
 ?>
@@ -65,10 +74,13 @@
     data() {
       return {
         autocompleteOptions: {
+          label: '<?= $label ?>',
           fieldName: '<?= $fieldName ?>',
           type: '<?= $type ?>',
+          personType: '<?= $personType ?>',
           minLength: 2, // XXX probably should be set by config and default to 3
-          htmlId: '<?= $htmlId ?>'
+          htmlId: '<?= $htmlId ?>',
+          actionUrl: '<?= $constructedActionUrl ?>'
         },
         error: ''
       }

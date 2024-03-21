@@ -39,9 +39,6 @@ msgstr "Bulk add"
 msgid "add.member"
 msgstr "Add member: "
 
-msgid "add.owner"
-msgstr "Add owner: "
-
 msgid "autocomplete.pager.show.more"
 msgstr "show more"
 
