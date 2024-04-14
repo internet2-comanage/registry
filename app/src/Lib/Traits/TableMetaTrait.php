@@ -73,7 +73,6 @@ trait TableMetaTrait {
       'revision',
       'lft',  // XXX For now i skip lft.rght column for tree structures
       'rght',
-      // 'parent_id', // todo: We need to filter using the parent_id. This should be an enumerator and should apply for all the models that use TreeBehavior
       'api_key',
       // XXX maybe replace this with a regex, source_*_id?
       'source_ad_hoc_attribute_id',

@@ -171,7 +171,9 @@ trait SearchFilterTrait {
     //     are partially/non-case sensitive  matched
     return match ($this->searchFilters[$attribute]['type']) {
       'string'             => $exp->like($lower, strtolower('%' . $search . '%')),
-      'integer', 'boolean' => $exp->add([$attributeWithModelPrefix => $search]),
+      'integer',
+      'boolean',
+      'parent'             => $exp->add([$attributeWithModelPrefix => $search]),
       'date'               => $exp->add([$attributeWithModelPrefix => FrozenTime::parseDate($search, 'y-M-d')]),
       'timestamp'          => $this->constructDateComparisonClause($search),
       default              => $exp->eq($lower, strtolower($search))
