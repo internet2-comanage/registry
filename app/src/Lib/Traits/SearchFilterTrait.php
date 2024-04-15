@@ -175,7 +175,7 @@ trait SearchFilterTrait {
       'boolean',
       'parent'             => $exp->add([$attributeWithModelPrefix => $search]),
       'date'               => $exp->add([$attributeWithModelPrefix => FrozenTime::parseDate($search, 'y-M-d')]),
-      'timestamp'          => $this->constructDateComparisonClause($search),
+      'timestamp'          => $this->constructDateComparisonClause($exp, $attributeWithModelPrefix, $search),
       default              => $exp->eq($lower, strtolower($search))
     };
   }
