@@ -129,7 +129,7 @@ trait SearchFilterTrait {
       ||
       (empty($dates[0]) && !empty($dates[1]))
     ) {
-      $date = empty($dates[0]) ? $dates[1]: $dates[0];
+      $date = empty($dates[0]) ? $dates[1] : $dates[0];
       if(str_contains($attributeWithModelPrefix, 'valid_from')) {
         return $exp->gte($attributeWithModelPrefix, FrozenTime::parse($date));
       } elseif(str_contains($attributeWithModelPrefix, 'valid_through')) {
