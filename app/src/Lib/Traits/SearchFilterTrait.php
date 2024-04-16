@@ -122,14 +122,19 @@ trait SearchFilterTrait {
     if (empty($dates[0]) && empty($dates[1])) {
       return $exp;
     }
-    // The starts_at is non-empty. So the data should be greater than the starts_at date
-    if (!empty($dates[0]) && empty($dates[1])) {
-      return $exp->gte("'" . FrozenTime::parse($dates[0]) . "'", $attributeWithModelPrefix);
-    }
-    // The ends_at is non-empty. So the data should be less than the ends_at date
-    if (!empty($dates[1])
-      && empty($dates[0])) {
-      return $exp->lte("'" . FrozenTime::parse($dates[1]) . "'", $attributeWithModelPrefix);
+
+    // The starts_at is empty or the ends_at is empty
+    if (
+      (!empty($dates[0]) && empty($dates[1]))
+      ||
+      (empty($dates[0]) && !empty($dates[1]))
+    ) {
+      $date = empty($dates[0]) ? $dates[1]: $dates[0];
+      if(str_contains($attributeWithModelPrefix, 'valid_from')) {
+        return $exp->gte($attributeWithModelPrefix, FrozenTime::parse($date));
+      } elseif(str_contains($attributeWithModelPrefix, 'valid_through')) {
+        return $exp->lte($attributeWithModelPrefix, FrozenTime::parse($date));
+      }
     }
 
     return $exp->between($attributeWithModelPrefix, "'" . $dates[0] . "'", "'" . $dates[1] . "'");
