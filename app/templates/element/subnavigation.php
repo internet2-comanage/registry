@@ -301,14 +301,23 @@ if(!empty($tabsSupertitle)) {
         <li class="nav-item">
           <?php
             $linkClass = ($active == 'members') ? 'nav-link active' : 'nav-link';
+            $title = __d('controller', 'Members', [99]);
+            $num_group_members = $group_members?->count()                     // GroupMembers tab
+                                 ?? count($groupMembers                       // Group Nesting
+                                          ?? $vv_obj?->group_members          // Groups tab
+                                          ?? []);
+            $tab_title = "<span class='tab-title'>{$title}</span>"
+                       . "<span class='mx-2 badge rounded-pill bg-outline-primary'>{$num_group_members}</span>";
+
             print $this->Html->link(
-              __d('controller', 'Members', [99]),
+              $tab_title,
               [ 'controller' => 'group_members',
                 'action' => 'index',
                 '?' => $linkFilter
               ],
-              ['class' => $linkClass]
-            ); 
+              ['class' => $linkClass,
+               'escape' => false]
+            );
           ?>
         </li>
         <li class="nav-item">
