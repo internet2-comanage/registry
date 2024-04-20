@@ -302,12 +302,20 @@ if(!empty($tabsSupertitle)) {
           <?php
             $linkClass = ($active == 'members') ? 'nav-link active' : 'nav-link';
             $title = __d('controller', 'Members', [99]);
-            $num_group_members = $group_members?->count()                     // GroupMembers tab
-                                 ?? count($groupMembers                       // Group Nesting
-                                          ?? $vv_obj?->group_members          // Groups tab
-                                          ?? []);
-            $tab_title = "<span class='tab-title'>{$title}</span>"
-                       . "<span class='tab-count'>{$num_group_members}</span>";
+            $num_group_members = 0;
+            // Group Members tab
+            if(isset($group_members)) {
+              $num_group_members = $this->Paginator->counter('{{count}}');
+            } elseif(isset($groupMembers)) {
+              // Group Nesting
+              $num_group_members = count($groupMembers);
+            } elseif($vv_obj?->group_members) {
+              // Group Properties Tab
+              $num_group_members = count($vv_obj->group_members);
+            }
+
+            $tab_title = "<span class='tab-count'>{$num_group_members}</span>"
+                       . "<span class='tab-title'>{$title}</span>";
 
             print $this->Html->link(
               $tab_title,

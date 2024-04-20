@@ -696,6 +696,9 @@ ul.form-list li.alert-banner .co-alert {
   text-transform: uppercase;
   padding: 1em 1.5em;
   color: var(--cmg-color-link) !important;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
 }
 .cm-subnav-links .nav-link {
   color: var(--cmg-color-link) !important;
@@ -708,8 +711,7 @@ ul.form-list li.alert-banner .co-alert {
 }
 .tab-count {
   display: inline-block;
-  margin: -4px 0;
-  margin-left: 0.5em;
+  margin: -4px 0 -4px 0.5em;
   padding: 1px 4px;
   font-size: 0.9em;
   border: 1px solid var(--cmg-color-link);
