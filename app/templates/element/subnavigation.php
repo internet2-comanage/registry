@@ -314,7 +314,9 @@ if(!empty($tabsSupertitle)) {
               $num_group_members = count($vv_obj->group_members);
             }
 
-            $tab_title = "<span class='tab-count'>{$num_group_members}</span>"
+            $tab_title = "<span class='tab-count'>"
+                         . "<span class='tab-count-item'>{$num_group_members}</span>"
+                       . '</span>'
                        . "<span class='tab-title'>{$title}</span>";
 
             print $this->Html->link(

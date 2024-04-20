@@ -717,6 +717,9 @@ ul.form-list li.alert-banner .co-alert {
   border: 1px solid var(--cmg-color-link);
   border-radius: 16px;
 }
+.tab-count-item {
+  display: inline-block;
+}
 .nav-link.active .tab-count {
   border-color: var(--cmg-color-body-txt);
 }
