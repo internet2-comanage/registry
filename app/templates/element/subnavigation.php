@@ -307,7 +307,7 @@ if(!empty($tabsSupertitle)) {
                                           ?? $vv_obj?->group_members          // Groups tab
                                           ?? []);
             $tab_title = "<span class='tab-title'>{$title}</span>"
-                       . "<span class='mx-2 badge rounded-pill bg-outline-primary'>{$num_group_members}</span>";
+                       . "<span class='tab-count'>{$num_group_members}</span>";
 
             print $this->Html->link(
               $tab_title,
