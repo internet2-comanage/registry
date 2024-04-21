@@ -26,6 +26,7 @@
  */
 use Cake\Collection\Collection;
 use Cake\Utility\{Inflector, Hash};
+use App\Lib\Enum\DateTypeEnum;
 
 
 // $this->name = Models
@@ -132,6 +133,13 @@ $hasActiveFilters = false;
             continue;
           }
 
+          $wrapperCssClass = 'filter-active';
+          if(empty($options['active'])) {
+            $wrapperCssClass = 'filter-inactive';
+            $inactiveFiltersCount++;
+          }
+
+
           $label = Inflector::humanize(
             Inflector::underscore(
               $options['label'] ?? $columns[$key]['label']
@@ -139,43 +147,11 @@ $hasActiveFilters = false;
           );
 
           if($options['type'] == 'date') {
-            // Date fields use a date picker (e.g. DOB)
-            // (Note that timestamps are handled specially. See below.)
-            $opts = [];
-            $opts['type'] = 'text'; // date inputs must be text for accessibility reasons for now.
-            $opts['required'] = false;
-            $opts['pattern'] = '\d{4}-\d{2}-\d{2}';
-            $opts['placeholder'] = 'YYYY-MM-DD';
-            $opts['title'] = __d('field','datepicker.enterDate');
-            $opts['class'] = 'form-control datepicker';
-            $opts['id'] = str_replace("_", "-", $key);
-
-            $date = \Cake\I18n\FrozenTime::parseDate(date("Y-m-d"),'yyyy-MM-dd');
-            if(!empty($query[$key])) {
-              $date = \Cake\I18n\FrozenTime::parseDate($query[$key],'yyyy-MM-dd');
-              $opts['value'] = $date->i18nFormat("yyyy-MM-dd");
-            }
-            $pickerDate = $date->i18nFormat("yyyy-MM-dd");
-            $pickerFloor = $date->subYears(100)->i18nFormat("yyyy-MM-dd");
-            
-            $date_args = [
-              'fieldName' => $key,
-              'pickerDate' => $pickerDate,
-              'pickerType' => \App\Lib\Enum\DateTypeEnum::DateOnly,
-              'pickerFloor' => $pickerFloor
-            ];
-
-            $wrapperCssClass = 'filter-active';
-            if(empty($options['active'])) {
-              $wrapperCssClass = 'filter-inactive';
-              $inactiveFiltersCount++;
-            }
-            
             // Create a text field to hold our date value.
             print '<div class="top-filters-fields-date filter-standard ' . $wrapperCssClass . '">';
             print $this->Form->label($key, $label);
             print '<div class="d-flex">';
-            print $this->Form->text($key, $opts) . $this->element('datePicker', $date_args);
+            print $this->Field->dateField($key, DateTypeEnum::DateOnly, $query)['controlCode'];
             print '</div>';
             print '</div>';
           } else {
@@ -211,12 +187,6 @@ $hasActiveFilters = false;
             // Allow empty so a filter doesn't require (eg) SOR
             $formParams['empty'] = true;
           }
-
-          $wrapperCssClass = 'filter-active';
-          if(empty($options['active'])) {
-            $wrapperCssClass = 'filter-inactive';
-            $inactiveFiltersCount++;
-          }
           
           if($options['type'] != 'date') {
             print '<div class="filter-standard ' . $wrapperCssClass . '">';
@@ -248,152 +218,47 @@ $hasActiveFilters = false;
         </div>
       <?php endif; ?>
       </div>
-      
-      <?php if(!empty($field_datetime_columns)): ?>
-        <div class="top-filters-fields-subgroups">
-        <?php foreach($field_datetime_columns as $key => $options): ?>
-          <div class="input">
-            <div class="top-search-date-label">
-              <?= !empty($columns[$key]['label']) ? $columns[$key]['label'] : Inflector::humanize($key) ?>
-            </div>
-            <div class="top-filters-fields-dates">
-              <!--     Start at       -->
-              <div class="top-search-start-date">
-                <div class="d-flex">
-                  <?php
-                  // A datetime field will be rendered as plain text input with adjacent date and time pickers
-                  // that will interact with the field value. Allowing direct access to the input field is for
-                  // accessibility purposes.
-                  $starts_field = $key . "_starts_at";
-                  $coptions = [];
-                  $coptions['class'] = 'form-control datepicker';
-                  $coptions['label'] = __d('field','starts_at');
-                  $coptions['required'] = false;
-                  $coptions['placeholder'] = '';
-//                  $coptions['placeholder'] = 'YYYY-MM-DD HH:MM:SS';
-                  $coptions['pattern'] = '\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}';
-                  $coptions['title'] = __d('field','datepicker.enterDateTime');
-                  $coptions['id'] = str_replace("_", "-", $starts_field);
 
-                  $pickerDate = '';
-                  if(!empty($query[$starts_field])) {
-                    $starts_date = \Cake\I18n\FrozenTime::parse($query[$starts_field]);
-                    // Adjust the time back to the user's timezone
-                    $coptions['value'] = $starts_date->i18nFormat("yyyy-MM-dd HH:mm:ss", $this->get('vv_tz'));
-                    $pickerDate = $starts_date->i18nFormat("yyyy-MM-dd", $this->get('vv_tz'));
-                  }
-
-                  $date_args = [
-                    'fieldName' => $starts_field,
-                    'pickerDate' => $pickerDate
-                  ];
-                  // Create a text field to hold our value.
-                  print $this->Form->label($starts_field, __d('field','starts_at'), ['class' => 'filter-datepicker-lbl']);
-                  print $this->Form->text($starts_field, $coptions) . $this->element('datePicker', $date_args);
-                  ?>
-                </div>
-              </div>
-              <!--     Ends at       -->
-              <div class="top-search-end-date">
-                <div class="d-flex">
-                  <?php
-                  // A datetime field will be rendered as plain text input with adjacent date and time pickers
-                  // that will interact with the field value. Allowing direct access to the input field is for
-                  // accessibility purposes.
-                  $ends_field = $key . "_ends_at";
-                  $coptions = [];
-                  $coptions['class'] = 'form-control datepicker';
-                  $coptions['required'] = false;
-                  $coptions['placeholder'] = ''; // todo: Make this configurable
-//                  $coptions['placeholder'] = 'YYYY-MM-DD HH:MM:SS';
-                  $coptions['pattern'] = '\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}';
-                  $coptions['title'] = __d('field','datepicker.enterDateTime');
-                  $coptions['label'] = __d('field','ends_at');
-                  $coptions['id'] = str_replace("_", "-", $ends_field);
-
-                  $pickerDate = '';
-                  if(!empty($query[$ends_field])) {
-                    // Adjust the time back to the user's timezone
-                    $ends_date = \Cake\I18n\FrozenTime::parse($query[$ends_field]);
-                    $coptions['value'] = $ends_date->i18nFormat("yyyy-MM-dd HH:mm:ss", $this->get('vv_tz'));
-                    $pickerDate = $ends_date->i18nFormat("yyyy-MM-dd", $this->get('vv_tz'));
-                  }
-
-                  $date_args = [
-                    'fieldName' => $ends_field,
-                    'pickerDate' => $pickerDate
-                  ];
-                  // Create a text field to hold our value.
-                  print $this->Form->label($ends_field, __d('field','ends_at'), ['class' => 'filter-datepicker-lbl']);
-                  print $this->Form->text($ends_field, $coptions) . $this->element('datePicker', $date_args);
-                  ?>
-                </div>
-              </div>
-            </div>
-          </div>
-        <?php endforeach; ?>
-        </div>
-      <?php endif; ?>
+      <?php
+      // Date Time filtering block
+      if (!empty($field_datetime_columns)) {
+        print $this->element(
+          'filter/dateTimeFilters',
+          compact('field_datetime_columns', 'query')
+        );
+      }
+      ?>
 
       <?php $rebalanceColumns = (((count($vv_searchable_attributes) - $inactiveFiltersCount) % 2 == 1) && empty($field_booleans_columns)) ? ' class="tss-rebalance"' : ''; ?>
-      <div id="top-filters-submit"<?php print $rebalanceColumns ?>>
+      <div id="top-filters-submit"<?= $rebalanceColumns ?>>
         
-        <?php
-          // Order of the submit buttons is important here: the Enter key will submit the first (and we want the tab order to follow suit).  
-          // We reverse the visual order of all these buttons with CSS (flex-direction: row-reverse;).
-          
-          // search button (submit)
-          $args = array();
-          $args['id'] = 'top-filters-filter-button';
-          $args['aria-label'] = __d('operation', 'filter');
-          $args['class'] = 'submit-button spin btn btn-primary';
-          print $this->Form->submit(__d('operation', 'filter'),$args);
+      <?php
+        // Order of the submitted buttons is important here: the Enter key will submit the first (and we want the tab order to follow suit).
+        // We reverse the visual order of all these buttons with CSS (flex-direction: row-reverse;).
 
-          // clear button
-          $args = array();
-          $args['id'] = 'top-filters-clear';
-          $args['class'] = 'clear-button spin btn btn-default';
-          $args['aria-label'] = __d('operation', 'clear');
-          $args['onclick'] = 'clearTopSearch(this.form)';
-          print $this->Form->button(__d('operation', 'clear'),$args);
-        ?>
-        
-        <?php if(!empty($vv_searchable_attributes)): ?>
-          <div id="top-filters-options-container">
-            <button id="top-filters-options-button" class="btn btn-default options-button dropdown-toggle" 
-                    type="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <?= __d('menu', 'options') ?>
-            </button>
-            <div class="dropdown-menu dropdown-menu-lg-end" aria-labelledby="top-filters-options-button">
-              <h4><?= __d('menu','available.filters') ?></h4>
-              <div id="top-filters-options">
-                <?php foreach($vv_searchable_attributes as $key => $options): ?>
-                  <?php if($options['type'] == 'timestamp' || $options['type'] == 'boolean') continue; // skip timestamp types and put booleans at the bottom of the list ?>
-                  <div class="form-check filter-selector filter-selector-text">
-                    <input class="form-check-input" 
-                           type="checkbox" 
-                           value="<?= Cake\Utility\Inflector::dasherize($key) ?>" 
-                           id="filter-selector-<?= $key ?>"<?= !empty($options['active']) ? ' checked' : '' ?>>
-                    <label class="form-check-label" for="filter-selector-<?= $key ?>">
-                      <?= $options['label'] ?>
-                    </label>
-                  </div>
-                <?php endforeach; ?>
-                <?php foreach($field_booleans_columns as $key => $options): ?>
-                  <div class="form-check filter-selector filter-selector-boolean">
-                    <input class="form-check-input" 
-                           type="checkbox" 
-                           value="<?= Cake\Utility\Inflector::dasherize($key) ?>" 
-                           id="filter-selector-<?= $key ?>"<?= !empty($options['active']) ? ' checked' : '' ?>>
-                    <label class="form-check-label" for="filter-selector-<?= $key ?>">
-                      <?= $options['label'] ?>
-                    </label>
-                  </div>
-                <?php endforeach; ?>
-              </div>
-            </div>
-          </div>
-        <?php endif; ?>
+        // search button (submit)
+        $args = array();
+        $args['id'] = 'top-filters-filter-button';
+        $args['aria-label'] = __d('operation', 'filter');
+        $args['class'] = 'submit-button spin btn btn-primary';
+        print $this->Form->submit(__d('operation', 'filter'),$args);
+
+        // clear button
+        $args = array();
+        $args['id'] = 'top-filters-clear';
+        $args['class'] = 'clear-button spin btn btn-default';
+        $args['aria-label'] = __d('operation', 'clear');
+        $args['onclick'] = 'clearTopSearch(this.form)';
+        print $this->Form->button(__d('operation', 'clear'),$args);
+
+        // Options dropdown list
+        if(!empty($vv_searchable_attributes)) {
+          print $this->element(
+            'filter/filterOptions',
+            compact('vv_searchable_attributes', 'field_booleans_columns')
+          );
+        }
+      ?>
       </div>
     </div>
   </fieldset>
