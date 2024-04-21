@@ -64,11 +64,12 @@ $filter_title =
 
 ?>
 
-<button class="top-filters-active-filter deletebutton spin btn btn-default btn-sm" data-identifier="<?= $data_identifier ?>" type="button" aria-controls="<?php print $aria_controls; ?>" title="<?= __d('operation', 'clear.filters',[2]); ?>">
+<button class="top-filters-active-filter deletebutton spin btn btn-default btn-sm"
+        data-identifier="<?= $data_identifier ?>"
+        type="button" aria-controls="<?= $aria_controls ?>"
+        title="<?= __d('operation', 'clear.filters',[2]) ?>">
   <em class="material-icons" aria-hidden="true">cancel</em>
-  <span class="top-filters-active-filter-title">
-    <?= $filter_title ?>
-  </span>
+  <span class="top-filters-active-filter-title"><?= $filter_title ?></span>
   <?php if($vv_searchable_attributes[$key]['type'] != 'boolean'): ?>
   <span class="top-filters-active-filter-value">
     <?= filter_var($button_label, FILTER_SANITIZE_SPECIAL_CHARS) ?>
