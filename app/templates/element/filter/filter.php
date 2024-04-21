@@ -25,7 +25,7 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 use Cake\Collection\Collection;
-use Cake\Utility\Inflector;
+use Cake\Utility\{Inflector, Hash};
 
 
 // $this->name = Models
@@ -98,43 +98,19 @@ $hasActiveFilters = false;
       </span>
 
       <?php if(!empty($search_params)):?>
-        <span id="top-filters-active-filters">
-        <?php foreach($search_params as $key => $params): ?>
-          <?php
-            // Construct aria-controls string
-            $aria_controls = $key;
-            // We save the name of the id into a dataset variable, data-identifier. This is an easy way
-            // to store the correct identifier in the case of dates. Dates have two search fields for each column
-            // which makes it more complicated to keep track of the id.
-            $data_identifier = is_array($params) ? implode(':', array_keys($params)) : $key;
-
+      <span id="top-filters-active-filters">
+        <?php
+          foreach($search_params as $key => $params) {
             // We have active filters - not just a sort.
             $hasActiveFilters = true;
-
-            // The populated variables are in plural while the column names are singular
-            // Convention: It is a prerequisite that the vvar should be the plural of the column name
-            $populated_vvar = lcfirst(Inflector::pluralize(Inflector::camelize($key)));
-            $button_label = isset($$populated_vvar) ?
-              $$populated_vvar[ $search_params[$key] ] :
-              (is_array($search_params[$key]) ? 'Range' : $search_params[$key]);
-          ?>
-          <button class="top-filters-active-filter deletebutton spin btn btn-default btn-sm" data-identifier="<?= $data_identifier ?>" type="button" aria-controls="<?php print $aria_controls; ?>" title="<?= __d('operation', 'clear.filters',[2]); ?>">
-            <em class="material-icons" aria-hidden="true">cancel</em>
-            <span class="top-filters-active-filter-title">
-              <?= Inflector::humanize(Inflector::underscore($vv_searchable_attributes[$key]['label'] ?? $columns[$key]['label'])) ?>
-            </span>
-            <?php if($vv_searchable_attributes[$key]['type'] != 'boolean'): ?>
-              <span class="top-filters-active-filter-value">
-                <?= filter_var($button_label, FILTER_SANITIZE_SPECIAL_CHARS); ?>
-              </span>
-            <?php endif; ?>
+            print $this->element('filter/activeTopButton', compact('key', 'params'));
+          }
+        ?>
+        <?php if($hasActiveFilters): ?>
+          <button id="top-filters-clear-all-button" class="filter-clear-all-button spin btn" type="button" aria-controls="top-filters-clear" onclick="event.stopPropagation()">
+            <?= __d('operation', 'clear.filters',[2]); ?>
           </button>
-        <?php endforeach; ?>
-          <?php if($hasActiveFilters): ?>
-            <button id="top-filters-clear-all-button" class="filter-clear-all-button spin btn" type="button" aria-controls="top-filters-clear" onclick="event.stopPropagation()">
-              <?= __d('operation', 'clear.filters',[2]); ?>
-           </button>
-          <?php endif; ?>
+        <?php endif; ?>
       </span>
       <?php endif; ?>
       <button class="cm-toggle nospin" aria-expanded="false" aria-controls="top-filters-fields" type="button"><em class="material-icons drop-arrow">arrow_drop_down</em></button>
@@ -222,6 +198,16 @@ $hasActiveFilters = false;
             // convert to a select
             $formParams['type'] = 'select';
             $formParams['options'] = $$populated_vvar;
+            if(isset($vv_searchable_attributes_extras[$key]['options'])) {
+              // Flatten the custom options
+              $customOptionsFlattened = Hash::flatten($vv_searchable_attributes_extras[$key]['options']);
+              // Get the key of the place holder string
+              $dataKey = array_search('@DATA@', $customOptionsFlattened, true);
+              if($dataKey !== false) {
+                $customOptionsFlattened[$dataKey] = $formParams['options'];
+                $formParams['options'] = Hash::expand($customOptionsFlattened);
+              }
+            }
             // Allow empty so a filter doesn't require (eg) SOR
             $formParams['empty'] = true;
           }
