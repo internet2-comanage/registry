@@ -234,7 +234,7 @@ class FieldHelper extends Helper {
       $controlCode = $this->notSetElement();
       if ($date_object !== null) {
         // Adjust the time back to the user's timezone
-        $controlCode = '<time>' . $date_object->i18nFormat($dateFormat, $this->getView()->get('vv_tz')) . '</time>';
+        $controlCode = '<time>' . $date_object->i18nFormat($dateFormat) . '</time>';
       }
 
       // Return this to the generic control() function
@@ -245,7 +245,7 @@ class FieldHelper extends Helper {
       return $this->control($fieldName, $coptions, ctrlCode: $controlCode, labelIsTextOnly: true);
     }
 
-    // Special-case the very common "valid_from" and "valid_through" fields so we won't need
+    // Special-case the very common "valid_from" and "valid_through" fields, so we won't need
     // to specify their types in fields.inc.
     $pickerType = match ($fieldName) {
       'valid_from' => DateTypeEnum::FromTime,
@@ -254,11 +254,11 @@ class FieldHelper extends Helper {
     };
 
     // Append the timezone to the label
-    $label = __d('field', $fieldName . '.tz', [$this->_View->get('vv_tz')]);
-
     $coptions['class'] = 'form-control datepicker';
     $coptions['placeholder'] = $dateFormat;
-    $coptions['label'] = $label;
+    if(!empty($label)) {
+      $coptions['label'] = $label;
+    }
     $coptions['pattern'] = $datePattern;
     $coptions['title'] = __d('field', $dateTitle);
 
@@ -272,8 +272,8 @@ class FieldHelper extends Helper {
     // Get the existing values, if present
     if($date_object !== null) {
       // Adjust the time back to the user's timezone
-      $coptions['value'] = $date_object->i18nFormat($dateFormat, $this->getView()->get('vv_tz'));
-      $pickerDate = $date_object->i18nFormat($dateFormat, $this->getView()->get('vv_tz'));
+      $coptions['value'] = $date_object->i18nFormat($dateFormat);
+      $pickerDate = $date_object->i18nFormat($dateFormat);
     }
 
     // Set the date picker floor year value (-100 years)()
