@@ -857,7 +857,6 @@ ul.form-list li.alert-banner .co-alert {
 .side-search select {
   width: 100%;
   box-sizing: border-box;
-  /*margin: 0 0 0.5em 0;*/
   height: 28px;
   padding: 2px 4px;
   border: 1px solid var(--cmg-color-bg-006);
@@ -972,9 +971,6 @@ ul.form-list li.alert-banner .co-alert {
   white-space: nowrap;
   margin-right: 0.5em;
 }
-/*.top-filters-fields-date .duet-date__toggle {*/
-/*  margin-top: -3px;*/
-/*}*/
 /* PLATFORM NOTICE (for COmanage CO) */
 #platform-notice {
   padding: 0.5em;

@@ -184,10 +184,7 @@ trait SearchFilterTrait {
 
     $attributeWithModelPrefix = $modelPrefix . '.' . $attribute;
 
-
     $search = $q;
-    // Use the `lower` function to apply uniformity for the search
-    $lower = $query->func()->lower([$attributeWithModelPrefix => 'identifier']);
 
     // Handle special expression functions here
     if(\in_array($search, ['isnull', 'isnotnull'])) {
@@ -201,13 +198,16 @@ trait SearchFilterTrait {
     // XXX Strings and Enums are not treated the same. Enums require an exact match but strings
     //     are partially/non-case sensitive matched
     return match ($this->searchFilters[$attribute]['type']) {
-      'string'             => $exp->like($lower, strtolower('%' . $search . '%')),
+      // Use the `lower` function to apply uniformity for the search
+      'string'             => $exp->like($query->func()->lower([$attributeWithModelPrefix => 'identifier']),
+                                         strtolower('%' . $search . '%')),
       'integer',
       'boolean',
       'parent'             => $exp->add([$attributeWithModelPrefix => $search]),
       'date'               => $exp->add([$attributeWithModelPrefix => FrozenTime::parseDate($search, 'y-M-d')]),
       'timestamp'          => $this->constructDateComparisonClause($exp, $attributeWithModelPrefix, $search),
-      default              => $exp->eq($lower, strtolower($search))
+      default              => $exp->eq($query->func()->lower([$attributeWithModelPrefix => 'identifier']),
+                                       strtolower($search))
     };
   }
 
