@@ -716,6 +716,8 @@ ul.form-list li.alert-banner .co-alert {
   font-size: 0.9em;
   border: 1px solid var(--cmg-color-link);
   border-radius: 16px;
+  min-width: 24px;
+  text-align: center;
 }
 .tab-count-item {
   display: inline-block;
