@@ -40,30 +40,17 @@ use Cake\Utility\Inflector;
         <!--     Start at       -->
         <div class="top-search-start-date">
           <?php
-          // A datetime field will be rendered as plain text input with adjacent date and time pickers
-          // that will interact with the field value. Allowing direct access to the input field is for
-          // accessibility purposes.
-          $date_at = 'starts_at';
-          $field_name = "{$key}_{$date_at}";
-          $dateFieldConfig = $this->Field->dateField($field_name, DateTypeEnum::DateOnly, $query);
-
           // Create a text field to hold our value.
-          print $this->Form->label($field_name, __d('field',$date_at), ['class' => 'filter-datepicker-lbl']);
-          print $dateFieldConfig['controlCode'];
+          print $this->Form->label("{$key}_starts_at", __d('field', 'starts_at'), ['class' => 'filter-datepicker-lbl']);
+          print $this->Field->dateField("{$key}_starts_at", DateTypeEnum::DateOnly, $query)['controlCode'];
           ?>
         </div>
         <!--     Ends at       -->
         <div class="top-search-end-date">
           <?php
-          // A datetime field will be rendered as plain text input with adjacent date and time pickers
-          // that will interact with the field value. Allowing direct access to the input field is for
-          $date_at = 'ends_at';
-          $field_name = "{$key}_{$date_at}";
-          $dateFieldConfig = $this->Field->dateField($field_name, DateTypeEnum::DateOnly, $query);
-
           // Create a text field to hold our value.
-          print $this->Form->label($field_name, __d('field',$date_at), ['class' => 'filter-datepicker-lbl']);
-          print $dateFieldConfig['controlCode'];
+          print $this->Form->label("{$key}_ends_at", __d('field','ends_at'), ['class' => 'filter-datepicker-lbl']);
+          print $this->Field->dateField("{$key}_ends_at", DateTypeEnum::DateOnly, $query)['controlCode'];
           ?>
         </div>
       </div>

@@ -92,30 +92,8 @@ $hasActiveFilters = false;
 
 <div id="<?= $modelName . ucfirst($this->request->getParam('action')) ?>Search" class="top-filters">
   <fieldset>
-    <legend id="top-filters-toggle">
-      <em class="material-icons top-filters-search-icon" aria-hidden="true">search</em>
-      <span class="top-filters-title">
-        <?= __d('operation', 'filter'); ?>
-      </span>
-
-      <?php if(!empty($search_params)):?>
-      <span id="top-filters-active-filters">
-        <?php
-          foreach($search_params as $key => $params) {
-            // We have active filters - not just a sort.
-            $hasActiveFilters = true;
-            print $this->element('filter/activeTopButton', compact('key', 'params'));
-          }
-        ?>
-        <?php if($hasActiveFilters): ?>
-          <button id="top-filters-clear-all-button" class="filter-clear-all-button spin btn" type="button" aria-controls="top-filters-clear" onclick="event.stopPropagation()">
-            <?= __d('operation', 'clear.filters',[2]); ?>
-          </button>
-        <?php endif; ?>
-      </span>
-      <?php endif; ?>
-      <button class="cm-toggle nospin" aria-expanded="false" aria-controls="top-filters-fields" type="button"><em class="material-icons drop-arrow">arrow_drop_down</em></button>
-    </legend>
+    <!--  Top Filters toggle legend  -->
+    <?= $this->element('filter/topFiltersToggle', compact('search_params')) ?>
     <div id="top-filters-fields">
       <div class="top-filters-fields-subgroups">
       <?php

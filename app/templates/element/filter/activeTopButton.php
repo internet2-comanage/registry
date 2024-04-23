@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Actibe Top Button Element - for index view filtering
+ * COmanage Registry Active Top Button Element
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
