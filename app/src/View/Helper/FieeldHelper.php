@@ -1,0 +1,410 @@
+<?php
+/**
+ * COmanage Registry Field Helper
+ *
+ * Portions licensed to the University Corporation for Advanced Internet
+ * Development, Inc. ("UCAID") under one or more contributor license agreements.
+ * See the NOTICE file distributed with this work for additional information
+ * regarding copyright ownership.
+ *
+ * UCAID licenses this file to you under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with the
+ * License. You may obtain a copy of the License at:
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * @link          https://www.internet2.edu/comanage COmanage Project
+ * @package       registry
+ * @since         COmanage Registry v5.0.0
+ * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
+ */
+
+// XXX can we merge this with Match so we only maintain one file?
+declare(strict_types = 1);
+
+namespace App\View\Helper;
+
+use Cake\I18n\FrozenTime;
+use Cake\Utility\Inflector;
+use Cake\View\Helper;
+use App\Lib\Enum\DateTypeEnum;
+use App\Lib\Util\StringUtilities;
+
+class FieeldHelper extends Helper {
+  public $helpers = ['Form', 'Html', 'Url', 'Alert'];
+
+  // Is this read-only or read-write?
+  protected bool $editable = true;
+  
+  // Our current model name
+  protected ?string $modelName = null;
+  
+  // The plugin we are rendering within, if set
+  protected ?string $pluginName = null;
+
+  // The list of required fields
+  protected array $reqFields = [];
+
+  // The field types
+  protected array $fieldTypes = [];
+
+  // The current entity, if edit or view
+  protected ?object $entity = null;
+
+  // The current action
+  protected ?string $action = null;
+
+
+  /**
+   * Constructor hook method.
+   *
+   * @param   array  $config The configuration settings provided to this helper.
+   *
+   * @return void
+   */
+  public function initialize(array $config): void
+  {
+    parent::initialize($config);
+
+    $this->reqFields = $this->getView()->get('vv_required_fields');
+    $this->modelName = $this->getView()->getName();
+    $this->action = $this->getView()->get('vv_action');
+    $this->editable = \in_array($this->action, ['add', 'edit']);
+    $this->pluginName = $this->getView()->getPlugin();
+    $this->entity = $this->getView()->get('vv_obj');
+    $this->fieldTypes = $this->getView()->get('vv_field_types');
+  }
+
+
+  /**
+   * Emit a date/time form control.
+   * This is a wrapper function for $this->control()
+   *
+   * @param   string       $fieldName    Form field
+   * @param   string       $dateType     Standard, DateOnly, FromTime, ThroughTime
+   * @param   array|null   $queryParams  Request Query parameters used by the filtering Blocks to get the date values
+   * @param   string|null  $label
+   *
+   * @return array HTML for control
+   * @since  COmanage Registry v5.0.0
+   */
+
+  public function dateField(string $fieldName,
+                            string $dateType=DateTypeEnum::Standard,
+                            array $queryParams=null,
+                            string $label=null): string
+  {
+    // Initialize
+    $dateFormat = $dateType === DateTypeEnum::DateOnly ? 'yyyy-MM-dd' : 'yyyy-MM-dd HH:mm:ss';
+    $dateTitle = $dateType === DateTypeEnum::DateOnly ? 'datepicker.enterDate' : 'datepicker.enterDateTime';
+    $datePattern = $dateType === DateTypeEnum::DateOnly ? '\d{4}-\d{2}-\d{2}' : '\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}';
+    $date_object = null;
+
+    if(isset($queryParams)) {
+      if(!empty($queryParams[$fieldName])) {
+        $date_object = FrozenTime::parse($queryParams[$fieldName]);
+      }
+    } else {
+      // This is an entity view. We are getting the data from the object
+      $entity = $this->getView()->get('vv_obj');
+      $date_object = $entity->$fieldName;
+    }
+
+    // Create the options array for the (text input) form control
+    $coptions = [];
+
+    // A datetime field will be rendered as a plain text input with adjacent date and time pickers
+    // that will interact with the field value. Allowing direct access to the input field is for
+    // accessibility purposes.
+
+    // ACTION VIEW
+    if($this->action == 'view') {
+      // return the date as plaintext
+      $element = $this->notSetElement();
+      if ($date_object !== null) {
+        // Adjust the time back to the user's timezone
+        $element = '<time>' . $date_object->i18nFormat($dateFormat) . '</time>';
+      }
+
+      // Return this to the generic control() function
+      return $element;
+    }
+
+    // Special-case the very common "valid_from" and "valid_through" fields, so we won't need
+    // to specify their types in fields.inc.
+    $pickerType = match ($fieldName) {
+      'valid_from' => DateTypeEnum::FromTime,
+      'valid_through' => DateTypeEnum::ThroughTime,
+      default => $dateType
+    };
+
+    // Append the timezone to the label
+    $coptions['class'] = 'form-control datepicker';
+    $coptions['placeholder'] = $dateFormat;
+    if(!empty($label)) {
+      $coptions['label'] = $label;
+    }
+    $coptions['pattern'] = $datePattern;
+    $coptions['title'] = __d('field', $dateTitle);
+
+    $coptions['id'] = str_replace('_', '-', $fieldName);
+
+
+    // Default the picker date to today
+    $now = FrozenTime::now();
+    $pickerDate = $now->i18nFormat($dateFormat);
+
+    // Get the existing values, if present
+    if($date_object !== null) {
+      // Adjust the time back to the user's timezone
+      $coptions['value'] = $date_object->i18nFormat($dateFormat);
+      $pickerDate = $date_object->i18nFormat($dateFormat);
+    }
+
+    // Set the date picker floor year value (-100 years)()
+    $pickerDateFT = new FrozenTime($pickerDate);
+    $pickerDateFT = $pickerDateFT->subYears(100);
+    $pickerFloor = $pickerDateFT->i18nFormat($dateFormat);
+
+    $date_picker_args = [
+      'fieldName' => $fieldName,
+      'pickerDate' => $pickerDate,
+      'pickerType' => $pickerType,
+      'pickerFloor' => $pickerFloor,
+    ];
+
+    // Create a text field to hold our value and call the datePicker
+    return $this->Form->text($fieldName, $coptions) . $this->getView()->element('datePicker', $date_picker_args);
+  }
+
+  /**
+   * Create the actual Form element
+   *
+   * @param   string       $fieldName  Form field
+   * @param   array|null   $options    FormHelper control options
+   *                                   By setting the options you are requesting a select field
+   * @param   string|null  $labelText
+   * @param   string       $prefix     Field prefix - used for API Usernames
+   * @param   string|null  $fieldType
+   *
+   * @return string  HTML for control
+   * @since  COmanage Registry v5.0.0
+   */
+  public function formField(string $fieldName,
+                            array  $options = null,
+                            string $labelText = null,
+                            string $prefix = '',   // api user
+                            string $fieldType = null): string {
+    $fieldArgs = $options ?? [];
+    $fieldArgs['label'] = $options['label'] ?? false;
+    $fieldArgs['readonly'] = !$this->editable
+                             || (isset($options['readonly']) && $options['readonly'])
+                             || ($fieldName == 'plugin' && $this->action == 'edit');
+
+    // Selects, Checkboxes, and Radio Buttons use "disabled"
+    $fieldArgs['disabled'] = $fieldArgs['readonly'];
+    $fieldArgs['required'] = (bool)$this->getReqField($fieldName);
+
+    // Get the field type from the map of fields (e.g. 'boolean', 'string', 'timestamp')
+    $fieldType = $fieldType ?? $this->getFieldType($fieldName);
+
+    // Remove prefix from field value
+    if(!empty($prefix) && !empty($this->getEntity()->$fieldName)) {
+      $vv_obj = $this->getView()->get('vv_obj');
+      $fieldValue = $vv_obj->$fieldName;
+      $fieldValueTemp = str_replace($prefix, '', $fieldValue);
+      $vv_obj->$fieldName = $fieldValueTemp;
+      $this->getView()->set('vv_obj', $vv_obj);
+    }
+
+    if($fieldName !== 'status'
+      && !isset($options['empty'])
+      && (!isset($options['suppressBlank']) || !$options['suppressBlank'])) {
+      // Cause any select (except status) to render with a blank option, even
+      // if the field is required. This makes it clear when a value needs to be set.
+      // Note this will be ignored for non-select controls.
+      $fieldArgs['empty'] = true;
+    }
+
+    // A boolean field is a checkbox. Set the label and class to improve rendering
+    // and accessibility.
+    if($fieldType === 'boolean') {
+      $fieldArgs['label'] = $labelText;
+      $fieldArgs['class'] = 'form-check-input';
+    } elseif($fieldType === 'date') {
+      return $this->dateField($fieldName, DateTypeEnum::DateOnly);
+    } elseif($fieldType == 'datetime' || $fieldType == 'timestamp') {
+      return $this->dateField($fieldName);
+    }
+
+    // Generate the form control or pass along the markup generated in a wrapper function
+    return $this->Form->control($fieldName, $fieldArgs);
+
+  }
+
+
+  /**
+   * We autogenerate field labels and descriptions from the field name.
+   *
+   * @param   string  $fieldName
+   *
+   * @return array
+   */
+  public function calculateLabelAndDescription(string $fieldName): array
+  {
+    $desc = null;
+    $label = null;
+
+    // First, try to autogenerate the field label (if we weren't given one).
+    $pluginDomain = (!empty($this->getPluginName())
+                     ? Inflector::underscore($this->getPluginName())
+                     : null);
+
+    $modelName = $this->getModelName();
+    // We try to automagically determine if a description for the field exists by
+    // looking for the corresponding .desc language translation.
+    // We autogenerate field labels and descriptions from the field name.
+
+    // We loop over the field generation logic twice, first for a plugin
+    // context (if set) and then generally (if no plugin localization was found).
+
+    // We use $core as the variable for this loop, so the rest of the code
+    // is easier to read (!$core = plugin)
+    for($core = 0;$core < 2;$core++) {
+      if(!$core && empty($this->pluginName)) {
+        // No plugin set, go to the core field checks
+        continue;
+      }
+
+      // Is there a model specific key? For plugins, this will be in field.Model.Field
+
+      $key = (!$core ? 'field.' : '') . "$modelName.$fieldName";
+      $label = __d(($core ? 'field' : $pluginDomain), $key);
+
+      if($label === $key) {
+        // Model-specific label isn't found, try again for a general label
+
+        $f = null;
+
+        if(preg_match('/^(.*?)_id$/', $fieldName, $f)) {
+          // Map foreign keys (foo_id) to the controller label
+          $key = (!$core ? 'controller.' : '') . Inflector::camelize(Inflector::pluralize($f[1]));
+          $label = __d(($core ? 'controller' : $pluginDomain), $key, [1]);
+
+          if($key !== $label) {
+            break;
+          }
+        }
+
+        // Look up the key
+        $key = (!$core ? 'field.' : '') . $fieldName;
+        $label = __d(($core ? 'field' : $pluginDomain), $key);
+
+        if($key !== $label) {
+          break;
+        }
+      } else {
+        // If we found a key, break the loop
+        break;
+      }
+    }
+    // We try to automagically determine if a description for the field exists by
+    // looking for the corresponding .desc language translation.
+
+    for($core = 0;$core < 2;$core++) {
+      if(!$core && empty($this->pluginName)) {
+        // No plugin set, just go to the core field checks
+        continue;
+      }
+
+      $key = (!$core ? 'field.' : '') . "$modelName.$fieldName.desc";
+      $desc = __d(($core ? 'field' : $pluginDomain), $key);
+
+      // If the description is the literal key we just generated, there is no description
+      if($desc === $key) {
+        $desc = null;
+      } else {
+        break;
+      }
+    }
+
+    return [$label, $desc];
+  }
+
+  /**
+   * @return bool
+   */
+  public function isEditable(): bool
+  {
+    return $this->editable;
+  }
+
+  /**
+   * @return string|null
+   */
+  public function getPluginName(): ?string
+  {
+    return $this->pluginName;
+  }
+
+  /**
+   * @return string|null
+   */
+  public function getModelName(): ?string
+  {
+    return $this->modelName;
+  }
+
+  /**
+   * @return object|null
+   */
+  public function getEntity(): ?object
+  {
+    return $this->entity;
+  }
+
+  /**
+   * @return array
+   */
+  public function getReqFields(): array
+  {
+    return $this->reqFields;
+  }
+
+  /**
+   * @param   string  $field
+   *
+   * @return string|null
+   */
+  public function getReqField(string $field): ?string
+  {
+    return $this->reqFields[$field] ?? null;
+  }
+
+
+  /**
+   * @return array
+   */
+  public function getFieldTypes(): array
+  {
+    return $this->fieldTypes;
+  }
+
+  /**
+   * @param   string  $field
+   *
+   * @return string|null
+   */
+  public function getFieldType(string $field): ?string
+  {
+    return $this->fieldTypes[$field] ?? null;
+  }
+
+
+}
