@@ -29,6 +29,7 @@
 declare(strict_types = 1);
 
 $linkHtml = $status;
+$link = $link ?? [];
 
 
 if($link) {
