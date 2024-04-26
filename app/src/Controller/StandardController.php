@@ -128,7 +128,8 @@ class StandardController extends AppController {
     // Let the view render
     if(in_array($this->name, [
       'Cous', 'ApiUsers', 'CoSettings', 'Cos', 'Addresses', 'EmailAddresses',
-      'Groups', 'Servers', 'Types', 'Urls'
+      'Groups', 'Servers', 'Types', 'Urls', 'Identifiers', 'HistoryRecords',
+      'TelephoneNumbers', 'Names', 'AdHocAttributes', 'PersonRoles'
     ])
     ) {
       $this->render('/Standard/add-edit-view-new');
@@ -435,7 +436,8 @@ class StandardController extends AppController {
 
     if(in_array($this->name, [
       'Cous', 'CoSettings', 'ApiUsers', 'Cos', 'Addresses', 'EmailAddresses',
-      'Groups', 'Servers', 'Types', 'Urls'
+      'Groups', 'Servers', 'Types', 'Urls', 'Identifiers', 'HistoryRecords',
+      'TelephoneNumbers', 'Names', 'AdHocAttributes', 'PersonRoles'
     ])
     ) {
       $this->render('/Standard/add-edit-view-new');
@@ -891,7 +893,8 @@ class StandardController extends AppController {
     // Let the view render
     if(in_array($this->name, [
       'Cous', 'ApiUsers', 'CoSettings', 'Cos', 'Addresses', 'EmailAddresses',
-      'Groups', 'Servers', 'Types', 'Urls'
+      'Groups', 'Servers', 'Types', 'Urls', 'Identifiers', 'HistoryRecords',
+      'TelephoneNumbers', 'Names', 'AdHocAttributes', 'PersonRoles'
     ])
     ) {
       $this->render('/Standard/add-edit-view-new');

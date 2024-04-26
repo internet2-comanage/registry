@@ -26,6 +26,13 @@
  */
 
 
+/*
+ * Parameters
+ * string $fieldName
+ * string $labelText
+ * bool   $labelIsTextOnly
+ */
+
 declare(strict_types = 1);
 
 // $fieldName: parameter
@@ -48,7 +55,7 @@ if(str_contains($fieldName, '.')) {
 }
 
 [$label, $desc] = $this->Fieeld->calculateLabelAndDescription($fn);
-$label = $labelText ?? $label;
+$label = $vv_field_arguments['labelText'] ?? $label;
 
 // Extra class required for the grouped controls elements
 if(isset($groupedControls)) {

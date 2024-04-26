@@ -26,10 +26,17 @@
  */
 
 
+/*
+ * Parameters:
+ * string $status
+ * array  $link
+ */
+
 declare(strict_types = 1);
 
+$status = $vv_field_arguments['status'];
 $linkHtml = $status;
-$link = $link ?? [];
+$link = $vv_field_arguments['link'] ?? [];
 
 
 if($link) {

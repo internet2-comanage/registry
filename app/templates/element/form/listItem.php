@@ -29,16 +29,12 @@
 declare(strict_types = 1);
 
 // Make the element configuration available downstream
-// XXX Even though we pass the parameters to the view globally
-//     they only live in the context of this element and its ancestors
 // XXX Unfortunately CAKEPHP doe not create a viewvar space for the element
 //     parameters. As a result we do not know which one is which unles we:
 //     - add a prefix and create a namespace
 //     - wrap them in an array.
 //     We choose the latter.
-foreach($arguments as $key => $value) {
-  $this->set($key, $value);
-}
+$this->set('fieldName', $arguments['fieldName']);
 $this->set('vv_field_arguments', $arguments);
 
 // Additional classes calculation
