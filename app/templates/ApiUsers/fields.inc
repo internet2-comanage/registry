@@ -26,11 +26,11 @@
  */
 
 // This view does not support read-only
-if($vv_action == 'add' || $vv_action == 'edit') {  
+if($vv_action == 'add' || $vv_action == 'edit') {
   if($vv_cur_co->id == 1) {
     print $this->element('banner', __d('information', 'api.cmp'));
   }
-  
+
   // AR-ApiUser-3 For namespacing purposes, API Users are named with a prefix consisting of the string "co_#.".
   print $this->element('form/listItem', [
     'arguments' => [
@@ -38,7 +38,7 @@ if($vv_action == 'add' || $vv_action == 'edit') {
       'prefix' => 'co_' . $vv_cur_co->id . '.'
     ]
   ]);
-  
+
   // We link to the "Generate" button on edit only
   $generateLink = [];
   $labelIsTextOnly = false;
@@ -67,13 +67,11 @@ if($vv_action == 'add' || $vv_action == 'edit') {
     ]
   ]);
 
-
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'status', // select
     ]
   ]);
-
 
   print $this->element('form/listItem', [
     'arguments' => [

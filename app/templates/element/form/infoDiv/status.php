@@ -33,7 +33,6 @@ $linkHtml = $status;
 
 if($link) {
   // Construct HTML for the requested link
-
   if(!empty($link['label'])) {
     // Create a separate link after $status
 

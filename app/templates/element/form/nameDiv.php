@@ -30,13 +30,13 @@ declare(strict_types = 1);
 
 // $fieldName: parameter
 
-$fieldType = $vv_field_types[$fieldName];
+$classes = '';
 
 // We'll accept a fieldName of the form other_models.0.foo for forms that
 // request associated data. Note, however, that model names for language
 // keys are OtherModel, so we'll need to inflect.
 
-$mn = $this->name;
+$mn = $this->Fieeld->getModelName();
 $fn = $fieldName;
 
 if(str_contains($fieldName, '.')) {
@@ -47,28 +47,27 @@ if(str_contains($fieldName, '.')) {
   $fn = $bits[2];
 }
 
-// First, try to autogenerate the field label (if we weren't given one).
-$pluginDomain = (!empty($this->Fieeld->pluginName())
-  ? Inflector::underscore($this->Fieeld->pluginName())
-  : null);
-
-[$label, $desc] = $this->Fieeld->calculateLabelAndDescription($pluginDomain, $mn, $fn);
+[$label, $desc] = $this->Fieeld->calculateLabelAndDescription($fn);
 $label = $labelText ?? $label;
 
+// Extra class required for the grouped controls elements
+if(isset($groupedControls)) {
+  $classes .= 'align-top ';
+}
 ?>
 
-<div class="field-name">
+<div class="field-name <?= $classes ?>">
   <div class="field-title">
     <!-- Will this work for accessibility? -->
     <?php if((isset($labelIsTextOnly) && !$labelIsTextOnly)
-             && $fieldType != 'boolean'): ?>
+             && $this->Fieeld->getFieldType($fieldName) !== 'boolean'): ?>
       <?= $this->Form->label($fn, $label) ?>
     <?php else: ?>
       <?= $label ?>
     <?php endif; ?>
     <?php
     // Required Field
-    if($this->Fieeld->isEditable() && in_array($fn, $vv_required_fields, true)) {
+    if($this->Fieeld->isEditable() && in_array($fn, $this->Fieeld->getReqFields(), true)) {
       print $this->element('form/requiredSpan');
     }
     ?>

@@ -33,14 +33,16 @@ declare(strict_types = 1);
   <?php
   // Name Div
   print $this->element('form/nameDiv');
-  
+
   // Info Div
   if(isset($vv_field_arguments['prefix'])) {
-    print $this->element('form/infoDivWithPrefix');
+    print $this->element('form/infoDiv/withPrefix');
   } elseif(isset($vv_field_arguments['status'])) {
-    print $this->element('form/infoDivStatus');
+    print $this->element('form/infoDiv/status');
+  } elseif(isset($vv_field_arguments['groupedControls'])) {
+    print $this->element('form/infoDiv/grouped');
   } else {
-    print $this->element('form/infoDiv');
+    print $this->element('form/infoDiv/default');
   }
   ?>
 </div>
