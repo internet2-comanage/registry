@@ -31,4 +31,3 @@ declare(strict_types = 1);
 <div>
   <?= $this->Fieeld->sourceLink($entity) ?>
 </div>
-

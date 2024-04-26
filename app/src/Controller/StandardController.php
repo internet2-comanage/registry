@@ -127,7 +127,8 @@ class StandardController extends AppController {
 
     // Let the view render
     if(in_array($this->name, [
-      'Cous', 'ApiUsers'
+      'Cous', 'ApiUsers', 'CoSettings', 'Cos', 'Addresses', 'EmailAddresses',
+      'Groups', 'Servers', 'Types', 'Urls'
     ])
     ) {
       $this->render('/Standard/add-edit-view-new');
@@ -433,7 +434,8 @@ class StandardController extends AppController {
     $this->set('vv_subtitle', $subtitle);
 
     if(in_array($this->name, [
-      'Cous'
+      'Cous', 'CoSettings', 'ApiUsers', 'Cos', 'Addresses', 'EmailAddresses',
+      'Groups', 'Servers', 'Types', 'Urls'
     ])
     ) {
       $this->render('/Standard/add-edit-view-new');
@@ -888,7 +890,8 @@ class StandardController extends AppController {
     
     // Let the view render
     if(in_array($this->name, [
-      'Cous', 'ApiUsers'
+      'Cous', 'ApiUsers', 'CoSettings', 'Cos', 'Addresses', 'EmailAddresses',
+      'Groups', 'Servers', 'Types', 'Urls'
     ])
     ) {
       $this->render('/Standard/add-edit-view-new');

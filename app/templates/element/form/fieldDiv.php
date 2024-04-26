@@ -41,6 +41,8 @@ declare(strict_types = 1);
     print $this->element('form/infoDiv/status');
   } elseif(isset($vv_field_arguments['groupedControls'])) {
     print $this->element('form/infoDiv/grouped');
+  } elseif(isset($vv_field_arguments['entity'])) {
+    print $this->element('form/infoDiv/source');
   } else {
     print $this->element('form/infoDiv/default');
   }

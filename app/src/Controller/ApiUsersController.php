@@ -62,7 +62,17 @@ class ApiUsersController extends StandardController {
                                                            'api.key',
                                                            $this->request->getParam('action'));
     $this->set('vv_title', $title);
-    
-    $this->render('/Standard/add-edit-view');
+
+    // Let the view render
+    if(in_array($this->name, [
+      'Cous', 'ApiUsers', 'CoSettings', 'Cos', 'Addresses', 'EmailAddresses',
+      'Groups', 'Servers', 'Types', 'Urls'
+    ])
+    ) {
+      $this->render('/Standard/add-edit-view-new');
+    } else {
+      // Let the view render
+      $this->render('/Standard/add-edit-view');
+    }
   }
 }
