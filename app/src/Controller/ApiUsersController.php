@@ -67,7 +67,8 @@ class ApiUsersController extends StandardController {
     if(in_array($this->name, [
       'Cous', 'ApiUsers', 'CoSettings', 'Cos', 'Addresses', 'EmailAddresses',
       'Groups', 'Servers', 'Types', 'Urls', 'Identifiers', 'HistoryRecords',
-      'TelephoneNumbers', 'Names', 'AdHocAttributes', 'PersonRoles'
+      'TelephoneNumbers', 'Names', 'AdHocAttributes', 'PersonRoles', 'ExternalIdentities',
+      'ExternalIdentityRoles', 'ExternalIdentitySources'
     ])
     ) {
       $this->render('/Standard/add-edit-view-new');
