@@ -27,9 +27,18 @@
 
 // This view does not support add or edit
 if($vv_action == 'view') {
-  print $this->Field->control('plugin', labelText: __d('controller', 'Jobs', [1]));
-  
-  print $this->Field->control('status');
+  print $this->element('form/listItem', [
+    'arguments' => [
+      'fieldName' => 'plugin',
+      'labelText' => __d('controller', 'Jobs', [1])
+    ]
+  ]);
+
+  print $this->element('form/listItem', [
+    'arguments' => [
+      'fieldName' => 'status'
+    ]
+  ]);
 
   if($vv_obj->status == \App\Lib\Enum\JobStatusEnum::InProgress) {
     print $this->element('form/listItem', [
