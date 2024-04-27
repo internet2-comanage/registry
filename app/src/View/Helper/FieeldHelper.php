@@ -313,7 +313,7 @@ class FieeldHelper extends Helper {
     // Cause any select (except status) to render with a blank option, even
     // if the field is required. This makes it clear when a value needs to be set.
     // Note this will be ignored for non-select controls.
-    if($fieldName === 'status') {
+    if(\in_array($fieldName, ['status', 'sync_status_on_delete'], true)) {
       $fieldArgs['empty'] = false;
     } elseif(isset($options['empty'])) {
       $fieldArgs['empty'] = $options['empty'];
