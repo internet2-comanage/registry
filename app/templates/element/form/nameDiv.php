@@ -66,7 +66,6 @@ if(isset($groupedControls)) {
 ?>
 
 <div class="field-name <?= $classes ?>">
-
   <div class="field-title">
     <!-- Will this work for accessibility? -->
     <?php if((isset($vv_field_arguments['labelIsTextOnly']) && !$vv_field_arguments['labelIsTextOnly'])

@@ -48,6 +48,10 @@ $classes = match ($this->Fieeld->getFieldType($arguments['fieldName'])) {
   default         => ''
 };
 
+if(isset($arguments['autocomplete'])) {
+  $classes = 'fields-people-autocomplete ';
+}
+
 ?>
 
 <li class="<?= trim($classes) ?>">
