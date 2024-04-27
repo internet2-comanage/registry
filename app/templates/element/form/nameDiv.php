@@ -35,6 +35,8 @@
 
 declare(strict_types = 1);
 
+use Cake\Utility\Inflector;
+
 // $fieldName: parameter
 
 $classes = '';

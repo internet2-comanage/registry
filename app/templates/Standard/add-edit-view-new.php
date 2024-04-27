@@ -195,14 +195,6 @@ print $this->Form->create($vv_obj);
 // Form body
 print $this->element('form/unorderedList');
 
-// Import all the hidden fields in the Form
-if(!empty($hidden)) {
-  // Inject any hidden variables set by the included file
-  foreach($hidden as $attr => $v) {
-    print $this->Form->hidden($attr, ['value' => $v]);
-  }
-}
-
 if(!empty($linkId)
    && ($vv_action == 'add' || $vv_action == 'edit')) {
   // We don't want/need to output these for view actions

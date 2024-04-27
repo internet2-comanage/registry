@@ -41,6 +41,7 @@ declare(strict_types = 1);
   <?php
   // We allow the fields.inc file to be specified for Controllers that have more
   // complicated/non-default actions.
+  // XXX Each fields.inc file will calculate and provide the hidden controls.
   $fieldsFile = $vv_fields_inc ?? 'fields.inc';
   // The controller will calculate the template path for us, since it could be
   // in one of several paths if we are in a plugin context.
@@ -52,3 +53,12 @@ declare(strict_types = 1);
   print $this->element('form/submit', ['label' => __d('operation', 'save')]);
   ?>
 </ul>
+
+<?php
+// Import all the hidden fields in the Form
+if(!empty($hidden)) {
+// Inject any hidden variables set by the included file
+  foreach($hidden as $attr => $v) {
+    print $this->Form->hidden($attr, ['value' => $v]);
+  }
+}
