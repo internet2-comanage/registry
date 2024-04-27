@@ -29,5 +29,10 @@
 declare(strict_types = 1);
 ?>
 <div class="field-info">
+  <?php
+    if(isset($vv_field_arguments['check']) && $vv_field_arguments['check']) {
+      print $this->element('form/infoDiv/check');
+    }
+  ?>
   <?= $this->Fieeld->formField(...$vv_field_arguments) ?>
 </div>
