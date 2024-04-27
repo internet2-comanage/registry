@@ -38,14 +38,17 @@ $this->set('fieldName', $arguments['fieldName']);
 $this->set('vv_field_arguments', $arguments);
 
 // Additional classes calculation
-$classes = '';
-// XXX Even though i set the view vars above i can not access their values here/yet.
-if(in_array($this->Fieeld->getFieldType($arguments['fieldName']), ['date', 'datetime', 'timestamp'])) {
-  $classes .= 'fields-datepicker ';
-}
+$classes = match ($arguments['fieldName']) {
+  'date',
+  'datetime',
+  'timestamp'     => 'fields-datepicker ',
+  'source_record' => 'source-record ',
+  'login'         => 'subfield ',
+  default         => ''
+};
 
 ?>
 
-<li class="<?= $classes ?>">
+<li class="<?= trim($classes) ?>">
   <?= $this->element('form/fieldDiv')?>
 </li>

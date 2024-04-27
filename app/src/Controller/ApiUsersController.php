@@ -68,7 +68,8 @@ class ApiUsersController extends StandardController {
       'Cous', 'ApiUsers', 'CoSettings', 'Cos', 'Addresses', 'EmailAddresses',
       'Groups', 'Servers', 'Types', 'Urls', 'Identifiers', 'HistoryRecords',
       'TelephoneNumbers', 'Names', 'AdHocAttributes', 'PersonRoles', 'ExternalIdentities',
-      'ExternalIdentityRoles', 'ExternalIdentitySources'
+      'ExternalIdentityRoles', 'ExternalIdentitySources', 'ExternalIdentitySourceRecords',
+      'IdentifierAssignments'
     ])
     ) {
       $this->render('/Standard/add-edit-view-new');

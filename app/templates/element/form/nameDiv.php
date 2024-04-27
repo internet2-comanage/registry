@@ -64,6 +64,8 @@ if(isset($groupedControls)) {
 ?>
 
 <div class="field-name <?= $classes ?>">
+  <!-- We print the login checkbox along with the Identifier type. As a result, the label is redundant -->
+  <?php if($fieldName != 'login'): ?>
   <div class="field-title">
     <!-- Will this work for accessibility? -->
     <?php if((isset($labelIsTextOnly) && !$labelIsTextOnly)
@@ -81,5 +83,6 @@ if(isset($groupedControls)) {
     </div>
   <?php if(isset($desc)): ?>
   <div class="field-desc"><?= $desc ?></div>
-  <?php endif; ?>
+  <?php endif; // description?>
+  <?php endif; // login?>
 </div>
