@@ -43,6 +43,7 @@ $classes = match ($this->Fieeld->getFieldType($arguments['fieldName'])) {
   'datetime',
   'timestamp'     => 'fields-datepicker ',
   'source_record' => 'source-record ',
+  'retry_interval',
   'login'         => 'subfield ',
   default         => ''
 };
