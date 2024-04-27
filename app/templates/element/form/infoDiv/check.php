@@ -30,24 +30,26 @@ declare(strict_types = 1);
 
 ?>
 
-<script>
-  parametersValue = $("#<?= $fieldName ?>").val();
-  parametersJSON = JSON.parse(parametersValue);
-  $("#format-toggle").click(function() {
-    if($(this).is(":checked")) {
-      $("#<?= $fieldName ?>").val(JSON.stringify(parametersJSON, null, 4));
-      paramsHeight = Object.keys(parametersJSON).length + 6 + "em";
-      $("#<?= $fieldName ?>").css("height",paramsHeight);
-    } else {
-      $("#<?= $fieldName ?>").val(parametersValue);
-      $("#<?= $fieldName ?>").css("height","4em");
-    }
-  });
-</script>
-
-<div class="field-suppliment">
-  <div class="form-check">
-    <input class="form-check-input" type="checkbox" value="" id="format-toggle">
-    <label class="form-check-label" for="format-toggle"><?= __d('field','format') ?></label>
+<div class="field-info">
+  <div class="field-suppliment">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" value="" id="format-toggle">
+      <label class="form-check-label" for="format-toggle"><?= __d('field','format') ?></label>
+    </div>
   </div>
+  <?= $this->Fieeld->formField(...$vv_field_arguments) ?>
+  <script>
+    parametersValue = $("#<?= $fieldName ?>").val();
+    parametersJSON = JSON.parse(parametersValue);
+    $("#format-toggle").click(function() {
+      if($(this).is(":checked")) {
+        $("#<?= $fieldName ?>").val(JSON.stringify(parametersJSON, null, 4));
+        paramsHeight = Object.keys(parametersJSON).length + 6 + "em";
+        $("#<?= $fieldName ?>").css("height",paramsHeight);
+      } else {
+        $("#<?= $fieldName ?>").val(parametersValue);
+        $("#<?= $fieldName ?>").css("height","4em");
+      }
+    });
+  </script>
 </div>

@@ -43,6 +43,8 @@ declare(strict_types = 1);
     print $this->element('form/infoDiv/grouped');
   } elseif(isset($vv_field_arguments['entity'])) {
     print $this->element('form/infoDiv/source');
+  } elseif(isset($vv_field_arguments['check']) && $vv_field_arguments['check']) {
+    print $this->element('form/infoDiv/check');
   } else {
     print $this->element('form/infoDiv/default');
   }

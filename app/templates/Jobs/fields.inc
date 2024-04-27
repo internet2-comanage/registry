@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Jobs Fields
+ * COmanage Registry Job History Records Fields
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -39,8 +39,7 @@ if($vv_action == 'view') {
       ]
     ]);
   }
-  
-  print $this->Field->control('parameters');
+
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'parameters',

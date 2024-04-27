@@ -69,7 +69,7 @@ class ApiUsersController extends StandardController {
       'Groups', 'Servers', 'Types', 'Urls', 'Identifiers', 'HistoryRecords',
       'TelephoneNumbers', 'Names', 'AdHocAttributes', 'PersonRoles', 'ExternalIdentities',
       'ExternalIdentityRoles', 'ExternalIdentitySources', 'ExternalIdentitySourceRecords',
-      'IdentifierAssignments'
+      'IdentifierAssignments', 'Jobs', 'JobHistoryRecords'
     ])
     ) {
       $this->render('/Standard/add-edit-view-new');
