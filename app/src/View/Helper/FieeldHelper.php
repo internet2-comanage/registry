@@ -81,174 +81,6 @@ class FieeldHelper extends Helper {
     $this->fieldTypes = $this->getView()->get('vv_field_types');
   }
 
-
-  /**
-   * Emit a date/time form control.
-   * This is a wrapper function for $this->control()
-   *
-   * @param   string       $fieldName    Form field
-   * @param   string       $dateType     Standard, DateOnly, FromTime, ThroughTime
-   * @param   array|null   $queryParams  Request Query parameters used by the filtering Blocks to get the date values
-   * @param   string|null  $label
-   *
-   * @return array HTML for control
-   * @since  COmanage Registry v5.0.0
-   */
-
-  public function dateField(string $fieldName,
-                            string $dateType=DateTypeEnum::Standard,
-                            array $queryParams=null,
-                            string $label=null): string
-  {
-    // Initialize
-    $dateFormat = $dateType === DateTypeEnum::DateOnly ? 'yyyy-MM-dd' : 'yyyy-MM-dd HH:mm:ss';
-    $dateTitle = $dateType === DateTypeEnum::DateOnly ? 'datepicker.enterDate' : 'datepicker.enterDateTime';
-    $datePattern = $dateType === DateTypeEnum::DateOnly ? '\d{4}-\d{2}-\d{2}' : '\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}';
-    $date_object = null;
-
-    if(isset($queryParams)) {
-      if(!empty($queryParams[$fieldName])) {
-        $date_object = FrozenTime::parse($queryParams[$fieldName]);
-      }
-    } else {
-      // This is an entity view. We are getting the data from the object
-      $entity = $this->getView()->get('vv_obj');
-      $date_object = $entity->$fieldName;
-    }
-
-    // Create the options array for the (text input) form control
-    $coptions = [];
-
-    // A datetime field will be rendered as a plain text input with adjacent date and time pickers
-    // that will interact with the field value. Allowing direct access to the input field is for
-    // accessibility purposes.
-
-    // ACTION VIEW
-    if($this->action == 'view') {
-      // return the date as plaintext
-      $element = $this->notSetElement();
-      if ($date_object !== null) {
-        // Adjust the time back to the user's timezone
-        $element = '<time>' . $date_object->i18nFormat($dateFormat) . '</time>';
-      }
-
-      // Return this to the generic control() function
-      return $element;
-    }
-
-    // Special-case the very common "valid_from" and "valid_through" fields, so we won't need
-    // to specify their types in fields.inc.
-    $pickerType = match ($fieldName) {
-      'valid_from' => DateTypeEnum::FromTime,
-      'valid_through' => DateTypeEnum::ThroughTime,
-      default => $dateType
-    };
-
-    // Append the timezone to the label
-    $coptions['class'] = 'form-control datepicker';
-    $coptions['placeholder'] = $dateFormat;
-    if(!empty($label)) {
-      $coptions['label'] = $label;
-    }
-    $coptions['pattern'] = $datePattern;
-    $coptions['title'] = __d('field', $dateTitle);
-
-    $coptions['id'] = str_replace('_', '-', $fieldName);
-
-
-    // Default the picker date to today
-    $now = FrozenTime::now();
-    $pickerDate = $now->i18nFormat($dateFormat);
-
-    // Get the existing values, if present
-    if($date_object !== null) {
-      // Adjust the time back to the user's timezone
-      $coptions['value'] = $date_object->i18nFormat($dateFormat);
-      $pickerDate = $date_object->i18nFormat($dateFormat);
-    }
-
-    // Set the date picker floor year value (-100 years)()
-    $pickerDateFT = new FrozenTime($pickerDate);
-    $pickerDateFT = $pickerDateFT->subYears(100);
-    $pickerFloor = $pickerDateFT->i18nFormat($dateFormat);
-
-    $date_picker_args = [
-      'fieldName' => $fieldName,
-      'pickerDate' => $pickerDate,
-      'pickerType' => $pickerType,
-      'pickerFloor' => $pickerFloor,
-    ];
-
-    // Create a text field to hold our value and call the datePicker
-    return $this->Form->text($fieldName, $coptions) . $this->getView()->element('datePicker', $date_picker_args);
-  }
-
-  /**
-   * Create the actual Form element
-   *
-   * @param   string       $fieldName  Form field
-   * @param   array|null   $options    FormHelper control options
-   *                                   By setting the options you are requesting a select field
-   * @param   string|null  $labelText
-   * @param   string       $prefix     Field prefix - used for API Usernames
-   * @param   string|null  $fieldType
-   *
-   * @return string  HTML for control
-   * @since  COmanage Registry v5.0.0
-   */
-  public function formField(string $fieldName,
-                            array  $options = null,
-                            string $labelText = null,
-                            string $prefix = '',   // api user
-                            string $fieldType = null): string {
-    $fieldArgs = $options ?? [];
-    $fieldArgs['label'] = $options['label'] ?? false;
-    $fieldArgs['readonly'] = !$this->editable
-                             || (isset($options['readonly']) && $options['readonly'])
-                             || ($fieldName == 'plugin' && $this->action == 'edit');
-
-    // Selects, Checkboxes, and Radio Buttons use "disabled"
-    $fieldArgs['disabled'] = $fieldArgs['readonly'];
-    $fieldArgs['required'] = (bool)$this->getReqField($fieldName);
-
-    // Get the field type from the map of fields (e.g. 'boolean', 'string', 'timestamp')
-    $fieldType = $fieldType ?? $this->getFieldType($fieldName);
-
-    // Remove prefix from field value
-    if(!empty($prefix) && !empty($this->getEntity()->$fieldName)) {
-      $vv_obj = $this->getView()->get('vv_obj');
-      $fieldValue = $vv_obj->$fieldName;
-      $fieldValueTemp = str_replace($prefix, '', $fieldValue);
-      $vv_obj->$fieldName = $fieldValueTemp;
-      $this->getView()->set('vv_obj', $vv_obj);
-    }
-
-    if($fieldName !== 'status'
-      && !isset($options['empty'])
-      && (!isset($options['suppressBlank']) || !$options['suppressBlank'])) {
-      // Cause any select (except status) to render with a blank option, even
-      // if the field is required. This makes it clear when a value needs to be set.
-      // Note this will be ignored for non-select controls.
-      $fieldArgs['empty'] = true;
-    }
-
-    // A boolean field is a checkbox. Set the label and class to improve rendering
-    // and accessibility.
-    if($fieldType === 'boolean') {
-      $fieldArgs['label'] = $labelText;
-      $fieldArgs['class'] = 'form-check-input';
-    } elseif($fieldType === 'date') {
-      return $this->dateField($fieldName, DateTypeEnum::DateOnly);
-    } elseif($fieldType == 'datetime' || $fieldType == 'timestamp') {
-      return $this->dateField($fieldName);
-    }
-
-    // Generate the form control or pass along the markup generated in a wrapper function
-    return $this->Form->control($fieldName, $fieldArgs);
-
-  }
-
-
   /**
    * We autogenerate field labels and descriptions from the field name.
    *
@@ -263,8 +95,8 @@ class FieeldHelper extends Helper {
 
     // First, try to autogenerate the field label (if we weren't given one).
     $pluginDomain = (!empty($this->getPluginName())
-                     ? Inflector::underscore($this->getPluginName())
-                     : null);
+      ? Inflector::underscore($this->getPluginName())
+      : null);
 
     $modelName = $this->getModelName();
     // We try to automagically determine if a description for the field exists by
@@ -338,6 +170,218 @@ class FieeldHelper extends Helper {
   }
 
   /**
+   * Emit a date/time form control.
+   * This is a wrapper function for $this->control()
+   *
+   * @param   string       $fieldName    Form field
+   * @param   string       $dateType     Standard, DateOnly, FromTime, ThroughTime
+   * @param   array|null   $queryParams  Request Query parameters used by the filtering Blocks to get the date values
+   * @param   string|null  $label
+   *
+   * @return string HTML element
+   * @since  COmanage Registry v5.0.0
+   */
+
+  public function dateField(string $fieldName,
+                            string $dateType=DateTypeEnum::Standard,
+                            array $queryParams=null,
+                            string $label=null): string
+  {
+    // Initialize
+    $dateFormat = $dateType === DateTypeEnum::DateOnly ? 'yyyy-MM-dd' : 'yyyy-MM-dd HH:mm:ss';
+    $dateTitle = $dateType === DateTypeEnum::DateOnly ? 'datepicker.enterDate' : 'datepicker.enterDateTime';
+    $datePattern = $dateType === DateTypeEnum::DateOnly ? '\d{4}-\d{2}-\d{2}' : '\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}';
+    $date_object = null;
+
+    if(isset($queryParams)) {
+      if(!empty($queryParams[$fieldName])) {
+        $date_object = FrozenTime::parse($queryParams[$fieldName]);
+      }
+    } else {
+      // This is an entity view. We are getting the data from the object
+      $entity = $this->getView()->get('vv_obj');
+      $date_object = $entity->$fieldName;
+    }
+
+    // Create the options array for the (text input) form control
+    $coptions = [];
+
+    // A datetime field will be rendered as a plain text input with adjacent date and time pickers
+    // that will interact with the field value. Allowing direct access to the input field is for
+    // accessibility purposes.
+
+    // ACTION VIEW
+    if($this->action == 'view') {
+      // return the date as plaintext
+      $element = $this->getView()->element('form/notSetDiv');
+      if ($date_object !== null) {
+        // Adjust the time back to the user's timezone
+        $element = '<time>' . $date_object->i18nFormat($dateFormat) . '</time>';
+      }
+
+      // Return this to the generic control() function
+      return $element;
+    }
+
+    // Special-case the very common "valid_from" and "valid_through" fields, so we won't need
+    // to specify their types in fields.inc.
+    $pickerType = match ($fieldName) {
+      'valid_from' => DateTypeEnum::FromTime,
+      'valid_through' => DateTypeEnum::ThroughTime,
+      default => $dateType
+    };
+
+    // Append the timezone to the label
+    $coptions['class'] = 'form-control datepicker';
+    $coptions['placeholder'] = $dateFormat;
+    if(!empty($label)) {
+      $coptions['label'] = $label;
+    }
+    $coptions['pattern'] = $datePattern;
+    $coptions['title'] = __d('field', $dateTitle);
+
+    $coptions['id'] = str_replace('_', '-', $fieldName);
+
+
+    // Default the picker date to today
+    $now = FrozenTime::now();
+    $pickerDate = $now->i18nFormat($dateFormat);
+
+    // Get the existing values, if present
+    if($date_object !== null) {
+      // Adjust the time back to the user's timezone
+      $coptions['value'] = $date_object->i18nFormat($dateFormat);
+      $pickerDate = $date_object->i18nFormat($dateFormat);
+    }
+
+    // Set the date picker floor year value (-100 years)()
+    $pickerDateFT = new FrozenTime($pickerDate);
+    $pickerDateFT = $pickerDateFT->subYears(100);
+    $pickerFloor = $pickerDateFT->i18nFormat($dateFormat);
+
+    $date_picker_args = [
+      'fieldName' => $fieldName,
+      'pickerDate' => $pickerDate,
+      'pickerType' => $pickerType,
+      'pickerFloor' => $pickerFloor,
+    ];
+
+    // Create a text field to hold our value and call the datePicker
+    return $this->Form->text($fieldName, $coptions) . $this->getView()->element('datePicker', $date_picker_args);
+  }
+
+  /**
+   * Create the actual Form element
+   *
+   * @param   string       $fieldName  Form field
+   * @param   array|null   $options    FormHelper control options
+   * @param   string|null  $labelText
+   * @param   string       $prefix     Field prefix - used for API Usernames
+   * @param   string|null  $fieldType
+   *
+   * @return string  HTML element
+   * @since  COmanage Registry v5.0.0
+   */
+  public function formField(string $fieldName,
+                            array  $options = null,
+                            string $labelText = null,
+                            string $prefix = '',   // api user
+                            string $fieldType = null): string
+  {
+    $fieldArgs = $options ?? [];
+    $fieldArgs['label'] = $options['label'] ?? false;
+    $fieldArgs['readonly'] = !$this->editable
+                             || (isset($options['readonly']) && $options['readonly'])
+                             || ($fieldName == 'plugin' && $this->action == 'edit');
+
+    // Selects, Checkboxes, and Radio Buttons use "disabled"
+    $fieldArgs['disabled'] = $fieldArgs['readonly'];
+    $fieldArgs['required'] = (bool)$this->isReqField($fieldName);
+
+    // Get the field type from the map of fields (e.g. 'boolean', 'string', 'timestamp')
+    $fieldType = $fieldType ?? $this->getFieldType($fieldName);
+
+    // Remove prefix from field value
+    if(!empty($prefix) && !empty($this->getEntity()->$fieldName)) {
+      $vv_obj = $this->getView()->get('vv_obj');
+      $fieldValue = $vv_obj->$fieldName;
+      $fieldValueTemp = str_replace($prefix, '', $fieldValue);
+      $vv_obj->$fieldName = $fieldValueTemp;
+      $this->getView()->set('vv_obj', $vv_obj);
+    }
+
+    // Cause any select (except status) to render with a blank option, even
+    // if the field is required. This makes it clear when a value needs to be set.
+    // Note this will be ignored for non-select controls.
+    if($fieldName === 'status') {
+      $fieldArgs['empty'] = false;
+    } elseif(isset($options['empty'])) {
+      $fieldArgs['empty'] = $options['empty'];
+    } else {
+      $fieldArgs['empty'] = true;
+    }
+
+    // A boolean field is a checkbox. Set the label and class to improve rendering
+    // and accessibility.
+    if($fieldType === 'boolean') {
+      $fieldArgs['label'] = $labelText;
+      $fieldArgs['class'] = 'form-check-input';
+    } elseif($fieldType === 'date') {
+      return $this->dateField($fieldName, DateTypeEnum::DateOnly);
+    } elseif($fieldType == 'datetime' || $fieldType == 'timestamp') {
+      return $this->dateField($fieldName);
+    }
+
+    // Generate the form control or pass along the markup generated in a wrapper function
+    return $this->Form->control($fieldName, $fieldArgs);
+
+  }
+
+  /**
+   * Emit a source control for an MVEA that has a source_foo_id field pointing
+   * to an External Identity attribute.
+   *
+   * @param   Entity  $entity  Entity to emit control for
+   *
+   * @return string             Source Link
+   * @since  COmanage Registry v5.0.0
+   */
+  public function sourceLink($entity): string
+  {
+    // eg: Identifiers
+    // eg: source_identifier_id, or source_external_identity_role_id
+    $sourceFK = $this->getView()->get('vv_source_fk');
+    // e.g.: source_identifier - we need to construct this from the $sourceFK
+    $sourceEntityName = substr($sourceFK, 0, strlen($sourceFK) - 3);
+    // In most cases, $sourceModelName = $modelName, but not for PersonRoles
+    $sourceModelName = substr(StringUtilities::foreignKeyToClassName($sourceFK), 6);
+
+    $link = '';
+    if (!empty($entity->$sourceFK)) {
+      $link .= $this->Html->Link(
+        title: __d('controller', $sourceModelName, [1]),
+        url:   [
+                 'controller' => $sourceModelName,
+                 'action'     => 'view',
+                 $entity->$sourceFK
+               ]
+      );
+    }
+
+    if (!empty($entity->$sourceEntityName)) {
+      $link .= ', ' . $this->Html->Link(
+          title: __d('controller', 'ExternalIdentities', [1]),
+          url:   [
+                   'controller' => 'external_identities',
+                   'action'     => 'view',
+                   $entity->$sourceEntityName->external_identity_id
+                 ]
+        );
+    }
+    return $link;
+  }
+
+  /**
    * @return bool
    */
   public function isEditable(): bool
@@ -380,11 +424,11 @@ class FieeldHelper extends Helper {
   /**
    * @param   string  $field
    *
-   * @return string|null
+   * @return bool
    */
-  public function getReqField(string $field): ?string
+  public function isReqField(string $field): bool
   {
-    return $this->reqFields[$field] ?? null;
+    return \in_array($field, $this->reqFields, true);
   }
 
 
