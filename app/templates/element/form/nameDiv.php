@@ -64,19 +64,20 @@ if(isset($groupedControls)) {
 ?>
 
 <div class="field-name <?= $classes ?>">
-  <!-- We print the login checkbox along with the Identifier type. As a result, the label is redundant -->
-  <?php if($fieldName != 'login'): ?>
+
   <div class="field-title">
     <!-- Will this work for accessibility? -->
-    <?php if((isset($labelIsTextOnly) && !$labelIsTextOnly)
+    <?php if((isset($vv_field_arguments['labelIsTextOnly']) && !$vv_field_arguments['labelIsTextOnly'])
              && $this->Fieeld->getFieldType($fieldName) !== 'boolean'): ?>
       <?= $this->Form->label($fn, $label) ?>
-    <?php else: ?>
+    <!-- We print the login checkbox along with the Identifier type. -->
+    <!-- As a result, the label is redundant -->
+    <?php elseif($fieldName != 'login'): ?>
       <?= $label ?>
     <?php endif; ?>
     <?php
     // Required Field
-    if($this->Fieeld->isEditable() && in_array($fn, $this->Fieeld->getReqFields(), true)) {
+    if($this->Fieeld->isEditable() && $this->Fieeld->isReqField($fn)) {
       print $this->element('form/requiredSpan');
     }
     ?>
@@ -84,5 +85,4 @@ if(isset($groupedControls)) {
   <?php if(isset($desc)): ?>
   <div class="field-desc"><?= $desc ?></div>
   <?php endif; // description?>
-  <?php endif; // login?>
 </div>

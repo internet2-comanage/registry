@@ -38,7 +38,7 @@ $this->set('fieldName', $arguments['fieldName']);
 $this->set('vv_field_arguments', $arguments);
 
 // Additional classes calculation
-$classes = match ($arguments['fieldName']) {
+$classes = match ($this->Fieeld->getFieldType($arguments['fieldName'])) {
   'date',
   'datetime',
   'timestamp'     => 'fields-datepicker ',
