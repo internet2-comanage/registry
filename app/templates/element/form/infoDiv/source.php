@@ -31,5 +31,5 @@ $entity = $vv_field_arguments['entity'];
 
 ?>
 <div>
-  <?= $this->Fieeld->sourceLink($entity) ?>
+  <?= $this->Field->sourceLink($entity) ?>
 </div>

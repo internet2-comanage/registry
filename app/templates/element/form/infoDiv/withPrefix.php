@@ -33,6 +33,6 @@ declare(strict_types = 1);
     <div class="input-group-prepend">
       <span class="input-group-text" id="basic-addon3"><?= $vv_field_arguments['fieldPrefix'] ?></span>
     </div>
-    <?= $this->Fieeld->formField(...$vv_field_arguments)?>
+    <?= $this->Field->formField(...$vv_field_arguments)?>
   </div>
 </div>

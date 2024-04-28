@@ -29,7 +29,7 @@
 declare(strict_types = 1);
 ?>
 
-<?php if($this->Fieeld->isEditable()): ?>
+<?php if($this->Field->isEditable()): ?>
   <li class="fields-submit">
     <div class="field">
       <div class="field-name">

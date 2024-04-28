@@ -29,5 +29,5 @@
 declare(strict_types = 1);
 ?>
 <div class="field-info">
-  <?= $this->Fieeld->formField(...$vv_field_arguments) ?>
+  <?= $this->Field->formField(...$vv_field_arguments) ?>
 </div>

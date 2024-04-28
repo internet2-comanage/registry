@@ -44,7 +44,7 @@ $classes = '';
     ?>
   <div class="subfield subfield-cols <?= $classes ?>">
     <div class="field-col">
-    <?= $this->Fieeld->formField($fieldName, ...$fieldArguments) ?>
+    <?= $this->Field->formField($fieldName, ...$fieldArguments) ?>
     </div>
   </div>
   <?php endforeach; ?>

@@ -45,7 +45,7 @@ $classes = '';
 // request associated data. Note, however, that model names for language
 // keys are OtherModel, so we'll need to inflect.
 
-$mn = $this->Fieeld->getModelName();
+$mn = $this->Field->getModelName();
 $fn = $fieldName;
 
 if(str_contains($fieldName, '.')) {
@@ -56,7 +56,7 @@ if(str_contains($fieldName, '.')) {
   $fn = $bits[2];
 }
 
-[$label, $desc] = $this->Fieeld->calculateLabelAndDescription($fn);
+[$label, $desc] = $this->Field->calculateLabelAndDescription($fn);
 $label = $vv_field_arguments['fieldLabel'] ?? $label;
 
 // Override the default required behavior is the field has the required
@@ -74,7 +74,7 @@ if(isset($groupedControls)) {
   <div class="field-title">
     <!-- Will this work for accessibility? -->
     <?php if((isset($vv_field_arguments['labelIsTextOnly']) && !$vv_field_arguments['labelIsTextOnly'])
-             && $this->Fieeld->getFieldType($fieldName) !== 'boolean'): ?>
+             && $this->Field->getFieldType($fieldName) !== 'boolean'): ?>
       <?= $this->Form->label($fn, $label) ?>
     <!-- We print the login checkbox along with the Identifier type. -->
     <!-- As a result, the label is redundant -->
@@ -83,9 +83,9 @@ if(isset($groupedControls)) {
     <?php endif; ?>
     <?php
     // Required Field
-    if($this->Fieeld->isEditable()
+    if($this->Field->isEditable()
        &&
-       ($this->Fieeld->isReqField($fn) || $optionsRequired)
+       ($this->Field->isReqField($fn) || $optionsRequired)
     ) {
       print $this->element('form/requiredSpan');
     }

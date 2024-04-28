@@ -37,7 +37,7 @@ declare(strict_types = 1);
       <label class="form-check-label" for="format-toggle"><?= __d('field','format') ?></label>
     </div>
   </div>
-  <?= $this->Fieeld->formField(...$vv_field_arguments) ?>
+  <?= $this->Field->formField(...$vv_field_arguments) ?>
   <script>
     parametersValue = $("#<?= $fieldName ?>").val();
     parametersJSON = JSON.parse(parametersValue);

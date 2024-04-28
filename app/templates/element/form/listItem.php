@@ -39,7 +39,7 @@ $fieldName = $arguments['fieldName'];
 $this->set('vv_field_arguments', $arguments);
 
 // Class calculation by field Type
-$classes = match ($this->Fieeld->getFieldType($fieldName)) {
+$classes = match ($this->Field->getFieldType($fieldName)) {
   'date',
   'datetime',
   'timestamp'     => 'fields-datepicker ',
@@ -62,14 +62,14 @@ if(isset($arguments['autocomplete'])) {
 
 // If an attribute is frozen, inject a special link to unfreeze it, since
 // the attribute is read-only and the admin can't simply uncheck the setting
-if($fieldName == 'frozen' && $this->Fieeld->getEntity()->frozen) {
+if($fieldName == 'frozen' && $this->Field->getEntity()->frozen) {
   $url = [
     'label' => __d('operation', 'unfreeze'),
     'url' => [
       'plugin'      => null,
-      'controller'  => \App\Lib\Util\StringUtilities::entityToClassname($this->Fieeld->getEntity()),
+      'controller'  => \App\Lib\Util\StringUtilities::entityToClassname($this->Field->getEntity()),
       'action'      => 'unfreeze',
-      $this->Fieeld->getEntity()->id
+      $this->Field->getEntity()->id
     ]
   ];
   $arguments = [
@@ -86,14 +86,14 @@ if($fieldName == 'plugin' && $vv_action == 'edit') {
     'label' => __d('operation', 'configure.plugin'),
     'url' => [
       'plugin'      => null,
-      'controller'  => \App\Lib\Util\StringUtilities::entityToClassname($this->Fieeld->getEntity()),
+      'controller'  => \App\Lib\Util\StringUtilities::entityToClassname($this->Field->getEntity()),
       'action'      => 'configure',
-      $this->Fieeld->getEntity()->id
+      $this->Field->getEntity()->id
     ]
   ];
   $arguments = [
     ...$arguments,
-    'status' => $this->Fieeld->getEntity()->$fieldName,
+    'status' => $this->Field->getEntity()->$fieldName,
     'link' => $url,
   ];
   $this->set('vv_field_arguments', $arguments);

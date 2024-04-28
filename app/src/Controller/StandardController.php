@@ -126,20 +126,7 @@ class StandardController extends AppController {
     $this->set('vv_subtitle', $subtitle);
 
     // Let the view render
-    if(in_array($this->name, [
-      'Cous', 'ApiUsers', 'CoSettings', 'Cos', 'Addresses', 'EmailAddresses',
-      'Groups', 'Servers', 'Types', 'Urls', 'Identifiers', 'HistoryRecords',
-      'TelephoneNumbers', 'Names', 'AdHocAttributes', 'PersonRoles', 'ExternalIdentities',
-      'ExternalIdentityRoles', 'ExternalIdentitySources', 'ExternalIdentitySourceRecords',
-      'IdentifierAssignments', 'Jobs', 'JobHistoryRecords', 'People', 'GroupNestings',
-      'GroupMembers'
-    ])
-    ) {
-      $this->render('/Standard/add-edit-view-new');
-    } else {
-      // Let the view render
-      $this->render('/Standard/add-edit-view');
-    }
+    $this->render('/Standard/add-edit-view');
   }
   
   /**
@@ -437,20 +424,8 @@ class StandardController extends AppController {
     $this->set('vv_supertitle', $supertitle);
     $this->set('vv_subtitle', $subtitle);
 
-    if(in_array($this->name, [
-      'Cous', 'CoSettings', 'ApiUsers', 'Cos', 'Addresses', 'EmailAddresses',
-      'Groups', 'Servers', 'Types', 'Urls', 'Identifiers', 'HistoryRecords',
-      'TelephoneNumbers', 'Names', 'AdHocAttributes', 'PersonRoles', 'ExternalIdentities',
-      'ExternalIdentityRoles', 'ExternalIdentitySources', 'ExternalIdentitySourceRecords',
-      'IdentifierAssignments', 'Jobs', 'JobHistoryRecords', 'People', 'GroupNestings',
-      'GroupMembers'
-    ])
-    ) {
-      $this->render('/Standard/add-edit-view-new');
-    } else {
-      // Let the view render
-      $this->render('/Standard/add-edit-view');
-    }
+    // Let the view render
+    $this->render('/Standard/add-edit-view');
   }
   
   /**
@@ -895,21 +870,8 @@ class StandardController extends AppController {
     $this->set('vv_title', $title);
     $this->set('vv_supertitle', $supertitle);
     $this->set('vv_subtitle', $subtitle);
-    
+
     // Let the view render
-    if(in_array($this->name, [
-      'Cous', 'ApiUsers', 'CoSettings', 'Cos', 'Addresses', 'EmailAddresses',
-      'Groups', 'Servers', 'Types', 'Urls', 'Identifiers', 'HistoryRecords',
-      'TelephoneNumbers', 'Names', 'AdHocAttributes', 'PersonRoles', 'ExternalIdentities',
-      'ExternalIdentityRoles', 'ExternalIdentitySources', 'ExternalIdentitySourceRecords',
-      'IdentifierAssignments', 'Jobs', 'JobHistoryRecords', 'People', 'GroupNestings',
-      'GroupMembers'
-    ])
-    ) {
-      $this->render('/Standard/add-edit-view-new');
-    } else {
-      // Let the view render
-      $this->render('/Standard/add-edit-view');
-    }
+    $this->render('/Standard/add-edit-view');
   }
 }
