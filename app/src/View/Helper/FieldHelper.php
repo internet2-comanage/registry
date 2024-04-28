@@ -25,7 +25,6 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-// XXX can we merge this with Match so we only maintain one file?
 declare(strict_types = 1);
 
 namespace App\View\Helper;
@@ -37,7 +36,7 @@ use App\Lib\Enum\DateTypeEnum;
 use App\Lib\Util\StringUtilities;
 
 class FieldHelper extends Helper {
-  public $helpers = ['Form', 'Html', 'Url', 'Alert'];
+  public $helpers = ['Form', 'Html'];
 
   // Is this read-only or read-write?
   protected bool $editable = true;
@@ -307,14 +306,8 @@ class FieldHelper extends Helper {
     $fieldArgs['empty'] = !\in_array($fieldName, ['status', 'sync_status_on_delete'], true)
                           || (isset($fieldOptions['empty']) && $fieldOptions['empty']);
 
-    // Remove prefix from field value
-    if(!empty($fieldPrefix) && !empty($this->getEntity()->$fieldName)) {
-      $vv_obj = $this->getView()->get('vv_obj');
-      $fieldValue = $vv_obj->$fieldName;
-      $fieldValueTemp = str_replace($fieldPrefix, '', $fieldValue);
-      $vv_obj->$fieldName = $fieldValueTemp;
-      $this->getView()->set('vv_obj', $vv_obj);
-    }
+    // Manipulate the vv_object for the hasPrefix use case
+    $this->handlePrefix($fieldPrefix, $fieldName);
 
     // Get the field type from the map of fields (e.g. 'boolean', 'string', 'timestamp')
     $fieldType = $fieldType ?? $this->getFieldType($fieldName);
@@ -333,6 +326,93 @@ class FieldHelper extends Helper {
       'timestamp' => $this->dateField($fieldName),
       default     => $this->Form->control($fieldName, $fieldArgs)
     };
+  }
+
+  /**
+   * @return object|null
+   */
+  public function getEntity(): ?object
+  {
+    return $this->entity;
+  }
+
+  /**
+   * @param   string  $field
+   *
+   * @return string|null
+   */
+  public function getFieldType(string $field): ?string
+  {
+    return $this->fieldTypes[$field] ?? null;
+  }
+
+  /**
+   * @return array
+   */
+  public function getFieldTypes(): array
+  {
+    return $this->fieldTypes;
+  }
+
+  /**
+   * @return string|null
+   */
+  public function getModelName(): ?string
+  {
+    return $this->modelName;
+  }
+
+  /**
+   * @return string|null
+   */
+  public function getPluginName(): ?string
+  {
+    return $this->pluginName;
+  }
+
+  /**
+   * @return array
+   */
+  public function getReqFields(): array
+  {
+    return $this->reqFields;
+  }
+
+  /**
+   * For the records that have a value like co_x.value, and we want to handle
+   * the value separate from the field
+   *
+   * @param   string  $fieldPrefix   e.g. co_2.
+   * @param   string  $fieldName     e.g. username
+   *
+   * @return void
+   */
+  protected function handlePrefix(string $fieldPrefix, string $fieldName): void
+  {
+    // Remove prefix from field value
+    if(!empty($fieldPrefix) && !empty($this->getEntity()->$fieldName)) {
+      $fieldValue = $this->getEntity()->$fieldName;
+      $this->getEntity()->$fieldName = str_replace($fieldPrefix, '', $fieldValue);
+      $this->getView()->set('vv_obj', $this->getEntity());
+    }
+  }
+
+  /**
+   * @return bool
+   */
+  public function isEditable(): bool
+  {
+    return $this->editable;
+  }
+
+  /**
+   * @param   string  $field
+   *
+   * @return bool
+   */
+  public function isReqField(string $field): bool
+  {
+    return \in_array($field, $this->reqFields, true);
   }
 
   /**
@@ -378,75 +458,5 @@ class FieldHelper extends Helper {
     }
     return $link;
   }
-
-  /**
-   * @return bool
-   */
-  public function isEditable(): bool
-  {
-    return $this->editable;
-  }
-
-  /**
-   * @return string|null
-   */
-  public function getPluginName(): ?string
-  {
-    return $this->pluginName;
-  }
-
-  /**
-   * @return string|null
-   */
-  public function getModelName(): ?string
-  {
-    return $this->modelName;
-  }
-
-  /**
-   * @return object|null
-   */
-  public function getEntity(): ?object
-  {
-    return $this->entity;
-  }
-
-  /**
-   * @return array
-   */
-  public function getReqFields(): array
-  {
-    return $this->reqFields;
-  }
-
-  /**
-   * @param   string  $field
-   *
-   * @return bool
-   */
-  public function isReqField(string $field): bool
-  {
-    return \in_array($field, $this->reqFields, true);
-  }
-
-
-  /**
-   * @return array
-   */
-  public function getFieldTypes(): array
-  {
-    return $this->fieldTypes;
-  }
-
-  /**
-   * @param   string  $field
-   *
-   * @return string|null
-   */
-  public function getFieldType(string $field): ?string
-  {
-    return $this->fieldTypes[$field] ?? null;
-  }
-
 
 }
