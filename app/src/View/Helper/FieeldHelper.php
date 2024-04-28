@@ -273,39 +273,39 @@ class FieeldHelper extends Helper {
   /**
    * Create the actual Form element
    *
-   * @param   string       $fieldName  Form field
-   * @param   array|null   $options    FormHelper control options
-   * @param   string|null  $labelText
-   * @param   string       $prefix     Field prefix - used for API Usernames
-   * @param   string|null  $fieldType
+   * @param   string       $fieldName     Form field
+   * @param   array|null   $fieldOptions  The second parameter of the Form->control helper. List of element options
+   * @param   string|null  $fieldLabel    Custom label thext
+   * @param   string       $fieldPrefix   If the field has a specil prefix provide the value
+   * @param   string|null  $fieldType     Field type to override the one calculated from the schema
    *
    * @return string  HTML element
    * @since  COmanage Registry v5.0.0
    */
   public function formField(string $fieldName,
-                            array  $options = null,
-                            string $labelText = null,
-                            string $prefix = '',   // api user
+                            array  $fieldOptions = null,
+                            string $fieldLabel = null,
+                            string $fieldPrefix = '',
                             string $fieldType = null): string
   {
-    $fieldArgs = $options ?? [];
-    $fieldArgs['label'] = $options['label'] ?? false;
+    $fieldArgs = $fieldOptions ?? [];
+    $fieldArgs['label'] = $fieldOptions['label'] ?? false;
     $fieldArgs['readonly'] = !$this->editable
-                             || (isset($options['readonly']) && $options['readonly'])
+                             || (isset($fieldOptions['readonly']) && $fieldOptions['readonly'])
                              || ($fieldName == 'plugin' && $this->action == 'edit');
 
     // Selects, Checkboxes, and Radio Buttons use "disabled"
     $fieldArgs['disabled'] = $fieldArgs['readonly'];
-    $fieldArgs['required'] = (bool)$this->isReqField($fieldName);
+    $fieldArgs['required'] = $this->isReqField($fieldName);
 
     // Get the field type from the map of fields (e.g. 'boolean', 'string', 'timestamp')
     $fieldType = $fieldType ?? $this->getFieldType($fieldName);
 
     // Remove prefix from field value
-    if(!empty($prefix) && !empty($this->getEntity()->$fieldName)) {
+    if(!empty($fieldPrefix) && !empty($this->getEntity()->$fieldName)) {
       $vv_obj = $this->getView()->get('vv_obj');
       $fieldValue = $vv_obj->$fieldName;
-      $fieldValueTemp = str_replace($prefix, '', $fieldValue);
+      $fieldValueTemp = str_replace($fieldPrefix, '', $fieldValue);
       $vv_obj->$fieldName = $fieldValueTemp;
       $this->getView()->set('vv_obj', $vv_obj);
     }
@@ -315,8 +315,8 @@ class FieeldHelper extends Helper {
     // Note this will be ignored for non-select controls.
     if(\in_array($fieldName, ['status', 'sync_status_on_delete'], true)) {
       $fieldArgs['empty'] = false;
-    } elseif(isset($options['empty'])) {
-      $fieldArgs['empty'] = $options['empty'];
+    } elseif(isset($fieldOptions['empty'])) {
+      $fieldArgs['empty'] = $fieldOptions['empty'];
     } else {
       $fieldArgs['empty'] = true;
     }
@@ -324,7 +324,7 @@ class FieeldHelper extends Helper {
     // A boolean field is a checkbox. Set the label and class to improve rendering
     // and accessibility.
     if($fieldType === 'boolean') {
-      $fieldArgs['label'] = $labelText;
+      $fieldArgs['label'] = $fieldLabel;
       $fieldArgs['class'] = 'form-check-input';
     } elseif($fieldType === 'date') {
       return $this->dateField($fieldName, DateTypeEnum::DateOnly);

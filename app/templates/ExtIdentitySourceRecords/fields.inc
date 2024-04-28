@@ -42,7 +42,10 @@ $noticeText = __d(
   ]
 );
 
-print $this->Alert->alert($noticeText, 'information', false);
+print $this->element('notify/alert', [
+  'message'     => $noticeText,
+  'type'        => 'information'
+]);
 
 // This view does not support add or edit
 if($vv_action == 'view') {

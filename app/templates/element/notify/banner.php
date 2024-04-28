@@ -35,5 +35,5 @@ declare(strict_types = 1);
 
 
 <li class="alert-banner">
-  <?= $this->Alert->alert($info, 'warning') ?>
+  <?= $this->element('notify/alert', ['message' => $info]) ?>
 </li>

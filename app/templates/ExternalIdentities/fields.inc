@@ -43,8 +43,12 @@ if($vv_action == 'add' || $vv_action == 'edit' || $vv_action == 'view') {
         )
       ]
     );
-    
-    print $this->Alert->alert($noticeText, 'information', false);
+
+    $this->element('notify/alert', [
+      'message'     => $noticeText,
+      'type'        => 'information'
+    ]);
+
   }
 
   print $this->element('form/listItem', [

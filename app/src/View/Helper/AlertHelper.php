@@ -45,52 +45,13 @@ use phpDocumentor\Reflection\Types\Boolean;
  * @since  COmanage Registry v5.0.0
  */
 class AlertHelper extends Helper {
-  
-  public $helpers = ['Html'];
-  
-  public function alert(
-    string $message,
-    string $type = 'warning',
-    bool $dismissable = false,
-    string $title = null ) {
-    
-    $closeButton = '';
-    $dismissableClass = '';
-    if($dismissable) {
-      $closeButton = '
-        <span class="alert-button">
-          <button type="button" class="btn-close nospin" data-bs-dismiss="alert" aria-label="Close"></button>
-        </span>
-      ';
-      $dismissableClass = ' alert-dismissible';
-    }
-  
-    $titleMarkup = '';
-    if(!empty($title)) {
-      $titleMarkup = '<span class="alert-title-text">' . $title . '</span>';
-    }
-    
-    return '
-      <div class="alert alert-' . $type . $dismissableClass . ' co-alert" role="alert">
-        <div class="alert-body d-flex align-items-center">
-          <span class="alert-title d-flex align-items-center">
-            ' . $this->getAlertIcon($type) . $titleMarkup .  '
-          </span>
-          <span class="alert-message">        
-            ' . $message . '
-          </span>
-          ' . $closeButton . '
-        </div>
-      </div>
-    ';
-  }
-  
-  public function getAlertIcon(string $type) {
-    switch($type) {
-      case('success'): return '<span class="material-icons-outlined alert-icon">check_circle</span>';
-      case('information'): return '<span class="material-icons-outlined alert-icon">info</span>';
-      default: return '<span class="material-icons-outlined alert-icon">report_problem</span>';
-    }
+  public function getAlertIcon(string $type): string
+  {
+    return match($type) {
+      'success'     => 'check_circle',
+      'information' => 'info',
+      default       => 'report_problem'
+    };
   }
 
 }

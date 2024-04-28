@@ -51,7 +51,7 @@ $autocompleteArgs = [
 
 <?php
   // Create a hidden field to hold our value and emit the autocomplete widget
-  print $this->Form->hidden($fieldName, $vv_field_arguments['options']) . $this->element('peopleAutocomplete', $autocompleteArgs);
+  print $this->Form->hidden($fieldName, $vv_field_arguments['fieldOptions']) . $this->element('peopleAutocomplete', $autocompleteArgs);
 ?>
 <div class="field-desc">
   <span class="material-icons">info</span>
