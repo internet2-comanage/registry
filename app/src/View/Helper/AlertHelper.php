@@ -32,19 +32,14 @@ namespace App\View\Helper;
 use \Cake\View\Helper;
 use phpDocumentor\Reflection\Types\Boolean;
 
-/**
- * Helper which will produce Bootstrap based alert
- *
- * @param string $message          Alert message
- * @param string $type             Define the type of Alert. The value should be one of
- *                                 [success,warning,danger,info]. Defaults to 'warning'
- * @param boolean $dismissable     Can the Alert be dismissed? Defaults to false.
- * @param string|null $title       Title to display (typically "Success", "Error", or "Warning"). Defaults to null.
- * @param boolean $dis_text_dark   Disable dark-text fonts for light|info color mode.
- * @return mixed - a constructed HTML block
- * @since  COmanage Registry v5.0.0
- */
 class AlertHelper extends Helper {
+  /**
+   * Map Alert Type to Icon
+   *
+   * @param   string  $type
+   *
+   * @return string
+   */
   public function getAlertIcon(string $type): string
   {
     return match($type) {

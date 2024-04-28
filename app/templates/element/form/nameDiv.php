@@ -61,7 +61,8 @@ $label = $vv_field_arguments['fieldLabel'] ?? $label;
 
 // Override the default required behavior is the field has the required
 // option set
-$optionsRequired = boolval($vv_field_arguments['fieldOptions']['required']);
+$optionsRequired = isset($vv_field_arguments['fieldOptions']['required'])
+                   && $vv_field_arguments['fieldOptions']['required'];
 
 // Extra class required for the grouped controls elements
 if(isset($groupedControls)) {

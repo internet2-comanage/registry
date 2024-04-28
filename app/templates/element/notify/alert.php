@@ -39,6 +39,7 @@ $type ??= 'warning';
 
 $alertClass = "alert-{$type}";
 $showButton = false;
+
 if(isset($dismissible) && $dismissible) {
   $alertClass .= ' alert-dismissible';
   $showButton = true;

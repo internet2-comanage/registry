@@ -291,15 +291,19 @@ class FieeldHelper extends Helper {
     $fieldArgs = $fieldOptions ?? [];
     $fieldArgs['label'] = $fieldOptions['label'] ?? false;
     $fieldArgs['readonly'] = !$this->editable
-                             || \boolval($fieldOptions['readonly'])
+                             || (isset($fieldOptions['readonly']) && $fieldOptions['readonly'])
                              || ($fieldName == 'plugin' && $this->action == 'edit');
 
     // Selects, Checkboxes, and Radio Buttons use "disabled"
     $fieldArgs['disabled'] = $fieldArgs['readonly'];
-    $fieldArgs['required'] = $this->isReqField($fieldName) ?? boolval($fieldOptions['required']);
+    $fieldArgs['required'] = $this->isReqField($fieldName)
+                             || (isset($fieldOptions['required']) && $fieldOptions['required']);
 
-    // Get the field type from the map of fields (e.g. 'boolean', 'string', 'timestamp')
-    $fieldType = $fieldType ?? $this->getFieldType($fieldName);
+    // Cause any select (except status) to render with a blank option, even
+    // if the field is required. This makes it clear when a value needs to be set.
+    // Note this will be ignored for non-select controls.
+    $fieldArgs['empty'] = !\in_array($fieldName, ['status', 'sync_status_on_delete'], true)
+                          || (isset($fieldOptions['empty']) && $fieldOptions['empty']);
 
     // Remove prefix from field value
     if(!empty($fieldPrefix) && !empty($this->getEntity()->$fieldName)) {
@@ -310,31 +314,23 @@ class FieeldHelper extends Helper {
       $this->getView()->set('vv_obj', $vv_obj);
     }
 
-    // Cause any select (except status) to render with a blank option, even
-    // if the field is required. This makes it clear when a value needs to be set.
-    // Note this will be ignored for non-select controls.
-    if(\in_array($fieldName, ['status', 'sync_status_on_delete'], true)) {
-      $fieldArgs['empty'] = false;
-    } elseif(isset($fieldOptions['empty'])) {
-      $fieldArgs['empty'] = $fieldOptions['empty'];
-    } else {
-      $fieldArgs['empty'] = true;
-    }
-
-    // A boolean field is a checkbox. Set the label and class to improve rendering
-    // and accessibility.
-    if($fieldType === 'boolean') {
-      $fieldArgs['label'] = $fieldLabel;
-      $fieldArgs['class'] = 'form-check-input';
-    } elseif($fieldType === 'date') {
-      return $this->dateField($fieldName, DateTypeEnum::DateOnly);
-    } elseif($fieldType == 'datetime' || $fieldType == 'timestamp') {
-      return $this->dateField($fieldName);
-    }
-
+    // Get the field type from the map of fields (e.g. 'boolean', 'string', 'timestamp')
+    $fieldType = $fieldType ?? $this->getFieldType($fieldName);
     // Generate the form control or pass along the markup generated in a wrapper function
-    return $this->Form->control($fieldName, $fieldArgs);
-
+    return match($fieldType) {
+      // A boolean field is a checkbox. Set the label and class to improve rendering
+      // and accessibility.
+      'boolean'   => $this->Form->control($fieldName, [
+                                            // First import and then overwrite
+                                            ...$fieldArgs,
+                                            'label' => $fieldLabel,
+                                            'class' => 'form-check-input',
+                                          ]),
+      'date'      => $this->dateField($fieldName, DateTypeEnum::DateOnly),
+      'datetime',
+      'timestamp' => $this->dateField($fieldName),
+      default     => $this->Form->control($fieldName, $fieldArgs)
+    };
   }
 
   /**

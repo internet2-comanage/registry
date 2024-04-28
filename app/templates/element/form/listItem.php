@@ -37,19 +37,25 @@ declare(strict_types = 1);
 $this->set('fieldName', $arguments['fieldName']);
 $this->set('vv_field_arguments', $arguments);
 
-// Additional classes calculation
+// Class calculation by field Type
 $classes = match ($this->Fieeld->getFieldType($arguments['fieldName'])) {
   'date',
   'datetime',
   'timestamp'     => 'fields-datepicker ',
+  default         => ''
+};
+
+// Class calculation by field name
+$classes .= match ($arguments['fieldName']) {
   'source_record' => 'source-record ',
   'retry_interval',
   'login'         => 'subfield ',
   default         => ''
 };
 
+// Class calculation by type of Info Div
 if(isset($arguments['autocomplete'])) {
-  $classes = 'fields-people-autocomplete ';
+  $classes .= 'fields-people-autocomplete ';
 }
 
 ?>
