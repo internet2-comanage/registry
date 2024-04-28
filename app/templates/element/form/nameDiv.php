@@ -37,7 +37,6 @@ declare(strict_types = 1);
 
 use Cake\Utility\Inflector;
 
-// $fieldName: parameter
 
 $classes = '';
 
@@ -59,7 +58,7 @@ if(str_contains($fieldName, '.')) {
 [$label, $desc] = $this->Field->calculateLabelAndDescription($fn);
 $label = $vv_field_arguments['fieldLabel'] ?? $label;
 
-// Override the default required behavior is the field has the required
+// Override the default required behavior if the field has the required
 // option set
 $optionsRequired = isset($vv_field_arguments['fieldOptions']['required'])
                    && $vv_field_arguments['fieldOptions']['required'];
@@ -73,8 +72,11 @@ if(isset($groupedControls)) {
 <div class="field-name <?= $classes ?>">
   <div class="field-title">
     <!-- Will this work for accessibility? -->
-    <?php if((isset($vv_field_arguments['labelIsTextOnly']) && !$vv_field_arguments['labelIsTextOnly'])
-             && $this->Field->getFieldType($fieldName) !== 'boolean'): ?>
+    <?php if(
+             (isset($vv_field_arguments['labelIsTextOnly']) && !$vv_field_arguments['labelIsTextOnly'])
+             && $this->Field->getFieldType($fieldName) !== 'boolean'
+           ):
+      ?>
       <?= $this->Form->label($fn, $label) ?>
     <!-- We print the login checkbox along with the Identifier type. -->
     <!-- As a result, the label is redundant -->
@@ -82,16 +84,23 @@ if(isset($groupedControls)) {
       <?= $label ?>
     <?php endif; ?>
     <?php
-    // Required Field
+
+    /*
+     * Required Span
+     */
     if($this->Field->isEditable()
        &&
        ($this->Field->isReqField($fn) || $optionsRequired)
     ) {
-      print $this->element('form/requiredSpan');
+      print $this->element('form/requiredSpan', [], [
+        'cache' => '_html_elements',
+      ]);
     }
     ?>
     </div>
   <?php if(isset($desc)): ?>
-  <div class="field-desc"><?= $desc ?></div>
+  <div class="field-desc">
+    <?= $desc ?>
+  </div>
   <?php endif; // description?>
 </div>

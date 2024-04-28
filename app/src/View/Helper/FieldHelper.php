@@ -213,7 +213,9 @@ class FieldHelper extends Helper {
     // ACTION VIEW
     if($this->action == 'view') {
       // return the date as plaintext
-      $element = $this->getView()->element('form/notSetDiv');
+      $element = $this->getView()->element('form/notSetDiv', [], [
+        'cache' => '_html_elements',
+      ]);
       if ($date_object !== null) {
         // Adjust the time back to the user's timezone
         $element = '<time>' . $date_object->i18nFormat($dateFormat) . '</time>';
