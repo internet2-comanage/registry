@@ -57,7 +57,7 @@ if($vv_action == 'add' || $vv_action == 'edit') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'description',
-      'options' => [
+      'fieldOptions' => [
         'onChange' => 'updateGadgets()',
         'default'  => \App\Lib\Enum\ProvisionerModeEnum::QueueOnError
       ]
@@ -66,7 +66,7 @@ if($vv_action == 'add' || $vv_action == 'edit') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'description',
-      'options' => [
+      'fieldOptions' => [
         'default' => 900
       ]
     ]]);

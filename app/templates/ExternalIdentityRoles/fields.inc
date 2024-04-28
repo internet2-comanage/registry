@@ -29,7 +29,7 @@ if($vv_action == 'add' || $vv_action == 'edit' || $vv_action == 'view') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'affiliation_type_id',
-      'labelText' => __d('field', 'affiliation')
+      'fieldLabel' => __d('field', 'affiliation')
     ]
   ]);
 
@@ -57,13 +57,13 @@ if($vv_action == 'add' || $vv_action == 'edit' || $vv_action == 'view') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'sponsor_identifier',
-      'labelText' => __d('field', 'sponsor')
+      'fieldLabel' => __d('field', 'sponsor')
     ]
   ]);
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'manager_identifier',
-      'labelText' => __d('field', 'manager')
+      'fieldLabel' => __d('field', 'manager')
     ]
   ]);
 

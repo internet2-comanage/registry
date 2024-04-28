@@ -36,7 +36,7 @@ if($vv_action == 'add') {
       print $this->element('form/listItem', [
         'arguments' => [
           'fieldName' => 'names.0.'.$f,
-          'options' => [
+          'fieldOptions' => [
             'required' => in_array($f, $vv_required_name_fields)
           ],
           'fieldType' => 'string'
@@ -47,7 +47,7 @@ if($vv_action == 'add') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'names.0.type_id',
-      'options' => [
+      'fieldOptions' => [
         'default' => $vv_default_name_type
       ],
       'fieldType' => 'string'

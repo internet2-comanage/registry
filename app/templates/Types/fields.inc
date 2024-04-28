@@ -51,7 +51,7 @@ if($vv_action == 'add' || $vv_action == 'edit') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'attribute',
-      'options' => [
+      'fieldOptions' => [
         'onChange' => 'updateGadgets()',
         'readonly' => $vv_action == 'edit'
       ]

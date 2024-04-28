@@ -34,7 +34,7 @@ use Cake\ORM\Table;
 use Cake\Validation\Validator;
 use App\Lib\Enum\ProvisioningEligibilityEnum;
 use App\Lib\Enum\ProvisioningStatusEnum;
-use \FileConnector\Model\Entity\FileProvisioner;
+use \FileProvisioner\Model\Entity\FileProvisioner;
 
 class FileProvisionersTable extends Table {
   use \App\Lib\Traits\ChangelogBehaviorTrait;

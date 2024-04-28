@@ -39,7 +39,7 @@ foreach(['name',
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => $field,
-      'options' => $options
+      'fieldOptions' => $options
     ]
   ]);
 }
@@ -54,7 +54,7 @@ if($vv_action != 'add') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'group_type',
-      'options' => [
+      'fieldOptions' => [
         'readonly' => true
       ]
     ]

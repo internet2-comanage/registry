@@ -41,7 +41,7 @@ if($vv_action == 'add' || $vv_action == 'edit') {
       ]
     ];
     if($field == 'status') {
-      $params['arguments']['options'] = [
+      $params['arguments']['fieldOptions'] = [
         'default'  => \App\Lib\Enum\SyncModeEnum::Disabled
       ];
     }

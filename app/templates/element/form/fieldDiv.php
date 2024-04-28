@@ -35,7 +35,7 @@ declare(strict_types = 1);
   print $this->element('form/nameDiv');
 
   // Info Div
-  if(isset($vv_field_arguments['prefix'])) {
+  if(isset($vv_field_arguments['fieldPrefix'])) {
     print $this->element('form/infoDiv/withPrefix');
   } elseif(isset($vv_field_arguments['status'])) {
     print $this->element('form/infoDiv/status');

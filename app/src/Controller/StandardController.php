@@ -131,7 +131,8 @@ class StandardController extends AppController {
       'Groups', 'Servers', 'Types', 'Urls', 'Identifiers', 'HistoryRecords',
       'TelephoneNumbers', 'Names', 'AdHocAttributes', 'PersonRoles', 'ExternalIdentities',
       'ExternalIdentityRoles', 'ExternalIdentitySources', 'ExternalIdentitySourceRecords',
-      'IdentifierAssignments', 'Jobs', 'JobHistoryRecords', 'People', 'GroupNestings'
+      'IdentifierAssignments', 'Jobs', 'JobHistoryRecords', 'People', 'GroupNestings',
+      'GroupMembers'
     ])
     ) {
       $this->render('/Standard/add-edit-view-new');
@@ -441,7 +442,8 @@ class StandardController extends AppController {
       'Groups', 'Servers', 'Types', 'Urls', 'Identifiers', 'HistoryRecords',
       'TelephoneNumbers', 'Names', 'AdHocAttributes', 'PersonRoles', 'ExternalIdentities',
       'ExternalIdentityRoles', 'ExternalIdentitySources', 'ExternalIdentitySourceRecords',
-      'IdentifierAssignments', 'Jobs', 'JobHistoryRecords', 'People', 'GroupNestings'
+      'IdentifierAssignments', 'Jobs', 'JobHistoryRecords', 'People', 'GroupNestings',
+      'GroupMembers'
     ])
     ) {
       $this->render('/Standard/add-edit-view-new');
@@ -900,7 +902,8 @@ class StandardController extends AppController {
       'Groups', 'Servers', 'Types', 'Urls', 'Identifiers', 'HistoryRecords',
       'TelephoneNumbers', 'Names', 'AdHocAttributes', 'PersonRoles', 'ExternalIdentities',
       'ExternalIdentityRoles', 'ExternalIdentitySources', 'ExternalIdentitySourceRecords',
-      'IdentifierAssignments', 'Jobs', 'JobHistoryRecords', 'People', 'GroupNestings'
+      'IdentifierAssignments', 'Jobs', 'JobHistoryRecords', 'People', 'GroupNestings',
+      'GroupMembers'
     ])
     ) {
       $this->render('/Standard/add-edit-view-new');

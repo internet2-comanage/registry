@@ -34,7 +34,7 @@ if($vv_action == 'add' || $vv_action == 'edit' || $vv_action == 'view') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'type_id',
-      'options' => [
+      'fieldOptions' => [
         'default' => $vv_default_type
       ]
     ]]);
@@ -48,7 +48,7 @@ if($vv_action == 'add' || $vv_action == 'edit' || $vv_action == 'view') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'verified',
-      'options' => [
+      'fieldOptions' => [
         'readonly' => true
       ]
     ]]);

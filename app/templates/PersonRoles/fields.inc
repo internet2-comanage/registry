@@ -35,16 +35,13 @@ if($vv_action == 'add' || $vv_action == 'edit' || $vv_action == 'view') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' =>'affiliation_type_id',
-      'labelText' => __d('field', 'affiliation')
+      'fieldLabel' => __d('field', 'affiliation')
     ]
   ]);
 
   print $this->element('form/listItem', [
     'arguments' => [
-      'fieldName' =>'status',
-      'options' => [
-        'empty' => false
-      ]
+      'fieldName' =>'status'
     ]
   ]);
 
@@ -77,7 +74,7 @@ if($vv_action == 'add' || $vv_action == 'edit' || $vv_action == 'view') {
         'fieldName' => $f.'_person_id',
         'status' => $fname,
         'link' => $flink,
-        'labelText' => __d('field', $f)
+        'fieldLabel' => __d('field', $f)
       ]
     ]);
   }

@@ -30,7 +30,7 @@ if($vv_action == 'view') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'plugin',
-      'labelText' => __d('controller', 'Jobs', [1])
+      'fieldLabel' => __d('controller', 'Jobs', [1])
     ]
   ]);
 

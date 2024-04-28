@@ -38,8 +38,7 @@ if($vv_action == 'add' || $vv_action == 'edit') {
     print $this->element('form/listItem', [
       'arguments' => [
         'fieldName' => 'parent_id',
-        'options' => ['empty' => true],
-        'labelText' => __d('field', 'parent_id')
+        'fieldLabel' => __d('field', 'parent_id')
       ]
     ]);
   }

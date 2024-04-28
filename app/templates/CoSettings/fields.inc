@@ -31,7 +31,7 @@ if($vv_action == 'edit') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'required_fields_address',
-      'options' => ['empty' => false]
+      'fieldOptions' => ['empty' => false]
     ]]);
 
   print $this->element('form/listItem', [
@@ -57,13 +57,13 @@ if($vv_action == 'edit') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'permitted_fields_name',
-      'options' => ['empty' => false]
+      'fieldOptions' => ['empty' => false]
     ]]);
 
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'required_fields_name',
-      'options' => ['empty' => false]
+      'fieldOptions' => ['empty' => false]
     ]]);
 
   print $this->element('form/listItem', [
@@ -79,7 +79,7 @@ if($vv_action == 'edit') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'permitted_fields_telephone_number',
-      'options' => ['empty' => false]
+      'fieldOptions' => ['empty' => false]
     ]]);
 
   print $this->element('form/listItem', [
@@ -103,14 +103,12 @@ if($vv_action == 'edit') {
       'groupedControls' =>  [
         // each key is the fieldName of the control we are going to create
         'person_picker_email_address_type_id' => [
-          'options' => [
-            'empty' => true,
+          'fieldOptions' => [
             'label' => __d('field', 'mail'),
           ],
         ],
         'person_picker_identifier_type_id' => [
-          'options' => [
-            'empty' => true,
+          'fieldOptions' => [
             'label' => __d('field', 'identifier'),
           ],
         ],

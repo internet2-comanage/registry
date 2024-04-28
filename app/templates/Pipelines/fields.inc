@@ -66,7 +66,7 @@ if($vv_action == 'add' || $vv_action == 'edit') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'match_strategy',
-      'options' => [
+      'fieldOptions' => [
         'onChange' => 'updateGadgets()'
       ],
       'fieldType' => 'select'

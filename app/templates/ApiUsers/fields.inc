@@ -35,7 +35,7 @@ if($vv_action == 'add' || $vv_action == 'edit') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'username',  // string
-      'prefix' => 'co_' . $vv_cur_co->id . '.'
+      'fieldPrefix' => 'co_' . $vv_cur_co->id . '.'
     ]
   ]);
 

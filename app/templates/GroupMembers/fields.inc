@@ -36,7 +36,7 @@ if($vv_action == 'add') {
     $this->element('form/listItem', [
       'arguments' => [
         'fieldName' => '',
-        'labelText' => __d('field','name'),
+        'fieldLabel' => __d('field','name'),
         'groupmember' => $vv_selected_person
       ]
     ]);
@@ -45,7 +45,7 @@ if($vv_action == 'add') {
     print $this->element('form/listItem', [
       'arguments' => [
         'fieldName' => 'person_id',
-        'options' => [
+        'fieldOptions' => [
           'class' => 'form-control people-autocomplete',
           'placeholder' => __d('operation','autocomplete.people.placeholder'),
           'id' => 'person_id',

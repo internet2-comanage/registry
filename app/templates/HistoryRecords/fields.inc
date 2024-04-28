@@ -151,7 +151,7 @@ if($vv_action == 'add' || $vv_action == 'view') {
           'fieldName' => 'actor_person_id',
           'status' => $vv_obj->actor_person->names[0]->full_name,
           'link' => $viewLink,
-          'labelText' => __d('field', 'actor')
+          'fieldLabel' => __d('field', 'actor')
         ]
       ]);
     }

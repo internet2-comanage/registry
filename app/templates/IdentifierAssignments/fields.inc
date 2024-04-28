@@ -85,7 +85,7 @@ if($vv_action == 'add' || $vv_action == 'edit') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'context',
-      'options' => [
+      'fieldOptions' => [
         'onChange' => 'updateGadgets()'
       ]
     ]
@@ -94,7 +94,7 @@ if($vv_action == 'add' || $vv_action == 'edit') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'identifier_type_id',
-      'options' => [
+      'fieldOptions' => [
         'onChange' => 'resetType("email-address-type-id")'
       ]
     ]
@@ -109,7 +109,7 @@ if($vv_action == 'add' || $vv_action == 'edit') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'email_address_type_id',
-      'options' => [
+      'fieldOptions' => [
         'onChange' => 'resetType("identifier-type-id")'
       ]
     ]
