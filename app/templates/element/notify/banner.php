@@ -28,8 +28,8 @@
 
 declare(strict_types = 1);
 
-// Params required:
-// $info
+// Parameters:
+// $info: String, required
 
 ?>
 

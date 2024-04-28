@@ -59,6 +59,10 @@ if(str_contains($fieldName, '.')) {
 [$label, $desc] = $this->Fieeld->calculateLabelAndDescription($fn);
 $label = $vv_field_arguments['fieldLabel'] ?? $label;
 
+// Override the default required behavior is the field has the required
+// option set
+$optionsRequired = boolval($vv_field_arguments['fieldOptions']['required']);
+
 // Extra class required for the grouped controls elements
 if(isset($groupedControls)) {
   $classes .= 'align-top ';
@@ -78,7 +82,10 @@ if(isset($groupedControls)) {
     <?php endif; ?>
     <?php
     // Required Field
-    if($this->Fieeld->isEditable() && $this->Fieeld->isReqField($fn)) {
+    if($this->Fieeld->isEditable()
+       &&
+       ($this->Fieeld->isReqField($fn) || $optionsRequired)
+    ) {
       print $this->element('form/requiredSpan');
     }
     ?>
