@@ -46,7 +46,7 @@ if(isset($dismissible) && $dismissible) {
 }
 ?>
 
-<div class="alert alert-<?= $alertClass ?> co-alert" role="alert">
+<div class="alert <?= $alertClass ?> co-alert" role="alert">
   <div class="alert-body d-flex align-items-center">
     <span class="alert-title d-flex align-items-center">
       <span class="material-icons-outlined alert-icon"><?= $this->Alert->getAlertIcon($type) ?></span>
