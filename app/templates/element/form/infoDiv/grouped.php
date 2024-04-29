@@ -34,7 +34,7 @@ $classes = '';
 ?>
 
 <div class="field-info">
-  <?php foreach ($groupedControls as $fieldName => $fieldArguments): ?>
+  <?php foreach ($vv_field_arguments['groupedControls'] as $fieldName => $fieldArguments): ?>
     <?php
     if(isset($fieldArguments['singleRowItem']) && $fieldArguments['singleRowItem']) {
       $classes .= 'd-block ';
