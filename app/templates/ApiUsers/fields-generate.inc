@@ -25,7 +25,7 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-print $this->element('banner', [ 'info' => __d('information', 'api.key')]);
+print $this->element('notify/banner', [ 'info' => __d('information', 'api.key')]);
 
 print $this->element('form/listItem', [
   'arguments' => [
