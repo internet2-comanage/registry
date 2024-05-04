@@ -154,6 +154,12 @@ class GroupsTable extends Table {
         'model' => 'Identifiers',
         'active' => true,
         'order' => 4
+      ],
+      'person_id' => [
+        'type' => 'integer',
+        'model' => 'GroupMembers',
+        'active' => true,
+        'order' => 10
       ]
     ]);
     
