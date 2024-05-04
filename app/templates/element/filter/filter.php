@@ -68,8 +68,16 @@ foreach($this->Filter->getHiddenFields() as $param => $value) {
       <?php
         foreach($field_generic_columns as $key => $options) {
           $elementArguments = compact('options', 'key');
+          if($vv_autocomplete_arguments['fieldName'] === $key) {
+            // Picker is a custom type.
+            // This is why we calculate it here, and we
+            // only use it to pick the correct element
+            $options['type'] = 'picker';
+          }
+
           print match($options['type']) {
             'date'      => $this->element('filter/dateSingle', $elementArguments),
+            'picker'    => $this->element('filter/peoplePicker', $elementArguments),
             default     => $this->element('filter/default', $elementArguments),
           };
         }

@@ -145,6 +145,16 @@ class GroupsTable extends Table {
       'groupTypes' => [
         'type' => 'enum',
         'class' => 'GroupTypeEnum'
+      ],
+      // Required for peoplePicker
+      'cosettings' => [
+        'type' => 'auxiliary',
+        'model' => 'CoSettings'
+      ],
+      // Required for peoplePicker
+      'types' => [
+        'type' => 'auxiliary',
+        'model' => 'Types'
       ]
     ]);
 
@@ -159,7 +169,15 @@ class GroupsTable extends Table {
         'type' => 'integer',
         'model' => 'GroupMembers',
         'active' => true,
-        'order' => 10
+        'order' => 5,
+        'picker' => [
+          'type' => 'person',
+          'configuration' => [
+            'for' => 'GroupMembers',
+            'action' => 'GET',
+            'groupId' => 581
+          ]
+        ]
       ]
     ]);
     
