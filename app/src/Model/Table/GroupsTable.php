@@ -173,9 +173,11 @@ class GroupsTable extends Table {
         'picker' => [
           'type' => 'person',
           'configuration' => [
-            'for' => 'GroupMembers',
+            // For the Groups Filtering block we want to
+            // pick/GET from the entire CO pool of people
             'action' => 'GET',
-            'groupId' => 581
+            // The co configuration will fall throught the default configuration
+            'for' => 'co'
           ]
         ]
       ]

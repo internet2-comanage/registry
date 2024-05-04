@@ -275,7 +275,7 @@ trait SearchFilterTrait {
     }
 
     foreach ($this->filterMetadataFields() as $column => $type) {
-      // If the column is an array then we are accessing the Metadata fields. Skip
+      // If the column is an array, then we are accessing the Metadata fields. Skip
       if(is_array($type)) {
         continue;
       }
@@ -342,4 +342,13 @@ trait SearchFilterTrait {
     return $this->searchFiltersExtras;
   }
 
+  /**
+   * Get View Vars
+   *
+   * @since  COmanage Registry v5.0.0
+   */
+  public function getViewVars(): array
+  {
+    return $this->viewVars;
+  }
 }

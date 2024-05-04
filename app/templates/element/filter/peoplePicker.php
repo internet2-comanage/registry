@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Top Filters Checkboxes
+ * COmanage Registry People Picker
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
