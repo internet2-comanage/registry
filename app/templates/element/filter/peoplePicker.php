@@ -53,7 +53,10 @@ $label = Inflector::humanize(
 
 // Get the Field configuration
 $formParams = $this->Filter->calculateFieldParams($key, $label);
-$vv_autocomplete_arguments['label'] = $label;
+if(!empty($formParams['value']) && $key == 'person_id') {
+  $formParams['fullName'] = $this->Filter->getFullName((int)$formParams['value']);
+}
+$vv_autocomplete_arguments['formParams'] = $formParams;
 
 ?>
 

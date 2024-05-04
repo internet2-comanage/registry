@@ -159,10 +159,12 @@ export default {
       })
     },
     setPerson() {
-      if(this.options.type == 'field') {
+      if(this.options.type == 'default') {
+        // Do nothing
+      } else if(this.options.type == 'field') {
         // The picker is part of a standard form field
         const field = document.getElementById(this.options.fieldName);
-        field.value = this.person.value;  
+        field.value = this.person.value;
       } else {
         // The picker is stand-alone, and should render the configured page in a modal on @item-select
         const urlForModal = this.options.actionUrl + '&person_id=' + this.person.value;
@@ -178,6 +180,13 @@ export default {
         return str.substring(0,30) + '...'
       }
       return str
+    }
+  },
+  mounted() {
+    if(this.options.inputValue != undefined
+       && this.options.inputValue != ''
+       && this.options.htmlId == 'person_id') {
+      this.options.inputProps.value = `${this.options.formParams?.fullName} (ID: ${this.options.inputValue})`
     }
   },
   computed: {
@@ -209,7 +218,8 @@ export default {
       @complete="searchPeople"
       inputClass="cm-autocomplete"
       panelClass="cm-autocomplete-panel"
-      :inputId="this.options.htmlId" 
+      :inputId="this.options.htmlId"
+      :inputProps="this.options.inputProps"
       :suggestions="this.people" 
       optionLabel="label"
       :minLength="this.options.minLength"

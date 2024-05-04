@@ -27,8 +27,24 @@
 
 declare(strict_types = 1);
 
-use Cake\Utility\Inflector;
+?>
 
+<script type="text/javascript">
+  $(function() {
+    // Remove the friendly representation of the person_id input element before submiting
+    const filterForm = document.getElementById("top-filters-form");
+    filterForm.addEventListener('formdata', (event) => {
+      if(event.formData.has('person_id')) {
+        const regex = new RegExp('[() ]', 'gm')
+        const personId = event.formData.get('person_id').replace(regex, '').split(':')[1]
+        event.formData.set('person_id', personId)
+      }
+    });
+  });
+</script>
+
+<?php
+use Cake\Utility\Inflector;
 
 // $this->name = Models
 $modelsName = $this->name;

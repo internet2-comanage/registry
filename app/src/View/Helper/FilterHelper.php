@@ -168,6 +168,9 @@ class FilterHelper extends Helper
    */
   public function getFullName(int $personId): string
   {
+    if(empty($personId)) {
+      return '';
+    }
     $ModelTable = TableRegistry::getTableLocator()->get('Names');
     $person = $ModelTable->primaryName($personId);
     return "{$person->given} {$person->family}";
