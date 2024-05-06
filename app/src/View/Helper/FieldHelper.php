@@ -171,12 +171,13 @@ class FieldHelper extends Helper {
   /**
    * Calculate the list of classes for the li element
    *
-   * @param   string  $fieldName
-   *
    * @return string
    */
-  public function calculateLiClasses(string $fieldName): string
+  public function calculateLiClasses(): string
   {
+    $fieldName = $this->getView()->get('fieldName');
+    $vv_field_arguments = $this->getView()->get('vv_field_arguments');
+
     // Class calculation by field Type
     $classes = match ($this->getFieldType($fieldName)) {
       'date',
@@ -194,7 +195,7 @@ class FieldHelper extends Helper {
     };
 
     // Class calculation by type of Info Div
-    if(isset($arguments['autocomplete'])) {
+    if(isset($vv_field_arguments['autocomplete'])) {
       $classes .= 'fields-people-autocomplete ';
     }
 

@@ -79,6 +79,6 @@ if($fieldName == 'plugin' && $vv_action == 'edit') {
 
 ?>
 
-<li class="<?= trim($this->Field->calculateLiClasses($fieldName)) ?>">
+<li class="<?= trim($this->Field->calculateLiClasses()) ?>">
   <?= $this->element('form/fieldDiv')?>
 </li>
