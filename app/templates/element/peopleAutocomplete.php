@@ -84,7 +84,9 @@
           actionUrl: '<?= $constructedActionUrl ?>',
           inputValue: '<?= $inputValue ?>',
           inputProps: {
-            name: '<?= $htmlId ?>'
+            name: '<?= $htmlId ?>',
+            // This is not translated to data-personid but to datapersonid.
+            dataPersonid: '<?= $inputValue ?>'
           },
           formParams: <?= json_encode($formParams ?? []) ?>,
         },
