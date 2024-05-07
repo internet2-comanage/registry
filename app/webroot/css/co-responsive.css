@@ -375,6 +375,10 @@
     margin-top: -3.5em;
     float: right;
   }
+  /* BULK EDIT */
+  .field-actions.top-links #bulk-edit-switch-container {
+    padding: 0 1em;
+  }
   /* CO CONFIGURATION DASHBOARD */
   .page-title-features {
     display: flex;

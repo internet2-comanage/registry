@@ -169,14 +169,21 @@ if(!empty($subnav)) {
     </div>
   <?php endif; ?>
 </div>
-
+  
 <?php if(empty($subnav)): ?>
+  <!-- Subnavigation -->
   <?php /* Flash Messages are placed below the main title when there's no subnavigation. */ ?>
   <?= $this->element('flash', $flashArgs); ?>
 <?php endif; ?>
+
+<?php if(!empty($bulkActions)): ?>
+  <!-- Bulk actions block -->
+  <?php /* Pass along the simple array of actions defined in columns.inc. */ ?>
+  <?= $this->element('bulk/bulk', ['bulkActions' => $bulkActions]); ?>
+<?php endif; ?>  
   
-<!-- Search block -->
 <?php if(isset($vv_searchable_attributes)): ?>
+  <!-- Filters block -->
   <?php 
     $filterArgs = array();
     if(!empty($indexColumns)) {
@@ -384,6 +391,7 @@ if(!empty($subnav)) {
             
             // Output the row actions if present
             if($isFirstLink && !empty($rowActions)) {
+              print '<div class="field-actions-container">';
               print '<div class="field-actions">';
               print  $this->element('menuAction', $action_args);
               print '</div>';
@@ -602,6 +610,10 @@ if(!empty($subnav)) {
                   $isFirstLink = false;
                 }
                 break;
+            }
+
+            if($isFirstLink && !empty($rowActions)) {
+              print '</div>'; // field-actions-container
             }
           ?>
         </td>
