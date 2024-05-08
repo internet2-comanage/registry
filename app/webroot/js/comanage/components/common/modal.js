@@ -25,43 +25,43 @@
  */
 
 export default {
-    props: {
-      id: {
-        type: String
-      },
-      title: {
-        type: String,
-        default: 'Title'
-      },
-      buttonLabel: {
-        type: String
-      }
+  props: {
+    id: {
+      type: String
     },
-    inject: ['txt'],
-    template: `
-      <div className="modal fade cm-modal"
-           :id="id + '-modal'"
-           aria-labelledby="modal-title"
-           tabIndex="-1"
-           aria-hidden="true">
-        <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h2 class="modal-title" id="modal-title">{{ title }}</h2>
-              <button type="button"
-                      @click="reload"
-                      className="btn-close nospin"
-                      data-bs-dismiss="modal"
-                      :aria-label="txt.close"></button>
-            </div>
-            <div id="modal-text" className="modal-body">
-              <slot name="body"/>
-            </div>
-            <div v-if="buttonLabel != undefined" class="modal-footer">
-              <button type="button" class="btn btn-primary">{{ buttonLabel }}</button>
-            </div>
+    title: {
+      type: String,
+      default: 'Title'
+    },
+    buttonLabel: {
+      type: String
+    }
+  },
+  inject: ['txt'],
+  template: `
+    <div className="modal fade cm-modal"
+         :id="id + '-modal'"
+         aria-labelledby="modal-title"
+         tabIndex="-1"
+         aria-hidden="true">
+      <div className="modal-dialog modal-dialog-centered">
+        <div className="modal-content">
+          <div className="modal-header">
+            <h2 class="modal-title" id="modal-title">{{ title }}</h2>
+            <button type="button"
+                    @click="reload"
+                    className="btn-close nospin"
+                    data-bs-dismiss="modal"
+                    :aria-label="txt.close"></button>
+          </div>
+          <div id="modal-text" className="modal-body">
+            <slot name="body"/>
+          </div>
+          <div v-if="buttonLabel != undefined" class="modal-footer">
+            <button type="button" class="btn btn-primary">{{ buttonLabel }}</button>
           </div>
         </div>
       </div>
-    `
-  }
+    </div>
+  `
+}
