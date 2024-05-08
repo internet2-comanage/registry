@@ -35,7 +35,7 @@ $entityType = $entityType;  // the type of entity continaing the MVEA (person, p
 $mveaController = Cake\Utility\Inflector::camelize($mveaType);
 $title = __d('controller', $mveaController, [99]);
 
-// Get the CSRF Token in JavaScript  
+// Get the CSRF Token in JavaScript
 $token = $this->request->getAttribute('csrfToken');
 // Load my helper functions
 $vueHelper = $this->loadHelper('Vue');

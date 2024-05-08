@@ -32,18 +32,95 @@
  * @since         COmanage Registry v5.0.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
-  
-// Get parameters
-$bulkActions = $bulkActions;
+
+/*
+ * Parameters:
+ * $bulkActions                  : array, required
+ */
+
+declare(strict_types = 1);
+
+use \Cake\Utility\Inflector;
+
+// $this->name = Models
+$modelsName = $this->name;
+// $tablename = models
+// XXX backport to match?
+$tableName = Inflector::tableize($this->name);
+$controllersName = Inflector::dasherize($this->name);
+$tableFK = Inflector::singularize($tableName) . "_id";
+
+// Load my helper functions
+$vueHelper = $this->loadHelper('Vue');
+// Get the CSRF Token in JavaScript
+$token = $this->request->getAttribute('csrfToken');
+
+$label = 'Apply';
+
 ?>
 
-<fieldset id="bulk-actions">
-  <legend><?= __d('operation','bulk.actions') ?></legend>
-  
-  <?php /* We may need a select box here to select different actions */ ?>
-  
-  <?php if(in_array('delete', $bulkActions)): ?>
-    <button class="btn btn-secondary btn-sm"><?= __d('operation','delete') ?></button>
+<script type="module">
+  <?php if(Cake\Core\Configure::read('debug')): ?>
+  import BulkActions from "<?= $this->Url->script('comanage/components/bulk/bulk-actions.js') ?>?time=<?= time() ?>";
+  <?php else: ?>
+  import BulkActions from "<?= $this->Url->script('comanage/components/bulk/bulk-actions.js') ?>";
   <?php endif; ?>
-  
-</fieldset>
+
+  // XXX Probably move this to comanage.js
+  const provided = {
+    txt: JSON.parse('<?= json_encode($vueHelper->locales()) ?>'),
+    app: {
+      coId: <?= $vv_cur_co->id ?>,
+      model: '<?= $modelsName ?>',
+      controller: '<?= $controllersName ?>',
+      humanize: '<?= Inflector::humanize($tableName) ?>'
+    },
+    api: {
+      webroot: '<?= $this->request->getAttribute('webroot') ?>',
+      token: '<?= $token ?>'
+    }
+  }
+
+  const app = Vue.createApp({
+    data() {
+      return {
+        label: "<?= $label ?>",
+        legend: "<?= __d('operation','bulk.actions') ?>",
+        bulkactions: <?= json_encode($bulkActions) ?>,
+      }
+    },
+    components: {
+      BulkActions
+    },
+    template: `
+      <BulkActions :label="label"
+                   :legend="legend"
+                   :bulkactions="bulkactions"></BulkActions>
+    `
+  });
+
+  // Add custom global directives available to all child components.
+  // "clickout" allows us to pass a function to a click outside behavior which
+  // is registered and destroyed as the component is mounted and unmounted.
+  app.directive("clickout", {
+    mounted(el, binding, vnode) {
+      el.clickOutEvent = function (event) {
+        if (!(el === event.target || el.contains(event.target))) {
+          binding.value(event, el);
+        }
+      };
+      document.body.addEventListener("click", el.clickOutEvent);
+    },
+    unmounted(el) {
+      document.body.removeEventListener("click", el.clickOutEvent);
+    }
+  });
+
+  // For core configurations and texts globally
+  for (const [key, value] of Object.entries(provided)) {
+    app.provide( key, value);
+  }
+  app.mount("#bulk-actions");
+</script>
+
+<fieldset id="bulk-actions"></fieldset>
