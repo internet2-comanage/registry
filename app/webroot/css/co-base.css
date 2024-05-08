@@ -1085,6 +1085,13 @@ body.bulk-mode #bulk-actions {
 body.bulk-mode #bulk-actions legend {
   width: auto;
 }
+body #bulk-actions,
+body #bulk-actions .progress {
+  width: 100%;
+}
+body #bulk-actions button {
+  float: right;
+}
 table.bulk-edit-mode a.row-link,
 table.bulk-edit-mode .read-only-link-container,
 table.bulk-edit-mode .row-link-heading,
