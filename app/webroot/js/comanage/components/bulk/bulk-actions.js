@@ -24,8 +24,9 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-import Alert from './alert.js'
-import {capitalize} from "../utils/helpers.js?t=3"
+import Alert from '../common/alert.js'
+import Modal from '../common/modal.js'
+import {capitalize} from "../utils/helpers.js"
 
 export default {
   data() {
@@ -40,7 +41,8 @@ export default {
     }
   },
   components: {
-    Alert
+    Alert,
+    Modal
   },
   props: {
     label: {
@@ -57,7 +59,18 @@ export default {
     }
   },
   inject: ['txt', 'api', 'app'],
+  mounted: function() {
+    this.reload()
+  },
   methods: {
+    reload() {
+      // Reload the view to fetch the latest changes
+      if($('#bulk-actions-modal').length) {
+        $('#bulk-actions-modal').on('hidden.bs.modal', function() {
+          location.reload()
+        })
+      }
+    },
     capitalize,
     async allProgress(fetches, progress_cb) {
       let d = 0;
@@ -86,7 +99,8 @@ export default {
           let request = new Request(finalUrl, {
             headers: new Headers({
               'X-Requested-With': 'XMLHttpRequest',
-              "Accept": "application/json",
+              'Accept': 'application/json',
+              'X-CSRF-Token': this.api.token
             }),
             method: this.selected
           });
@@ -95,8 +109,8 @@ export default {
         }),
         (prog) => this.progress = prog
       ).then((responses) => {
-        this.failed = responses.filter((index, resp) => !resp.ok).length
-        this.succeeded = responses.filter((index, resp) => resp.ok).length
+        this.failed = responses.filter(resp => !resp.ok).length
+        this.succeeded = responses.filter(resp => resp.ok).length
         this.loading = false
       }).catch((error) => {
         this.loading = false
@@ -110,28 +124,23 @@ export default {
     }
   },
   computed: {
+    roundedProgress() {
+      return Math.trunc(this.progress)
+    },
     calculateStyle() {
-      return "width: " + this.progress + "%;"
+      return "width: " + this.roundedProgress + "%;"
     },
     disable() {
       return this.ids.length == 0 || this.selected == undefined
     },
     failedMessage() {
-      return `Failed to "${capitalize(this.selected)}" #${this.failed} records`
+      return `Failed to "${capitalize(this.selected)}" #${this.failed} ${this.app.humanize}`
     },
     succeededMessage() {
-      return `Successfully "${capitalize(this.selected)}" #${this.failed} records`
+      return `Successfully "${capitalize(this.selected)}" #${this.succeeded} ${this.app.humanize}`
     }
   },
   template: `
-    <Alert v-if="this.succeeded > 0"
-           :succeed="this.succeeded"
-           :message="succeededMessage"
-           :action="this.selected"/>
-    <Alert v-if="this.failed > 0"
-           :failed="this.failed"
-           :message="failedMessage"
-           :action="this.selected"/>
     <legend>{{ this.legend }}</legend>
     <select id="bulk-action-select" v-model="selected">
       <template v-if="bulkactions.length > 0">
@@ -142,6 +151,8 @@ export default {
       <button class="btn btn-primary"
               :disabled="disable"
               @click="run"
+              data-bs-toggle="modal"
+              data-bs-target="#bulk-actions-modal"
               v-clickout="items">
         {{ this.label }}
         <span class='tab-count'>
@@ -149,13 +160,26 @@ export default {
         </span>
       </button>
     </span>
-    <div v-if="this.loading == true" class="progress">
-      <div class="progress-bar"
-           role="progressbar"
-           :style="this.calculateStyle"
-           :aria-valuenow="progress"
-           aria-valuemin="0"
-           aria-valuemax="100">{{ this.progress }}%</div>
-    </div>
+    <Modal id="bulk-actions"
+           :title="capitalize(this.selected) + ' in Progress'">
+      <template v-slot:body="body">
+          <Alert v-if="this.succeeded > 0"
+                 :succeed="this.succeeded"
+                 :message="succeededMessage"
+                 :action="this.selected"/>
+          <Alert v-if="this.failed > 0"
+                 :failed="this.failed"
+                 :message="failedMessage"
+                 :action="this.selected"/>
+         <div class="progress">
+          <div class="progress-bar"
+               role="progressbar"
+               :style="calculateStyle"
+               :aria-valuenow="this.roundedProgress"
+               aria-valuemin="0"
+               aria-valuemax="100">{{ this.roundedProgress }}%</div>
+        </div>
+      </template>
+    </Modal>
   `
 }
