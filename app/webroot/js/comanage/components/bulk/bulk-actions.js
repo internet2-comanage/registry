@@ -35,7 +35,7 @@ export default {
       num: 0,
       progress: 0,
       ids: [],
-      selected: null,
+      selected: '',
       failed: 0,
       succeeded: 0
     }
@@ -52,6 +52,10 @@ export default {
     legend: {
       type: String,
       default: "Not provided"
+    },
+    selectprompt: {
+      type: String,
+      default: "Please select..."
     },
     bulkactions: {
       type: Array,
@@ -131,7 +135,7 @@ export default {
       return "width: " + this.roundedProgress + "%;"
     },
     disable() {
-      return this.ids.length == 0 || this.selected == undefined
+      return this.ids.length == 0 || this.selected == undefined || this.selected == ''
     },
     failedMessage() {
       return `Failed to "${capitalize(this.selected)}" #${this.failed} ${this.app.humanize}`
@@ -144,25 +148,33 @@ export default {
     <legend>{{ this.legend }}</legend>
     <select id="bulk-action-select" v-model="selected">
       <template v-if="bulkactions.length > 0">
+        <option value="" disabled selected>{{ selectprompt }}</option>
         <option v-for="bulkaction in bulkactions" :value="bulkaction">{{ capitalize(bulkaction) }}</option>
       </template>
     </select>
-    <span v-if="this.loading == false" class="w-100">
-      <button class="btn btn-primary"
-              :disabled="disable"
-              @click="run"
-              data-bs-toggle="modal"
-              data-bs-target="#bulk-actions-modal"
-              v-clickout="items">
-        {{ this.label }}
-        <span class='tab-count'>
-          <span class='tab-count-item'>{{ this.num }}</span>
-        </span>
-      </button>
-    </span>
+    <button v-if="this.loading == false"
+            class="btn btn-primary btn-sm"
+            :disabled="disable"
+            @click="run"
+            data-bs-toggle="modal"
+            data-bs-target="#bulk-actions-modal"
+            v-clickout="items">
+      {{ this.label }}
+      <span class='tab-count'>
+        <span class='tab-count-item'>{{ this.num }}</span>
+      </span>
+    </button>
     <Modal id="bulk-actions"
            :title="capitalize(this.selected) + ' in Progress'">
       <template v-slot:body="body">
+          <div class="progress">
+            <div class="progress-bar"
+                 role="progressbar"
+                 :style="calculateStyle"
+                 :aria-valuenow="this.roundedProgress"
+                 aria-valuemin="0"
+                 aria-valuemax="100">{{ this.roundedProgress }}%</div>
+          </div>
           <Alert v-if="this.succeeded > 0"
                  :succeed="this.succeeded"
                  :message="succeededMessage"
@@ -171,14 +183,6 @@ export default {
                  :failed="this.failed"
                  :message="failedMessage"
                  :action="this.selected"/>
-         <div class="progress">
-          <div class="progress-bar"
-               role="progressbar"
-               :style="calculateStyle"
-               :aria-valuenow="this.roundedProgress"
-               aria-valuemin="0"
-               aria-valuemax="100">{{ this.roundedProgress }}%</div>
-        </div>
       </template>
     </Modal>
   `

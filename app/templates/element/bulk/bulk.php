@@ -55,7 +55,7 @@ $vueHelper = $this->loadHelper('Vue');
 // Get the CSRF Token in JavaScript
 $token = $this->request->getAttribute('csrfToken');
 
-$label = 'Apply';
+$label = __d('operation','apply');
 
 ?>
 
@@ -86,6 +86,7 @@ $label = 'Apply';
       return {
         label: "<?= $label ?>",
         legend: "<?= __d('operation','bulk.actions') ?>",
+        selectprompt: "<?= __d('operation','select.prompt') ?>",
         bulkactions: <?= json_encode($bulkActions) ?>,
       }
     },
@@ -95,6 +96,7 @@ $label = 'Apply';
     template: `
       <BulkActions :label="label"
                    :legend="legend"
+                   :selectprompt="selectprompt"
                    :bulkactions="bulkactions"></BulkActions>
     `
   });

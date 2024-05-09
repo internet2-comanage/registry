@@ -639,7 +639,7 @@ ul.form-list li.alert-banner .co-alert {
 .page-title-container {
   display: flex;
   justify-content: space-between;
-  margin: 1em 0 0.5em;
+  margin: 1em 0 0;
   align-items: baseline;
   flex-wrap: wrap;
 }
@@ -1066,30 +1066,29 @@ a.dropdown-item.deletebutton {
   border-bottom: 1px solid var(--cmg-color-bg-005);
 }
 /* INDEX ACTION BULK EDIT */
+.field-actions.top-links #bulk-edit-switch-container {
+  padding: 0.5em 1em 1.5em;
+}
 #bulk-actions {
   display: none;
 }
 body.bulk-mode #bulk-actions {
-  display: flex;
-  gap: 1em;
-  align-items: center;
+  display: block;
+  width: 100%;
   padding: 1em;
-  margin: 1em 0;
+  margin: 0 0 1em;
   background-color: var(--cmg-color-bg-003);
   border: 1px solid var(--cmg-color-bg-005);
-  flex-wrap: wrap;
-}
-.field-actions.top-links #bulk-edit-switch-container {
-  padding: 0.5em 1em;
 }
 body.bulk-mode #bulk-actions legend {
   width: auto;
+  font-size: 1.2em;
 }
-body #bulk-actions,
-body #bulk-actions .progress {
-  width: 100%;
+#bulk-action-select {
+  margin-bottom: 0.75em;
+  font-size: 0.9rem;
 }
-body #bulk-actions button {
+#bulk-actions button {
   float: right;
 }
 table.bulk-edit-mode a.row-link,
@@ -1122,6 +1121,20 @@ table.index-table .with-field-actions .form-check {
 .bulk-action-checkbox-container .form-check-input {
   margin-right: 1em;
   flex-shrink: 0;
+}
+#bulk-actions-modal .modal-body {
+  padding: 1rem;
+}
+#bulk-actions .progress {
+  width: 100%;
+  height: 3rem;
+  margin-bottom: 1rem;
+  background-color: var(--cmg-color-bg-006);
+  border: 1px solid var(--cmg-color-btn-bg-001);
+  border-radius: 0;
+}
+#bulk-actions .progress-bar {
+  background-color: var(--cmg-color-btn-bg-001);
 }
 /* PAGINATION */
 #pagination {

@@ -48,6 +48,10 @@ export default {
     title: {
       type: String,
       default: null
+    },
+    dismissable: {
+      type: Boolean,
+      default: false
     }
   },
   computed: {
@@ -84,12 +88,14 @@ export default {
   template: `
     <div v-if="display" :class="getClass" role="alert">
       <div class="alert-body d-flex align-items-center justify-content-between">
-        <span class="alert-title d-flex align-items-center">
-          <span class="material-icons-outlined alert-icon">report_problem</span>
-          <span v-if="titleExists" class="alert-title-text"> {{ this.title }}</span>
+        <span class="alert-content d-flex align-items-center">
+          <span class="alert-title d-flex align-items-center">
+            <span class="material-icons-outlined alert-icon">report_problem</span>
+            <span v-if="titleExists" class="alert-title-text"> {{ this.title }}</span>
+          </span>
+          <span class="alert-message">{{ this.getMessage }}</span>
         </span>
-        <span class="alert-message">{{ this.getMessage }}</span>
-        <span class="alert-button">
+        <span class="alert-button" v-if="this.dismissable">
            <button type="button" class="btn-close nospin" data-bs-dismiss="alert" aria-label="Close"></button>
         </span>
       </div>
