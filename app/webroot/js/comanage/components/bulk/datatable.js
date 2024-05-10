@@ -29,7 +29,7 @@ export default {
     return {
       body: [],
       columns: [
-        {'data': 'info'},
+        {'data': 'subject'},
         {
           'data': 'status', render: function ( data, type, row ) {
             if (data == true) {
@@ -39,8 +39,7 @@ export default {
             }
           }
         },
-        {'data': 'status_code', className: "text-start" },
-        {'data': 'status_text'},
+        {'data': 'info'},
       ]
     }
   },
@@ -50,6 +49,10 @@ export default {
     },
     labels: {
       type: Object
+    },
+    action: {
+      type: String,
+      default: 'Action'
     }
   },
   methods: {
@@ -59,10 +62,9 @@ export default {
         let path = url.pathname
         let id = path.split('/').pop()
         return {
-          'info': this.labels.filter((index, lbl) => lbl.id == parseInt(id))[0].label,
+          'subject': this.labels.filter((index, lbl) => lbl.id == parseInt(id))[0].label,
           'status': resp.ok,
-          'status_code': resp.status,
-          'status_text': resp.statusText,
+          'info': resp.statusText,
         }
       })
     }
@@ -83,14 +85,13 @@ export default {
     DataTable
   },
   template: `
-  <h3>Action Report</h3>
+  <h3>{{ action }} Report</h3>
   <table id="error-datatable" class="display" style="width: 100%">
     <thead>
       <tr>
-        <th>Info</th>
+        <th>Subject</th>
         <th>Status</th>
-        <th>Status Code</th>
-        <th>Status Text</th>
+        <th>Info</th>
       </tr>
     </thead>
   </table>

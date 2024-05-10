@@ -198,6 +198,7 @@ export default {
                  :action="this.selected"/>
           <Datatable v-if="this.responses.length > 0"
                      :labels="this.info"
+                     :action="capitalize(this.selected)"
                      :raw="this.responses"/>
       </template>
     </Modal>
