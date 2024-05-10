@@ -26,6 +26,7 @@
 
 import Alert from '../common/alert.js'
 import Modal from '../common/modal.js'
+import Datatable from './datatable.js';
 import {capitalize} from "../utils/helpers.js"
 
 export default {
@@ -35,14 +36,17 @@ export default {
       num: 0,
       progress: 0,
       ids: [],
+      info: {},
       selected: '',
       failed: 0,
-      succeeded: 0
+      succeeded: 0,
+      responses: []
     }
   },
   components: {
     Alert,
-    Modal
+    Modal,
+    Datatable
   },
   props: {
     label: {
@@ -113,6 +117,7 @@ export default {
         }),
         (prog) => this.progress = prog
       ).then((responses) => {
+        this.responses = responses
         this.failed = responses.filter(resp => !resp.ok).length
         this.succeeded = responses.filter(resp => resp.ok).length
         this.loading = false
@@ -124,6 +129,14 @@ export default {
     items() {
       let checked = $('.bulk-action-checkbox-container input.form-check-input[type=checkbox]:checked');
       this.ids = checked.map((index, item) => item.getAttribute('data-entity-id'))
+      this.info = checked.map((index, item) => {
+        let row = JSON.parse(item.getAttribute('data-entity'))
+        if(row?.name) {
+          return {id: row.id, label: row?.name}
+        } else if(row?.person?.primary_name?.full_name) {
+          return {id: row.id, label: row?.person?.primary_name?.full_name}
+        }
+      })
       this.num = this.ids.length;
     }
   },
@@ -183,6 +196,9 @@ export default {
                  :failed="this.failed"
                  :message="failedMessage"
                  :action="this.selected"/>
+          <Datatable v-if="this.responses.length > 0"
+                     :labels="this.info"
+                     :raw="this.responses"/>
       </template>
     </Modal>
   `

@@ -1,0 +1,98 @@
+/**
+ * COmanage Registry Bulk Actions Vue.js Component
+ *
+ * Portions licensed to the University Corporation for Advanced Internet
+ * Development, Inc. ("UCAID") under one or more contributor license agreements.
+ * See the NOTICE file distributed with this work for additional information
+ * regarding copyright ownership.
+ *
+ * UCAID licenses this file to you under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with the
+ * License. You may obtain a copy of the License at:
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * @link          https://www.internet2.edu/comanage COmanage Project
+ * @package       registry
+ * @since         COmanage Registry v5.0.0
+ * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
+ */
+
+export default {
+  data() {
+    return {
+      body: [],
+      columns: [
+        {'data': 'info'},
+        {
+          'data': 'status', render: function ( data, type, row ) {
+            if (data == true) {
+              return '<span arial-label="status=true" class="material-icons success" aria-hidden="true">check_circle</span>'
+            } else {
+              return '<span aria-label="status=false" class="material-icons danger" aria-hidden="true">report_problem</span>';
+            }
+          }
+        },
+        {'data': 'status_code', className: "text-start" },
+        {'data': 'status_text'},
+      ]
+    }
+  },
+  props: {
+    raw: {
+      type: Array
+    },
+    labels: {
+      type: Object
+    }
+  },
+  methods: {
+    parseRawData() {
+      return this.raw.map(resp => {
+        let url = new URL(resp.url)
+        let path = url.pathname
+        let id = path.split('/').pop()
+        return {
+          'info': this.labels.filter((index, lbl) => lbl.id == parseInt(id))[0].label,
+          'status': resp.ok,
+          'status_code': resp.status,
+          'status_text': resp.statusText,
+        }
+      })
+    }
+  },
+  mounted() {
+    this.body = this.parseRawData()
+    let parsed = JSON.parse(JSON.stringify(this.body))
+    $("#error-datatable").DataTable({
+      data: parsed,
+      columns: this.columns,
+      paging: false,
+      scrollCollapse: true,
+      scrollY: '250px',
+    });
+  },
+  inject: ['txt'],
+  components: {
+    DataTable
+  },
+  template: `
+  <h3>Action Report</h3>
+  <table id="error-datatable" class="display" style="width: 100%">
+    <thead>
+      <tr>
+        <th>Info</th>
+        <th>Status</th>
+        <th>Status Code</th>
+        <th>Status Text</th>
+      </tr>
+    </thead>
+  </table>
+  `
+}

@@ -245,14 +245,9 @@ if(!empty($subnav)) {
               print '</span>';
             }
             ?>
-            <?php if($firstHeading && !empty($bulkActions)): ?>
-              <div class="form-check bulk-action-checkbox-container">
-                <input class="form-check-input" type="checkbox" value="" id="bulk-action-select-all">
-                <label class="form-check-label" for="bulk-action-select-all">
-                  <?= $label; ?>
-                </label>
-              </div>
-            <?php endif; ?>
+            <?php if($firstHeading && !empty($bulkActions)) {
+              print $this->element('bulk/checkbox', compact('label'));
+            } ?>
           </th>
           <?php
             $firstHeading = false;
@@ -506,12 +501,7 @@ if(!empty($subnav)) {
 
                 // Output the bulk-action checkbox and label if present
                 if($isFirstLink && !empty($bulkActions)) {
-                  print '<div class="form-check bulk-action-checkbox-container">';
-                  print '<input class="form-check-input" type="checkbox" value="" id="bulk-action-id-' . $entity->id . '" data-entity-id="' . $entity->id . '">';
-                  print '<label class="form-check-label" for="bulk-action-id-' . $entity->id . '">';
-                  print $label;
-                  print '</label>';
-                  print '</div>';
+                  print $this->element('bulk/checkbox', compact('label', 'entity'));
                 }
                 
                 // $linkActions can be overridden in columns.inc to apply to all

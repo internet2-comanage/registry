@@ -256,6 +256,18 @@ body.cos.select #top-bar {
   font-size: 1.1rem;
   margin-right: 0.5rem;
 }
+.material-icons.danger,
+.material-icons-outlined.danger {
+  color: var(--cmg-color-btn-004);
+}
+.material-icons.success,
+.material-icons-outlined.success {
+  color: var(--cmg-color-highlight-007);
+}
+.material-icons.warning,
+.material-icons-outlined.warning {
+  color: var(--cmg-color-highlight-018);
+}
 .menu-grouping {
   padding: 1em;
   font-size: 0.9em;
