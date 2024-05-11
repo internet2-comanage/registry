@@ -29,7 +29,7 @@ export default {
     return {
       body: [],
       columns: [
-        {'data': 'subject'},
+        {'data': 'record'},
         {
           'data': 'status', render: function ( data, type, row ) {
             if (data == true) {
@@ -39,12 +39,15 @@ export default {
             }
           }
         },
-        {'data': 'info'},
+        {'data': 'info'}
       ]
     }
   },
   props: {
     raw: {
+      type: Array
+    },
+    jsn: {
       type: Array
     },
     labels: {
@@ -57,14 +60,20 @@ export default {
   },
   methods: {
     parseRawData() {
-      return this.raw.map(resp => {
+      return this.raw.map((resp, idx) => {
         let url = new URL(resp.url)
         let path = url.pathname
         let id = path.split('/').pop()
+        let info = `${resp.statusText} (Code: ${resp.status})`
+        if(!resp.ok) {
+          info = `<p>${info}</p>`
+          info += `<p>${this.jsn[idx].message}</p>`
+          info += `<p>${this.jsn[idx].url}</p>`
+        }
         return {
-          'subject': this.labels.filter((index, lbl) => lbl.id == parseInt(id))[0].label,
+          'record': this.labels.filter((idx, lbl) => lbl.id == parseInt(id))[0].label,
           'status': resp.ok,
-          'info': resp.statusText,
+          'info': info
         }
       })
     }
@@ -89,7 +98,7 @@ export default {
   <table id="error-datatable" class="display" style="width: 100%">
     <thead>
       <tr>
-        <th>Subject</th>
+        <th>Record</th>
         <th>Status</th>
         <th>Info</th>
       </tr>

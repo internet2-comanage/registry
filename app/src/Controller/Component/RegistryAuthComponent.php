@@ -254,9 +254,18 @@ class RegistryAuthComponent extends Component
         if(Configure::read('debug')) {
           // For testing purposes throw an error, but in production we want to
           // redirect to /login
+          if($request->is('ajax')) {
+            // Permission denied
+            throw new ForbiddenException(__d('error', 'perm'));
+          }
           $controller->Flash->error("Authorization Failed (RegistryAuthComponent)");
           return $controller->redirect("/");
         }
+      }
+
+      if($request->is('ajax')) {
+        // Permission denied
+        throw new ForbiddenException(__d('error', 'perm'));
       }
       
       // No authentication, redirect to login

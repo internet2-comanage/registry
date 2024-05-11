@@ -40,7 +40,8 @@ export default {
       selected: '',
       failed: 0,
       succeeded: 0,
-      responses: []
+      responses: [],
+      responses_json: []
     }
   },
   components: {
@@ -71,6 +72,9 @@ export default {
     this.reload()
   },
   methods: {
+    getActionDescription(action) {
+      return JSON.parse(this.app.bulkactionfull)[action]
+    },
     reload() {
       // Reload the view to fetch the latest changes
       if($('#bulk-actions-modal').length) {
@@ -89,7 +93,7 @@ export default {
           progress_cb( (d * 100) / fetches.length );
         });
       }
-      return Promise.all(fetches);
+      return Promise.all(fetches)
     },
     async run() {
       this.loading = true;
@@ -97,39 +101,51 @@ export default {
       const urlString = window.location.protocol
         + "//" + window.location.host
         + this.api.webroot
-        + this.app.controller + "/"
-        + this.selected;
+        // We have to send the request to the ajax end point
+        + 'api/ajax/v2/'
+        + this.app.controller
 
       this.allProgress(
-        this.ids.map((index, id) => {
+        this.ids.map((idx, id) => {
           let finalUrl = urlString + "/" + id
-          // AJAX Request
-          let request = new Request(finalUrl, {
+          let method = JSON.parse(this.app.bulkactionmethods)[this.selected]
+
+          let request_init = {
             headers: new Headers({
               'X-Requested-With': 'XMLHttpRequest',
               'Accept': 'application/json',
               'X-CSRF-Token': this.api.token
             }),
-            method: this.selected
-          });
+            method: method.toUpperCase()
+          }
 
+          // AJAX Request
+          let request = new Request(finalUrl, request_init);
           return fetch(request)
         }),
         (prog) => this.progress = prog
       ).then((responses) => {
-        this.responses = responses
-        this.failed = responses.filter(resp => !resp.ok).length
-        this.succeeded = responses.filter(resp => resp.ok).length
-        this.loading = false
+        Promise.all(responses.map(resp => resp.json().catch(err => {
+          console.error(`${err} while parsing response`)
+          return {}
+        }))).then(dataList => {
+            this.responses_json = dataList
+            return dataList
+          }).then(dataList => {
+            this.responses = responses
+            this.failed = responses.filter((resp) => !resp.ok).length
+            this.succeeded = responses.filter((resp) => resp.ok).length
+            this.loading = false
+        })
       }).catch((error) => {
         this.loading = false
         console.error(error.message);
       });
     },
-    items() {
+    rowChecked() {
       let checked = $('.bulk-action-checkbox-container input.form-check-input[type=checkbox]:checked');
-      this.ids = checked.map((index, item) => item.getAttribute('data-entity-id'))
-      this.info = checked.map((index, item) => {
+      this.ids = checked.map((idx, item) => item.getAttribute('data-entity-id'))
+      this.info = checked.map((idx, item) => {
         let row = JSON.parse(item.getAttribute('data-entity'))
         if(row?.name) {
           return {id: row.id, label: row?.name}
@@ -162,7 +178,7 @@ export default {
     <select id="bulk-action-select" v-model="selected">
       <template v-if="bulkactions.length > 0">
         <option value="" disabled selected>{{ selectprompt }}</option>
-        <option v-for="bulkaction in bulkactions" :value="bulkaction">{{ capitalize(bulkaction) }}</option>
+        <option v-for="bulkaction in bulkactions" :value="bulkaction">{{ getActionDescription(bulkaction) }}</option>
       </template>
     </select>
     <button v-if="this.loading == false"
@@ -171,7 +187,7 @@ export default {
             @click="run"
             data-bs-toggle="modal"
             data-bs-target="#bulk-actions-modal"
-            v-clickout="items">
+            v-clickout="rowChecked">
       {{ this.label }}
       <span class='tab-count'>
         <span class='tab-count-item'>{{ this.num }}</span>
@@ -196,9 +212,10 @@ export default {
                  :failed="this.failed"
                  :message="failedMessage"
                  :action="this.selected"/>
-          <Datatable v-if="this.responses.length > 0"
+          <Datatable v-if="this.responses.length > 0 && this.responses_json.length > 0"
                      :labels="this.info"
                      :action="capitalize(this.selected)"
+                     :jsn="this.responses_json"
                      :raw="this.responses"/>
       </template>
     </Modal>

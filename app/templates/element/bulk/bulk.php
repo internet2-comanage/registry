@@ -40,6 +40,7 @@
 
 declare(strict_types = 1);
 
+use App\Lib\Enum\BulkActionEnum;
 use \Cake\Utility\Inflector;
 
 // $this->name = Models
@@ -47,7 +48,7 @@ $modelsName = $this->name;
 // $tablename = models
 // XXX backport to match?
 $tableName = Inflector::tableize($this->name);
-$controllersName = Inflector::dasherize($this->name);
+$controllersName = Inflector::underscore($this->name);
 $tableFK = Inflector::singularize($tableName) . "_id";
 
 // Load my helper functions
@@ -73,7 +74,9 @@ $label = __d('operation','apply');
       coId: <?= $vv_cur_co->id ?>,
       model: '<?= $modelsName ?>',
       controller: '<?= $controllersName ?>',
-      humanize: '<?= Inflector::humanize($tableName) ?>'
+      humanize: '<?= Inflector::humanize($tableName) ?>',
+      bulkactionfull: '<?= json_encode(BulkActionEnum::getHumanized()) ?>',
+      bulkactionmethods: '<?= json_encode(BulkActionEnum::actionsToMethods()) ?>'
     },
     api: {
       webroot: '<?= $this->request->getAttribute('webroot') ?>',
