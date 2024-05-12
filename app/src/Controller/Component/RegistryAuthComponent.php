@@ -252,9 +252,9 @@ class RegistryAuthComponent extends Component
         }
         
         if(Configure::read('debug')) {
-          // For testing purposes throw an error, but in production we want to
+          // For testing purposes, throw an error, but in production we want to
           // redirect to /login
-          if($request->is('ajax')) {
+          if($request->is('ajax') || $request->is('restful')) {
             // Permission denied
             throw new ForbiddenException(__d('error', 'perm'));
           }
@@ -263,7 +263,7 @@ class RegistryAuthComponent extends Component
         }
       }
 
-      if($request->is('ajax')) {
+      if($request->is('ajax') || $request->is('restful')) {
         // Permission denied
         throw new ForbiddenException(__d('error', 'perm'));
       }

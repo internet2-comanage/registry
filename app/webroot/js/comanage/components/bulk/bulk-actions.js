@@ -151,6 +151,8 @@ export default {
           return {id: row.id, label: row?.name}
         } else if(row?.person?.primary_name?.full_name) {
           return {id: row.id, label: row?.person?.primary_name?.full_name}
+        } else if(row?.description) {
+          return {id: row.id, label: row?.description}
         }
       })
       this.num = this.ids.length;
