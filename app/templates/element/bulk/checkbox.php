@@ -28,7 +28,7 @@
 
 /*
  * Parameters:
- * $entity                 : object, required
+ * $entity                 : object, optional
  * $label                  : string, required
  */
 
