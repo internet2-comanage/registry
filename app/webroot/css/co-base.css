@@ -1136,6 +1136,10 @@ table.index-table .with-field-actions .form-check {
 }
 #bulk-actions-modal .modal-body {
   padding: 1rem;
+  overflow-y: auto;
+}
+#bulk-actions-modal .modal-body h3.data-table-modal-header {
+  margin-bottom: -1.75em;
 }
 #bulk-actions .progress {
   width: 100%;

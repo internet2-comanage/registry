@@ -30,16 +30,7 @@ export default {
       body: [],
       columns: [
         {'data': 'record'},
-        {
-          'data': 'status', render: function ( data, type, row ) {
-            if (data == true) {
-              return '<span arial-label="status=true" class="material-icons success" aria-hidden="true">check_circle</span>'
-            } else {
-              return '<span aria-label="status=false" class="material-icons danger" aria-hidden="true">report_problem</span>';
-            }
-          }
-        },
-        {'data': 'info'}
+        {'data': 'status'}
       ]
     }
   },
@@ -64,16 +55,15 @@ export default {
         let url = new URL(resp.url)
         let path = url.pathname
         let id = path.split('/').pop()
-        let info = `${resp.statusText} (Code: ${resp.status})`
+        let info = `<span arial-label="status=true" class="material-icons success" aria-hidden="true">check_circle</span> ${this.action} ${resp.statusText} (Code: ${resp.status})`
         if(!resp.ok) {
-          info = `<p>${info}</p>`
+          info = `<p><span aria-label="status=false" class="material-icons danger" aria-hidden="true">report_problem</span> ${this.action} ${resp.statusText} (Code: ${resp.status})</p>`
           info += `<p>${this.jsn[idx].message}</p>`
           info += `<p>${this.jsn[idx].url}</p>`
         }
         return {
           'record': this.labels.filter((idx, lbl) => lbl.id == parseInt(id))[0].label,
-          'status': resp.ok,
-          'info': info
+          'status': info
         }
       })
     }
@@ -94,13 +84,12 @@ export default {
     DataTable
   },
   template: `
-  <h3>{{ action }} Report</h3>
+  <h3 class="data-table-modal-header">{{ this.txt['report.for'] }} {{ action }}</h3>
   <table id="error-datatable" class="display" style="width: 100%">
     <thead>
       <tr>
-        <th>Record</th>
-        <th>Status</th>
-        <th>Info</th>
+        <th>{{ this.txt['record'] }}</th>
+        <th>{{ this.txt['status'] }}</th>
       </tr>
     </thead>
   </table>

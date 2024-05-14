@@ -169,10 +169,14 @@ export default {
       return this.ids.length == 0 || this.selected == undefined || this.selected == ''
     },
     failedMessage() {
-      return `Failed to "${capitalize(this.selected)}" #${this.failed} ${this.app.humanize}`
+      return `${this.failed} ${this.txt['failed']}`
     },
     succeededMessage() {
-      return `Successfully "${capitalize(this.selected)}" #${this.succeeded} ${this.app.humanize}`
+      if(this.selected == 'delete') {
+        console.log(JSON.parse(JSON.stringify(this.txt)));
+        return `${this.succeeded} ${this.txt['removed']}`
+      }
+      return `${this.succeeded} ${this.txt['updated']}`
     }
   },
   template: `
