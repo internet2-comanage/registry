@@ -33,10 +33,24 @@ namespace App\Controller;
 use Cake\Log\Log;
 use Cake\ORM\TableRegistry;
 
-class ExtIdentitySourceRecordsController extends StandardController {
+class ExtIdentitySourceRecordsController extends MVEAController {
   public $paginate = [
     'order' => [
       'ExtIdentitySourceRecords.id' => 'asc'
     ]
   ];
+
+  /**
+   * Perform Controller initialization.
+   *
+   * @since  COmanage Registry v5.0.0
+   */
+
+  public function initialize(): void
+  {
+    parent::initialize();
+
+    // Configure breadcrumb rendering
+    $this->Breadcrumb->skipParents(['/^\/ext-identity-source-records/']);
+  }
 }

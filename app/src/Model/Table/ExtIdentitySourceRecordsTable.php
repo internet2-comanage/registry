@@ -71,11 +71,11 @@ class ExtIdentitySourceRecordsTable extends Table {
     
     $this->setDisplayField('source_key');
     
-    $this->setPrimaryLink(['external_identity_source_id']);
+    $this->setPrimaryLink(['external_identity_source_id', 'external_identity_id']);
     $this->setRequiresCO(true);
 
     // These are required for the link to work from the Artifacts page
-    $this->setAllowUnkeyedPrimaryCO(['index']);
+    $this->setAllowUnkeyedPrimaryCO(['index', 'view']);
     $this->setAllowEmptyPrimaryLink(['index']);
 
     $this->setIndexContains([
