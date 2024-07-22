@@ -49,7 +49,19 @@ class ExtIdentitySourceRecordsTable extends Table {
   use \App\Lib\Traits\SearchFilterTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
-  
+
+  /**
+   * Provide the default layout
+   *
+   * @since  COmanage Registry v5.0.0
+   * @return string  Type of redirect
+   */
+  public function getLayout(string $action = ''): string {
+    return match($action) {
+      default => 'iframe'
+    };
+  }
+
   /**
    * Perform Cake Model initialization.
    *

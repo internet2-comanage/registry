@@ -71,6 +71,10 @@ use \Cake\Utility\Inflector;
       $action_args['vv_actions'][] = [
         'order' => 3,
         'icon' => 'visibility',
+        'class' => 'cm-modal-link nospin', // launch this in a modal
+        'dataAttrs' => [
+          ['data-cm-modal-title',__d('controller', 'ExtIdentitySourceRecords', 1)]
+        ],
         'url' => [
           'controller'  => 'ext-identity-source-records',
           'action'      => 'view',

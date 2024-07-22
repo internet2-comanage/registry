@@ -58,6 +58,10 @@ $topLinks = [
   [
     'icon' => 'visibility',
     'order' => 'Default',
+    'class' => 'cm-modal-link nospin', // launch this in a modal
+    'dataAttrs' => [
+      ['data-cm-modal-title',__d('controller', 'ExtIdentitySourceRecords', 1)]
+    ],
     'label' => __d('operation', 'view.a', [__d('controller', 'ExtIdentitySourceRecords', 1)]),
     'link' => [
       'controller' => 'ext_identity_source_records',
