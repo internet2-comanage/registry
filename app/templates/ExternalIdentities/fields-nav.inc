@@ -55,7 +55,10 @@ $topLinks = [
       ]
     ]
   ],
-  [
+];
+
+if($vv_obj?->ext_identity_source_record?->id !== null) {
+  $topLinks[] =   [
     'icon' => 'visibility',
     'order' => 'Default',
     'class' => 'cm-modal-link nospin', // launch this in a modal
@@ -68,8 +71,8 @@ $topLinks = [
       'action' => 'view',
       $vv_obj->ext_identity_source_record->id
     ]
-  ]
-];
+  ];
+}
 
 // $addMenuLinks is also given slightly different treatment from the typical $topLinks found in most views: 
 // it is a page-global menu used for adding MVEAs and is given special treatment in element/mveaCanvas.php.
