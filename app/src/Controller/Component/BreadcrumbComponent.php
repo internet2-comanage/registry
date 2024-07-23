@@ -111,8 +111,9 @@ class BreadcrumbComponent extends Component
 
     // Do we have a target model, and if so is it a configuration
     // model (eg: ApiUsers) or an object model (eg: CoPeople)?
-    if(isset($controller->$modelsName) // May not be set under certain error conditions
-      && method_exists($controller->$modelsName, "isConfigurationTable")) {
+    if(\is_object($controller->$modelsName)
+       && method_exists($controller->$modelsName, "isConfigurationTable")
+    ) {
       $controller->set('vv_bc_configuration_link', $controller->$modelsName->isConfigurationTable());
     } else {
       $controller->set('vv_bc_configuration_link', false);
