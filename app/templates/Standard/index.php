@@ -270,11 +270,11 @@ if(!empty($subnav)) {
           $actionOrderDefault = $this->Menu->getMenuOrder('Default');
           foreach ($rowActions as $a) {
             $ok = false;
-            if (!empty($a['controller'])) {
-              $tableName = Inflector::camelize($a['controller']);
+            if (!empty($a['controller']) && $a['controller'] != $tableName) {
+              $relTableName = Inflector::camelize($a['controller']);
   
-              if (isset($vv_permission_set[$entity->id][$tableName][$a['action']])) {
-                $ok = $vv_permission_set[$entity->id][$tableName][$a['action']];
+              if (isset($vv_permission_set[$entity->id][$relTableName][$a['action']])) {
+                $ok = $vv_permission_set[$entity->id][$relTableName][$a['action']];
               }
             } else {
               $ok = $vv_permission_set[$entity->id][$a['action']];
@@ -295,7 +295,7 @@ if(!empty($subnav)) {
               $actionUrl = ['action' => $a['action'], $entity->id];
               $actionLabel = !empty($a['label']) ? $a['label'] : __d('operation', $a['action']);
   
-              if (!empty($a['controller'])) {
+              if (!empty($a['controller']) && $a['controller'] != $tableName) {
                 // We're linking into a related controller
                 $actionLabel = !empty($a['label']) ? $a['label'] : __d('controller', Inflector::camelize(Inflector::pluralize($a['controller'])), [99]);
                 $actionUrl = [
@@ -386,10 +386,11 @@ if(!empty($subnav)) {
             }
             
             // Output the row actions if present
-            if($isFirstLink && !empty($rowActions)) {
+            if($isFirstLink && !empty($action_args['vv_actions'])) {
+              // todo check if needed
               print '<div class="field-actions-container">';
               print '<div class="field-actions">';
-              print  $this->element('menuAction', $action_args);
+              print $this->element('menuAction', $action_args);
               print '</div>';
             }
             
