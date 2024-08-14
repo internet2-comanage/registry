@@ -521,8 +521,8 @@
     "history_records": {
       "columns": {
         "id": {},
-        "action": { "type": "string", "size": 4 },
-        "comment": { "type": "string", "size": 256 },
+        "action": {},
+        "comment": {},
         "person_id": {},
         "person_role_id": {},
         "external_identity_id": {},
@@ -539,6 +539,62 @@
         "history_records_i5": { "columns": [ "external_identity_role_id" ] },
         "history_records_i6": { "columns": [ "group_id" ] },
         "history_records_i7": { "columns": [ "actor_api_user_id" ] }
+      }
+    },
+
+    "message_templates": {
+      "columns": {
+        "id": {},
+        "co_id": {},
+        "description": {},
+        "status": {},
+        "context": {},
+        "format": { "type": "string", "size": 4 },
+        "subject": { "type": "string", "size": 256 },
+        "body_text": { "type": "text" },
+        "body_html": { "type": "text" },
+        "cc": { "type": "string", "size": 256 },
+        "bcc": { "type": "string", "size": 256 },
+        "reply_to": { "type": "string", "size": 256 }
+      },
+      "indexes": {
+        "message_templates_i1": { "columns": [ "co_id" ] }
+      }
+    },
+
+    "notifications": {
+      "columns": {
+        "id": {},
+        "subject_person_id": { "type": "integer", "foreignkey": { "table": "people", "column": "id" } },
+        "subject_group_id": { "type": "integer", "foreignkey": { "table": "people", "column": "id" } },
+        "actor_person_id": { "type": "integer", "foreignkey": { "table": "people", "column": "id" } },
+        "recipient_person_id": { "type": "integer", "foreignkey": { "table": "people", "column": "id" } },
+        "recipient_group_id": { "type": "integer", "foreignkey": { "table": "people", "column": "id" } },
+        "resolver_person_id": { "type": "integer", "foreignkey": { "table": "people", "column": "id" } },
+        "action": {
+          "comment": "revert this to use the library definition after feature-cfm31 merge",
+          "type": "string", "size": 4
+        },
+        "comment": {},
+        "message_template_id": { "type": "integer", "foreignkey": { "table": "message_templates", "column": "id" } },
+        "source": { "type": "text" },
+        "email_subject": { "type": "string", "size": 256 },
+        "email_body_text": { "type": "text" },
+        "email_body_html": { "type": "text" },
+        "resolution_subject": { "type": "string", "size": 256 },
+        "resolution_body": { "type": "text" },
+        "status": {},
+        "notification_time": { "type": "datetime" },
+        "resolution_time": { "type": "datetime" }
+      },
+      "indexes": {
+        "notifications_i1": { "columns": [ "subject_person_id" ] },
+        "notifications_i2": { "columns": [ "subject_group_id" ] },
+        "notifications_i3": { "columns": [ "recipient_person_id" ] },
+        "notifications_i4": { "columns": [ "recipient_group_id" ] },
+        "notifications_i5": { "columns": [ "source" ] },
+        "notifications_i6": { "needed": false, "columns": [ "actor_person_id" ] },
+        "notifications_i7": { "needed": false, "columns": [ "resolver_person_id" ] }
       }
     },
 
@@ -624,62 +680,6 @@
         "petition_history_records_i1": { "columns": [ "petition_id" ] },
         "petition_history_records_i2": { "columns": [ "actor_person_id" ] },
         "petition_history_records_i3": { "needed": false, "columns": [ "enrollment_flow_step_id" ] }
-      }
-    },
-
-    "message_templates": {
-      "columns": {
-        "id": {},
-        "co_id": {},
-        "description": {},
-        "status": {},
-        "context": {},
-        "format": { "type": "string", "size": 4 },
-        "subject": { "type": "string", "size": 256 },
-        "body_text": { "type": "text" },
-        "body_html": { "type": "text" },
-        "cc": { "type": "string", "size": 256 },
-        "bcc": { "type": "string", "size": 256 },
-        "reply_to": { "type": "string", "size": 256 }
-      },
-      "indexes": {
-        "message_templates_i1": { "columns": [ "co_id" ] }
-      }
-    },
-
-    "notifications": {
-      "columns": {
-        "id": {},
-        "subject_person_id": { "type": "integer", "foreignkey": { "table": "people", "column": "id" } },
-        "subject_group_id": { "type": "integer", "foreignkey": { "table": "people", "column": "id" } },
-        "actor_person_id": { "type": "integer", "foreignkey": { "table": "people", "column": "id" } },
-        "recipient_person_id": { "type": "integer", "foreignkey": { "table": "people", "column": "id" } },
-        "recipient_group_id": { "type": "integer", "foreignkey": { "table": "people", "column": "id" } },
-        "resolver_person_id": { "type": "integer", "foreignkey": { "table": "people", "column": "id" } },
-        "action": {
-          "comment": "revert this to use the library definition after feature-cfm31 merge",
-          "type": "string", "size": 4
-        },
-        "comment": {},
-        "message_template_id": { "type": "integer", "foreignkey": { "table": "message_templates", "column": "id" } },
-        "source": { "type": "text" },
-        "email_subject": { "type": "string", "size": 256 },
-        "email_body_text": { "type": "text" },
-        "email_body_html": { "type": "text" },
-        "resolution_subject": { "type": "string", "size": 256 },
-        "resolution_body": { "type": "text" },
-        "status": {},
-        "notification_time": { "type": "datetime" },
-        "resolution_time": { "type": "datetime" }
-      },
-      "indexes": {
-        "notifications_i1": { "columns": [ "subject_person_id" ] },
-        "notifications_i2": { "columns": [ "subject_group_id" ] },
-        "notifications_i3": { "columns": [ "recipient_person_id" ] },
-        "notifications_i4": { "columns": [ "recipient_group_id" ] },
-        "notifications_i5": { "columns": [ "source" ] },
-        "notifications_i6": { "needed": false, "columns": [ "actor_person_id" ] },
-        "notifications_i7": { "needed": false, "columns": [ "resolver_person_id" ] }
       }
     },
 
