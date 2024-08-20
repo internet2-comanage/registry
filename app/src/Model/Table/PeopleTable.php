@@ -148,6 +148,7 @@ class PeopleTable extends Table {
     $this->setRequiresCO(true);
     $this->setRedirectGoal('self');
     $this->setAllowLookupPrimaryLink(['provision']);
+    $this->setAllowUnkeyedPrimaryLink(['pick']);
     
 // XXX does some of this stuff really belong in the controller?
     $this->setEditContains([
@@ -222,7 +223,8 @@ class PeopleTable extends Table {
       // Actions that operate over a table (ie: do not require an $id)
       'table' => [
         'add' =>      ['platformAdmin', 'coAdmin'],
-        'index' =>    ['platformAdmin', 'coAdmin']
+        'index' =>    ['platformAdmin', 'coAdmin'],
+        'pick' =>     ['platformAdmin', 'coAdmin'],
       ],
       // Related models whose permissions we'll need, typically for table views
       'related' => [

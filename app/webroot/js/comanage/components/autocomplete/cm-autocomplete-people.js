@@ -69,10 +69,7 @@ export default {
       queryParams.append('given', query)
       queryParams.append('family', query)
       if(this.api.viewConfigParameters.groupId != undefined) {
-        queryParams.append('groupid', this.api.viewConfigParameters.groupId)
-      }
-      if(this.api.viewConfigParameters.action != undefined) {
-        queryParams.append('action', this.api.viewConfigParameters.action)
+        queryParams.append('group_id', this.api.viewConfigParameters.groupId)
       }
       // Pagination
       // XXX Move this to configuration
