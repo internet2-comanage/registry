@@ -165,6 +165,11 @@ class PeopleTable extends Table {
     ]);
     $this->setIndexContains(['PrimaryName']);
     $this->setViewContains(['PrimaryName']);
+    $this->setPickerContains([
+      'EmailAddresses',
+      'Identifiers',
+      'PrimaryName',
+    ]);
 
     $this->setAutoViewVars([
       'statuses' => [

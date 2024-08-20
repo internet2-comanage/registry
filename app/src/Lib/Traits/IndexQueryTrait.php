@@ -57,8 +57,33 @@ trait IndexQueryTrait {
       $containClause = $table->getIndexContains();
     }
 
-    if($this->request->is('restful')|| $this->request->is('ajax')) {
+    if($this->request->is('restful') || $this->request->is('ajax')) {
       $containClause = $this->containClauseFromQueryParams();
+    }
+
+    return empty($containClause) ? $query : $query->contain($containClause);
+  }
+
+  /**
+   * Construct the Picker Contain array
+   *
+   * @param   Query  $query
+   *
+   * @return object Cake ORM Query object
+   * @since  COmanage Registry v5.0.0
+   */
+  public function constructGetPickerContains(Query $query): object {
+    // $this->name = Models
+    $modelsName = $this->name;
+    // $table = the actual table object
+    $table = $this->$modelsName;
+    // Initialize the containClause
+    $containClause = [];
+
+    // Get whatever the table configuration has
+    if(method_exists($table, 'getPickerContains')
+      && $table->getPickerContains()) {
+      $containClause = $table->getPickerContains();
     }
 
     return empty($containClause) ? $query : $query->contain($containClause);
@@ -151,7 +176,7 @@ trait IndexQueryTrait {
     }
 
     // Get Associated Model Data
-    $query = $this->constructGetIndexContains($query);
+    $query = $pickerMode ? $this->constructGetPickerContains($query) : $this->constructGetIndexContains($query);
 
     // Attributes to search for
     if(method_exists($table, 'getSearchableAttributes')) {

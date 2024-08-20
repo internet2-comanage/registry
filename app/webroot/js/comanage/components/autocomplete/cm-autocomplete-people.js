@@ -63,7 +63,6 @@ export default {
       const url = new URL(urlString);
       let queryParams = url.searchParams;
       // Query parameters
-      queryParams.append('extended', 'PrimaryName,Identifiers,EmailAddresses')
       queryParams.append('identifier', query)
       queryParams.append('mail', query)
       queryParams.append('given', query)
