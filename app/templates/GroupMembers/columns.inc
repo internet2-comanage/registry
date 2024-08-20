@@ -100,7 +100,6 @@ $subnav = [
 $peoplePicker = [
   'label' => __d('operation','add.member'),
   'viewConfigParameters' => [
-    'for' => 'GroupMembers',
     'groupId' => $this->getRequest()?->getQuery('group_id')
   ],
   'actionUrl' => [
