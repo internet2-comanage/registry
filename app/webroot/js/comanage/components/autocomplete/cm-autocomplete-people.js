@@ -141,16 +141,36 @@ export default {
       }
       return str
     },
+    filterByEmailAddressType(items) {
+      if(this.app.cosettings[0].person_picker_email_address_type_id == null
+         || this.app.cosettings[0].person_picker_email_address_type_id == '') {
+        return items
+      }
+
+      return items.filter((item) => {
+        return item.type_id == this.app.cosettings[0].person_picker_email_address_type_id;
+      })
+    },
+    filterByIdentifierType(items) {
+      if(this.app.cosettings[0].person_picker_identifier_type_id == ''
+         || this.app.cosettings[0].person_picker_identifier_type_id == null) {
+        return items
+      }
+
+      return items.filter((item) => {
+        return item.type_id == this.app.cosettings[0].person_picker_identifier_type_id;
+      })
+    },
     parseResponse(data) {
       return data?.People?.map((item) => {
        return {
          "value": item.id,
          "label": `${item?.primary_name?.given} ${item?.primary_name?.family} (ID: ${item?.id})`,
-         "email": item?.email_addresses,
-         "emailPretty": this.shortenString(this.constructEmailCsv(item?.email_addresses)),
+         "email": this.filterByEmailAddressType(item?.email_addresses),
+         "emailPretty": this.shortenString(this.constructEmailCsv(this.filterByEmailAddressType(item?.email_addresses))),
          "emailLabel": this.txt['email'] + ": ",
-         "identifier": item?.identifiers,
-         "identifierPretty": this.shortenString(this.constructIdentifierCsv(item?.identifiers)),
+         "identifier": this.filterByIdentifierType(item?.identifiers),
+         "identifierPretty": this.shortenString(this.constructIdentifierCsv(this.filterByIdentifierType(item?.identifiers))),
          "identifierLabel": this.txt['Identifiers'] + ": "
         }
       })

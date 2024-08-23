@@ -54,7 +54,7 @@ export default {
       <span class="value">
         <span v-html="highlightedquery(this.val, query)"></span>
       </span>
-      <span class="type">
+      <span v-if="app.cosettings[0].person_picker_display_types" class="type">
        {{ this.type }}
       </span>
     </div>
