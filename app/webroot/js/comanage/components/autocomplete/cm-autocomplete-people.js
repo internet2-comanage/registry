@@ -253,7 +253,7 @@ export default {
             <div class="cm-ac-subitem cm-ac-email" v-if="slotProps.option.email">
               <span class="cm-ac-label" v-if="slotProps.option.emailLabel">{{ slotProps.option.emailLabel }}</span>
               <span class="cm-ac-value">
-                <ItemWithType 
+                <ItemWithType
                   v-for="item in slotProps.option.email" 
                   :item="item"
                   kind="email"  
