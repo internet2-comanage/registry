@@ -66,6 +66,7 @@ export default {
       queryParams.append('identifier', query)
       queryParams.append('mail', query)
       queryParams.append('given', query)
+      queryParams.append('middle', query)
       queryParams.append('family', query)
       if(this.api.viewConfigParameters.groupId != undefined) {
         queryParams.append('group_id', this.api.viewConfigParameters.groupId)

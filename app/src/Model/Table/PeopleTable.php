@@ -188,6 +188,12 @@ class PeopleTable extends Table {
         'type' => 'string',
         'model' => 'Names',
         'active' => true,
+        'order' => 3
+      ],
+      'middle' => [
+        'type' => 'string',
+        'model' => 'Names',
+        'active' => true,
         'order' => 2
       ],
       'given' => [
@@ -200,7 +206,7 @@ class PeopleTable extends Table {
         'type' => 'string',
         'model' => 'EmailAddresses',
         'active' => true,
-        'order' => 3
+        'order' => 5
       ],
       'identifier' => [
         'type' => 'string',
