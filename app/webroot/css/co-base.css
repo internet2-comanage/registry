@@ -1665,6 +1665,10 @@ ul.form-list .cm-time-picker-vals li {
   font-size: 0.9em;
   margin-left: 1em;
 }
+.cm-autocomplete-panel .disabled {
+  pointer-events:none;
+  opacity:0.6;
+}
 .cm-ac-item .badge {
   margin-left: 1em;
 }
