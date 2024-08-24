@@ -117,6 +117,16 @@ export default {
       this.query = event.query
       await this.findPeople(event.query, true)
     },
+    calculateDisabled() {
+      $('.cm-autocomplete-panel').hide()
+      $('.cm-autocomplete-panel > ul > li').map((idx, litem) => {
+        if(litem.hasAttribute('data-p-disabled')
+           && litem?.getAttribute('data-p-disabled')?.toLowerCase() === "true") {
+          litem.classList.add("disabled");
+        }
+      })
+      $('.cm-autocomplete-panel').show()
+    },
     constructEmailCsv(emailList) {
       const emailWithType = emailList.map( (mail) => {
           return mail.mail + " (" + this.app.types?.find((t) => t.id == mail.type_id)?.display_name + ")"
@@ -239,16 +249,17 @@ export default {
       :placeholder="this.txt['autocomplete.people.placeholder']"
       panelClass="cm-autocomplete-panel"
       optionLabel="label"
+      optionDisabled="isMember"
       :minLength="this.options.minLength"
       :delay="500"
       loadingIcon=null
       :suggestions="this.people" 
       forceSelection
       @complete="searchPeople"
+      @show="calculateDisabled"
       @item-select="setPerson">
       <template #option="slotProps">
-        <div :class="slotProps.option.isMember?'cm-ac-item cm-ac-item-is-member':'cm-ac-item'"
-             :disabled="slotProps.option.isMember?'disabled':'false'">
+        <div class="cm-ac-item">
           <div class="cm-ac-item-primary cm-ac-name">
             <span v-if="slotProps.option.isMember" v-html="slotProps.option.label"></span>
             <span v-else v-html="this.highlightedquery(slotProps.option.label, query)"></span>
