@@ -133,10 +133,7 @@ export default {
 
       return emailWithType.join(", ")
     },
-    highlightedquery(str, query, isMember) {
-      if(isMember) {
-        return str
-      }
+    highlightedquery(str, query) {
       const pattern = new RegExp(query, "i")
       const matchingstr = str?.match(pattern)?.pop()
       if(matchingstr != undefined && matchingstr != "") {
@@ -146,7 +143,7 @@ export default {
     },
     filterByEmailAddressType(items) {
       if(this.app.cosettings[0].person_picker_email_address_type_id == null
-         || this.app.cosettings[0].person_picker_email_address_type_id == '') {
+        || this.app.cosettings[0].person_picker_email_address_type_id == '') {
         return items
       }
 
@@ -156,7 +153,7 @@ export default {
     },
     filterByIdentifierType(items) {
       if(this.app.cosettings[0].person_picker_identifier_type_id == ''
-         || this.app.cosettings[0].person_picker_identifier_type_id == null) {
+        || this.app.cosettings[0].person_picker_identifier_type_id == null) {
         return items
       }
 
@@ -166,25 +163,22 @@ export default {
     },
     parseResponse(data) {
       return data?.People?.map((item) => {
-       return {
-         "value": item.id,
-         "label": `${item?.primary_name?.given} ${item?.primary_name?.family} (ID: ${item?.id})`,
-         "email": this.filterByEmailAddressType(item?.email_addresses),
-         "emailPretty": this.shortenString(this.constructEmailCsv(this.filterByEmailAddressType(item?.email_addresses))),
-         "emailLabel": this.txt['email'] + ": ",
-         "identifier": this.filterByIdentifierType(item?.identifiers),
-         "identifierPretty": this.shortenString(this.constructIdentifierCsv(this.filterByIdentifierType(item?.identifiers))),
-         "identifierLabel": this.txt['Identifiers'] + ": ",
-         "isMember": item?._matchingData?.GroupMembers?.id ? true : false
+        return {
+          "value": item.id,
+          "label": `${item?.primary_name?.given} ${item?.primary_name?.family} (ID: ${item?.id})`,
+          "email": this.filterByEmailAddressType(item?.email_addresses),
+          "emailPretty": this.shortenString(this.constructEmailCsv(this.filterByEmailAddressType(item?.email_addresses))),
+          "emailLabel": this.txt['email'] + ": ",
+          "identifier": this.filterByIdentifierType(item?.identifiers),
+          "identifierPretty": this.shortenString(this.constructIdentifierCsv(this.filterByIdentifierType(item?.identifiers))),
+          "identifierLabel": this.txt['Identifiers'] + ": ",
+          "isMember": !!item?._matchingData?.GroupMembers?.id
         }
       })
     },
     setPerson() {
-      if(this.person.isMember) { 
-        return false;
-      }
       if(this.options.type == 'default') {
-        this.options.inputProps.dataPersonid = this.person.value;
+        this.options.inputProps.dataPersonid = this.person.value
       } else if(this.options.type == 'field') {
         // The picker is part of a standard form field
         const field = document.getElementById(this.options.fieldName);
@@ -208,8 +202,8 @@ export default {
   },
   mounted() {
     if(this.options.inputValue != undefined
-       && this.options.inputValue != ''
-       && this.options.htmlId == 'person_id') {
+      && this.options.inputValue != ''
+      && this.options.htmlId == 'person_id') {
       this.options.inputProps.value = `${this.options.formParams?.fullName} (ID: ${this.options.inputValue})`
     }
   },
@@ -253,9 +247,11 @@ export default {
       @complete="searchPeople"
       @item-select="setPerson">
       <template #option="slotProps">
-        <div :class="slotProps.option.isMember?'cm-ac-item cm-ac-item-is-member':'cm-ac-item'" :disabled="slotProps.option.isMember?'disabled':'false'">
+        <div :class="slotProps.option.isMember?'cm-ac-item cm-ac-item-is-member':'cm-ac-item'"
+             :disabled="slotProps.option.isMember?'disabled':'false'">
           <div class="cm-ac-item-primary cm-ac-name">
-            <span v-html="this.highlightedquery(slotProps.option.label, query, slotProps.option.isMember)"></span>
+            <span v-if="slotProps.option.isMember" v-html="slotProps.option.label"></span>
+            <span v-else v-html="this.highlightedquery(slotProps.option.label, query)"></span>
             <span class="mr-1 badge bg-success" v-if="slotProps.option.isMember">{{ this.txt['GroupMembers'] }}</span>
           </div>
           <div class="cm-ac-subitems">
