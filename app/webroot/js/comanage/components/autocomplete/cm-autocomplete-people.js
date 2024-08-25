@@ -49,7 +49,9 @@ export default {
       loading: false,
       page: 1,
       limit: 7,
-      query: null
+      query: null,
+      liItemLast: {},
+      listLastPos: -1
     }
   },
   methods: {
@@ -208,6 +210,32 @@ export default {
         return str.substring(0,30) + '...'
       }
       return str
+    },
+    onListNavigate(ev) {
+      const listItemId = ev.target.getAttribute('aria-activedescendant')
+      const $more = $('.cm-ac-pager')[0]
+      // Get the option item
+      const $option = $('#' + listItemId)[0];
+      if($option == undefined) {
+        return
+      }
+      let listSize = $option.getAttribute('aria-setsize')
+      let itemPosition = $option.getAttribute('aria-posinset')
+
+      // Handle down key. Navigate from list to footer
+      if(this.listLastPos ==  listSize
+        && ev.keyCode == '40'
+        && $more != undefined // If the footer is present, it means that the hasMorePages
+                              // computed method has been evaluated to true
+        && listItemId == this.liItemLast.getAttribute('id')) {
+        this.fetchMorePeople()
+      }
+
+      if(itemPosition == listSize) {
+        // Mark as last option in the list
+        this.liItemLast = $option
+      }
+      this.listLastPos = itemPosition
     }
   },
   mounted() {
@@ -257,6 +285,8 @@ export default {
       forceSelection
       @complete="searchPeople"
       @show="calculateDisabled"
+      @keyup.arrow-down="onListNavigate"
+      @keyup.arrow-up="onListNavigate"
       @item-select="setPerson">
       <template #option="slotProps">
         <div class="cm-ac-item">
