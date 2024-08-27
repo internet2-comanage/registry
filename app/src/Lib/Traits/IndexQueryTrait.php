@@ -195,8 +195,25 @@ trait IndexQueryTrait {
 
         // Here we iterate over the attributes, and we add a new where clause for each one
         foreach($searchableAttributes as $attribute => $options) {
+          $jointype = 'INNER';
+          if (
+            $pickerMode
+            && !empty($options['model'])
+            && \in_array($options['model'], ['Identifiers', 'EmailAddresses'], true)
+          ) {
+            // XXX People picker is different than people filtering. A people picker has the following requirements:
+            //     - Name is required
+            //     - Identifiers, EmailAddresses are optional
+            //     Having that said, we LEFT JOIN the Identifiers and EmailAddresses models instead of INNER JOIN them.
+            $jointype = 'LEFT';
+          }
           // Add the Join Clauses
-          $query = $table->addJoins($query, $attribute, $this->request);
+          $query = $table->addJoins(
+              $query,
+              $attribute,
+              $this->request,
+              $jointype
+          );
 
           // Construct and apply the where Clause
           if(!empty($this->request->getQuery($attribute))) {
