@@ -1681,6 +1681,13 @@ ul.form-list .cm-time-picker-vals li {
   border-bottom: 1px solid var(--cmg-color-bg-006);
   padding-bottom: 2px;
 }
+.cm-al-last-item::after {
+  content: "Arrow Down for More";
+  background-color: gray;
+  position: absolute;
+  width: 100%;
+  text-align: center;
+}
 .cm-ac-pager a {
   display: block;
   padding: 1em;

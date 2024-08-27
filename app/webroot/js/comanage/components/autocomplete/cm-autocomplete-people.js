@@ -216,6 +216,9 @@ export default {
       const $more = $('.cm-ac-pager')[0]
       // Get the option item
       const $option = $('#' + listItemId)[0];
+      $('.cm-autocomplete-panel > ul > li').map((idx, litem) => {
+        litem.classList.remove("cm-al-last-item");
+      })
       if($option == undefined) {
         return
       }
@@ -228,12 +231,16 @@ export default {
         && $more != undefined // If the footer is present, it means that the hasMorePages
                               // computed method has been evaluated to true
         && listItemId == this.liItemLast.getAttribute('id')) {
-        this.fetchMorePeople()
+        // this.fetchMorePeople()
+        $('.cm-ac-pager > a')[0].click()
       }
 
       if(itemPosition == listSize) {
         // Mark as last option in the list
         this.liItemLast = $option
+        if($more != undefined) {
+          $option.classList.add('cm-al-last-item')
+        }
       }
       this.listLastPos = itemPosition
     }
