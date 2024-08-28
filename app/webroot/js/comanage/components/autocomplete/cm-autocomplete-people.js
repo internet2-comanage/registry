@@ -177,7 +177,8 @@ export default {
       return data?.People?.map((item) => {
         return {
           "value": item.id,
-          "label": `${item?.primary_name?.given} ${item?.primary_name?.family} (ID: ${item?.id})`,
+          "label": `${item?.primary_name?.given} ${item?.primary_name?.family}`,
+          "itemId": `${item?.id}`,
           "email": this.filterByEmailAddressType(item?.email_addresses),
           "emailPretty": this.shortenString(this.constructEmailCsv(this.filterByEmailAddressType(item?.email_addresses))),
           "emailLabel": this.txt['email'] + ": ",
@@ -297,10 +298,15 @@ export default {
       @item-select="setPerson">
       <template #option="slotProps">
         <div class="cm-ac-item">
-          <div class="cm-ac-item-primary cm-ac-name">
-            <span v-if="slotProps.option.isMember" v-html="slotProps.option.label"></span>
-            <span v-else v-html="this.highlightedquery(slotProps.option.label, query)"></span>
-            <span class="mr-1 badge bg-success" v-if="slotProps.option.isMember">{{ this.txt['GroupMembers'] }}</span>
+          <div class="cm-ac-item-primary">
+            <div class="cm-ac-name">
+              <span class="cm-ac-name-value" v-if="slotProps.option.isMember" v-html="slotProps.option.label"></span>
+              <span class="cm-ac-name-value" v-else v-html="this.highlightedquery(slotProps.option.label, query)"></span>
+              <span class="mr-1 badge bg-success" v-if="slotProps.option.isMember">{{ this.txt['GroupMembers'] }}</span>
+            </div>
+            <div class="cm-ac-item-id">
+              ID: {{ slotProps.option.itemId }}
+            </div>
           </div>
           <div class="cm-ac-subitems">
             <div class="cm-ac-subitem cm-ac-email" v-if="slotProps.option.email">
