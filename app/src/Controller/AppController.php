@@ -333,8 +333,9 @@ class AppController extends Controller {
    * Perform primary link lookup.
    *
    * @throws \RuntimeException  Exception thrown if a primary link is empty and it is not allowed
-   * @since  Symfony v7.0.3
-   */
+   * @since  COmanage Registry v5.0.0
+ */
+
   protected function primaryLinkLookup(): void
   {
     // $this->name = Models
