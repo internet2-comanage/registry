@@ -33,7 +33,7 @@ namespace App\Controller;
 use Cake\Log\Log;
 use Cake\ORM\TableRegistry;
 
-class ExtIdentitySourceRecordsController extends MVEAController {
+class ExtIdentitySourceRecordsController extends StandardController {
   public $paginate = [
     'order' => [
       'ExtIdentitySourceRecords.id' => 'asc'
