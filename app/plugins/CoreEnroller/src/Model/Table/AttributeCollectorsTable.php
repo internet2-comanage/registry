@@ -89,7 +89,9 @@ class AttributeCollectorsTable extends Table {
         'index' =>    ['platformAdmin', 'coAdmin']
       ],
       'related' => [
-        'CoreEnroller.EnrollmentAttributes'
+        'table' => [
+          'CoreEnroller.EnrollmentAttributes'
+        ]
       ]
     ]);
   }
