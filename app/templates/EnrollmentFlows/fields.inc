@@ -52,24 +52,35 @@
 <?php
 // This view does not support read-only
 if($vv_action == 'add' || $vv_action == 'edit') {
-  print $this->Field->control('name');
 
-  print $this->Field->control('status');
+  foreach ( ['name',
+             'status',
+//             'sor_label',
+           ] as $field) {
+    print $this->element('form/listItem', [
+      'arguments' => [
+        'fieldName' => $field
+      ]]);
+  }
 
-//  print $this->Field->control('sor_label');
-
-  print $this->Field->control(
-    fieldName: 'authz_type',
-    options: [
-      'onChange' => 'updateGadgets()'
+  print $this->element('form/listItem', [
+    'arguments' => [
+      'fieldName' => 'authz_type',
+      'fieldOptions' => [
+        'onChange' => 'updateGadgets()'
+      ]
     ]
-  );
+  ]);
 
-  print $this->Field->control('authz_cou_id');
-
-  print $this->Field->control('authz_group_id');
-
-  print $this->Field->control('collect_enrollee_email');
-
-  print $this->Field->control('redirect_on_finalize');
+  foreach (['authz_cou_id',
+            'authz_group_id',
+            'collect_enrollee_email',
+            'collect_enrollee_email',
+            'redirect_on_finalize',
+           ] as $field) {
+    print $this->element('form/listItem', [
+      'arguments' => [
+        'fieldName' => $field
+      ]]);
+  }
 }

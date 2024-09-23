@@ -27,13 +27,16 @@
 
 // This view does not support read-only
 if($vv_action == 'add' || $vv_action == 'edit') {
-  print $this->Field->control('description');
 
-  print $this->Field->control('status');
-
-  print $this->Field->control('plugin');
-  
-  print $this->Field->control('ordr');
-
-  print $this->Field->control('actor_type');
+  foreach (['description',
+             'status',
+             'plugin',
+             'ordr',
+             'actor_type',
+           ] as $field) {
+    print $this->element('form/listItem', [
+      'arguments' => [
+        'fieldName' => $field
+      ]]);
+  }
 }
