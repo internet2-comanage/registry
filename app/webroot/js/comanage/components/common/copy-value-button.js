@@ -58,15 +58,12 @@ export default {
       }
     }
   },
-  mounted() {
-  },
   template: `
     <button 
       type="button" 
       class="cm-copy-value-button btn btn-sm btn-default" 
       :aria-label="this.ariaLabel" 
-      @click.stop.prevent 
-      @click="copyValue(this.valueToCopy)">
+      @click.stop.prevent="copyValue(this.valueToCopy)">
       <span class="material-icons-outlined">{{ this.copyIcon }}</span>
       <span class="cm-copy-value-text">{{ this.txt.copy }}</span>
     </button>
