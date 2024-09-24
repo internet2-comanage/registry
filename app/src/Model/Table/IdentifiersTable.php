@@ -264,6 +264,7 @@ class IdentifiersTable extends Table {
 
     return $id->person_id;
   }
+<<<<<<< HEAD
   
   /**
    * Application Rule to determine if an Identifier is already in use.
@@ -357,6 +358,8 @@ class IdentifiersTable extends Table {
 
     return $id->person_id ?? null;
   }
+=======
+>>>>>>> 23bac8de (lookupPersonByLogin vs lookupPersonForLogin fix)
 
   /**
    * Perform a keyword search.
