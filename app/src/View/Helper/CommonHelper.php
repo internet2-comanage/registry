@@ -29,12 +29,25 @@ declare(strict_types = 1);
 
 namespace App\View\Helper;
 
+use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
 use Cake\Utility\Inflector;
 use Cake\View\Helper;
 
 class CommonHelper extends Helper
 {
+  /**
+   * Get reference to Model Table
+   *
+   * @param   string  $modelsName
+   *
+   * @return Table
+   */
+  public function getModelTableReference(string $modelsName): Table
+  {
+    return TableRegistry::getTableLocator()->get($modelsName);
+  }
+
   /**
    * Select count(*)
    *
