@@ -28,7 +28,11 @@
 $indexColumns = [
   'label' => [
     'type' => 'link',
-    'sortable' => true
+    'sortable' => true,
+    'class' => 'cm-modal-link nospin', // launch this in a modal
+    'dataAttrs' => [
+      ['data-cm-modal-title', __d('operation', 'EnrollmentAttributes', 1)]
+    ]
   ],
   'attribute' => [
 // XXX we probably want to render something more like v4 does

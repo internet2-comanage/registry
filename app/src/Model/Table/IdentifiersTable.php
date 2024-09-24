@@ -41,7 +41,11 @@ class IdentifiersTable extends Table {
   use \App\Lib\Traits\ChangelogBehaviorTrait;
   use \App\Lib\Traits\CoLinkTrait;
   use \App\Lib\Traits\HistoryTrait;
+<<<<<<< HEAD
   use \App\Lib\Traits\LabeledLogTrait;
+=======
+  use \App\Lib\Traits\LayoutTrait;
+>>>>>>> 63c59680 (Render Enrollment Attributes edit/add/view in a modal)
   use \App\Lib\Traits\PermissionsTrait;
   use \App\Lib\Traits\PrimaryLinkTrait;
   use \App\Lib\Traits\ProvisionableTrait;
@@ -75,19 +79,7 @@ class IdentifiersTable extends Table {
       'uid'
     ]
   ];
-  
-  /**
-   * Provide the default layout
-   *
-   * @since  COmanage Registry v5.0.0
-   * @return string  Type of redirect
-   */
-  public function getLayout(string $action = ''): string {
-    return match($action) {
-      default => 'iframe'
-    };
-  }
-  
+
   /**
    * Perform Cake Model initialization.
    *
@@ -264,7 +256,6 @@ class IdentifiersTable extends Table {
 
     return $id->person_id;
   }
-<<<<<<< HEAD
   
   /**
    * Application Rule to determine if an Identifier is already in use.
@@ -358,8 +349,6 @@ class IdentifiersTable extends Table {
 
     return $id->person_id ?? null;
   }
-=======
->>>>>>> 23bac8de (lookupPersonByLogin vs lookupPersonForLogin fix)
 
   /**
    * Perform a keyword search.

@@ -103,13 +103,13 @@ if(!empty($subnav)) {
   // Index view top link action item can be atomized using the user's identifier
   // since there will not always be an object id available. Like the case of add action
   if($vv_permissions['add']) {
-    $action_args = array();
+    $action_args = [];
     $action_args['vv_attr_id'] =  $vv_user['username'];
-    $action_args['vv_actions'] = array();
+    $action_args['vv_actions'] = [];
 
     // Include the Add link to actions menu unless suppressed by the page
     if(empty($suppressAddLink)) {
-      $action_args['vv_actions'][] = [
+      $action_configuration = [
         'order' => $this->Menu->getMenuOrder('Add'),
         'icon' => $this->Menu->getMenuIcon('Add'),
         'url' => [
@@ -118,13 +118,26 @@ if(!empty($subnav)) {
           '?' => $linkFilter
         ],
         'label' => __d(
-                    'operation', 
-                    'add.a',
-                    \App\Lib\Util\StringUtilities::localizeController(
-                      controllerName: $modelsName, 
-                      pluginName: $this->getPlugin(), 
-                      plural: false))
+          'operation',
+          'add.a',
+          \App\Lib\Util\StringUtilities::localizeController(
+            controllerName: $modelsName,
+            pluginName: $this->getPlugin(),
+            plural: false))
       ];
+
+      // Check to see if the model names a specific layout
+
+      $fullModelsName = !empty($this->getPlugin()) ? $this->getPlugin() . '.' . $modelsName : $modelsName;
+      $modelsTable = $this->Common->getModelTableReference($fullModelsName);
+      if(method_exists($modelsTable, 'getLayout')) {
+        $action_configuration['class'] = 'cm-modal-link nospin'; // launch this in a modal
+        $action_configuration['dataAttrs'] = [
+          ['data-cm-modal-title', __d('operation', 'EnrollmentAttributes', 1)]
+        ];
+      }
+
+      $action_args['vv_actions'][] = $action_configuration;
     }
     
     
