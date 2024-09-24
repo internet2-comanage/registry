@@ -407,8 +407,7 @@ if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
             }
             
             // Output the row actions if present
-            if($isFirstLink && !empty($action_args['vv_actions'])) {
-              // todo check if needed
+            if($isFirstLink && !empty($rowActions)) {
               print '<div class="field-actions-container">';
               print '<div class="field-actions">';
               print $this->element('menuAction', $action_args);
