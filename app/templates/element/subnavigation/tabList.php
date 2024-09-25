@@ -25,9 +25,9 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-use \Cake\Utility\Inflector;
-
 declare(strict_types = 1);
+
+use \Cake\Utility\Inflector;
 
 $curAction = $this->request->getParam('action');
 $curController = $this->request->getParam('controller');
