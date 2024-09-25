@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Common Helper
+ * COmanage Registry Tab Helper
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -29,12 +29,13 @@ declare(strict_types = 1);
 
 namespace App\View\Helper;
 
+use App\Lib\Util\StringUtilities;
 use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
 use Cake\Utility\Inflector;
 use Cake\View\Helper;
 
-class CommonHelper extends Helper
+class TabHelper extends Helper
 {
   /**
    * Get reference to Model Table
@@ -65,5 +66,34 @@ class CommonHelper extends Helper
                         ->count();
 
     return $count;
+  }
+
+  /**
+   * Construct the link filter
+   *
+   * @param   string      $tab
+   * @param   int|string  $curId
+   *
+   * @return int[]|string[]
+   */
+  public function getLinkFilter(string $tab, int|string $curId): array
+  {
+    $plugin = $this->getView()->getPlugin();
+    $mainTabList = $this->getView()->get('vv_sub_nav_attributes')['tabs'];
+
+    $fullModelsName = !empty($plugin) ? $plugin . '.' . $tab : $tab;
+    $modelsTable = TableRegistry::getTableLocator()->get($fullModelsName);
+    $primary_link = collection($modelsTable->getPrimaryLinks())
+      ->filter(function($link) use ($mainTabList) {
+        $linkToClass = StringUtilities::foreignKeyToClassName($link);
+        return \in_array($linkToClass, $mainTabList, true);
+      })->first();
+    $foreignKey = StringUtilities::classNameToForeignKey($tab);
+
+    // If the primary link is the co_id, it means this is a root element. As a result, we will construct
+    // the link filter key from the controller itself. If not, we will get the primary link directly.
+    return ($primary_link === 'co_id')
+      ? [$foreignKey => $curId]
+      : [$primary_link => $curId];
   }
 }

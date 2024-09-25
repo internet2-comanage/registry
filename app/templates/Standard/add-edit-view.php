@@ -67,7 +67,7 @@ if(!empty($banners)) {
 
 // Subnavigation calculations
 $fullModelsName = !empty($this->getPlugin()) ? $this->getPlugin() . '.' . $modelsName : $modelsName;
-$modelsTable = $this->Common->getModelTableReference($fullModelsName);
+$modelsTable = $this->Tab->getModelTableReference($fullModelsName);
 if(method_exists($modelsTable, 'getTabsConfig')) {
   $tabsConfiguration = $modelsTable->getTabsConfig();
   $subnav = [
@@ -78,8 +78,18 @@ if(method_exists($modelsTable, 'getTabsConfig')) {
     // Pass along the toplink. These are useful for building the action menu and the plugin sub navigation
     $subnav['topLinks'] = $topLinks;
   }
-  if(in_array($vv_action, $tabsConfiguration['action'][$modelsName], true)) {
-    print $this->element('subnavigation/subNavigationRoot', ['subNavAttributes' => $subnav]);
+  if (
+    ( // Simple use case
+      isset($tabsConfiguration['action'][$modelsName])
+      && in_array($vv_action, $tabsConfiguration['action'][$modelsName], true)
+    )
+    ||
+    ( // Use case with two levels
+      isset($tabsConfiguration['nested']['action'][$modelsName])
+      && in_array($vv_action, $tabsConfiguration['nested']['action'][$modelsName], true)
+    )
+  ) {
+    print $this->element('subnavigation/navBar', ['subNavAttributes' => $subnav]);
   }
 }
 ?>

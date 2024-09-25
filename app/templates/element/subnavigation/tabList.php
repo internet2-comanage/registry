@@ -25,12 +25,13 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
+use \Cake\Utility\Inflector;
 
 declare(strict_types = 1);
 
 $curAction = $this->request->getParam('action');
 $curController = $this->request->getParam('controller');
-$entityName = \Cake\Utility\Inflector::singularize($vv_subnavigation_tableName);
+$entityName = Inflector::singularize($vv_subnavigation_tableName);
 
 extract($vv_sub_nav_attributes, EXTR_PREFIX_ALL, 'vv_subnavigation');
 
@@ -39,13 +40,6 @@ $curId = $vv_person_id
   ?? $vv_obj->id
   ?? end($vv_bc_title_links[0]['target']);
 
-// For top-level nav while in edit pages.
-$linkFilter = match ($entityName) {
-  'person' => ['person_id' => $curId],
-  'group' => ['group_id' => $curId],
-  'enrollment_flow' => ['enrollment_flow_id' => $curId],
-  default => [$vv_primary_link => $curId]
-};
 ?>
 
 <?php foreach($vv_subnavigation_tabs as $tab): ?>
@@ -53,14 +47,17 @@ $linkFilter = match ($entityName) {
     <?php
     // Calculate Tab Title
     // The edit/view Tab is always a configure tab
-    $tabLanguageResource = in_array('index', $vv_subnavigation_action[$tab], true) ? 'controller' : 'Properties';
-    $tabTitleOptions = ['title' => __d($tabLanguageResource, $tab, [99])];
+    $tabLanguageKey = in_array('index', $vv_subnavigation_action[$tab], true) ? $tab : 'Properties';
+    $tabTitleOptions = ['title' => __d('controller', $tabLanguageKey, [99])];
+
+    $linkFilter = $this->Tab->getLinkFilter($tab, $curId);
+    $tabToTableName = Inflector::tableize(Inflector::singularize($tab));
 
     // Insert Counter Badge if applicable
     if(isset($vv_subnavigation_counter)
       && in_array($tab, $vv_subnavigation_counter, true)
     ) {
-      $tabTitleOptions['model'] = \Cake\Utility\Inflector::tableize(\Cake\Utility\Inflector::singularize($tab));
+      $tabTitleOptions['model'] = $tabToTableName;
       $tabTitleOptions['where'] = $linkFilter;
     }
 
@@ -80,7 +77,19 @@ $linkFilter = match ($entityName) {
     }
 
     // Calculate Tab Style Class(es)
-    $linkClass = ($tab === $curController) ? 'nav-link active' : 'nav-link';
+    $linkClass = 'nav-link';
+    if(
+      // First level
+      $tab === $curController
+      ||
+      (
+        // Second level active
+        isset($vv_subnavigation_nested['tabs'])
+        && in_array($tab, $vv_subnavigation_nested['tabs'], true)
+      )
+    ) {
+      $linkClass = 'nav-link active';
+    }
 
     // Import <a> element in the DOM
     print $this->Html->link($title, $url, ['class' => $linkClass, 'escape' => false]);

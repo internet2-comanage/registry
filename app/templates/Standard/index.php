@@ -81,15 +81,25 @@ if(!empty($banners)) {
 
 // Subnavigation calculations
 $fullModelsName = !empty($this->getPlugin()) ? $this->getPlugin() . '.' . $modelsName : $modelsName;
-$modelsTable = $this->Common->getModelTableReference($fullModelsName);
+$modelsTable = $this->Tab->getModelTableReference($fullModelsName);
 if(method_exists($modelsTable, 'getTabsConfig')) {
   $tabsConfiguration = $modelsTable->getTabsConfig();
   $subnav = [
     'flashArgs' => $flashArgs,
     ...$tabsConfiguration
   ];
-  if(in_array($vv_action, $tabsConfiguration['action'][$modelsName], true)) {
-    print $this->element('subnavigation/subNavigationRoot', ['subNavAttributes' => $subnav]);
+  if (
+    ( // Simple use case
+      isset($tabsConfiguration['action'][$modelsName])
+      && in_array($vv_action, $tabsConfiguration['action'][$modelsName], true)
+    )
+    ||
+    ( // Use case with two levels
+      isset($tabsConfiguration['nested']['action'][$modelsName])
+      && in_array($vv_action, $tabsConfiguration['nested']['action'][$modelsName], true)
+    )
+  ) {
+    print $this->element('subnavigation/navBar', ['subNavAttributes' => $subnav]);
   }
 }
 ?>

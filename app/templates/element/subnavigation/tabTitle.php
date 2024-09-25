@@ -30,7 +30,7 @@
 if(!isset($num)
    && !empty($model)
    && !empty($where)) {
-  $num = $this->Common->getModelTotalCount($model, $where);
+  $num = $this->Tab->getModelTotalCount($model, $where);
 }
 
 ?>

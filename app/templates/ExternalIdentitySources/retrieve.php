@@ -34,7 +34,7 @@ use \Cake\Utility\Inflector;
   ];
 
   // Generate the subnavigation title and tabs
-  print $this->element('subnavigation/subNavigationRoot', ['subNavAttributes' => $subnav]);
+  print $this->element('subnavigation/navBar', ['subNavAttributes' => $subnav]);
 ?>
 
 <div class="page-title-container">
