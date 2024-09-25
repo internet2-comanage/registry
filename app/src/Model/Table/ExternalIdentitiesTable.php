@@ -166,18 +166,17 @@ class ExternalIdentitiesTable extends Table {
         'counter' => ['PersonRoles', 'ExternalIdentities'],
         'nested' => [
           // Ordered list of Tabs
-          'tabs' => ['ExternalIdentities', 'ExternalIdentityRoles', 'ExtIdentitySourceRecords'],
+          'tabs' => ['ExternalIdentities', 'ExternalIdentityRoles'],
           // What actions will include the subnavigation header
           'action' => [
             // If a model renders in a subnavigation mode in edit/view mode, it cannot
             // render in index mode for the same use case/context
             // XXX edit should go first.
             'ExternalIdentities' => ['edit', 'view'],
-            'ExternalIdentityRoles' => ['index'],
-            'ExtIdentitySourceRecords' => ['index'],
+            'ExternalIdentityRoles' => ['index']
           ],
           // What model will have a counter-badge after the tab title
-          'counter' => ['ExternalIdentityRoles', 'ExtIdentitySourceRecords'],
+          'counter' => ['ExternalIdentityRoles'],
         ]
       ]
     );

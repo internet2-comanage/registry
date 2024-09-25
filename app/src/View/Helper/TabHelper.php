@@ -38,6 +38,35 @@ use Cake\View\Helper;
 class TabHelper extends Helper
 {
   /**
+   * Construct the link filter
+   *
+   * @param   string      $tab
+   * @param   int|string  $curId
+   *
+   * @return int[]|string[]
+   */
+  public function getLinkFilter(string $tab, int|string $curId): array
+  {
+    $plugin = $this->getView()->getPlugin();
+    $mainTabList = $this->getView()->get('vv_sub_nav_attributes')['tabs'];
+
+    $fullModelsName = !empty($plugin) ? $plugin . '.' . $tab : $tab;
+    $modelsTable = TableRegistry::getTableLocator()->get($fullModelsName);
+    $primary_link = collection($modelsTable->getPrimaryLinks())
+      ->filter(function($link) use ($mainTabList) {
+        $linkToClass = StringUtilities::foreignKeyToClassName($link);
+        return \in_array($linkToClass, $mainTabList, true);
+      })->first();
+    $foreignKey = StringUtilities::classNameToForeignKey($tab);
+
+    // If the primary link is the co_id, it means this is a root element. As a result, we will construct
+    // the link filter key from the controller itself. If not, we will get the primary link directly.
+    return ($primary_link === 'co_id')
+      ? [$foreignKey => $curId]
+      : [$primary_link => $curId];
+  }
+
+  /**
    * Get reference to Model Table
    *
    * @param   string  $modelsName
@@ -69,31 +98,20 @@ class TabHelper extends Helper
   }
 
   /**
-   * Construct the link filter
+   * Get Person Status by ID
+   * @param   int  $personId
    *
-   * @param   string      $tab
-   * @param   int|string  $curId
-   *
-   * @return int[]|string[]
+   * @return string
    */
-  public function getLinkFilter(string $tab, int|string $curId): array
+  public function getPersonStatus(int $personId): string
   {
-    $plugin = $this->getView()->getPlugin();
-    $mainTabList = $this->getView()->get('vv_sub_nav_attributes')['tabs'];
+    $peopleTable = TableRegistry::getTableLocator()->get('people');
+    $response = $peopleTable
+      ->find()
+      ->select(['status'])
+      ->where(['id' => $personId])
+      ->first();
 
-    $fullModelsName = !empty($plugin) ? $plugin . '.' . $tab : $tab;
-    $modelsTable = TableRegistry::getTableLocator()->get($fullModelsName);
-    $primary_link = collection($modelsTable->getPrimaryLinks())
-      ->filter(function($link) use ($mainTabList) {
-        $linkToClass = StringUtilities::foreignKeyToClassName($link);
-        return \in_array($linkToClass, $mainTabList, true);
-      })->first();
-    $foreignKey = StringUtilities::classNameToForeignKey($tab);
-
-    // If the primary link is the co_id, it means this is a root element. As a result, we will construct
-    // the link filter key from the controller itself. If not, we will get the primary link directly.
-    return ($primary_link === 'co_id')
-      ? [$foreignKey => $curId]
-      : [$primary_link => $curId];
+    return $response?->status;
   }
 }

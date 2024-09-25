@@ -31,11 +31,18 @@ declare(strict_types = 1);
 extract($vv_sub_nav_attributes, EXTR_PREFIX_ALL, 'vv_subnavigation');
 $curController = $this->request->getParam('controller');
 
-if(empty($vv_obj['status']) || $curController !== 'People') {
+if(!in_array('People', $vv_subnavigation_tabs, true)) {
   return;
 }
 
-$statusBadgeClass = match ($vv_obj['status']) {
+$personId = $vv_person_id
+  ?? $this->request->getQuery('person_id')
+  ?? $vv_obj?->person_id
+  ?? $vv_obj?->id;
+
+$status = $this->Tab->getPersonStatus((int)$personId);
+
+$statusBadgeClass = match ($status) {
   'A' => 'bg-outline-secondary primary',
   'D','N','S','X','XP' => 'bg-danger',
   default => 'bg-warning'
@@ -44,5 +51,5 @@ $statusBadgeClass = match ($vv_obj['status']) {
 ?>
 
 <span class="person-status-badge mr-1 badge <?= $statusBadgeClass ?>">
-  <?= __d('enumeration', 'StatusEnum.' . $vv_obj['status']) ?>
+  <?= __d('enumeration', 'StatusEnum.' . $status) ?>
 </span>
