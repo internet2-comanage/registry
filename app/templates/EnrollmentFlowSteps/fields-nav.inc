@@ -26,6 +26,6 @@
  */
 
 $subnav = [
-  'name' => 'enrollment_flow',
-  'active' => 'steps'
+  'name' => 'plugin',
+  'active' => 'properties'
 ];

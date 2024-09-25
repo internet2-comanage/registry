@@ -65,17 +65,22 @@ if(!empty($banners)) {
   $flashArgs['vv_banners'] = $banners;
 }
 
-// If subnavigation is present a supertitle and the subnavigation will be placed above
-// the normal page title. The flash messages will be shown up there as well.
-if(!empty($subnav)) {
-  // Include the $flashArgs for the subnavigation element
-  $subnav['flashArgs'] = $flashArgs;
-  if(!empty($topLinks) && ($modelsName == 'People' &&  $vv_action == 'edit')) {
-    // We are in Person canvas mode: pass along the top links for building the Actions menu.
+// Subnavigation calculations
+$fullModelsName = !empty($this->getPlugin()) ? $this->getPlugin() . '.' . $modelsName : $modelsName;
+$modelsTable = $this->Common->getModelTableReference($fullModelsName);
+if(method_exists($modelsTable, 'getTabsConfig')) {
+  $tabsConfiguration = $modelsTable->getTabsConfig();
+  $subnav = [
+    'flashArgs' => $flashArgs,
+    ...$tabsConfiguration
+  ];
+  if(!empty($topLinks) && $vv_action == 'edit') {
+    // Pass along the toplink. These are useful for building the action menu and the plugin sub navigation
     $subnav['topLinks'] = $topLinks;
   }
-  // Generate the subnavigation title and tabs
-  print $this->element('subnavigation', $subnav);
+  if(in_array($vv_action, $tabsConfiguration['action'][$modelsName], true)) {
+    print $this->element('subnavigation/subNavigationRoot', ['subNavAttributes' => $subnav]);
+  }
 }
 ?>
 

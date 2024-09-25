@@ -28,11 +28,23 @@
   // Include the plugin subnavigation
   $subnav = [
     'name' => 'plugin',
-    'active' => 'search'
+    'active' => 'search',
+    'topLinks' => [
+      [
+        'label' => __d('operation', 'ExternalIdentitySources.search'),
+        'link' => [
+          'plugin' => null,
+          'controller' => 'external-identity-sources',
+          'action' => 'search',
+          $this->request->getParam('pass')[0]
+        ],
+        'class' => ''
+      ]
+    ]
   ];
   
   // Generate the subnavigation title and tabs
-  print $this->element('subnavigation', $subnav);
+  print $this->element('subnavigation/subNavigationRoot', ['subNavAttributes' => $subnav]);
 ?>
 
 <div class="page-title-container">

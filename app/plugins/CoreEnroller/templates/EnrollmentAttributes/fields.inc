@@ -533,19 +533,6 @@ if($vv_action == 'add' || $vv_action == 'edit') {
       ]
     ]]);
 
-//  print $this->Field->control(
-//    fieldName: 'default_value_validity_type',
-//    controlType: 'select',
-//    options: [
-//      'options' => [
-//        'on'    => __d('core_enroller', 'enumeration.DefaultValueValidityType.on'),
-//        'after' => __d('core_enroller', 'enumeration.DefaultValueValidityType.after')
-//      ],
-////      'empty' => false,
-//      'onChange' => 'updateValidityGadgets()'
-//    ]
-//  );
-
   // The default value is always stored in default_value, however for select based fields
   // (such as cou_id or affiliation) the value is copied into default_value and the
   // field specific attribute is used for display purposes only

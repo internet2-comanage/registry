@@ -33,7 +33,19 @@ $topLinks[] = [
     'plugin'                  => 'CoreEnroller',
     'controller'              => 'enrollment_attributes',
     'action'                  => 'index',
-    'attribute_collector_id'  => $vv_obj->id
+    '?' => [
+      'attribute_collectors' => $vv_obj['id'],
+      'attribute_collectors_id' => $vv_obj['id'],
+      'attribute_collector_id' => $vv_obj['id'],
+    ]
   ],
   'class' => ''
 ];
+
+$subnav = [
+  'name' => 'plugin',
+  'active' => 'plugin',
+];
+
+//https://comanage-ioi-dev.workbench.incommon.org/registry-pe/core-enroller/enrollment-attributes?attribute_collectors=1&attribute_collector_id=1
+//https://comanage-ioi-dev.workbench.incommon.org/registry-pe/core-enroller/enrollment-attributes?attribute_collectors=1
