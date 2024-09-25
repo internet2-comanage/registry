@@ -24,12 +24,17 @@
 * @since         COmanage Registry v5.0.0
 * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
 *
-* The subnavigation is structured in first, second, and third level blocks.
-* Only External Identity Roles have a third-level of navigation.
 * 
 */
 
+// Return if no configurations found
 if(empty($subNavAttributes)) {
+  return;
+}
+
+// We wil not include the subnavigation header if the query paremater co_id exists. This means that
+// we want to render everything and not in the context of an association
+if($this->request->getQuery('co_id') !== null) {
   return;
 }
 
@@ -63,7 +68,7 @@ $this->set('vv_subnavigation_tableName', $tableName);
   </nav>
 
   <?php if (
-    // Do we have nested element configured
+    // Do we have a nested element configured?
     !empty($subNavAttributes['nested'])
     // Check the nested elements if they allow navigation for this action
     && in_array($vv_action, $subNavAttributes['nested']['action'][$modelsName], true)

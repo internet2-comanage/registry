@@ -149,6 +149,7 @@ class ExternalIdentitiesTable extends Table {
       ]
     ]);
 
+    // All the tabs share the same configuration in the ModelTable file
     $this->setTabsConfig(
       [
         // Ordered list of Tabs
