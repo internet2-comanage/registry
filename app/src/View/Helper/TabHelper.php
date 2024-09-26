@@ -63,10 +63,15 @@ class TabHelper extends Helper
     $controller = $modelName;
     $plugin = null;
 
+    $action = $vv_subnavigation_action[$tab][0] ?? null;
     if(str_contains($tab, '.Plugin')) {
       $modelName = $this->retrievePluginName($tab, (int)$curId);
       [$plugin, $controller] = explode('.', $modelName);
       $this->setPluginName($modelName);
+    } else if (str_contains($tab, '@action')) {
+      // We have a plugin path
+      [$controller,] = explode('@', $modelName);
+      [, $action] = explode('.', $modelName);
     } else if (str_contains($tab, '.')) {
       // We have a plugin path
       [$plugin, $controller] = explode('.', $modelName);
@@ -78,7 +83,7 @@ class TabHelper extends Helper
     $url = [
       'plugin' => $plugin,
       'controller' => $controller,
-      'action' => $vv_subnavigation_action[$tab][0]
+      'action' => $action
     ];
 
     if(\in_array('index', $vv_subnavigation_action[$tab], true)) {
@@ -100,17 +105,24 @@ class TabHelper extends Helper
   {
     $vv_subnavigation_nested = $this->getView()->get('vv_subnavigation_nested');
     $curController = $this->getView()->getRequest()->getParam('controller');
+    $curAction = $this->getView()->getRequest()->getParam('action');
+    $plugin = $this->getView()->getPlugin();
 
     // Calculate Tab Style Class(es)
     $linkClass = 'nav-link';
     if(
       // First level
-      ($tab === $curController || $tab === $this->getView()->getPlugin() . '.' . $curController)
+      (
+        // Simple case, tab name configuration matches the controller name and the action is not in the list
+        ($tab === $curController &&  \in_array($curAction, ['index', 'edit', 'view']))
+        || $tab === "{$plugin}.{$curController}"
+        || $tab === "{$curController}@action.{$curAction}"   // Toplink actions
+      )
       ||
       (
         // Second level active
         isset($vv_subnavigation_nested['tabs'])
-        && in_array($tab, $vv_subnavigation_nested['tabs'], true)
+        && \in_array($tab, $vv_subnavigation_nested['tabs'], true)
       )
     ) {
       $linkClass = 'nav-link active';
@@ -136,6 +148,8 @@ class TabHelper extends Helper
     if(str_contains($tab, '.Plugin')) {
       $modelName = $this->retrievePluginName($tab, (int)$curId);
       $this->setPluginName($modelName);
+    } else if(str_contains($tab, '@action')) {
+      [$modelName, ] = explode('@', $tab);
     }
 
     $modelsTable = TableRegistry::getTableLocator()->get($modelName);

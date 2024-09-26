@@ -44,11 +44,16 @@ if (isset($isNested) && $isNested) {
 $tabLanguageKey = in_array('index', $navigation_action[$tab], true) ? $tab : 'Properties';
 $title = __d('controller', $tabLanguageKey, [99]);
 
-
-
 // The edit view of plugins is always a Configure Plugin tab
 if (str_contains($tab, '.') && in_array('edit', $navigation_action[$tab], true)) {
   $title = 'Configure Plugin';
+}
+
+// This is for toplinks we want to include
+if (str_contains($tab, '@action')) {
+  [$modelName, ] = explode('@', $tab);
+  [, $action] = explode('.', $tab);
+  $title = __d('operation', $modelName . '.' . $action);
 }
 
 $linkFilter = $this->Tab->getLinkFilter($tab, $curId);

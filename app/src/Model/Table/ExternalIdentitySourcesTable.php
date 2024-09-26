@@ -105,14 +105,15 @@ class ExternalIdentitySourcesTable extends Table {
     $this->setTabsConfig(
       [
         // Ordered-list of Tabs
-        'tabs' => ['ExternalIdentitySources', 'ExternalIdentitySources.Plugin'],
+        'tabs' => ['ExternalIdentitySources', 'ExternalIdentitySources.Plugin', 'ExternalIdentitySources@action.search'],
         // What actions will include the subnavigation header
         'action' => [
           // If a model renders in a subnavigation mode in edit/view mode, it cannot
           // render in index mode for the same use case/context
           // XXX edit should go first.
-          'ExternalIdentitySources' => ['edit', 'view'],
+          'ExternalIdentitySources' => ['edit', 'view', 'search'],
           'ExternalIdentitySources.Plugin' => ['edit'],
+          'ExternalIdentitySources@action.search' => [],
         ],
       ]
     );
