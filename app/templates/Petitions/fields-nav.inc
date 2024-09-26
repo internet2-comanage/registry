@@ -1,6 +1,10 @@
 <?php
 /**
+<<<<<<<< HEAD:app/templates/Petitions/fields-nav.inc
  * COmanage Registry Petition Links
+========
+ * COmanage Registry Tab Trait
+>>>>>>>> 9a427e22 (feature-cfm31-subnavigation (#217)):app/src/Lib/Traits/TabTrait.php
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -25,6 +29,7 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
+<<<<<<<< HEAD:app/templates/Petitions/fields-nav.inc
 $topLinks = [
   [
     'icon'  => 'resume',
@@ -36,3 +41,37 @@ $topLinks = [
     ]
   ]
 ]; 
+========
+declare(strict_types = 1);
+
+namespace App\Lib\Traits;
+
+trait TabTrait
+{
+  /**
+   * Tabs configuration
+   *
+   * @var array
+   */
+  private array $tabsConfig = [];
+
+  /**
+   * @return array
+   */
+  public function getTabsConfig(): array
+  {
+    return $this->tabsConfig;
+  }
+
+  /**
+   * @param   array  $tabsConfig
+   *
+   * @return void
+   */
+  public function setTabsConfig(array $tabsConfig): void
+  {
+    $this->tabsConfig = $tabsConfig;
+  }
+
+}
+>>>>>>>> 9a427e22 (feature-cfm31-subnavigation (#217)):app/src/Lib/Traits/TabTrait.php

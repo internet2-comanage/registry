@@ -1,6 +1,10 @@
 <?php
 /**
+<<<<<<<< HEAD:app/src/Lib/Traits/TabTrait.php
  * COmanage Registry Tab Trait
+========
+ * COmanage Registry Tab Subnav Element
+>>>>>>>> 9a427e22 (feature-cfm31-subnavigation (#217)):app/templates/element/subnavigation/inlineList.php
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -25,8 +29,10 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
+
 declare(strict_types = 1);
 
+<<<<<<<< HEAD:app/src/Lib/Traits/TabTrait.php
 namespace App\Lib\Traits;
 
 trait TabTrait
@@ -69,3 +75,30 @@ trait TabTrait
   }
 
 }
+========
+$curAction = $this->request->getParam('action');
+$curController = $this->request->getParam('controller');
+$isNested = true;
+
+extract($vv_sub_nav_attributes, EXTR_PREFIX_ALL, 'vv_subnavigation');
+
+$curId = $this->request->getQuery($vv_primary_link)
+  ?? $vv_obj->id
+  ?? end($vv_bc_title_links[0]['target']);
+?>
+
+<?php foreach($vv_subnavigation_nested['tabs'] as $tab): ?>
+  <li class="list-inline-item">
+    <?php
+    // Construct Element Title
+    $title = $this->element('subnavigation/tabTitle', compact('tab', 'curId', 'isNested'));
+    // Construct Target URL
+    $url = $this->Tab->constructLinkUrl($tab, $curId, $isNested);
+    // Calculate Tab Style Class(es)
+    $linkClass = $this->Tab->getLinkClass($tab, $isNested);
+    // Import <a> element in the DOM
+    print $this->Html->link($title, $url, ['class' => $linkClass, 'escape' => false]);
+    ?>
+  </li>
+<?php endforeach; ?>
+>>>>>>>> 9a427e22 (feature-cfm31-subnavigation (#217)):app/templates/element/subnavigation/inlineList.php

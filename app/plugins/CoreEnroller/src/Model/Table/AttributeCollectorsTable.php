@@ -80,15 +80,32 @@ class AttributeCollectorsTable extends Table {
     $this->setTabsConfig(
       [
         // Ordered list of Tabs
-        'tabs' => ['EnrollmentFlowSteps', 'CoreEnroller.AttributeCollectors', 'CoreEnroller.EnrollmentAttributes'],
+        'tabs' => ['EnrollmentFlows', 'EnrollmentFlowSteps', 'Petitions'],
         // What actions will inlcude the subnavigation header
         'action' => [
           // If a model renders in a subnavigation mode in edit/view mode, it cannot
           // render in index mode for the same use case/context
           // XXX edit should go first.
-          'EnrollmentFlowSteps' => ['edit', 'view'],
-          'CoreEnroller.AttributeCollectors' => ['edit'],
-          'CoreEnroller.EnrollmentAttributes' => ['index'],
+          'EnrollmentFlows' => ['edit', 'view'],
+          'EnrollmentFlowSteps' => ['index'],
+          'Petitions' => ['index'],
+        ],
+        // What model will have a counter-badge after the tab title
+        'counter' => ['EnrollmentFlowSteps', 'Petitions'],
+        'nested' => [
+          // Ordered list of Tabs
+          'tabs' => ['EnrollmentFlowSteps', 'CoreEnroller.AttributeCollectors', 'CoreEnroller.EnrollmentAttributes'],
+          // What actions will include the subnavigation header
+          'action' => [
+            // If a model renders in a subnavigation mode in edit/view mode, it cannot
+            // render in index mode for the same use case/context
+            // XXX edit should go first.
+            'EnrollmentFlowSteps' => ['edit', 'view'],
+            'CoreEnroller.AttributeCollectors' => ['edit'],
+            'CoreEnroller.EnrollmentAttributes' => ['index']
+          ],
+          // What model will have a counter-badge after the tab title
+          'counter' => ['CoreEnroller.EnrollmentAttributes'],
         ]
       ]
     );
