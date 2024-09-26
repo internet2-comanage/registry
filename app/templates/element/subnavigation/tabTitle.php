@@ -69,8 +69,6 @@ if (str_contains($tab, '.') && in_array('edit', $navigation_action[$tab], true))
   $tabToTableName = Inflector::tableize(Inflector::singularize($tabLanguageKey));
 }
 
-//$tabToTableName = Inflector::tableize(Inflector::singularize($tab));
-
 // Insert Counter Badge if applicable
 if(isset($tab_counter)
   && in_array($tab, $tab_counter, true)

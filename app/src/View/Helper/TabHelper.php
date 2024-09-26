@@ -112,44 +112,41 @@ class TabHelper extends Helper
 
   /**
    * Calculate the link Class
+   *
    * @param   string  $tab
+   * @param   bool    $isNested
    *
    * @return string
    */
-  public function getLinkClass(string $tab): string
+  public function getLinkClass(string $tab, bool $isNested = false): string
   {
     $vv_sub_nav_attributes = $this->getView()->get('vv_sub_nav_attributes');
-    $vv_subnavigation_nested = $vv_sub_nav_attributes['nested'] ?? [];
+
     $curController = $this->getView()->getRequest()->getParam('controller');
     $curAction = $this->getView()->getRequest()->getParam('action');
     $plugin = $this->getView()->getPlugin();
+    $fullModelName = $curController;
+    if(isset($plugin)) {
+      $fullModelName = "{$plugin}.{$curController}";
+    }
+//    $associationDepth = 0;
+//    $isParent = $this->tabBelongsToModelPath($tab, $fullModelName, $associationDepth);
+
+    // The list of Nested models is in order. Which means that the first tab is always the parent and the one
+    // that will be set as active
+    $parentModelForNested = $vv_sub_nav_attributes['nested']['tabs'][0] ?? 0;
 
     // Calculate Tab Style Class(es)
-    $linkClass = 'nav-link';
-    if(
-      // First level
-      (
-        // Simple case, tab name configuration matches the controller name and the action is not in the list
-        ($tab === $curController && \in_array($curAction, ['index', 'edit', 'view']))
-        || $tab === "{$plugin}.{$curController}"
-        || $tab === "{$curController}@action.{$curAction}"                   // Toplink actions
-        || (
-          $curController === $tab
-          && $plugin !== null
-          && $this->tabBelongsToModelPath($tab, "{$plugin}.{$curController}")
-        )
-      )
-      ||
-      (
-        // Second level active
-        isset($vv_subnavigation_nested['tabs'])
-        && \in_array($tab, $vv_subnavigation_nested['tabs'], true)
-      )
-    ) {
-      $linkClass = 'nav-link active';
-    }
-
-    return $linkClass;
+    return match(true) {
+      // Matches the tab to the current controller. It addresses the simple subnavigation
+      // The fullModelName can either be a simple Model or a Plugin with the path.
+      $tab === $fullModelName && \in_array($curAction, ['index', 'edit', 'view']),
+      // Always mark active the parent Tab
+      !$isNested && $parentModelForNested !== null && $tab === $parentModelForNested,
+      // Matches the action tab links, e.g. FileSource/search
+      $tab === "{$curController}@action.{$curAction}" => 'nav-link active',
+      default => 'nav-link'
+    };
   }
 
   /**
@@ -157,20 +154,22 @@ class TabHelper extends Helper
    *
    * @param   string  $tab
    * @param   string  $modelFullName
+   * @param   int     $depth
    *
    * @return bool
    */
-  public function tabBelongsToModelPath(string $tab, string $modelFullName): bool
+  public function tabBelongsToModelPath(string $tab, string $modelFullName, int &$depth = 0): bool
   {
     $model = TableRegistry::getTableLocator()->get($modelFullName);
     // We'll start by obtaining the set of models directly associated with the CO model.
     $associations = $model->associations();
 
     foreach($associations->getByType(['belongsTo', 'belongsToMany']) as $ta) {
-      $this->tabBelongsToModelPath($tab, $ta->getClassName());
-      if($ta->getClassName() !== $tab) {
+      if($ta->getClassName() === $tab) {
         return true;
       }
+      $depth++;
+      return $this->tabBelongsToModelPath($tab, $ta->getClassName(), $depth);
     }
 
     return false;

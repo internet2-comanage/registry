@@ -29,6 +29,7 @@ declare(strict_types = 1);
 
 $curAction = $this->request->getParam('action');
 $curController = $this->request->getParam('controller');
+$isNested = false;
 
 extract($vv_sub_nav_attributes, EXTR_PREFIX_ALL, 'vv_subnavigation');
 
@@ -45,9 +46,9 @@ $curId = $vv_person_id
     // Calculate Tab Title
     $title = $this->element('subnavigation/tabTitle', compact('tab', 'curId'));
     // Construct Target URL
-    $url = $this->Tab->constructLinkUrl($tab, $curId);
+    $url = $this->Tab->constructLinkUrl($tab, $curId, $isNested);
     // Calculate Tab Style Class(es)
-    $linkClass = $this->Tab->getLinkClass($tab);
+    $linkClass = $this->Tab->getLinkClass($tab, $isNested);
     // Import <a> element in the DOM
     print $this->Html->link($title, $url, ['class' => $linkClass, 'escape' => false]);
     ?>
