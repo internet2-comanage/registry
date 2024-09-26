@@ -40,26 +40,31 @@ if (isset($isNested) && $isNested) {
   $tab_counter = $vv_subnavigation_nested['counter'] ?? null;
 }
 
-// The edit/view Tab is always a configure tab
+// We calculate this first because we want to initialize the Helper variables
+$linkFilter = $this->Tab->getLinkFilter($tab, $curId);
+
+// Simple use case
 $tabLanguageKey = in_array('index', $navigation_action[$tab], true) ? $tab : 'Properties';
-if(str_contains($tabLanguageKey, '.')) {
-  [, $tabLanguageKey] = explode('.', $tabLanguageKey);
-}
 $title = __d('controller', $tabLanguageKey, [99]);
 
-// The edit view of plugins is always a Configure Plugin tab
+// Plugin Configuration Tab
 if (str_contains($tab, '.') && in_array('edit', $navigation_action[$tab], true)) {
   $title = 'Configure Plugin';
-}
-
-// This is for toplinks we want to include
-if (str_contains($tab, '@action')) {
+} else if (str_contains($tab, '@action')) { // Top Links/Actions
   [$modelName, ] = explode('@', $tab);
   [, $action] = explode('.', $tab);
   $title = __d('operation', $modelName . '.' . $action);
+} else if (str_contains($tab, '.Hierarchy')) { // Deep Associations
+  $fullModelName = $this->Tab->getAssociation();
+  [$plugin, $modelName] = explode('.', $fullModelName);
+  $poFile = Inflector::underscore($plugin);
+  $title = __d($poFile, 'controller.' . $modelName, [99]);
+} else if(str_contains($tabLanguageKey, '.')) { // Simple Plugin Plugin.Model
+   [$plugin, $modelName] = explode('.', $tabLanguageKey);
+   $poFile = Inflector::underscore($plugin);
+   $title = __d($poFile, 'controller.' . $modelName, [99]);
 }
 
-$linkFilter = $this->Tab->getLinkFilter($tab, $curId);
 $tabToTableName = Inflector::tableize(Inflector::singularize($tab));
 
 // Insert Counter Badge if applicable

@@ -129,7 +129,7 @@ class EnrollmentFlowStepsTable extends Table {
         'counter' => ['EnrollmentFlowSteps', 'Petitions'],
         'nested' => [
           // Ordered list of Tabs
-          'tabs' => ['EnrollmentFlowSteps', 'EnrollmentFlowSteps.Plugin'],
+          'tabs' => ['EnrollmentFlowSteps', 'EnrollmentFlowSteps.Plugin', 'EnrollmentFlowSteps.Hierarchy'],
           // What actions will include the subnavigation header
           'action' => [
             // If a model renders in a subnavigation mode in edit/view mode, it cannot
@@ -139,7 +139,7 @@ class EnrollmentFlowStepsTable extends Table {
             'EnrollmentFlowSteps.Plugin' => ['edit'],
             // This means that we are looking at the plugins associated model
             // EnrollmentFlowSteps -> plugin -> @plugin
-//            'EnrollmentFlowSteps@plugin.index' => ['index']
+            'EnrollmentFlowSteps.Hierarchy' => ['index']
           ],
           // What model will have a counter-badge after the tab title
 //          'counter' => ['ExternalIdentityRoles'],

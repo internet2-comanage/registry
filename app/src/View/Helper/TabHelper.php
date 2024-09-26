@@ -43,6 +43,11 @@ class TabHelper extends Helper
   private ?string $pluginName;
 
   /**
+   * @var string|null
+   */
+  private ?string $association;
+
+  /**
    * Only one group of actions is allowed under the subnavigation. For example:
    * - view/edit but not index
    * - index but not view/edit
@@ -71,6 +76,13 @@ class TabHelper extends Helper
       $modelName = $this->retrievePluginName($tab, (int)$curId);
       [$plugin, $controller] = explode('.', $modelName);
       $this->setPluginName($modelName);
+    } else if (str_contains($tab, '.Hierarchy')) {
+      $modelName = $this->retrievePluginName($tab, (int)$curId);
+      [$plugin, ] = explode('.', $modelName);
+      foreach ($this->getHasManyAssociationModels($modelName) as $association) {
+        [$plugin, $controller] = explode('.', $association);
+        break;
+      }
     } else if (str_contains($tab, '@action')) {
       // We have a plugin path
       [$controller,] = explode('@', $modelName);
@@ -165,6 +177,25 @@ class TabHelper extends Helper
   }
 
   /**
+   * Check the belongsTo tree hierarchy
+   *
+   * @param   string  $modelName
+   *
+   * @return \Generator
+   */
+  public function getHasManyAssociationModels(string $modelName): \Generator
+  {
+    $model = TableRegistry::getTableLocator()->get($modelName);
+    // We'll start by obtaining the set of models directly associated with the CO model.
+    $associations = $model->associations();
+
+    foreach($associations->getByType(['hasMany', 'hasOne']) as $ta) {
+      $this>$this->setAssociation($ta->getClassName());
+      yield $ta->getClassName();
+    }
+  }
+
+  /**
    * Construct the link filter
    *
    * @param   string      $tab
@@ -183,6 +214,13 @@ class TabHelper extends Helper
       $modelName = $this->retrievePluginName($tab, (int)$curId);
       $this->setPluginName($modelName);
       $fullModelsName = $modelName;
+    } else if (str_contains($tab, '.Hierarchy')) {
+      $modelName = $this->retrievePluginName($tab, (int)$curId);
+      [$plugin, ] = explode('.', $modelName);
+      foreach ($this->getHasManyAssociationModels($modelName) as $association) {
+        $fullModelsName = $association;
+        break;
+      }
     } else if(str_contains($tab, '@action')) {
       [$modelName, ] = explode('@', $tab);
       $fullModelsName = $modelName;
@@ -299,5 +337,23 @@ class TabHelper extends Helper
       ->first();
 
     return $response?->status;
+  }
+
+  /**
+   * @return string|null
+   */
+  public function getAssociation(): ?string
+  {
+    return $this->association;
+  }
+
+  /**
+   * @param   string|null  $association
+   *
+   * @return void
+   */
+  public function setAssociation(?string $association): void
+  {
+    $this->association = $association;
   }
 }
