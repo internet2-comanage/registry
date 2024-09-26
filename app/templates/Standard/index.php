@@ -79,28 +79,9 @@ if(!empty($banners)) {
   $flashArgs['vv_banners'] = $banners;
 }
 
-// Subnavigation calculations
-$fullModelsName = !empty($this->getPlugin()) ? $this->getPlugin() . '.' . $modelsName : $modelsName;
-$modelsTable = $this->Tab->getModelTableReference($fullModelsName);
-if(method_exists($modelsTable, 'getTabsConfig')) {
-  $tabsConfiguration = $modelsTable->getTabsConfig();
-  $subnav = [
-    'flashArgs' => $flashArgs,
-    ...$tabsConfiguration
-  ];
-  if (
-    ( // Simple use case
-      isset($tabsConfiguration['action'][$fullModelsName])
-      && in_array($vv_action, $tabsConfiguration['action'][$fullModelsName], true)
-    )
-    ||
-    ( // Use case with two levels
-      isset($tabsConfiguration['nested']['action'][$fullModelsName])
-      && in_array($vv_action, $tabsConfiguration['nested']['action'][$fullModelsName], true)
-    )
-  ) {
-    print $this->element('subnavigation/navBar', ['subNavAttributes' => $subnav]);
-  }
+// Subnavigation
+if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
+  include(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc');
 }
 ?>
 

@@ -33,7 +33,7 @@ use Cake\Utility\Inflector;
 
 extract($vv_sub_nav_attributes, EXTR_PREFIX_ALL, 'vv_subnavigation');
 $navigation_action = $vv_subnavigation_action;
-$tab_counter = $vv_subnavigation_counter;
+$tab_counter = $vv_subnavigation_counter ?? null;
 
 if (isset($isNested) && $isNested) {
   $navigation_action = $vv_subnavigation_nested['action'];

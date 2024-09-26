@@ -27,6 +27,12 @@
 
 declare(strict_types = 1);
 
+// Required by the subnavigation partial
+$modelsName = $this->name;
+// Subnavigation calculations
+if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
+  include(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc');
+}
 ?>
 
 <div class="page-title-container">
