@@ -164,11 +164,11 @@ class TabHelper extends Helper
     // We'll start by obtaining the set of models directly associated with the CO model.
     $associations = $model->associations();
 
+    $depth++;
     foreach($associations->getByType(['belongsTo', 'belongsToMany']) as $ta) {
       if($ta->getClassName() === $tab) {
         return true;
       }
-      $depth++;
       return $this->tabBelongsToModelPath($tab, $ta->getClassName(), $depth);
     }
 
