@@ -38,13 +38,14 @@ if($vv_action == 'dispatch') {
       }
     }
 
-    print $this->Field->control(
-      // We prefix the attribute ID with a string because Cake seems to sometimes have
-      // problems with field names that are purely integers (even if cast to strings)
-      fieldName:   "field-".$attr->id,
-      labelText:   $attr->label,
-      controlType: "string",
-      options:     $options
-    );
+    print $this->element('form/listItem', [
+      'arguments' => [
+        // We prefix the attribute ID with a string because Cake seems to sometimes have
+        // problems with field names that are purely integers (even if cast to strings)
+        'fieldName' => 'field-' . $attr->id,
+        'fieldOptions' => $options,
+        'fieldLabel' => $attr->label
+      ]
+    ]);
   }
 }

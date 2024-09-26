@@ -79,13 +79,9 @@ if(!empty($banners)) {
   $flashArgs['vv_banners'] = $banners;
 }
 
-// If subnavigation is present a supertitle and the subnavigation will be placed above
-// the normal page title. The flash messages will be shown up there as well.
-if(!empty($subnav)) {
-  // Include the $flashArgs for the subnavigation element
-  $subnav['flashArgs'] = $flashArgs;
-  // Generate the subnavigation title and tabs
-  print $this->element('subnavigation', $subnav);
+// Subnavigation
+if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
+  include(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc');
 }
 ?>
 
@@ -127,9 +123,6 @@ if(!empty($subnav)) {
       ];
 
       // Check to see if the model names a specific layout
-
-      $fullModelsName = !empty($this->getPlugin()) ? $this->getPlugin() . '.' . $modelsName : $modelsName;
-      $modelsTable = $this->Common->getModelTableReference($fullModelsName);
       if(method_exists($modelsTable, 'getLayout')) {
         $action_configuration['class'] = 'cm-modal-link nospin'; // launch this in a modal
         $action_configuration['dataAttrs'] = [

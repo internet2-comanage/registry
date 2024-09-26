@@ -715,6 +715,9 @@ ul.form-list li.alert-banner .co-alert {
 }
 .cm-subnav-links .nav-link {
   color: var(--cmg-color-link) !important;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
 }
 .cm-subnav-tabs .nav-link.active,
 .cm-subnav-links .nav-link.active {

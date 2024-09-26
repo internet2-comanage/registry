@@ -24,6 +24,7 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
+<<<<<<< HEAD:app/webroot/js/comanage/components/common/actions.js
 import {
   constructLanguageString
 } from '../utils/helpers.js';
@@ -58,3 +59,7 @@ export default {
     </div>
   `
 }
+=======
+// XXX: if CFM-218 (Make fields.inc configuration only) is accepted, move the contents of this file into fields.inc
+$topLinks = [];
+>>>>>>> 9a427e22 (feature-cfm31-subnavigation (#217)):app/templates/GroupNestings/fields-nav.inc

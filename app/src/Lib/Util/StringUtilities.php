@@ -225,12 +225,13 @@ class StringUtilities {
 
   /**
    * Localize a controller name, accounting for plugins.
-   * 
-   * @since  COmanage Registry v5.0.0
-   * @param  string $controllerName Name of controller to localize
-   * @param  string $pluginName     Plugin name, if appropriate
-   * @param  bool   $plural         Whether to use plural localization
+   *
+   * @param   string       $controllerName  Name of controller to localize
+   * @param   string|null  $pluginName      Plugin name, if appropriate
+   * @param   bool         $plural          Whether to use plural localization
+   *
    * @return string                 Localized text string
+   * @since  COmanage Registry v5.0.0
    */
   
   public static function localizeController(string $controllerName, ?string $pluginName, bool $plural=false): string {

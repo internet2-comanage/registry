@@ -25,16 +25,10 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
+declare(strict_types = 1);
+
 use \Cake\Utility\Inflector;
 
-  // Include the plugin subnavigation
-  $subnav = [
-    'name' => 'plugin',
-    'active' => 'search'
-  ];
-
-  // Generate the subnavigation title and tabs
-  print $this->element('subnavigation', $subnav);
 ?>
 
 <div class="page-title-container">
