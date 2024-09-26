@@ -123,6 +123,7 @@ class TabHelper extends Helper
         || $tab === "{$curController}@action.{$curAction}"                   // Toplink actions
         || (
           $curController === $tab
+          && $plugin !== null
           && $this->tabBelongsToModelPath($tab, "{$plugin}.{$curController}")
         )
       )
