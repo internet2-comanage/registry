@@ -37,6 +37,84 @@ use Cake\View\Helper;
 
 class TabHelper extends Helper
 {
+  private ?string $pluginName;
+
+  /**
+   * Only one group of actions is allowed under the subnavigation. For example:
+   * - view/edit but not index
+   * - index but not view/edit
+   * todo: we do not take into account readonly flag.
+   *
+   * @param   string      $tab
+   * @param   string|int  $curId
+   *
+   * @return array
+   */
+  public function constructLinkUrl(string $tab, string|int $curId): array
+  {
+    $vv_subnavigation_action = $this->getView()->get('vv_sub_nav_attributes')['action'];
+    $linkFilter = $this->getLinkFilter($tab, $curId);
+
+    $modelName = $tab;
+    $controller = $modelName;
+    $plugin = null;
+
+    if(str_contains($tab, '.Plugin')) {
+      $modelName = $this->retrievePluginName($tab, (int)$curId);
+      [$plugin, $controller] = explode('.', $modelName);
+      $this->setPluginName($modelName);
+    } else if (str_contains($tab, '.')) {
+      // We have a plugin path
+      [$plugin, $controller] = explode('.', $modelName);
+    }
+
+    // XXX Even though we use the model name above, here we need to use the tab name
+    //     since we want to access the configuration. As a result we want the actual configuration
+    //     and not the plugin name we calculated above
+    $url = [
+      'plugin' => $plugin,
+      'controller' => $controller,
+      'action' => $vv_subnavigation_action[$tab][0]
+    ];
+
+    if(\in_array('index', $vv_subnavigation_action[$tab], true)) {
+      $url['?'] = $linkFilter;
+    } else {
+      $url[] = $curId;
+    }
+
+    return $url;
+  }
+
+  /**
+   * Calculate the link Class
+   * @param   string  $tab
+   *
+   * @return string
+   */
+  public function getLinkClass(string $tab): string
+  {
+    $vv_subnavigation_nested = $this->getView()->get('vv_subnavigation_nested');
+    $curController = $this->getView()->getRequest()->getParam('controller');
+
+    // Calculate Tab Style Class(es)
+    $linkClass = 'nav-link';
+    if(
+      // First level
+      ($tab === $curController || $tab === $this->getView()->getPlugin() . '.' . $curController)
+      ||
+      (
+        // Second level active
+        isset($vv_subnavigation_nested['tabs'])
+        && in_array($tab, $vv_subnavigation_nested['tabs'], true)
+      )
+    ) {
+      $linkClass = 'nav-link active';
+    }
+
+    return $linkClass;
+  }
+
   /**
    * Construct the link filter
    *
@@ -47,23 +125,68 @@ class TabHelper extends Helper
    */
   public function getLinkFilter(string $tab, int|string $curId): array
   {
-    $plugin = $this->getView()->getPlugin();
     $mainTabList = $this->getView()->get('vv_sub_nav_attributes')['tabs'];
+    $modelName = $tab;
+    // We have two use cases. The first one is for the Core models and the second one is for the
+    // plugins. In case we have a plugin we need to retrieve the name from the database
+    if(str_contains($tab, '.Plugin')) {
+      $modelName = $this->retrievePluginName($tab, (int)$curId);
+      $this->setPluginName($modelName);
+    }
 
-    $fullModelsName = !empty($plugin) ? $plugin . '.' . $tab : $tab;
-    $modelsTable = TableRegistry::getTableLocator()->get($fullModelsName);
+    $modelsTable = TableRegistry::getTableLocator()->get($modelName);
     $primary_link = collection($modelsTable->getPrimaryLinks())
       ->filter(function($link) use ($mainTabList) {
         $linkToClass = StringUtilities::foreignKeyToClassName($link);
         return \in_array($linkToClass, $mainTabList, true);
       })->first();
-    $foreignKey = StringUtilities::classNameToForeignKey($tab);
+    $foreignKey = StringUtilities::classNameToForeignKey($modelName);
 
     // If the primary link is the co_id, it means this is a root element. As a result, we will construct
     // the link filter key from the controller itself. If not, we will get the primary link directly.
     return ($primary_link === 'co_id')
       ? [$foreignKey => $curId]
       : [$primary_link => $curId];
+  }
+
+  /**
+   * @return string|null
+   */
+  public function getPluginName(): ?string
+  {
+    return $this->pluginName;
+  }
+
+  /**
+   * @param   string|null  $pluginName
+   *
+   * @return void
+   */
+  public function setPluginName(?string $pluginName): void
+  {
+    $this->pluginName = $pluginName;
+  }
+
+  /**
+   * Get the plugin name from the database
+   *
+   * @param   string  $tab
+   * @param   int     $curId
+   *
+   * @return string
+   */
+  public function retrievePluginName(string $tab, int $curId): string
+  {
+    // Get the name of the Core Model
+    [$coreModel, $dummy] = explode('.', $tab);
+    $ModelTable = TableRegistry::getTableLocator()->get($coreModel);
+    $response = $ModelTable
+      ->find()
+      ->select(['plugin'])
+      ->where(['id' => $curId])
+      ->first();
+
+    return $response?->plugin;
   }
 
   /**

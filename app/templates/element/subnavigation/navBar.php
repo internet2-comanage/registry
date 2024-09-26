@@ -43,10 +43,7 @@ extract($subNavAttributes, EXTR_PREFIX_ALL, 'vv_subnavigation');
 
 // $this->name = Models
 $modelsName = $this->name;
-$this->set('vv_subnavigation_modelsName', $modelsName);
-// $tablename = models
-$tableName = \Cake\Utility\Inflector::tableize(\Cake\Utility\Inflector::singularize($this->name));
-$this->set('vv_subnavigation_tableName', $tableName);
+$fullModelsName = !empty($this->getPlugin()) ? $this->getPlugin() . '.' . $modelsName : $modelsName;
 ?>
 
 <div id="subnavigation">
@@ -61,7 +58,7 @@ $this->set('vv_subnavigation_tableName', $tableName);
   <?= $this->element('flash', $vv_subnavigation_flashArgs ?? []) ?>
   
   <!-- Top-Level Subnavigation Tabs -->  
-  <nav id="cm-<?= $modelsName ?>-subnav-tabs" class="cm-subnav-tabs">
+  <nav id="cm-<?= $fullModelsName ?>-subnav-tabs" class="cm-subnav-tabs">
     <ul class="nav nav-tabs">
       <?= $this->element('subnavigation/tabList')?>
     </ul>
@@ -71,9 +68,9 @@ $this->set('vv_subnavigation_tableName', $tableName);
     // Do we have a nested element configured?
     !empty($subNavAttributes['nested'])
     // Check the nested elements if they allow navigation for this action
-    && in_array($vv_action, $subNavAttributes['nested']['action'][$modelsName], true)
+    && in_array($vv_action, $subNavAttributes['nested']['action'][$fullModelsName], true)
   ): ?>
-  <nav id="cm-<?= $modelsName ?>-subnav-links" class="cm-subnav-links">
+  <nav id="cm-<?= $fullModelsName ?>-subnav-links" class="cm-subnav-links">
     <ul class="list-inline">
       <?= $this->element('subnavigation/inlineList')?>
     </ul>

@@ -27,11 +27,8 @@
 
 declare(strict_types = 1);
 
-use \Cake\Utility\Inflector;
-
 $curAction = $this->request->getParam('action');
 $curController = $this->request->getParam('controller');
-$entityName = Inflector::singularize($vv_subnavigation_tableName);
 
 extract($vv_sub_nav_attributes, EXTR_PREFIX_ALL, 'vv_subnavigation');
 
@@ -46,53 +43,14 @@ $curId = $vv_person_id
   <li class="nav-item">
     <?php
     // Calculate Tab Title
-    // The edit/view Tab is always a configure tab
-    $tabLanguageKey = in_array('index', $vv_subnavigation_action[$tab], true) ? $tab : 'Properties';
-    $tabTitleOptions = ['title' => __d('controller', $tabLanguageKey, [99])];
-
-    $linkFilter = $this->Tab->getLinkFilter($tab, $curId);
-    $tabToTableName = Inflector::tableize(Inflector::singularize($tab));
-
-    // Insert Counter Badge if applicable
-    if(isset($vv_subnavigation_counter)
-      && in_array($tab, $vv_subnavigation_counter, true)
-    ) {
-      $tabTitleOptions['model'] = $tabToTableName;
-      $tabTitleOptions['where'] = $linkFilter;
-    }
-
-    // Construct Element Title
-    $title = $this->element('subnavigation/tabTitle', $tabTitleOptions);
-
+    $title = $this->element('subnavigation/tabTitle', compact('tab', 'curId'));
     // Construct Target URL
-    // Only one group of actions is allowed under the subnavigation. For example:
-    // - view/edit but not index
-    // - index but not view/edit
-    // todo: we do not take into account readonly flag.
-    $url = [ 'controller' => $tab, 'action' => $vv_subnavigation_action[$tab][0]];
-    if(in_array('index', $vv_subnavigation_action[$tab], true)) {
-      $url['?'] = $linkFilter;
-    } else {
-      $url[] = $curId;
-    }
-
+    $url = $this->Tab->constructLinkUrl($tab, $curId);
     // Calculate Tab Style Class(es)
-    $linkClass = 'nav-link';
-    if(
-      // First level
-      $tab === $curController
-      ||
-      (
-        // Second level active
-        isset($vv_subnavigation_nested['tabs'])
-        && in_array($tab, $vv_subnavigation_nested['tabs'], true)
-      )
-    ) {
-      $linkClass = 'nav-link active';
-    }
-
+    $linkClass = $this->Tab->getLinkClass($tab);
     // Import <a> element in the DOM
     print $this->Html->link($title, $url, ['class' => $linkClass, 'escape' => false]);
     ?>
   </li>
 <?php endforeach; ?>
+

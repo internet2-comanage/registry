@@ -32,8 +32,6 @@ use Cake\Utility\Inflector;
 
 $curAction = $this->request->getParam('action');
 $curController = $this->request->getParam('controller');
-$entityName = Inflector::singularize($vv_subnavigation_tableName);
-$foreignKey = Inflector::underscore($entityName) . '_id';
 
 extract($vv_sub_nav_attributes, EXTR_PREFIX_ALL, 'vv_subnavigation');
 

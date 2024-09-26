@@ -25,26 +25,8 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-  // Include the plugin subnavigation
-  $subnav = [
-    'name' => 'plugin',
-    'active' => 'search',
-    'topLinks' => [
-      [
-        'label' => __d('operation', 'ExternalIdentitySources.search'),
-        'link' => [
-          'plugin' => null,
-          'controller' => 'external-identity-sources',
-          'action' => 'search',
-          $this->request->getParam('pass')[0]
-        ],
-        'class' => ''
-      ]
-    ]
-  ];
-  
-  // Generate the subnavigation title and tabs
-  print $this->element('subnavigation/navBar', ['subNavAttributes' => $subnav]);
+declare(strict_types = 1);
+
 ?>
 
 <div class="page-title-container">

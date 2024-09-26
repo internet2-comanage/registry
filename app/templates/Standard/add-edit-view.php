@@ -80,13 +80,13 @@ if(method_exists($modelsTable, 'getTabsConfig')) {
   }
   if (
     ( // Simple use case
-      isset($tabsConfiguration['action'][$modelsName])
-      && in_array($vv_action, $tabsConfiguration['action'][$modelsName], true)
+      isset($tabsConfiguration['action'][$fullModelsName])
+      && in_array($vv_action, $tabsConfiguration['action'][$fullModelsName], true)
     )
     ||
     ( // Use case with two levels
-      isset($tabsConfiguration['nested']['action'][$modelsName])
-      && in_array($vv_action, $tabsConfiguration['nested']['action'][$modelsName], true)
+      isset($tabsConfiguration['nested']['action'][$fullModelsName])
+      && in_array($vv_action, $tabsConfiguration['nested']['action'][$fullModelsName], true)
     )
   ) {
     print $this->element('subnavigation/navBar', ['subNavAttributes' => $subnav]);
