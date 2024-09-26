@@ -46,6 +46,7 @@ class EnrollmentAttributesTable extends Table {
   use \App\Lib\Traits\PrimaryLinkTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
+  use \App\Lib\Traits\TabTrait;
 
   /**
    * Perform Cake Model initialization.
@@ -156,6 +157,40 @@ class EnrollmentAttributesTable extends Table {
         'attribute' => 'Urls.type'
       ]
     ]);
+
+    // All the tabs share the same configuration in the ModelTable file
+    $this->setTabsConfig(
+      [
+        // Ordered list of Tabs
+        'tabs' => ['EnrollmentFlows', 'EnrollmentFlowSteps', 'Petitions'],
+        // What actions will inlcude the subnavigation header
+        'action' => [
+          // If a model renders in a subnavigation mode in edit/view mode, it cannot
+          // render in index mode for the same use case/context
+          // XXX edit should go first.
+          'EnrollmentFlows' => ['edit', 'view'],
+          'EnrollmentFlowSteps' => ['index'],
+          'Petitions' => ['index'],
+        ],
+        // What model will have a counter-badge after the tab title
+        'counter' => ['EnrollmentFlowSteps', 'Petitions'],
+        'nested' => [
+          // Ordered list of Tabs
+          'tabs' => ['EnrollmentFlowSteps', 'CoreEnroller.AttributeCollectors', 'CoreEnroller.EnrollmentAttributes'],
+          // What actions will include the subnavigation header
+          'action' => [
+            // If a model renders in a subnavigation mode in edit/view mode, it cannot
+            // render in index mode for the same use case/context
+            // XXX edit should go first.
+            'EnrollmentFlowSteps' => ['edit', 'view'],
+            'CoreEnroller.AttributeCollectors' => ['edit'],
+            'CoreEnroller.EnrollmentAttributes' => ['index']
+          ],
+          // What model will have a counter-badge after the tab title
+//          'counter' => ['ExternalIdentityRoles'],
+        ]
+      ]
+    );
 
     $this->setPermissions([
       // Actions that operate over an entity (ie: require an $id)

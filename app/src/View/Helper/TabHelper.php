@@ -37,6 +37,9 @@ use Cake\View\Helper;
 
 class TabHelper extends Helper
 {
+  /**
+   * @var string|null
+   */
   private ?string $pluginName;
 
   /**
@@ -103,7 +106,8 @@ class TabHelper extends Helper
    */
   public function getLinkClass(string $tab): string
   {
-    $vv_subnavigation_nested = $this->getView()->get('vv_subnavigation_nested');
+    $vv_sub_nav_attributes = $this->getView()->get('vv_sub_nav_attributes');
+    $vv_subnavigation_nested = $vv_sub_nav_attributes['nested'] ?? [];
     $curController = $this->getView()->getRequest()->getParam('controller');
     $curAction = $this->getView()->getRequest()->getParam('action');
     $plugin = $this->getView()->getPlugin();
@@ -114,9 +118,13 @@ class TabHelper extends Helper
       // First level
       (
         // Simple case, tab name configuration matches the controller name and the action is not in the list
-        ($tab === $curController &&  \in_array($curAction, ['index', 'edit', 'view']))
+        ($tab === $curController && \in_array($curAction, ['index', 'edit', 'view']))
         || $tab === "{$plugin}.{$curController}"
-        || $tab === "{$curController}@action.{$curAction}"   // Toplink actions
+        || $tab === "{$curController}@action.{$curAction}"                   // Toplink actions
+        || (
+          $curController === $tab
+          && $this->tabBelongsToModelPath($tab, "{$plugin}.{$curController}")
+        )
       )
       ||
       (
@@ -132,6 +140,30 @@ class TabHelper extends Helper
   }
 
   /**
+   * Check the belongsTo tree hierarchy
+   *
+   * @param   string  $tab
+   * @param   string  $modelFullName
+   *
+   * @return bool
+   */
+  public function tabBelongsToModelPath(string $tab, string $modelFullName): bool
+  {
+    $model = TableRegistry::getTableLocator()->get($modelFullName);
+    // We'll start by obtaining the set of models directly associated with the CO model.
+    $associations = $model->associations();
+
+    foreach($associations->getByType(['belongsTo', 'belongsToMany']) as $ta) {
+      $this->tabBelongsToModelPath($tab, $ta->getClassName());
+      if($ta->getClassName() !== $tab) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  /**
    * Construct the link filter
    *
    * @param   string      $tab
@@ -141,23 +173,35 @@ class TabHelper extends Helper
    */
   public function getLinkFilter(string $tab, int|string $curId): array
   {
-    $mainTabList = $this->getView()->get('vv_sub_nav_attributes')['tabs'];
-    $modelName = $tab;
+    $mainTabList    = $this->getView()->get('vv_sub_nav_attributes')['tabs'];
+    $fullModelsName = $tab;
+    $modelName      = $tab;
     // We have two use cases. The first one is for the Core models and the second one is for the
     // plugins. In case we have a plugin we need to retrieve the name from the database
     if(str_contains($tab, '.Plugin')) {
       $modelName = $this->retrievePluginName($tab, (int)$curId);
       $this->setPluginName($modelName);
+      $fullModelsName = $modelName;
     } else if(str_contains($tab, '@action')) {
       [$modelName, ] = explode('@', $tab);
+      $fullModelsName = $modelName;
+    } else if(str_contains($tab, '.')) {
+      [$plugin, $modelName] = explode('.', $tab);
     }
 
-    $modelsTable = TableRegistry::getTableLocator()->get($modelName);
-    $primary_link = collection($modelsTable->getPrimaryLinks())
-      ->filter(function($link) use ($mainTabList) {
-        $linkToClass = StringUtilities::foreignKeyToClassName($link);
-        return \in_array($linkToClass, $mainTabList, true);
-      })->first();
+    $modelsTable = TableRegistry::getTableLocator()->get($fullModelsName);
+    $primary_link_list = $modelsTable->getPrimaryLinks();
+    $primary_link = null;
+    if(count($primary_link_list) > 1) {
+      $primary_link = collection($primary_link_list)
+        ->filter(function($link) use ($mainTabList) {
+          $linkToClass = StringUtilities::foreignKeyToClassName($link);
+          return \in_array($linkToClass, $mainTabList, true);
+        })->first();
+    } else if (\is_array($primary_link_list) && !empty($primary_link_list)) {
+      $primary_link = $primary_link_list[0];
+    }
+
     $foreignKey = StringUtilities::classNameToForeignKey($modelName);
 
     // If the primary link is the co_id, it means this is a root element. As a result, we will construct

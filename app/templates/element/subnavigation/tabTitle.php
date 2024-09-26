@@ -37,11 +37,14 @@ $tab_counter = $vv_subnavigation_counter ?? null;
 
 if (isset($isNested) && $isNested) {
   $navigation_action = $vv_subnavigation_nested['action'];
-  $tab_counter = $vv_subnavigation_nested['counter'];
+  $tab_counter = $vv_subnavigation_nested['counter'] ?? null;
 }
 
 // The edit/view Tab is always a configure tab
 $tabLanguageKey = in_array('index', $navigation_action[$tab], true) ? $tab : 'Properties';
+if(str_contains($tabLanguageKey, '.')) {
+  [, $tabLanguageKey] = explode('.', $tabLanguageKey);
+}
 $title = __d('controller', $tabLanguageKey, [99]);
 
 // The edit view of plugins is always a Configure Plugin tab

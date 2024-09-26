@@ -126,7 +126,24 @@ class EnrollmentFlowStepsTable extends Table {
           'Petitions' => ['index'],
         ],
         // What model will have a counter-badge after the tab title
-        'counter' => ['EnrollmentFlowSteps', 'Petitions']
+        'counter' => ['EnrollmentFlowSteps', 'Petitions'],
+        'nested' => [
+          // Ordered list of Tabs
+          'tabs' => ['EnrollmentFlowSteps', 'EnrollmentFlowSteps.Plugin'],
+          // What actions will include the subnavigation header
+          'action' => [
+            // If a model renders in a subnavigation mode in edit/view mode, it cannot
+            // render in index mode for the same use case/context
+            // XXX edit should go first.
+            'EnrollmentFlowSteps' => ['edit', 'view'],
+            'EnrollmentFlowSteps.Plugin' => ['edit'],
+            // This means that we are looking at the plugins associated model
+            // EnrollmentFlowSteps -> plugin -> @plugin
+//            'EnrollmentFlowSteps@plugin.index' => ['index']
+          ],
+          // What model will have a counter-badge after the tab title
+//          'counter' => ['ExternalIdentityRoles'],
+        ]
       ]
     );
   }
