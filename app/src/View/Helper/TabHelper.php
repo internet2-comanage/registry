@@ -47,12 +47,16 @@ class TabHelper extends Helper
    *
    * @param   string      $tab
    * @param   string|int  $curId
+   * @param   bool        $isNested
    *
    * @return array
    */
-  public function constructLinkUrl(string $tab, string|int $curId): array
+  public function constructLinkUrl(string $tab, string|int $curId, bool $isNested = false): array
   {
-    $vv_subnavigation_action = $this->getView()->get('vv_sub_nav_attributes')['action'];
+    $vv_sub_nav_attributes = $this->getView()->get('vv_sub_nav_attributes');
+    $vv_subnavigation_action = $isNested ?
+      $vv_sub_nav_attributes['nested']['action']
+      : $vv_sub_nav_attributes['action'];
     $linkFilter = $this->getLinkFilter($tab, $curId);
 
     $modelName = $tab;

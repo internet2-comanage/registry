@@ -32,13 +32,22 @@ declare(strict_types = 1);
 use Cake\Utility\Inflector;
 
 extract($vv_sub_nav_attributes, EXTR_PREFIX_ALL, 'vv_subnavigation');
+$navigation_action = $vv_subnavigation_action;
+$tab_counter = $vv_subnavigation_counter;
+
+if (isset($isNested) && $isNested) {
+  $navigation_action = $vv_subnavigation_nested['action'];
+  $tab_counter = $vv_subnavigation_nested['counter'];
+}
 
 // The edit/view Tab is always a configure tab
-$tabLanguageKey = in_array('index', $vv_subnavigation_action[$tab], true) ? $tab : 'Properties';
+$tabLanguageKey = in_array('index', $navigation_action[$tab], true) ? $tab : 'Properties';
 $title = __d('controller', $tabLanguageKey, [99]);
 
+
+
 // The edit view of plugins is always a Configure Plugin tab
-if (str_contains($tab, '.') && in_array('edit', $vv_subnavigation_action[$tab], true)) {
+if (str_contains($tab, '.') && in_array('edit', $navigation_action[$tab], true)) {
   $title = 'Configure Plugin';
 }
 
@@ -46,8 +55,8 @@ $linkFilter = $this->Tab->getLinkFilter($tab, $curId);
 $tabToTableName = Inflector::tableize(Inflector::singularize($tab));
 
 // Insert Counter Badge if applicable
-if(isset($vv_subnavigation_counter)
-  && in_array($tab, $vv_subnavigation_counter, true)
+if(isset($tab_counter)
+  && in_array($tab, $tab_counter, true)
 ) {
   $model = $tabToTableName;
   $where = $linkFilter;

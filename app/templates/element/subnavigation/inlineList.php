@@ -28,55 +28,26 @@
 
 declare(strict_types = 1);
 
-use Cake\Utility\Inflector;
-
 $curAction = $this->request->getParam('action');
 $curController = $this->request->getParam('controller');
+$isNested = true;
 
 extract($vv_sub_nav_attributes, EXTR_PREFIX_ALL, 'vv_subnavigation');
 
 $curId = $this->request->getQuery($vv_primary_link)
   ?? $vv_obj->id
   ?? end($vv_bc_title_links[0]['target']);
-
-$primaryLinkClass = Inflector::camelize(Inflector::pluralize(substr($vv_primary_link, 0, strlen($vv_primary_link)-3)));
-
 ?>
 
-<?php foreach($vv_subnavigation_nested['tabs'] as $inlineTab): ?>
+<?php foreach($vv_subnavigation_nested['tabs'] as $tab): ?>
   <li class="list-inline-item">
     <?php
-    // Calculate Tab Title
-    // The edit/view Tab is always a `configure` tab
-    $tabLanguageKey = in_array('index', $vv_subnavigation_nested['action'][$inlineTab], true) ? $inlineTab : 'Properties';
-    $tabTitleOptions = ['title' => __d('controller', $tabLanguageKey, [99])];
-
-    $linkFilter = $this->Tab->getLinkFilter($inlineTab, $curId);
-    $tabToTableName = Inflector::tableize(Inflector::singularize($inlineTab));
-
-    // Insert Counter Badge if applicable
-    if(isset($vv_subnavigation_nested['counter'])
-      && in_array($inlineTab, $vv_subnavigation_nested['counter'], true)
-    ) {
-      $tabTitleOptions['model'] = $tabToTableName;
-      $tabTitleOptions['where'] = $linkFilter;
-    }
-
     // Construct Element Title
-    $title = $this->element('subnavigation/tabTitle', $tabTitleOptions);
-
+    $title = $this->element('subnavigation/tabTitle', compact('tab', 'curId', 'isNested'));
     // Construct Target URL
-    // todo: we do not take into account readonly flag.
-    $url = [ 'controller' => $inlineTab, 'action' => $vv_subnavigation_nested['action'][$inlineTab][0]];
-    if(in_array('index', $vv_subnavigation_nested['action'][$inlineTab], true)) {
-      $url['?'] = $linkFilter;
-    } else {
-      $url[] = $curId;
-    }
-
+    $url = $this->Tab->constructLinkUrl($tab, $curId, $isNested);
     // Calculate Tab Style Class(es)
-    $linkClass = ($inlineTab === $curController) ? 'nav-link active' : 'nav-link';
-
+    $linkClass = $this->Tab->getLinkClass($tab);
     // Import <a> element in the DOM
     print $this->Html->link($title, $url, ['class' => $linkClass, 'escape' => false]);
     ?>
