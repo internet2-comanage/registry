@@ -46,6 +46,7 @@ $linkFilter = $this->Tab->getLinkFilter($tab, $curId);
 // Simple use case
 $tabLanguageKey = in_array('index', $navigation_action[$tab], true) ? $tab : 'Properties';
 $title = __d('controller', $tabLanguageKey, [99]);
+$tabToTableName = Inflector::tableize(Inflector::singularize($tab));
 
 // Plugin Configuration Tab
 if (str_contains($tab, '.') && in_array('edit', $navigation_action[$tab], true)) {
@@ -54,18 +55,21 @@ if (str_contains($tab, '.') && in_array('edit', $navigation_action[$tab], true))
   [$modelName, ] = explode('@', $tab);
   [, $action] = explode('.', $tab);
   $title = __d('operation', $modelName . '.' . $action);
+  $tabToTableName = Inflector::tableize(Inflector::singularize($modelName));
 } else if (str_contains($tab, '.Hierarchy')) { // Deep Associations
   $fullModelName = $this->Tab->getAssociation();
   [$plugin, $modelName] = explode('.', $fullModelName);
   $poFile = Inflector::underscore($plugin);
   $title = __d($poFile, 'controller.' . $modelName, [99]);
+  $tabToTableName = Inflector::tableize(Inflector::singularize($fullModelName));
 } else if(str_contains($tabLanguageKey, '.')) { // Simple Plugin Plugin.Model
-   [$plugin, $modelName] = explode('.', $tabLanguageKey);
-   $poFile = Inflector::underscore($plugin);
-   $title = __d($poFile, 'controller.' . $modelName, [99]);
+  [$plugin, $modelName] = explode('.', $tabLanguageKey);
+  $poFile = Inflector::underscore($plugin);
+  $title = __d($poFile, 'controller.' . $modelName, [99]);
+  $tabToTableName = Inflector::tableize(Inflector::singularize($tabLanguageKey));
 }
 
-$tabToTableName = Inflector::tableize(Inflector::singularize($tab));
+//$tabToTableName = Inflector::tableize(Inflector::singularize($tab));
 
 // Insert Counter Badge if applicable
 if(isset($tab_counter)

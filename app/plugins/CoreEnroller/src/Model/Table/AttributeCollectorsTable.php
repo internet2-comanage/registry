@@ -104,7 +104,7 @@ class AttributeCollectorsTable extends Table {
             'CoreEnroller.EnrollmentAttributes' => ['index']
           ],
           // What model will have a counter-badge after the tab title
-//          'counter' => ['ExternalIdentityRoles'],
+          'counter' => ['CoreEnroller.EnrollmentAttributes'],
         ]
       ]
     );

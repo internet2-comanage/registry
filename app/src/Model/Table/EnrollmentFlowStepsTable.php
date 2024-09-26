@@ -142,7 +142,7 @@ class EnrollmentFlowStepsTable extends Table {
             'EnrollmentFlowSteps.Hierarchy' => ['index']
           ],
           // What model will have a counter-badge after the tab title
-//          'counter' => ['ExternalIdentityRoles'],
+          'counter' => ['EnrollmentFlowSteps.Hierarchy'],
         ]
       ]
     );
