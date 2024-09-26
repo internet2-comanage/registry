@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Tab Title With count Element
+ * COmanage Registry Tab Trait
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -23,17 +23,37 @@
  * @package       registry
  * @since         COmanage Registry v5.0.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
- *
- *
  */
 
-if(empty($num)) {
-  $num = $this->Common->getModelTotalCount($model, $where);
+declare(strict_types = 1);
+
+namespace App\Lib\Traits;
+
+trait TabTrait
+{
+  /**
+   * Tabs configuration
+   *
+   * @var array
+   */
+  private array $tabsConfig = [];
+
+  /**
+   * @return array
+   */
+  public function getTabsConfig(): array
+  {
+    return $this->tabsConfig;
+  }
+
+  /**
+   * @param   array  $tabsConfig
+   *
+   * @return void
+   */
+  public function setTabsConfig(array $tabsConfig): void
+  {
+    $this->tabsConfig = $tabsConfig;
+  }
+
 }
-
-?>
-
-<span class='tab-count'>
-  <span class='tab-count-item'><?= $num ?></span>
-</span>
-<span class='tab-title'><?= $title ?></span>

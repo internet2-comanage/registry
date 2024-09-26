@@ -43,9 +43,10 @@ class GroupNestingsTable extends Table {
   use \App\Lib\Traits\PermissionsTrait;
   use \App\Lib\Traits\PrimaryLinkTrait;
   use \App\Lib\Traits\QueryModificationTrait;
+  use \App\Lib\Traits\TabTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
-  
+
   /**
    * Perform Cake Model initialization.
    *
@@ -95,6 +96,18 @@ class GroupNestingsTable extends Table {
         'index' =>    ['platformAdmin', 'coAdmin']
       ]
     ]);
+
+    $this->setTabsConfig(
+      [
+        'tabs' => ['Groups', 'GroupMembers', 'GroupNestings'],
+        'action' => [
+          'Groups' => ['edit', 'view'],
+          'GroupMembers' => ['index'],
+          'GroupNestings' => ['index'],
+        ],
+        'counter' => ['GroupMembers']
+      ]
+    );
 
     // XXX Keeping for functionality reference
 //    $this->setAutoViewVars([
