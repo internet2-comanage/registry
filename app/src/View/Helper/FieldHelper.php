@@ -38,6 +38,14 @@ use App\Lib\Util\StringUtilities;
 class FieldHelper extends Helper {
   public $helpers = ['Form', 'Html'];
 
+  /**
+   * List of predefined editable form actions
+   */
+  public const EDITABLE_ACTIONS = [
+    'add', 'edit', // CRUD actions
+    'start'        // ENROLLMENT FLOW actions
+  ];
+
   // Is this read-only or read-write?
   protected bool $editable = true;
   
@@ -74,7 +82,7 @@ class FieldHelper extends Helper {
     $this->reqFields = $this->getView()->get('vv_required_fields');
     $this->modelName = $this->getView()->getName();
     $this->action = $this->getView()->get('vv_action');
-    $this->editable = \in_array($this->action, ['add', 'edit']);
+    $this->editable = \in_array($this->action, self::EDITABLE_ACTIONS, true);
     $this->pluginName = $this->getView()->getPlugin();
     $this->entity = $this->getView()->get('vv_obj');
     $this->fieldTypes = $this->getView()->get('vv_field_types');
