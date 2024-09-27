@@ -53,7 +53,7 @@ class StandardEnum {
     $classBits = explode('\\', get_called_class(), 4);
 
     if($classBits[0] == 'App') {
-      foreach(array_values($consts) as $key) {
+      foreach($consts as $key) {
         $ret[$key] = __d('enumeration', $classBits[3].'.'.$key);
       }
     } else {

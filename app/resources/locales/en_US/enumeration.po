@@ -435,6 +435,9 @@ msgstr "Attributes Updated"
 msgid "PetitionStatusEnum.A"
 msgstr "Active"
 
+msgid "PetitionStatusEnum.Y"
+msgstr "Approved"
+
 msgid "PetitionStatusEnum.C"
 msgstr "Confirmed"
 

@@ -41,6 +41,9 @@ msgstr "Actor"
 msgid "api_key"
 msgstr "API Key"
 
+msgid "authz_type"
+msgstr " Authorization Type"
+
 msgid "affiliation"
 msgstr "Affiliation"
 
