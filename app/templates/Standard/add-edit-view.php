@@ -73,7 +73,7 @@ if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
 
 <div class="page-title-container">
   <div class="page-title">
-    <?php if(empty($subnav) || $this->getLayout() !== 'iframe'): ?>
+    <?php if(empty($subnav)): ?>
       <h1><?= $vv_title ?></h1>
     <?php else: ?>
       <h2><?= $vv_title ?></h2>
