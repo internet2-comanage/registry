@@ -33,7 +33,7 @@ $modelsName = $this->name;
 $tableName = \Cake\Utility\Inflector::tableize(\Cake\Utility\Inflector::singularize($this->name));
 
 // $vv_template_path will be set for plugins
-$templatePath = $vv_template_path ?? ROOT . DS . "templates" . DS . $modelsName;
+$templatePath = $vv_template_path ?? ROOT . DS . 'templates' . DS . $modelsName;
 
 $action_args['vv_actions'][] = [
   'order' => $this->Menu->getMenuOrder('Default'),
@@ -75,34 +75,23 @@ $action_args['vv_actions'][] = [
 </div>
   
 <?php
+// Set the Include file name
+// Will be used by the unorderedList element below
+$this->set('vv_fields_inc', 'dispatch.inc');
+$this->set('vv_submit_button_label', __d('operation', 'continue'));
 
 // By default, the form will POST to the current controller
 // Note we need to open the form for view so Cake will autopopulate values
 print $this->Form->create();
-
-print $this->Field->startControlSet(
-  modelName: $this->name,
-  action: $vv_action,
-  editable: true,
-  reqFields: [], 
-  pluginName: $this->getPlugin()
-);
+// Form body
+print $this->element('form/unorderedList');
 
 // Inject the Petition ID into the form, though it will most likely
 // still be available in the URL.
 print $this->Form->hidden('petition_id', ['value' => $vv_petition->id]);
-
 // Inject the token, if indicated.
 if(isset($vv_token_ok) && $vv_token_ok && !empty($vv_petition->token)) {
   print $this->Form->hidden('token', ['value' => $vv_petition->token]);
 }
 
-if(file_exists($templatePath . DS . "dispatch.inc")) {
-  include($templatePath . DS . "dispatch.inc");
-}
-
-print $this->Field->submit(__d('operation', 'continue'));
-
 print $this->Form->end();
-
-print $this->Field->endControlSet();
