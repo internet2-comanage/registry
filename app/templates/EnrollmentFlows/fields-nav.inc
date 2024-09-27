@@ -26,18 +26,6 @@
  */
 
 $topLinks[] = [
-  'icon'  => 'format_list_numbered',
-  'order' => 'Default',
-  'label' => __d('controller', 'EnrollmentFlowSteps', [99]),
-  'link'  => [
-    'controller'          => 'enrollment_flow_steps',
-    'action'              => 'index',
-    'enrollment_flow_id'  => $vv_obj->id
-  ],
-  'class' => ''
-];
-
-$topLinks[] = [
   'icon'  => 'start',
   'order' => 'Default',
   'label' => __d('operation', 'EnrollmentFlows.start'),
