@@ -95,6 +95,12 @@ class AttributeCollectorsController extends StandardEnrollerController {
                     ->find()
                     ->where(['petition_id' => $petition->id])
                     ->all());
+    
+    // Get the title 
+    // XXX Replace $petition->enrollment_flow_id with the Enrollment Flow "Name" (for now)
+    // XXX We should have a "Title" for end-users that is different from the Enrollment Flow "Name"
+    //     for start and dispatch.
+    $this->set('vv_title', $petition->enrollment_flow_id);
 
     $this->render('/Standard/dispatch');
   }
