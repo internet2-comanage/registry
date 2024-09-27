@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Attribute Collector Petition Fields
+ * COmanage Registry Dispatch Fields
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -25,27 +25,34 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
+declare(strict_types = 1);
+
 // This view is intended to work with dispatch
-if($vv_action == 'dispatch') {
-  foreach($vv_enrollment_attributes as $attr) {
-    $options = [];
+if($vv_action !== 'dispatch') {
+  return;
+}
 
-    if(!empty($vv_petition_attributes)) {
-      $curEntity = $vv_petition_attributes->firstMatch(['enrollment_attribute_id' => $attr->id]);
+// Make the Form fields editable
+$this->Field->enableFormEditMode();
 
-      if(!empty($curEntity->value)) {
-        $options['default'] = $curEntity->value;
-      }
+foreach($vv_enrollment_attributes as $attr) {
+  $options = [];
+
+  if(!empty($vv_petition_attributes)) {
+    $curEntity = $vv_petition_attributes->firstMatch(['enrollment_attribute_id' => $attr->id]);
+
+    if(!empty($curEntity->value)) {
+      $options['default'] = $curEntity->value;
     }
-
-    print $this->element('form/listItem', [
-      'arguments' => [
-        // We prefix the attribute ID with a string because Cake seems to sometimes have
-        // problems with field names that are purely integers (even if cast to strings)
-        'fieldName' => 'field-' . $attr->id,
-        'fieldOptions' => $options,
-        'fieldLabel' => $attr->label
-      ]
-    ]);
   }
+
+  print $this->element('form/listItem', [
+    'arguments' => [
+      // We prefix the attribute ID with a string because Cake seems to sometimes have
+      // problems with field names that are purely integers (even if cast to strings)
+      'fieldName' => 'field-' . $attr->id,
+      'fieldOptions' => $options,
+      'fieldLabel' => $attr->label
+    ]
+  ]);
 }
