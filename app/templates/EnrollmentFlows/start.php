@@ -27,6 +27,15 @@
 
 declare(strict_types = 1);
 
+?>
+  
+<div class="page-title-container">
+  <div class="page-title">
+    <h1><?= $vv_title; ?></h1>
+  </div>
+</div>
+
+<?php
 // Enrollment Flow Start has its own file of fields
 $this->set('vv_fields_inc', 'start.inc');
 // Set form edit ability

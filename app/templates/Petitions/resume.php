@@ -40,7 +40,7 @@ if(!empty($vv_cur_co) && $vv_user_roles['authuser']) {
         'plugin' => null,
         'controller' => 'Petitions',
         'action' => 'index',
-        '?' => ['co_id' => $vv_cur_co->id]
+        '?' => ['enrollment_flow_id' => $vv_petition->enrollment_flow_id]
       ],
       'label' => __d('controller', 'Petitions', 99)
     ];
