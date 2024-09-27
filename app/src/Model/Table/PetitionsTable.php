@@ -117,9 +117,32 @@ class PetitionsTable extends Table {
       'statuses' => [
         'type'  => 'enum',
         'class' => 'PetitionStatusEnum'
+      ],
+      'couIds' => [
+        'type'  => 'select',
+        'model' => 'Cous'
       ]
     ]);
-    
+
+    $this->setFilterConfig(
+      [
+        'cou_id' => [
+          // We want to keep the default column configuration and add extra functionality.
+          // Here the extra functionality is additional to select options since the cou_id
+          // is of type select
+          // XXX If the extras key is present, no other provided key will be evaluated. The rest
+          //     of the configuration will be expected from the TableMetaTrait::filterMetadataFields()
+          'extras' => [
+            'options' => [
+              'isnotnull' => __d('operation','any'),
+              'isnull' => __d('operation','none'),
+              __d('information','table.list', 'COUs') => '@DATA@',
+            ]
+          ]
+        ]
+      ]
+    );
+
     $this->setPermissions([
       // Actions that operate over an entity (ie: require an $id)
       'entity' => [
