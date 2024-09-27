@@ -29,6 +29,8 @@ declare(strict_types = 1);
 
 // Enrollment Flow Start has its own file of fields
 $this->set('vv_fields_inc', 'start.inc');
+// Set form edit ability
+$this->set('vv_is_editable', true);
 
 // Create the Form
 print $this->Form->create();
