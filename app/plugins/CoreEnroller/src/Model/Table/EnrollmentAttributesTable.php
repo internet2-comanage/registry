@@ -77,7 +77,7 @@ class EnrollmentAttributesTable extends Table {
 
     $this->setPrimaryLink('CoreEnroller.attribute_collector_id');
     $this->setRequiresCO(true);
-    $this->setRedirectGoal(action: 'add', goal: 'index');
+    $this->setRedirectGoal(action: 'add', goal: 'self');
     $this->setRedirectGoal(action: 'edit', goal: 'self');
 
     $this->setAutoViewVars([
