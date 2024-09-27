@@ -42,38 +42,43 @@ print $this->element('form/listItem', [
 ]);
 
 // Enrollee
-$enrolleeStatus = $vv_obj->enrollee_person->primary_name->full_name ?? __d('field', 'Petitions.enrollee.new');
-$enrolleeLink = [
-  'url' => [
-    'controller' => 'people',
-    'action' => 'edit',
-    $vv_obj->enrollee_person_id
-  ]
-];
-print $this->element('form/listItem', [
-  'arguments' => [
-    'fieldName' => 'enrollee_person_id',
-    'status' => $enrolleeStatus,
-    'link' => !empty($vv_obj->enrollee_person->id) ? $enrolleeLink : [],
-  ]
-]);
+if (!empty($vv_obj?->enrollee_person?->id)) {
+  $enrolleeStatus = $vv_obj->enrollee_person->primary_name->full_name ?? __d('field', 'Petitions.enrollee.new');
+  $enrolleeLink = [
+    'url' => [
+      'controller' => 'people',
+      'action' => 'edit',
+      $vv_obj->enrollee_person_id
+    ]
+  ];
+  print $this->element('form/listItem', [
+    'arguments' => [
+      'fieldName' => 'enrollee_person_id',
+      'status' => $enrolleeStatus,
+      'link' => !empty($vv_obj->enrollee_person->id) ? $enrolleeLink : [],
+    ]
+  ]);
+
+}
 
 // Petitioner
-$petitionerStatus = $vv_obj?->petitioner_person?->primary_name?->full_name ?? '';
-$petitionerLink = [
-  'url' => [
-    'controller' => 'people',
-    'action' => 'edit',
-    $vv_obj->petitioner_person->id
-  ]
-];
-print $this->element('form/listItem', [
-  'arguments' => [
-    'fieldName' => 'petitioner_person_id',
-    'status' => $petitionerStatus,
-    'link' => !empty($vv_obj->petitioner_person->id) ? $petitionerLink : []
-  ]
-]);
+if (!empty($vv_obj?->petitioner_person?->id)) {
+  $petitionerStatus = $vv_obj?->petitioner_person?->primary_name?->full_name ?? '';
+  $petitionerLink = [
+    'url' => [
+      'controller' => 'people',
+      'action' => 'edit',
+      $vv_obj->petitioner_person->id
+    ]
+  ];
+  print $this->element('form/listItem', [
+    'arguments' => [
+      'fieldName' => 'petitioner_person_id',
+      'status' => $petitionerStatus,
+      'link' => !empty($vv_obj->petitioner_person->id) ? $petitionerLink : []
+    ]
+  ]);
+}
 
 ?>
 
