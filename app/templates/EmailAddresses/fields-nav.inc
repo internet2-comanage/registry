@@ -26,14 +26,6 @@
  */
 
 // XXX: if CFM-218 (Make fields.inc configuration only) is accepted, move the contents of this file into fields.inc
-$topLinks = [];
-
-$subnav = [
-  'name' => 'person',
-  'active' => 'person', // default for person. 'external identities' are special cased
-  'subActive' => 'email_addresses'
-];
-
 $topLinks = [
   [
     'icon' => 'verified_user',
