@@ -43,7 +43,6 @@ class FieldHelper extends Helper {
    */
   public const EDITABLE_ACTIONS = [
     'add', 'edit', // CRUD actions
-    'start'        // ENROLLMENT FLOW actions
   ];
 
   // Is this read-only or read-write?
@@ -82,7 +81,8 @@ class FieldHelper extends Helper {
     $this->reqFields = $this->getView()->get('vv_required_fields');
     $this->modelName = $this->getView()->getName();
     $this->action = $this->getView()->get('vv_action');
-    $this->editable = \in_array($this->action, self::EDITABLE_ACTIONS, true);
+    $vv_is_editable = filter_var($this->getView()->get('vv_is_editable'),  FILTER_VALIDATE_BOOLEAN);
+    $this->editable = \in_array($this->action, self::EDITABLE_ACTIONS, true) || $vv_is_editable;
     $this->pluginName = $this->getView()->getPlugin();
     $this->entity = $this->getView()->get('vv_obj');
     $this->fieldTypes = $this->getView()->get('vv_field_types');
@@ -462,6 +462,28 @@ class FieldHelper extends Helper {
   public function isEditable(): bool
   {
     return $this->editable;
+  }
+
+  /**
+   * Enable Form Edit mode. This will allow fields to be editable
+   * and the submit button will be rendered
+   *
+   * @return void
+   */
+  public function enableFormEditMode(): void
+  {
+    $this->editable = true;
+  }
+
+  /**
+   * Disable Form's edit mode. Fields will be become readonly/disabled
+   * and the submit button will be removed from the DOM
+   *
+   * @return void
+   */
+  public function disableFormEditMode(): void
+  {
+    $this->editable = false;
   }
 
   /**
