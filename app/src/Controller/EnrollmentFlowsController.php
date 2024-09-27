@@ -143,6 +143,12 @@ class EnrollmentFlowsController extends StandardController {
         // We need to render a form, so we'll delay creating the petition
         // until we come back from the form. Since there's no petition there's
         // no meaningful information to pass through and back.
+        
+        // Get the title
+        // XXX We should have a "Title" for end-users that is different from the Enrollment Flow "Name"
+        //     for start and dispatch.
+        $this->set('vv_title', $flow->name);
+        
       } else {
         // No form, so just allocate a new Petition and set appropriate metadata
 
