@@ -27,27 +27,13 @@
 
 declare(strict_types = 1);
 
-// For now, we just request the enrollee email. We're only called if
-// collect_enrollee_email is true, so we don't need to check it, though
-// if we ever add more fields to the start form we should.
+// Enrollment Flow Start has its own file of fields
+$this->set('vv_fields_inc', 'start.inc');
 
+// Create the Form
 print $this->Form->create();
-
-print $this->Field->startControlSet(
-  modelName: $this->name,
-  action: $vv_action,
-  editable: true,
-  reqFields: []
-);
-
-print $this->Field->control(
-  fieldName: 'enrollee_email',
-  controlType: 'string',
-  options: ['required' => true]
-);
-
-print $this->Field->submit(__d('operation', 'save'));
-
+// Form body
+print $this->element('form/unorderedList');
+// Close the Form
 print $this->Form->end();
 
-print $this->Field->endControlSet();

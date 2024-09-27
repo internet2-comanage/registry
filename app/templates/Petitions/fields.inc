@@ -25,63 +25,63 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
+declare(strict_types = 1);
+
+use \Cake\Utility\Hash;
+
 // Petitions are read-only, though they can link to other actions
 if($vv_action == 'view') {
   // Start with the petition metadata
-  print $this->Field->control('status');
+  print $this->element('form/listItem', [
+    'arguments' => [
+      'fieldName' => 'status',
+    ]
+  ]);
 
-  print $this->Field->statusControl(
-    fieldName:  'enrollee_person_id',
-    status:     !empty($vv_obj->enrollee_person->primary_name)
-                ? $vv_obj->enrollee_person->primary_name->full_name
-                : __d('field', 'Petitions.enrollee.new'),
-    link:       (!empty($vv_obj->enrollee_person->id)
-                 ? ['url' => [
-                    'controller' => 'people', 
-                    'action' => 'edit', 
-                    $vv_obj->enrollee_person_id
-                   ]]
-                 : [])
-  );
+  // Enrollee
+  $enrolleeStatus = $vv_obj->enrollee_person->primary_name->full_name ?? __d('field', 'Petitions.enrollee.new');
+  $enrolleeLink = [
+    'url' => [
+      'controller' => 'people',
+      'action' => 'edit',
+      $vv_obj->enrollee_person_id
+    ]
+  ];
+  print $this->element('form/listItem', [
+    'arguments' => [
+      'fieldName' => 'enrollee_person_id',
+      'status' => $enrolleeStatus,
+      'link' => !empty($vv_obj->enrollee_person->id) ? $enrolleeLink : [],
+    ]
+  ]);
 
-  print $this->Field->statusControl(
-    fieldName:  'petitioner_person_id',
-    status:     !empty($vv_obj->petitioner_person->primary_name)
-                ? $vv_obj->petitioner_person->primary_name->full_name
-                : "",
-    link:       (!empty($vv_obj->petitioner_person->id)
-                 ? ['url' => [
-                    'controller' => 'people', 
-                    'action' => 'edit', 
-                    $vv_obj->enrollee_person_id
-                   ]]
-                 : [])
-  );
+  // Petitioner
+  $petitionerStatus = $vv_obj?->petitioner_person?->primary_name?->full_name ?? '';
+  $petitionerLink = [
+    'url' => [
+      'controller' => 'people',
+      'action' => 'edit',
+      $vv_obj->petitioner_person->id
+    ]
+  ];
+  print $this->element('form/listItem', [
+    'arguments' => [
+      'fieldName' => 'petitioner_person_id',
+      'status' => $petitionerStatus,
+      'link' => !empty($vv_obj->petitioner_person->id) ? $petitionerLink : []
+    ]
+  ]);
 
-// XXX petitioner_identifier if set?
+?>
 
-  print "<ol>\n";
-
-// XXX merge this with resume?
-  foreach($vv_obj->enrollment_flow->enrollment_flow_steps as $step) {
-    $stepId = $step->id;
-
-    print "<li>" . $step->description;
-
-    $result = \Cake\Utility\Hash::extract($vv_obj->petition_step_results, "{n}[enrollment_flow_step_id=$stepId]");
-
-    if(!empty($result)) {
-      print ", Result: " . $result[0]->comment 
-            . $this->Html->link(' (View)', [
-                'controller' => 'petitions',
-                'action' => 'result',
-                $vv_obj->id,
-                '?' => ['enrollment_flow_step_id' => $step->id]
-              ]);
-    }
-
-    print "</li>\n";
-  }
-
-  print "</ol>\n";
-}
+<ol>
+  <?php foreach($vv_obj->enrollment_flow->enrollment_flow_steps as $step): ?>
+    <li><?= $step->description ?>
+      <?php $result = Hash::extract($vv_obj->petition_step_results, "{n}[enrollment_flow_step_id=$step->id]"); ?>
+      <?php if (!empty($result)): ?>
+        <pre> ,Result: <?= $result[0]->comment ?></pre>
+        <a class="ml-1" href="petitions/result/<?= $vv_obj->id ?>?enrollment_flow_step_id=<?=$step->id?>">(View)</a>
+      <?php endif; ?>
+    </li>
+  <?php endforeach; ?>
+</ol>
