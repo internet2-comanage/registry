@@ -33,16 +33,12 @@ $isNested = false;
 
 extract($vv_sub_nav_attributes, EXTR_PREFIX_ALL, 'vv_subnavigation');
 
-$curId = $vv_person_id
-  ?? $this->request->getQuery($vv_primary_link)
-  ?? $vv_obj->id
-  ?? end($vv_bc_title_links[0]['target']);
-
 ?>
 
 <?php foreach($vv_subnavigation_tabs as $tab): ?>
   <li class="nav-item">
     <?php
+    $curId = $this->Tab->getCurrentId($tab, $isNested);
     // Calculate Tab Title
     $title = $this->element('subnavigation/tabTitle', compact('tab', 'curId'));
     // Construct Target URL

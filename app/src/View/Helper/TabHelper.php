@@ -176,6 +176,67 @@ class TabHelper extends Helper
   }
 
   /**
+   * Calculate the ID for the tab link
+   *
+   * @param   string|null  $tabName
+   * @param   bool         $isNested
+   *
+   * @return int
+   */
+  public function getCurrentId(string $tabName = null, bool $isNested = false): int
+  {
+    $vv_person_id = $this->getView()->get('vv_person_id');
+    $vv_obj = $this->getView()->get('vv_obj');
+    $vv_primary_link = $this->getView()->get('vv_primary_link');
+    $vv_bc_title_links = $this->getView()->get('vv_bc_title_links');
+    $request = $this->getView()->getRequest();
+    $curController = $request->getParam('controller');
+    $curAction = $request->getParam('action');
+    $plugin = $this->getView()->getPlugin();
+    $vv_sub_nav_attributes = $this->getView()->get('vv_sub_nav_attributes');
+    $tab_actions = !$isNested ? $vv_sub_nav_attributes['action'] :  $vv_sub_nav_attributes['nested']['action'];
+    $tabs = !$isNested ? $vv_sub_nav_attributes['tabs'] :  $vv_sub_nav_attributes['nested']['tabs'];
+
+    $tid = $vv_person_id
+      ?? $request->getQuery($vv_primary_link)
+      ?? $vv_obj->id
+      ?? end($vv_bc_title_links[0]['target']);
+
+    // Get the ids of all the associated Model records
+    $results = [];
+    if ($request->getQuery($vv_primary_link) !== null) {
+      TableUtilities::treeTraversalFromPrimaryLink($vv_primary_link, (int)$tid, $results, );
+    } else {
+      TableUtilities::treeTraversalFromId($curController, (int)$tid, $results);
+    }
+
+    $tabAction = !empty($tab_actions[$tabName][0]) ? $tab_actions[$tabName][0] : null;
+
+    if (
+      $tabAction === null
+      && str_contains($tabName, '@action')
+    ) {
+      return (int)$results[ $tabs[0] ];
+    } else if(
+      !$isNested
+      && ($tabAction === 'index' || $curController !== $tabName)
+      && \in_array($tabName, $tabs, true)
+    ) {
+      return (int)$results[ $tabs[0] ];
+    } else if (
+      !$isNested
+      && ($tabAction !== 'index' || $curController === $tabName)
+      && \in_array($tabName, $tabs, true)
+    ) {
+      return (int)$tid;
+    }
+
+    return (int)$tid;
+  }
+
+
+
+  /**
    * Check the belongsTo tree hierarchy
    *
    * @param   string  $modelName
