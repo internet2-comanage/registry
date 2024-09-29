@@ -30,6 +30,7 @@ declare(strict_types = 1);
 namespace App\View\Helper;
 
 use App\Lib\Util\StringUtilities;
+use App\Lib\Util\TableUtilities;
 use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
 use Cake\Utility\Inflector;
