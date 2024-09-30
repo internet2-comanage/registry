@@ -665,6 +665,9 @@ ul.form-list li.alert-banner .co-alert {
 .page-title h2 {
   line-height: 1.2em;
 }
+.page-title h2.flow-step-description {
+  margin: 0.5em 0 0.25em;
+}
 .page-title .deleted,
 .page-title .archived {
   background-color: var(--cmg-color-highlight-013);
