@@ -58,10 +58,6 @@ $incFile = $templatePath . DS . 'columns.inc';
 if(!is_readable($incFile)) {
   throw new \InvalidArgumentException("$incFile is not readable");
 }
-include($incFile);
-if(isset($indexColumns)) {
-  $this->set('vv_indexColumns', $indexColumns);
-}
 
 // $linkFilter is used for models that belong to a specific parent model (eg: co_id)
 $linkFilter = [];
@@ -77,6 +73,13 @@ if(!empty($indexBanners)) {
 }
 if(!empty($banners)) {
   $flashArgs['vv_banners'] = $banners;
+}
+
+// First, complete all the initial calculations and then start including
+// this way we have more ViewVars available
+include($incFile);
+if(isset($indexColumns)) {
+  $this->set('vv_indexColumns', $indexColumns);
 }
 
 // Subnavigation
@@ -98,7 +101,13 @@ if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
   // Action list for top menu dropdown / button listing
   // Index view top link action item can be atomized using the user's identifier
   // since there will not always be an object id available. Like the case of add action
-  if($vv_permissions['add']) {
+  if(
+    // Action menu is only supported for index views and add actions
+    $vv_permissions['add']
+    // A plugin might provide its own set of action_args, in this scenario
+    // we will bypass the default behavior
+    && empty($action_args)
+  ) {
     $action_args = [];
     $action_args['vv_attr_id'] =  $vv_user['username'];
     $action_args['vv_actions'] = [];
@@ -132,8 +141,7 @@ if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
 
       $action_args['vv_actions'][] = $action_configuration;
     }
-    
-    
+
     if(!empty($peoplePicker)) {
       // There is a page-level autocomplete people picker.
       $action_args['vv_people_picker'] = $peoplePicker;
@@ -208,7 +216,7 @@ if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
       $indexTableClasses .= ' with-actions';  
     }
   ?>  
-  <table id="<?= $tableName . '-table'; ?>" class="<?= $indexTableClasses; ?>">
+  <table id="<?= $tableName . '-table' ?>" class="<?= $indexTableClasses ?>">
     <thead>
       <tr>
         <?php
