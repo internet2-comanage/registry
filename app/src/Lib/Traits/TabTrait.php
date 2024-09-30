@@ -35,12 +35,14 @@ trait TabTrait
    * Tabs configuration
    *
    * @var array
-   */
+   * @since  COmanage Registry v5.0.0
+ */
   private array $tabsConfig = [];
 
   /**
    * @return array
-   */
+   * @since  COmanage Registry v5.0.0
+ */
   public function getTabsConfig(): array
   {
     return $this->tabsConfig;
@@ -50,7 +52,8 @@ trait TabTrait
    * @param   array  $tabsConfig
    *
    * @return void
-   */
+   * @since  COmanage Registry v5.0.0
+ */
   public function setTabsConfig(array $tabsConfig): void
   {
     $this->tabsConfig = $tabsConfig;

@@ -32,9 +32,6 @@ msgstr "{0,plural,=1{Enrollment Attribute} other{Enrollment Attributes}}"
 msgid "enumeration.DefaultValueValidityType.after"
 msgstr "Days After Finalization"
 
-msgid "enumeration.DefaultValueValidityType.on"
-msgstr "On This Date"
-
 msgid "field.EnrollmentAttributes.address_required_fields"
 msgstr "Required Address Fields"
 
@@ -57,19 +54,22 @@ msgid "field.EnrollmentAttributes.default_value"
 msgstr "Default Value"
 
 msgid "field.EnrollmentAttributes.default_value_affiliation_type_id"
-msgstr "Default Value"
+msgstr "Default Affiliation Type"
 
 msgid "field.EnrollmentAttributes.default_value_cou_id"
-msgstr "Default Value"
+msgstr "Default Cou"
 
 msgid "field.EnrollmentAttributes.default_value_datetime"
-msgstr "Default Value"
+msgstr "Default Datetime"
+
+msgid "field.EnrollmentAttributes.default_value_datetime.desc"
+msgstr "On This Date"
 
 msgid "field.EnrollmentAttributes.default_value_env_name"
 msgstr "Environmental Variable for Default Value"
 
 msgid "field.EnrollmentAttributes.default_value_group_id"
-msgstr "Default Value"
+msgstr "Default Group"
 
 msgid "field.EnrollmentAttributes.default_value_validity_type"
 msgstr "Default Validity Date Type"
