@@ -145,20 +145,21 @@ class TableUtilities {
     // Get the Record from the database
     $resp = $ModelTable->find()
       ->where(['id' => $id])
-      ->first()
-      ->toArray();
+      ->first()?->toArray();
 
-    // Find all the foreign keys and fetch the rest of the tree
-    foreach($resp as $col => $val) {
-      if (
-        $val !== null
-        && $col !== $modelName
-        && str_ends_with($col, '_id')
-      ) {
-        $fkModel = StringUtilities::foreignKeyToClassName(($col));
-        $fk_table = Inflector::underscore($fkModel);
-        if (\in_array($fk_table, $listOfTables, true)) {
-          self::treeTraversalFromPrimaryLink($col, $val, $results);
+    if ($resp !== null) {
+      // Find all the foreign keys and fetch the rest of the tree
+      foreach($resp as $col => $val) {
+        if (
+          $val !== null
+          && $col !== $modelName
+          && str_ends_with($col, '_id')
+        ) {
+          $fkModel = StringUtilities::foreignKeyToClassName(($col));
+          $fk_table = Inflector::underscore($fkModel);
+          if (\in_array($fk_table, $listOfTables, true)) {
+            self::treeTraversalFromPrimaryLink($col, $val, $results);
+          }
         }
       }
     }
