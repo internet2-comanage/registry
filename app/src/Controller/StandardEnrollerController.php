@@ -107,8 +107,10 @@ class StandardEnrollerController extends StandardPluginController {
         $this->llog('error', "Model ID missing from request");
         return false;
       }
-
-      $stepConfig = $this->$modelsName->get($modelId, ['contain' => 'EnrollmentFlowSteps']);
+      
+      $stepConfig = $this->$modelsName->get($modelId, ['contain' => ['EnrollmentFlowSteps' => ['EnrollmentFlows']]]);
+      $this->set('vv_step_config', $stepConfig);
+      $this->set('vv_title', $stepConfig['enrollment_flow_step']['enrollment_flow']['name']);
 
       // Check that the current actor has the role required for this step.
       // Note that role validation has already been performed for anonymous access
