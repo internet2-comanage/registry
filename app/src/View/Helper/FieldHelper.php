@@ -307,11 +307,13 @@ class FieldHelper extends Helper {
   /**
    * Create the actual Form element
    *
-   * @param   string       $fieldName     Form field
-   * @param   array|null   $fieldOptions  The second parameter of the Form->control helper. List of element options
-   * @param   string|null  $fieldLabel    Custom label thext
-   * @param   string       $fieldPrefix   If the field has a specil prefix provide the value
-   * @param   string|null  $fieldType     Field type to override the one calculated from the schema
+   * @param   string       $fieldName             Form field
+   * @param   array|null   $fieldOptions          The second parameter of the Form->control helper. List of element options
+   * @param   string|null  $fieldLabel            Custom label thext
+   * @param   string       $fieldPrefix           If the field has a specil prefix provide the value
+   * @param   string|null  $fieldType             Field type to override the one calculated from the schema
+   * @param   array|null   $fieldSelectOptions    Options array to override the one calculated options from the AutoPopulate property
+   *                                              fieldType has to be 'select'
    *
    * @return string  HTML element
    * @since  COmanage Registry v5.0.0
@@ -320,7 +322,8 @@ class FieldHelper extends Helper {
                             array  $fieldOptions = null,
                             string $fieldLabel = null,
                             string $fieldPrefix = '',
-                            string $fieldType = null): string
+                            string $fieldType = null,
+                            array  $fieldSelectOptions = null): string
   {
     $fieldArgs = $fieldOptions ?? [];
     $fieldArgs['label'] = $fieldOptions['label'] ?? false;
@@ -347,8 +350,8 @@ class FieldHelper extends Helper {
 
     // Check if the empty option comes with a value
     if($fieldArgs['empty']
-       && !empty($fieldOptions['empty'])
-       && \is_string($fieldOptions['empty'])) {
+       && isset($fieldOptions['empty'])
+       && \is_bool($fieldOptions['empty'])) {
       $fieldArgs['empty'] = $fieldOptions['empty'];
     }
 
@@ -380,6 +383,7 @@ class FieldHelper extends Helper {
                                             'label' => $fieldLabel,
                                             'class' => 'form-check-input',
                                           ]),
+      'select'    => $this->Form->select($fieldName, $fieldSelectOptions, $fieldArgs),
       'date'      => $this->dateField($fieldName, DateTypeEnum::DateOnly),
       'datetime',
       'timestamp' => $this->dateField($fieldName),

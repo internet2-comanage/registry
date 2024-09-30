@@ -25,6 +25,10 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
+declare(strict_types = 1);
+
+use \Cake\Utility\Inflector;
+
 $indexColumns = [
   'label' => [
     'type' => 'link',
@@ -47,3 +51,68 @@ $indexColumns = [
     'class' => 'YesBooleanEnum'
   ]
 ];
+
+
+if(empty($attributes)) {
+  return;
+}
+
+// Map attributes to icons
+$attributeToIcons =
+  [
+    'adHocAttribute' => 'grass',
+    'address' => 'home',
+    'affiliation_type_id' => 'person_search',
+    'cou_id' => 'supervised_user_circle',
+    'date_of_birth' => 'event',
+    'department' => 'domain',
+    'emailAddress' => 'email',
+    'group_id' => 'groups',
+    'identifier' => 'badge',
+    'manager_person_id' => 'supervisor_account',
+    'name' => 'face',
+    'organization' => 'corporate_fare',
+    'pronoun' => 'transgender',
+    'sponsor_person_id' => 'person',
+    'telephoneNumber' => 'call',
+    'petition_textarea' => 'text_fields',
+    'petition_text' => 'text_fields',
+    'title' => 'title',
+    'url' => 'link',
+    'valid_from' => 'calendar_month',
+    'valid_through' => 'calendar_month'
+  ];
+
+// Build the Add menu
+$action_args = array();
+// This is an add action as a result we do not have an obect id
+// and we will use the username instead.
+$action_args['vv_attr_id'] = $vv_user['username'];
+$action_args['vv_actions_type'] = 'mvea-add-menu';
+$action_args['vv_actions_title'] = __d('operation', 'add');
+$action_args['vv_actions_icon'] = 'add_circle';
+$action_args['vv_actions_class'] = 'mvea-add-menu';
+$actionOrderDefault = $this->Menu->getMenuOrder('Default');
+foreach ($attributes as $attr => $hr_name) {
+  $actionLabel = $hr_name;
+  $actionClass = 'cm-modal-link nospin';
+  $actionOrder = $actionOrderDefault++;
+  $actionIcon = $attributeToIcons[$attr] ?? $this->Menu->getMenuIcon('Default');
+  $dataAttrs = ['data-cm-modal-title', __d('file-connector', 'EnrollmentAttributes', 1)];
+  $actionUrl = [
+    'pluing' => $this->getPlugin(),
+    'controller' => $vv_controller,
+    'action' => 'add',
+    '?' => array_merge($linkFilter, ['attribute_type' => $attr])
+  ];
+
+  $action_args['vv_actions'][] = [
+    'order' => $actionOrder,
+    'icon' => $actionIcon,
+    'iconClass' => '',
+    'url' => $actionUrl,
+    'class' => $actionClass,
+    'label' => $actionLabel,
+    'dataAttrs' => []
+  ];
+}

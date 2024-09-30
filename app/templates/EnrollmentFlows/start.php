@@ -31,7 +31,7 @@ declare(strict_types = 1);
   
 <div class="page-title-container">
   <div class="page-title">
-    <h1><?= $vv_title; ?></h1>
+    <h1><?= $vv_title ?></h1>
   </div>
 </div>
 

@@ -299,7 +299,7 @@ class EnrollmentAttributesTable extends Table {
 
     $attrs['name'] = [
       'label'       => __d('controller', 'Names', [1]),
-      'mveaModel'   => 'Namen',
+      'mveaModel'   => 'Names',
       'mveaParents' => ['Person']
     ];
 
