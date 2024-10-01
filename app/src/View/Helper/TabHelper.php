@@ -102,7 +102,10 @@ class TabHelper extends Helper
       'action' => $action
     ];
 
-    if(\in_array('index', $vv_subnavigation_action[$tab], true)) {
+    if (
+      $action === 'index'
+      && \in_array('index', $vv_subnavigation_action[$tab], true)
+    ) {
       $url['?'] = $linkFilter;
     } else {
       $url[] = $curId;
@@ -262,9 +265,14 @@ class TabHelper extends Helper
    */
   public function getLinkFilter(string $tab, int|string $curId): array
   {
-    $mainTabList    = $this->getView()->get('vv_sub_nav_attributes')['tabs'];
+    $vv_sub_nav_attributes    = $this->getView()->get('vv_sub_nav_attributes');
+    $subnav_tabs    = $vv_sub_nav_attributes['tabs'];
+    $subnav_allowed_actions    = $vv_sub_nav_attributes['action'];
+    $vv_action      = $this->getView()->get('vv_action');
     $fullModelsName = $tab;
     $modelName      = $tab;
+    $curController  = $this->getView()->getRequest()->getParam('controller');
+
     // We have two use cases. The first one is for the Core models and the second one is for the
     // plugins. In case we have a plugin we need to retrieve the name from the database
     if(str_contains($tab, '.Plugin')) {
@@ -290,9 +298,9 @@ class TabHelper extends Helper
     $primary_link = null;
     if(count($primary_link_list) > 1) {
       $primary_link = collection($primary_link_list)
-        ->filter(function($link) use ($mainTabList) {
+        ->filter(function($link) use ($subnav_tabs) {
           $linkToClass = StringUtilities::foreignKeyToClassName($link);
-          return \in_array($linkToClass, $mainTabList, true);
+          return \in_array($linkToClass, $subnav_tabs, true);
         })->first();
     } else if (\is_array($primary_link_list) && !empty($primary_link_list)) {
       $primary_link = $primary_link_list[0];
@@ -300,11 +308,18 @@ class TabHelper extends Helper
 
     $foreignKey = StringUtilities::classNameToForeignKey($modelName);
 
-    // If the primary link is the co_id, it means this is a root element. As a result, we will construct
-    // the link filter key from the controller itself. If not, we will get the primary link directly.
-    return ($primary_link === 'co_id')
-      ? [$foreignKey => $curId]
-      : [$primary_link => $curId];
+    // - If the primary link is the co_id, it means this is a root element. As a result, we will construct
+    //   the link filter key from the controller itself.
+    // - The action the endpoint url action is edit, and we allow edit for this sub-navigation element we will
+    //   return the id instead of any foreign key
+    // - We will fallback to the primary link directly.
+    return match(true) {
+      $fullModelsName === $curController
+      && $vv_action === 'edit'
+      && \in_array($vv_action, $subnav_allowed_actions[$fullModelsName], true)  => ['id' => $curId],
+      $primary_link === 'co_id'                                                 => [$foreignKey => $curId],
+      default                                                                   => [$primary_link => $curId]
+    };
   }
 
   /**
