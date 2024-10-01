@@ -420,9 +420,17 @@ class StandardController extends AppController {
     // Calculate and set title, supertitle and subtitle
     [$title, $supertitle, $subtitle] = StringUtilities::entityAndActionToTitle($obj, $modelsName, 'edit');
 
-    $this->set('vv_title', $title);
-    $this->set('vv_supertitle', $supertitle);
-    $this->set('vv_subtitle', $subtitle);
+    // We might have calculated the following values earlier. For example, MVEAController runs before the StandarController
+    // and makes similar calculations. We will keep the ones calculated before we get here
+    if ($this->viewBuilder()->getVar('vv_title') === null) {
+      $this->set('vv_title', $title);
+    }
+    if ($this->viewBuilder()->getVar('vv_supertitle') === null) {
+      $this->set('vv_supertitle', $supertitle);
+    }
+    if ($this->viewBuilder()->getVar('vv_subtitle') === null) {
+      $this->set('vv_subtitle', $subtitle);
+    }
 
     // Let the view render
     $this->render('/Standard/add-edit-view');
