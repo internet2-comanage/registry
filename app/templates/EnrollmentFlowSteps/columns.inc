@@ -32,7 +32,11 @@ $indexColumns = [
   ],
   'description' => [
     'type' => 'link',
-    'sortable' => true
+    'sortable' => true,
+    'class' => 'cm-modal-link nospin row-link', // launch this in a modal
+    'dataAttrs' => [
+      ['data-cm-modal-title', __d('controller', 'EnrollmentFlowSteps', 1)]
+    ]
   ],
   'actor_type' => [
     'type' => 'enum',
@@ -56,9 +60,4 @@ $rowActions = [
     'label'   => __d('operation', 'configure.plugin'),
     'icon'    => 'electrical_services'
   ]
-];
-  
-$subnav = [
-  'name' => 'enrollment_flow',
-  'active' => 'steps'
 ];

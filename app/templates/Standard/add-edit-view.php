@@ -66,14 +66,16 @@ if(!empty($banners)) {
 }
 
 // Subnavigation
+$hasSubnav = false;
 if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
   include(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc');
+  $hasSubnav = $this->get('hasSupertitle');
 }
 ?>
 
 <div class="page-title-container">
   <div class="page-title">
-    <?php if(empty($subnav)): ?>
+    <?php if(!$hasSubnav): ?>
       <h1><?= $vv_title ?></h1>
     <?php else: ?>
       <h2><?= $vv_title ?></h2>
@@ -156,9 +158,8 @@ if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
     }
   ?>
 </div>
-
-<!-- If we have an iframe we alway render the flash messages -->
-<?php if(empty($subnav) || $this->getLayout() === 'iframe'): ?>
+  
+<?php if(!$hasSubnav): ?>
   <?php /* Flash Messages are placed below the main title when there's no subnavigation. */ ?>
   <?= $this->element('flash', $flashArgs) ?>
 <?php endif; ?>
