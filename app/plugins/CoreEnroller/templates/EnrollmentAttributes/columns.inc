@@ -33,7 +33,6 @@ $indexColumns = [
   'label' => [
     'type' => 'link',
     'sortable' => true,
-    'class' => 'cm-modal-link nospin', // launch this in a modal
     'dataAttrs' => [
       ['data-cm-modal-title', __d('operation', 'EnrollmentAttributes', 1)]
     ]
@@ -89,7 +88,7 @@ $action_args = array();
 // and we will use the username instead.
 $action_args['vv_attr_id'] = $vv_user['username'];
 $action_args['vv_actions_type'] = 'mvea-add-menu';
-$action_args['vv_actions_title'] = __d('operation', 'add');
+$action_args['vv_actions_title'] = __d('operation', 'add.attribute');
 $action_args['vv_actions_icon'] = 'add_circle';
 $action_args['vv_actions_class'] = 'mvea-add-menu';
 $actionOrderDefault = $this->Menu->getMenuOrder('Default');

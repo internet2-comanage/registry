@@ -41,6 +41,10 @@ $supertitle = match (true) {
   default                                                => __d('information','global.title.none')
 };
 
+// This allows us to know that we have subnavigation in the
+// Standard views (index.php, add-edit-view.php).
+$this->set('hasSupertitle', true);
+
 ?>
 
 <h1><?= $supertitle ?></h1>

@@ -144,7 +144,7 @@ class ExternalIdentityRolesTable extends Table {
             // render in index mode for the same use case/context
             // XXX edit should go first.
             'ExternalIdentities' => ['edit', 'view'],
-            'ExternalIdentityRoles' => ['index'],
+            'ExternalIdentityRoles' => ['edit', 'view', 'index'],
           ],
           // What model will have a counter-badge after the tab title
           'counter' => ['ExternalIdentityRoles'],

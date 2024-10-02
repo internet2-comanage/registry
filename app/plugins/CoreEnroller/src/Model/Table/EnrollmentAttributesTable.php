@@ -47,7 +47,8 @@ class EnrollmentAttributesTable extends Table {
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
   use \App\Lib\Traits\TabTrait;
-
+  use \App\Lib\Traits\LayoutTrait;
+  
   /**
    * Perform Cake Model initialization.
    *
@@ -77,8 +78,8 @@ class EnrollmentAttributesTable extends Table {
 
     $this->setPrimaryLink('CoreEnroller.attribute_collector_id');
     $this->setRequiresCO(true);
-    $this->setRedirectGoal(action: 'add', goal: 'self');
-    $this->setRedirectGoal(action: 'edit', goal: 'self');
+    $this->setRedirectGoal(action: 'add', goal: 'index');
+    $this->setRedirectGoal(action: 'edit', goal: 'index');
 
     $this->setAutoViewVars([
       'addressRequiredFields' => [

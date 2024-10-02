@@ -111,6 +111,9 @@ msgstr "Active"
 msgid "plugin.active.only"
 msgstr "Active, Cannot Be Disabled"
 
+msgid "plugin.config.none"
+msgstr "This plugin requires no configuration."
+
 msgid "plugin.inactive"
 msgstr "Inactive"
 
