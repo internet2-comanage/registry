@@ -53,9 +53,6 @@ $action_args['vv_actions'][] = [
     <h1 class="flow-name"><?= $vv_title ?></h1>
     <h2 class="flow-step-description"><?= $vv_step_config['enrollment_flow_step']['description'] ?></h2>
   </div>
-  <div class="field-actions top-links">
-    <?= $this->element('menuAction', $action_args) ?>
-  </div>
 </div>
 
 <!-- Flash Messages and defined Info Banners -->
