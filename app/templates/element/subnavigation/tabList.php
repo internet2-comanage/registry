@@ -40,7 +40,7 @@ extract($vv_sub_nav_attributes, EXTR_PREFIX_ALL, 'vv_subnavigation');
     <?php
     $curId = $this->Tab->getCurrentId($tab, $isNested);
     // Calculate Tab Title
-    $title = $this->element('subnavigation/tabTitle', compact('tab', 'curId'));
+    $title = $this->element('subnavigation/tabTitle', compact('tab', 'curId', 'isNested'));
     // Construct Target URL
     $url = $this->Tab->constructLinkUrl($tab, $curId, $isNested);
     // Calculate Tab Style Class(es)

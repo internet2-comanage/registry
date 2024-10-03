@@ -71,14 +71,33 @@ if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
   include(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc');
   $hasSubnav = $this->get('hasSupertitle');
 }
+
+// When under a subnavigation we do not want a title with Edit or Add or View followed by a number
+// We might find ourselved in that situation since we calculate the title for the breadcrumbs and
+// this simple description is not wrong. It is just not appropriate for the subnavigation title
+$title = $vv_title;
+$re = '/^(Add|Edit|View)\s([a-zA-Z]+?)\s[0-9]+/m';
+$pregMatch = preg_match_all($re, $vv_title, $matches, PREG_SET_ORDER, 0);
+if (
+  $hasSubnav
+  && filter_var($pregMatch, FILTER_VALIDATE_BOOLEAN)
+) {
+  $vvObjTable = $this->Tab->getModelTableReference($fullModelsName);
+  $displayField = $vvObjTable->getDisplayField();
+  if($displayField !== 'id') {
+    $title = __d('operation', "$vv_action.$modelsName.a", [$vv_obj->$displayField]);
+  } else {
+    $title = __d('operation', $vv_action . '.a', [__d('controller', $modelsName, 1)]);
+  }
+}
 ?>
 
 <div class="page-title-container">
   <div class="page-title">
     <?php if(!$hasSubnav): ?>
-      <h1><?= $vv_title ?></h1>
+      <h1><?= $title ?></h1>
     <?php else: ?>
-      <h2><?= $vv_title ?></h2>
+      <h2><?= $title ?></h2>
     <?php endif; ?>
   </div>
   <?php

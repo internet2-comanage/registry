@@ -52,32 +52,32 @@ class TabHelper extends Helper
    * Only one group of actions is allowed under the subnavigation. For example:
    * - view/edit but not index
    * - index but not view/edit
-   * todo: we do not take into account readonly flag.
    *
    * @param   string      $tab
    * @param   string|int  $curId
    * @param   bool        $isNested
    *
    * @return array
+   * @since  COmanage Registry v5.0.0
    */
   public function constructLinkUrl(string $tab, string|int $curId, bool $isNested = false): array
   {
-    $vv_sub_nav_attributes = $this->getView()->get('vv_sub_nav_attributes');
-    $vv_subnavigation_action = $isNested ?
-      $vv_sub_nav_attributes['nested']['action']
-      : $vv_sub_nav_attributes['action'];
-    $linkFilter = $this->getLinkFilter($tab, $curId);
-
+    $curController = $this->getView()->getRequest()->getParam('controller');
     $modelName = $tab;
     $controller = $modelName;
     $plugin = null;
 
-    $action = $vv_subnavigation_action[$tab][0] ?? null;
-    if(str_contains($tab, '.Plugin')) {
-      $modelName = $this->retrievePluginName($tab, (int)$curId);
-      [$plugin, $controller] = explode('.', $modelName);
-      $this->setPluginName($modelName);
-    } else if (str_contains($tab, '.Hierarchy')) {
+    // Action calculation
+    $action = $this->getTabAction($tab, $isNested);
+    // id or query parameter calculation
+    $linkFilter = $this->getLinkFilter($tab, $curId, $action, $isNested);
+
+    // Controller + Plugin calculation
+    if(str_ends_with($tab, '.Plugin')) {
+      // This is always the second tab of the plugin and it is configuration
+      $controller = $curController;
+      $action = 'configure';
+    } else if (str_ends_with($tab, '.Hierarchy')) {
       $modelName = $this->retrievePluginName($tab, (int)$curId);
       [$plugin, ] = explode('.', $modelName);
       foreach ($this->getHasManyAssociationModels($modelName) as $association) {
@@ -93,19 +93,13 @@ class TabHelper extends Helper
       [$plugin, $controller] = explode('.', $modelName);
     }
 
-    // XXX Even though we use the model name above, here we need to use the tab name
-    //     since we want to access the configuration. As a result we want the actual configuration
-    //     and not the plugin name we calculated above
     $url = [
       'plugin' => $plugin,
       'controller' => $controller,
       'action' => $action
     ];
 
-    if (
-      $action === 'index'
-      && \in_array('index', $vv_subnavigation_action[$tab], true)
-    ) {
+    if ($action === 'index') {
       $url['?'] = $linkFilter;
     } else {
       $url[] = $curId;
@@ -121,6 +115,7 @@ class TabHelper extends Helper
    * @param   bool    $isNested
    *
    * @return string
+   * @since  COmanage Registry v5.0.0
    */
   public function getLinkClass(string $tab, bool $isNested = false): string
   {
@@ -133,8 +128,6 @@ class TabHelper extends Helper
     if(isset($plugin)) {
       $fullModelName = "{$plugin}.{$curController}";
     }
-//    $associationDepth = 0;
-//    $isParent = $this->tabBelongsToModelPath($tab, $fullModelName, $associationDepth);
 
     // The list of Nested models is in order. Which means that the first tab is always the parent and the one
     // that will be set as active
@@ -161,11 +154,12 @@ class TabHelper extends Helper
    * @param   int     $depth
    *
    * @return bool
+   * @since  COmanage Registry v5.0.0
    */
   public function tabBelongsToModelPath(string $tab, string $modelFullName, int &$depth = 0): bool
   {
     $model = TableRegistry::getTableLocator()->get($modelFullName);
-    // We'll start by obtaining the set of models directly associated with the CO model.
+    // We'll start by getting the set of models directly associated with the CO model.
     $associations = $model->associations();
 
     $depth++;
@@ -186,6 +180,7 @@ class TabHelper extends Helper
    * @param   bool         $isNested
    *
    * @return int
+   * @since  COmanage Registry v5.0.0
    */
   public function getCurrentId(string $tabName = null, bool $isNested = false): int
   {
@@ -210,14 +205,9 @@ class TabHelper extends Helper
       TableUtilities::treeTraversalFromId($curController, (int)$tid, $results);
     }
 
-    $tabAction = !empty($tab_actions[$tabName][0]) ? $tab_actions[$tabName][0] : null;
+    $tabAction = $this->getTabAction($tabName, $isNested);
 
-    if (
-      $tabAction === null
-      && str_contains($tabName, '@action')
-    ) {
-      return (int)$results[ $tabs[0] ];
-    } else if(
+    if(
       !$isNested
       && ($tabAction === 'index' || $curController !== $tabName)
       && \in_array($tabName, $tabs, true)
@@ -229,6 +219,14 @@ class TabHelper extends Helper
       && \in_array($tabName, $tabs, true)
     ) {
       return (int)$tid;
+    } else if (
+      $isNested
+      && $curController !== $tabName
+      && !str_contains($tabName, '.')
+      && \in_array($tabAction, ['view', 'edit'], true)
+      && \in_array($tabAction, $tab_actions[$tabName], true)
+    ) {
+      return (int)$results[ $tabName ];
     }
 
     return (int)$tid;
@@ -242,6 +240,7 @@ class TabHelper extends Helper
    * @param   string  $modelName
    *
    * @return \Generator
+   * @since  COmanage Registry v5.0.0
    */
   public function getHasManyAssociationModels(string $modelName): \Generator
   {
@@ -260,15 +259,25 @@ class TabHelper extends Helper
    *
    * @param   string      $tab
    * @param   int|string  $curId
+   * @param   string      $tabAction
+   * @param   bool        $isNested
    *
    * @return int[]|string[]
+   * @since  COmanage Registry v5.0.0
    */
-  public function getLinkFilter(string $tab, int|string $curId): array
-  {
+  public function getLinkFilter(
+    string $tab,
+    int|string $curId,
+    string $tabAction,
+    bool $isNested = false
+  ): array {
     $vv_sub_nav_attributes    = $this->getView()->get('vv_sub_nav_attributes');
     $subnav_tabs    = $vv_sub_nav_attributes['tabs'];
     $subnav_allowed_actions    = $vv_sub_nav_attributes['action'];
-    $vv_action      = $this->getView()->get('vv_action');
+    if ($isNested) {
+      $subnav_tabs    = $vv_sub_nav_attributes['nested']['tabs'];
+      $subnav_allowed_actions    = $vv_sub_nav_attributes['nested']['action'];
+    }
     $fullModelsName = $tab;
     $modelName      = $tab;
     $curController  = $this->getView()->getRequest()->getParam('controller');
@@ -308,22 +317,30 @@ class TabHelper extends Helper
 
     $foreignKey = StringUtilities::classNameToForeignKey($modelName);
 
-    // - If the primary link is the co_id, it means this is a root element. As a result, we will construct
-    //   the link filter key from the controller itself.
-    // - The action the endpoint url action is edit, and we allow edit for this sub-navigation element we will
-    //   return the id instead of any foreign key
-    // - We will fallback to the primary link directly.
     return match(true) {
+      // The current controller and the tab controller match
+      // If the action is edit or view then we return the id since we actually have no filter
       $fullModelsName === $curController
-      && $vv_action === 'edit'
-      && \in_array($vv_action, $subnav_allowed_actions[$fullModelsName], true)  => ['id' => $curId],
-      $primary_link === 'co_id'                                                 => [$foreignKey => $curId],
-      default                                                                   => [$primary_link => $curId]
+      && $tabAction !== 'index'                                  => ['id' => $curId],
+      // If the current controller and the tab constructed controller do not match
+      // but we have an edit or view action then we have no link filter and no id. We return empty
+      $fullModelsName !== $curController
+      && \in_array($tabAction, ['edit', 'view'], true)
+      && isset($subnav_allowed_actions[$fullModelsName])         => [],
+      // If the action is index then filter using the primary link
+      \in_array($tabAction, ['index'], true)
+      && $primary_link !== 'co_id'                               => [$primary_link => $curId],
+      // - If the primary link is the co_id, it means this is a root element. As a result, we will construct
+      //   the link filter key from the controller itself.
+      $primary_link === 'co_id'                                  => [$foreignKey => $curId],
+      // We fallback to the primary link directly.
+      default                                                    => [$primary_link => $curId]
     };
   }
 
   /**
    * @return string|null
+   * @since  COmanage Registry v5.0.0
    */
   public function getPluginName(): ?string
   {
@@ -331,9 +348,63 @@ class TabHelper extends Helper
   }
 
   /**
+   * Calculate the Tab link action
+   * - First level Tab:
+   * The first level usually allows edit/view action for the first tab link and index for the rest.
+   * There are exceptions like:
+   *   * External Identity Sources: This has a plugin structure. The first and second tab
+   *     refer to the same action:
+   *       - Plugin instantiation edit view
+   *       - Plugin configuration view
+   *
+   * - Second level Tab:
+   * The second level follows the same logic. The first Tab Link is a view/edit
+   * while the rest are always an index Link
+   *
+   * @param   string  $tab
+   * @param   bool    $isNested
+   *
+   * @return string|null
+   * @since  COmanage Registry v5.0.0
+ */
+  public function getTabAction(string $tab, bool $isNested = false): ?string
+  {
+    $vv_sub_nav_attributes    = $this->getView()->get('vv_sub_nav_attributes');
+    $subnav_tabs    = $vv_sub_nav_attributes['tabs'];
+    $subnav_allowed_actions    = $vv_sub_nav_attributes['action'];
+    if ($isNested) {
+      $subnav_tabs    = $vv_sub_nav_attributes['nested']['tabs'];
+      $subnav_allowed_actions    = $vv_sub_nav_attributes['nested']['action'];
+    }
+    $vv_action = $this->getView()->get('vv_action');
+    $curController = $this->getView()->getRequest()->getParam('controller');
+
+    $modelName = $tab;
+    $controller = $modelName;
+
+    $customActionRegex = '/^.*?(@action.)(\w+)/m';
+    $customAction = preg_match_all($customActionRegex, $tab, $matches, PREG_SET_ORDER, 0);
+    return match(true) {
+      // We get the action from the configuration
+      filter_var($customAction, FILTER_VALIDATE_BOOLEAN)                            => $matches[0][2],
+      // First level ONLY: return the index action (applies to all tabs except the first one)
+      $subnav_tabs[0] !== $tab
+      && \in_array('index', $subnav_allowed_actions[$tab], true)                   => 'index',
+      // Second level ONLY: return the action of the url. We could just say edit
+      // but we might have a use case with a different action?
+      $controller === $curController
+      && \in_array($vv_action, $subnav_allowed_actions[$tab], true)
+      && $isNested                                                                 => $vv_action,
+      // Return the first action we allow in the configuration
+      default                                                                      => $subnav_allowed_actions[$tab][0]
+    };
+  }
+
+  /**
    * @param   string|null  $pluginName
    *
    * @return void
+   * @since  COmanage Registry v5.0.0
    */
   public function setPluginName(?string $pluginName): void
   {
@@ -347,6 +418,7 @@ class TabHelper extends Helper
    * @param   int     $curId
    *
    * @return string
+   * @since  COmanage Registry v5.0.0
    */
   public function retrievePluginName(string $tab, int $curId): string
   {
@@ -368,6 +440,7 @@ class TabHelper extends Helper
    * @param   string  $modelsName
    *
    * @return Table
+   * @since  COmanage Registry v5.0.0
    */
   public function getModelTableReference(string $modelsName): Table
   {
@@ -381,6 +454,7 @@ class TabHelper extends Helper
    * @param   array   $whereClause     where clause array
    *
    * @return int
+   * @since  COmanage Registry v5.0.0
    */
   public function getModelTotalCount(string $modelName, array $whereClause): int
   {
@@ -395,9 +469,11 @@ class TabHelper extends Helper
 
   /**
    * Get Person Status by ID
+   *
    * @param   int  $personId
    *
    * @return string
+   * @since  COmanage Registry v5.0.0
    */
   public function getPersonStatus(int $personId): string
   {
@@ -412,7 +488,29 @@ class TabHelper extends Helper
   }
 
   /**
+   * Get Person Full Name by
+   *
+   * @param   int  $personId
+   *
+   * @return string
+   * @since  COmanage Registry v5.0.0
+   */
+  public function getPersonPrimaryName(int $personId): string
+  {
+    $namesTable = TableRegistry::getTableLocator()->get('names');
+    $response = $namesTable
+      ->find()
+      ->select(['given', 'family', 'middle', 'honorific', 'suffix'])
+      ->where(['person_id' => $personId])
+      ->where(['primary_name' => true])
+      ->first();
+
+    return $response?->full_name;
+  }
+
+  /**
    * @return string|null
+   * @since  COmanage Registry v5.0.0
    */
   public function getAssociation(): ?string
   {
@@ -423,6 +521,7 @@ class TabHelper extends Helper
    * @param   string|null  $association
    *
    * @return void
+   * @since  COmanage Registry v5.0.0
    */
   public function setAssociation(?string $association): void
   {

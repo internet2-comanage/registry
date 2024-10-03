@@ -46,10 +46,10 @@ class ExternalIdentityRolesTable extends Table {
   use \App\Lib\Traits\PermissionsTrait;
   use \App\Lib\Traits\PrimaryLinkTrait;
   use \App\Lib\Traits\QueryModificationTrait;
-  use \App\Lib\Traits\TableMetaTrait;
-  use \App\Lib\Traits\ValidationTrait;
   use \App\Lib\Traits\SearchFilterTrait;
   use \App\Lib\Traits\TabTrait;
+  use \App\Lib\Traits\TableMetaTrait;
+  use \App\Lib\Traits\ValidationTrait;
 
   /**
    * Perform Cake Model initialization.
@@ -91,7 +91,7 @@ class ExternalIdentityRolesTable extends Table {
          ->setDependent(true)
          ->setCascadeCallbacks(true);
     
-    $this->setDisplayField('id');
+    $this->setDisplayField('title');
     
     $this->setPrimaryLink('external_identity_id');
     $this->setRequiresCO(true);

@@ -31,6 +31,8 @@ namespace CoreEnroller\Controller;
 
 use App\Controller\StandardEnrollerController;
 use App\Lib\Enum\PetitionStatusEnum;
+use Cake\Event\EventInterface;
+use Cake\Http\Response;
 
 class AttributeCollectorsController extends StandardEnrollerController {
   public $paginate = [
@@ -38,6 +40,27 @@ class AttributeCollectorsController extends StandardEnrollerController {
       'AttributeCollectors.id' => 'asc'
     ]
   ];
+
+  /**
+   * Callback run prior to the request render.
+   *
+   * @param   EventInterface  $event  Cake Event
+   *
+   * @return Response|void
+   * @since  COmanage Registry v5.0.0
+   */
+
+  public function beforeRender(EventInterface $event) {
+    $link = $this->getPrimaryLink(true);
+
+    if(!empty($link->value)) {
+      $this->set('vv_bc_parent_obj', $this->AttributeCollectors->EnrollmentFlowSteps->get($link->value));
+      $this->set('vv_bc_parent_displayfield', $this->AttributeCollectors->EnrollmentFlowSteps->getDisplayField());
+      $this->set('vv_bc_parent_primarykey', $this->AttributeCollectors->EnrollmentFlowSteps->getPrimaryKey());
+    }
+
+    return parent::beforeRender($event);
+  }
 
   /**
    * Dispatch an Enrollment Flow Step.
