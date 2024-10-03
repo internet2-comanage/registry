@@ -135,6 +135,12 @@ msgstr "Edit"
 msgid "edit.a"
 msgstr "Edit {0}"
 
+msgid "edit.PersonRoles.a"
+msgstr "Edit Role {0}"
+
+msgid "edit.ExternalIdentityRoles.a"
+msgstr "Edit Role {0}"
+
 msgid "EmailAddresses.verify.force"
 msgstr "Force Verify"
 
@@ -269,4 +275,10 @@ msgstr "View {0}"
 
 msgid "visit.link"
 msgstr "Visit link"
+
+msgid "view.PersonRoles.a"
+msgstr "View Role {0}"
+
+msgid "view.ExternalIdentityRoles.a"
+msgstr "View Role {0}"
 

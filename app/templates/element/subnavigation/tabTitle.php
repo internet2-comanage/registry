@@ -27,6 +27,13 @@
  *
  */
 
+/*
+ * Parameters:
+ * $tab                 : string, required
+ * $curId               : int, required
+ * $isNested            : boolean, required
+ */
+
 declare(strict_types = 1);
 
 use Cake\Utility\Inflector;
@@ -41,7 +48,8 @@ if (isset($isNested) && $isNested) {
 }
 
 // We calculate this first because we want to initialize the Helper variables
-$linkFilter = $this->Tab->getLinkFilter($tab, $curId);
+$tabAction = $this->Tab->getTabAction($tab, $isNested);
+$linkFilter = $this->Tab->getLinkFilter($tab, $curId, $tabAction, $isNested);
 
 // Simple use case
 $tabLanguageKey = in_array('index', $navigation_action[$tab], true) ? $tab : 'Properties';
@@ -51,12 +59,12 @@ $tabToTableName = Inflector::tableize(Inflector::singularize($tab));
 // Plugin Configuration Tab
 if (str_contains($tab, '.') && in_array('edit', $navigation_action[$tab], true)) {
   $title = 'Configure Plugin';
-} else if (str_contains($tab, '@action')) { // Top Links/Actions
+} else if (str_contains($tab, '@action.')) { // Top Links/Actions
   [$modelName, ] = explode('@', $tab);
   [, $action] = explode('.', $tab);
   $title = __d('operation', $modelName . '.' . $action);
   $tabToTableName = Inflector::tableize(Inflector::singularize($modelName));
-} else if (str_contains($tab, '.Hierarchy')) { // Deep Associations
+} else if (str_ends_with($tab, '.Hierarchy')) { // Deep Associations
   $fullModelName = $this->Tab->getAssociation();
   [$plugin, $modelName] = explode('.', $fullModelName);
   $poFile = Inflector::underscore($plugin);

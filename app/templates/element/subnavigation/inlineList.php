@@ -33,15 +33,12 @@ $curController = $this->request->getParam('controller');
 $isNested = true;
 
 extract($vv_sub_nav_attributes, EXTR_PREFIX_ALL, 'vv_subnavigation');
-
-$curId = $this->request->getQuery($vv_primary_link)
-  ?? $vv_obj->id
-  ?? end($vv_bc_title_links[0]['target']);
 ?>
 
 <?php foreach($vv_subnavigation_nested['tabs'] as $tab): ?>
   <li class="list-inline-item">
     <?php
+    $curId = $this->Tab->getCurrentId($tab, $isNested);
     // Construct Element Title
     $title = $this->element('subnavigation/tabTitle', compact('tab', 'curId', 'isNested'));
     // Construct Target URL
