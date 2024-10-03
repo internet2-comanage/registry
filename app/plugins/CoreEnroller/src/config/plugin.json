@@ -1,7 +1,8 @@
 {
   "types": {
     "enroller": [
-      "AttributeCollectors"
+      "AttributeCollectors",
+      "BasicAttributeCollectors"
     ]
   },
   "schema": {
@@ -14,6 +15,40 @@
         },
         "indexes": {
           "attribute_collectors_i1": { "columns": [ "enrollment_flow_step_id" ] }
+        }
+      },
+      "basic_attribute_collectors": {
+        "columns": {
+          "id": {},
+          "enrollment_flow_step_id": {},
+          "name_type_id": { "type": "integer", "foreignkey": { "table": "types", "column": "id" } },
+          "email_address_type_id": { "type": "integer", "foreignkey": { "table": "types", "column": "id" } },
+          "affiliation_type_id": { "type": "integer", "foreignkey": { "table": "types", "column": "id" } },
+          "cou_id": {  "type": "integer", "foreignkey": { "table": "cous", "column": "id" } }
+        },
+        "indexes": {
+          "basic_attribute_collectors_i1": { "columns": [ "enrollment_flow_step_id" ] },
+          "basic_attribute_collectors_i2": { "needed": false, "columns": [ "name_type_id" ] },
+          "basic_attribute_collectors_i3": { "needed": false, "columns": [ "email_address_type_id" ] },
+          "basic_attribute_collectors_i4": { "needed": false, "columns": [ "affiliation_type_id" ] },
+          "basic_attribute_collectors_i5": { "needed": false, "columns": [ "cou_id" ] }
+        }
+      },
+      "basic_petition_attribute_sets": {
+        "columns": {
+          "id": {},
+          "petition_id": {},
+          "basic_attribute_collector_id": { "type": "integer", "foreignkey": { "table": "basic_attribute_collectors", "column": "id" } },
+          "honorific": { "type": "string", "size": 32 },
+          "given": { "type": "string", "size": 128 },
+          "middle": { "type": "string", "size": 128 },
+          "family": { "type": "string", "size": 128 },
+          "suffix": { "type": "string", "size": 32 },
+          "mail": { "type": "string", "size": 256 }
+        },
+        "indexes": {
+          "basic_petition_attribute_sets_i1": { "columns": [ "petition_id" ] },
+          "basic_petition_attribute_sets_i2": { "columns": [ "basic_attribute_collector_id" ] }
         }
       },
       "enrollment_attributes": {

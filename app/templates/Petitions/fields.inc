@@ -82,14 +82,28 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
 
 ?>
 
+<!-- XXX This needs work -->
 <ol>
   <?php foreach($vv_obj->enrollment_flow->enrollment_flow_steps as $step): ?>
-    <li><?= $step->description ?>
-      <?php $result = Hash::extract($vv_obj->petition_step_results, "{n}[enrollment_flow_step_id=$step->id]"); ?>
-      <?php if (!empty($result)): ?>
-        <pre> ,Result: <?= $result[0]->comment ?></pre>
-        <a class="ml-1" href="petitions/result/<?= $vv_obj->id ?>?enrollment_flow_step_id=<?=$step->id?>">(View)</a>
-      <?php endif; ?>
+    <?php
+      $result = Hash::extract($vv_obj->petition_step_results, "{n}[enrollment_flow_step_id=$step->id]");
+
+      if(!empty($result)) {
+        $resultLink = [
+          'controller' => 'petitions',
+          'action' => 'result',
+          $vv_obj->id,
+          '?' => [
+            'enrollment_flow_step_id' => $step->id
+          ]
+        ];
+      }
+    ?>
+
+    <li><?= $step->description ?></li>
+      <ul>
+        <li><?= !empty($result) ? $this->Html->link($result[0]->comment, $resultLink) : "" ?></li>
+      </ul>
     </li>
   <?php endforeach; ?>
 </ol>
