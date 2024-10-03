@@ -25,12 +25,36 @@
 msgid "controller.AttributeCollectors"
 msgstr "{0,plural,=1{Attribute Collector} other{Attribute Collectors}}"
 
+msgid "controller.BasicAttributeCollectors"
+msgstr "{0,plural,=1{Basic Attribute Collector} other{Basic Attribute Collectors}}"
+
 msgid "controller.EnrollmentAttributes"
 msgstr "{0,plural,=1{Enrollment Attribute} other{Enrollment Attributes}}"
 
 # These are pseudo-enumerations, only used for fields.inc
 msgid "enumeration.DefaultValueValidityType.after"
 msgstr "Days After Finalization"
+
+msgid "field.BasicAttributeCollectors.affiliation_type_id"
+msgstr "Affiliation Type"
+
+msgid "field.BasicAttributeCollectors.affiliation_type_id.desc"
+msgstr "Affiliation assigned to Person Roles created by this Step"
+
+msgid "field.BasicAttributeCollectors.cou_id.desc"
+msgstr "If set, Person Roles created by this Step will be placed in this COU"
+
+msgid "field.BasicAttributeCollectors.email_address_type_id"
+msgstr "Email Address Type"
+
+msgid "field.BasicAttributeCollectors.email_address_type_id.desc"
+msgstr "Type assigned to the Email Address collected by this Step"
+
+msgid "field.BasicAttributeCollectors.name_type_id"
+msgstr "Name Type"
+
+msgid "field.BasicAttributeCollectors.name_type_id.desc"
+msgstr "Type assigned to the Name collected by this Step"
 
 msgid "field.EnrollmentAttributes.address_required_fields"
 msgstr "Required Address Fields"
@@ -109,3 +133,6 @@ msgstr "URL Type"
 
 msgid "result.attr.saved"
 msgstr "Petition Attributes recorded"
+
+msgid "result.basicattr.finalized"
+msgstr "Name, Email Address, and Person Role created during finalization"

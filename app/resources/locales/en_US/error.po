@@ -286,6 +286,9 @@ msgstr "Valid From date must be earlier than Valid Through date"
 msgid "Petitions.completed"
 msgstr "Petition {0} has been completed and cannot be changed"
 
+msgid "Petitions.enrollee.notfound"
+msgstr "Enrollee Person not found in Petition {0}"
+
 msgid "Petitions.enrollee_email"
 msgstr "An Email Address for the Enrollee is required by this Enrollment Flow"
 

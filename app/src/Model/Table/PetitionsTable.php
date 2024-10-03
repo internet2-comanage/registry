@@ -157,6 +157,8 @@ class PetitionsTable extends Table {
         'resume' =>   ['platformAdmin', 'coAdmin'],
         'view' =>     ['platformAdmin', 'coAdmin']
       ],
+      // Actions that are permitted on readonly entities (besides view)
+      'readOnly' =>   ['result'],
       // Actions that operate over a table (ie: do not require an $id)
       'table' => [
         'add' =>      false,
@@ -267,7 +269,7 @@ class PetitionsTable extends Table {
             // We have "CoreEnroller.AttributeCollectors" but we want "attribute_collector"
             $pmodel = Inflector::underscore(Inflector::singularize(StringUtilities::pluginModel($step->plugin)));
 
-            $Plugin->finalize($step->$pmodel->id, $petition->id);
+            $Plugin->finalize($step->$pmodel->id, $petition);
           }
         }
         catch(\Exception $e) {
