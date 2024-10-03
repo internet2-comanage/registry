@@ -30,12 +30,14 @@ declare(strict_types = 1);
 namespace App\Controller;
 
 // XXX not doing anything with Log yet
+use Cake\Event\EventInterface;
+use Cake\Http\Response;
 use Cake\Log\Log;
 use Cake\ORM\TableRegistry;
 use Cake\Utility\Inflector;
-use \App\Lib\Util\StringUtilities;
 use \App\Lib\Enum\EnrollmentActorEnum;
 use \App\Lib\Enum\SuspendableStatusEnum;
+use \App\Lib\Util\StringUtilities;
 
 class PetitionsController extends StandardController {
   use \App\Lib\Traits\EnrollmentControllerTrait;
@@ -48,6 +50,27 @@ class PetitionsController extends StandardController {
 
   // Cached copy of the next step information
   private $nextStep = null;
+
+  /**
+   * Callback run prior to the request render.
+   *
+   * @param   EventInterface  $event  Cake Event
+   *
+   * @return Response|void
+   * @since  COmanage Registry v5.0.0
+   */
+
+  public function beforeRender(EventInterface $event) {
+    $link = $this->getPrimaryLink(true);
+
+    if(!empty($link->value)) {
+      $this->set('vv_bc_parent_obj', $this->Petitions->EnrollmentFlows->get($link->value));
+      $this->set('vv_bc_parent_displayfield', $this->Petitions->EnrollmentFlows->getDisplayField());
+      $this->set('vv_bc_parent_primarykey', $this->Petitions->EnrollmentFlows->getPrimaryKey());
+    }
+
+    return parent::beforeRender($event);
+  }
 
   /**
    * Calculate authorization for the current request.

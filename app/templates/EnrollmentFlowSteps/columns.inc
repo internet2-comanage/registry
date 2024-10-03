@@ -33,10 +33,6 @@ $indexColumns = [
   'description' => [
     'type' => 'link',
     'sortable' => true,
-    'class' => 'cm-modal-link nospin row-link', // launch this in a modal
-    'dataAttrs' => [
-      ['data-cm-modal-title', __d('controller', 'EnrollmentFlowSteps', 1)]
-    ]
   ],
   'actor_type' => [
     'type' => 'enum',
