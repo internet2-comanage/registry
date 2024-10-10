@@ -81,6 +81,9 @@ msgstr "Added {0} to group {1} via nesting of group {2} ({3})"
 msgid "GroupMembers.deleted"
 msgstr "Removed {0} from group {1}"
 
+msgid "GroupMembers.deleted.generic"
+msgstr "Removed member from group"
+
 msgid "GroupMembers.deleted.nesting"
 msgstr "Removed {0} from group {1} via nesting of group {2} ({3})"
 

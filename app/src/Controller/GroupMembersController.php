@@ -84,4 +84,18 @@ class GroupMembersController extends StandardController {
     
     return parent::add();
   }
+  
+  /**
+   * Handle the deleted action for a Group Member.
+   * This is used to set the view title.
+   * 
+   * @since  COmanage Registry v5.0.0
+   */
+  
+  public function deleted() {
+    // Override the standard title
+    $this->set('vv_title', __d('result','GroupMembers.deleted.generic'));
+    
+    return parent::deleted();
+  }
 }
