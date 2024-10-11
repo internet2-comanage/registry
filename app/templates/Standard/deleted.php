@@ -39,17 +39,10 @@ $templatePath = $vv_template_path ?? ROOT . DS . "templates" . DS . $modelsName;
 // If the value is set to 'top', this window will self-close and flash messages
 // will be displayed in the main browser window.  
 $targetWindow = $vv_target_window ?? 'self';
-
-if($targetWindow == 'self') {
-  // $flashArgs pass banner messages to the flash element container
-  $flashArgs = [];
-  if(!empty($banners)) {
-    $flashArgs['vv_banners'] = $banners;
-  }
-}
 ?>
 
-<?php if($targetWindow == 'top'): // reload the top window. ?> 
+<?php if($targetWindow == 'top'): // reload the top window. ?>
+  
   <script>
     window.parent.hideCmModal();
   </script>
@@ -59,6 +52,7 @@ if($targetWindow == 'self') {
       <h1><?= __d('information','processing') ?></h1>
     </div>
   </div>
+  
 <?php else: ?>
   
   <div class="page-title-container">
@@ -66,8 +60,15 @@ if($targetWindow == 'self') {
         <h1><?= $vv_title ?></h1>
     </div>
   </div>
-  
-  <?= $this->element('flash', $flashArgs) ?>
+
+  <?php
+    // $flashArgs pass banner messages to the flash element container
+    $flashArgs = [];
+    if(!empty($banners)) {
+      $flashArgs['vv_banners'] = $banners;
+    }
+    print $this->element('flash', $flashArgs);
+  ?>
   
   <button 
     class="btn btn-primary cm-deleted-close-button" 
