@@ -1840,8 +1840,11 @@ li[data-pc-section="emptymessage"] {
   border: 1px solid var(--cmg-color-bg-007);
   margin: 0;
 }
-.cm-deleted-close-button {
-  float: right;
+.btn.btn-primary.cm-deleted-close-button {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  margin: auto;
 }
 /* MVEA & STANDARD MODAL */
 .cm-modal .modal-header {

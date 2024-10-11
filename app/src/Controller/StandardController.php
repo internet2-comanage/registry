@@ -321,7 +321,18 @@ class StandardController extends AppController {
     if(empty($this->viewBuilder()->getVar('vv_title'))) {
       $modelsName = $this->name;
       $fieldName = Inflector::singularize($modelsName);
-      $this->set('vv_title', __d('result', 'deleted.a', [$fieldName]));
+      if(__d('result', $fieldName . '.deleted') != $fieldName . '.deleted') {
+        // Use the standard (singular) deleted message for the field when it exists
+        $this->set('vv_title', __d('result', $fieldName . '.deleted'));
+      } else {
+        // Build the result from the generic 'deleted.a' language key
+        $this->set('vv_title', __d('result', 'deleted.a', [$fieldName])); 
+      }
+    }
+    // Set the target window when not set at the individual controller.
+    // This should be 'self' (default) or 'top'. 
+    if (empty($this->viewBuilder()->getVar('vv_target_window'))) {
+      $this->set('vv_target_window', 'self');
     }
     // Render the view
     $this->render('/Standard/deleted');

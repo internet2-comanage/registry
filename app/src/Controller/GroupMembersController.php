@@ -93,8 +93,10 @@ class GroupMembersController extends StandardController {
    */
   
   public function deleted() {
-    // Override the standard title
-    $this->set('vv_title', __d('result','GroupMembers.deleted.generic'));
+    // Add a flash message
+    $this->Flash->information(__d('result','GroupMember.deleted'));
+    // Set the target window
+    $this->set('vv_target_window', 'top');
     
     return parent::deleted();
   }

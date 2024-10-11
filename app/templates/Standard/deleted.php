@@ -34,23 +34,47 @@ $tableName = \Cake\Utility\Inflector::tableize(\Cake\Utility\Inflector::singular
 // $vv_template_path will be set for plugins
 $templatePath = $vv_template_path ?? ROOT . DS . "templates" . DS . $modelsName;
 
-// $flashArgs pass banner messages to the flash element container
-$flashArgs = [];
-if(!empty($banners)) {
-  $flashArgs['vv_banners'] = $banners;
+// The target window is set at the controller in $vv_target_window.
+// The values should be 'self' or 'top'. It is defined here for clarity.
+// If the value is set to 'top', this window will self-close and flash messages
+// will be displayed in the main browser window.  
+$targetWindow = $vv_target_window ?? 'self';
+
+if($targetWindow == 'self') {
+  // $flashArgs pass banner messages to the flash element container
+  $flashArgs = [];
+  if(!empty($banners)) {
+    $flashArgs['vv_banners'] = $banners;
+  }
 }
 ?>
 
-<div class="page-title-container">
-  <div class="page-title">
-      <h1><?= $vv_title; ?></h1>
+<?php if($targetWindow == 'top'): // reload the top window. ?> 
+  <script>
+    window.parent.hideCmModal();
+  </script>
+
+  <div class="page-title-container">
+    <div class="page-title">
+      <h1><?= __d('information','processing') ?></h1>
+    </div>
   </div>
-</div>
+<?php else: ?>
+  
+  <div class="page-title-container">
+    <div class="page-title">
+        <h1><?= $vv_title ?></h1>
+    </div>
+  </div>
+  
+  <?= $this->element('flash', $flashArgs) ?>
+  
+  <button 
+    class="btn btn-primary cm-deleted-close-button" 
+    onclick="window.parent.hideCmModal()">
+    <em class="material-icons" aria-hidden="true">cancel</em>
+    <?= __d('operation','close') ?>
+  </button>
 
-<?= $this->element('flash', $flashArgs); ?>
+<?php endif; ?>
 
-<button 
-  class="btn btn-primary cm-deleted-close-button" 
-  onclick="window.parent.hideCmModal()">
-  <?= __d('operation','close') ?>
-</button>
