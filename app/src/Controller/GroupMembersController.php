@@ -87,7 +87,7 @@ class GroupMembersController extends StandardController {
   
   /**
    * Handle the deleted action for a Group Member.
-   * This is used to set the view title.
+   * This is used to set a flash message and override the target window.
    * 
    * @since  COmanage Registry v5.0.0
    */
