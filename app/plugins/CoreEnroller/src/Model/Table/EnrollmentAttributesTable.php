@@ -158,6 +158,12 @@ class EnrollmentAttributesTable extends Table {
       ]
     ]);
 
+    $this->setLayout([ 'index' => 'iframe',
+                       'add' => 'iframe',
+                       'edit' => 'iframe',
+                       'view' => 'iframe',
+                     ]);
+
     // All the tabs share the same configuration in the ModelTable file
     $this->setTabsConfig(
       [

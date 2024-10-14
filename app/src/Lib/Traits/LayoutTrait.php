@@ -32,14 +32,23 @@ namespace App\Lib\Traits;
 trait LayoutTrait
 {
   /**
+   * Layout configuration
+   *
+   * @var array
+   * @since  COmanage Registry v5.0.0
+   */
+  private array $layout = [];
+
+  /**
    * Provide the default layout
    *
    * @since  COmanage Registry v5.0.0
    * @return string  Type of redirect
    */
-  public function getLayout(string $action = ''): string {
-    if ($action === 'index' && $this->getTable() === 'enrollment_attributes') {
-      return 'iframe';
+  public function getLayout(string $action = ''): string
+  {
+    if(!empty($this->layout)) {
+      return $this->layout[$action];
     }
 
     return match($action) {
@@ -48,5 +57,18 @@ trait LayoutTrait
       'edit' => 'iframe',
       default => 'default'
     };
+  }
+
+  /**
+   * Set the layout variable
+   *
+   * @param   array  $layout
+   *
+   * @return void
+   * @since  COmanage Registry v5.0.0
+   */
+  public function setLayout(array $layout): void
+  {
+    $this->layout = $layout;
   }
 }
