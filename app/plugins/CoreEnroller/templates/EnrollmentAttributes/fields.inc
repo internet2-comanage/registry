@@ -48,6 +48,12 @@ if (empty($attribute_type)) {
 $hidden = [
   'attribute' => $attribute_type
 ];
+  
+/*
+ *  Include a "cancel" button next to the "save" button
+ */
+
+$this->set('vv_include_cancel',true);
 
 /*
  * Common Fields for all attributes
