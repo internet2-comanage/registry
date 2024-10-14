@@ -94,6 +94,10 @@ $action_args['vv_actions_icon'] = 'add_circle';
 $action_args['vv_actions_class'] = 'mvea-add-menu';
 $actionOrderDefault = $this->Menu->getMenuOrder('Default');
 foreach ($attributes as $attr => $hr_name) {
+  $title = __d('operation', 'add.a-1', [
+    __d('core_enroller', 'controller.EnrollmentAttributes', [1]),
+    $hr_name
+  ]);
   $actionLabel = $hr_name;
   // XXX This is already inside a modal. We just need the layout to be correct
 //  $actionClass = 'cm-modal-link nospin';
