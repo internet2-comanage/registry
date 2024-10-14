@@ -1526,6 +1526,10 @@ ul.form-list .not-set {
 ul.form-list li.fields-submit .required {
   font-style: italic;
 }
+ul.form-list li.fields-submit .field-info {
+  display: flex;
+  gap: 1em;
+}
 ul.field-children {
   margin: 0.5em;
   padding: 0;
@@ -2209,10 +2213,12 @@ button, .btn, .btn:hover {
 .btn-secondary,
 .btn-tertiary,
 .btn-default,
+.btn-cancel,
 .btn-primary:active,
 .btn-secondary:active,
 .btn-tertiary:active,
-.btn-default:active {
+.btn-default:active,
+.btn-cancel:active {
   box-shadow: 0 2px 2px 0 rgba(0,0,0,.14),0 3px 1px -2px rgba(0,0,0,.2),0 1px 5px 0 rgba(0,0,0,.12);
 }
 .btn-primary:hover,
@@ -2222,6 +2228,10 @@ button, .btn, .btn:hover {
   background-color: var(--cmg-color-btn-bg-002);
   color: var(--cmg-color-txt-inverse) !important;
   border-color: var(--cmg-color-btn-bg-002);
+  text-decoration: none !important;
+}
+.btn-cancel:hover {
+  background-color: var(--cmg-color-bg-009);
   text-decoration: none !important;
 }
 .btn-primary.disabled,
