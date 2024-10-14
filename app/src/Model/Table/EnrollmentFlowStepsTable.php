@@ -45,6 +45,7 @@ class EnrollmentFlowStepsTable extends Table {
   use \App\Lib\Traits\PluggableModelTrait;
   use \App\Lib\Traits\PrimaryLinkTrait;
   use \App\Lib\Traits\TabTrait;
+  use \App\Lib\Traits\LayoutTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
     
@@ -114,23 +115,25 @@ class EnrollmentFlowStepsTable extends Table {
 
     $this->setTabsConfig(
       [
-        // Ordered list of Tabs
-        'tabs' => ['EnrollmentFlows', 'EnrollmentFlowSteps', 'Petitions'],
-        // What actions will inlcude the subnavigation header
-        'action' => [
-          // If a model renders in a subnavigation mode in edit/view mode, it cannot
-          // render in index mode for the same use case/context
-          // XXX edit should go first.
-          'EnrollmentFlows' => ['edit', 'view'],
-          'EnrollmentFlowSteps' => ['index'],
-          'Petitions' => ['index'],
+        'index' => [
+          // Ordered list of Tabs
+          'tabs' => ['EnrollmentFlows', 'EnrollmentFlowSteps', 'Petitions'],
+          // What actions will inlcude the subnavigation header
+          'action' => [
+            // If a model renders in a subnavigation mode in edit/view mode, it cannot
+            // render in index mode for the same use case/context
+            // XXX edit should go first.
+            'EnrollmentFlows' => ['edit', 'view'],
+            'EnrollmentFlowSteps' => ['index'],
+            'Petitions' => ['index'],
+          ],
+          // What model will have a counter-badge after the tab title
+          'counter' => ['EnrollmentFlowSteps', 'Petitions']
         ],
-        // What model will have a counter-badge after the tab title
-        'counter' => ['EnrollmentFlowSteps', 'Petitions'],
-        'nested' => [
+        'edit' => [
           // Ordered list of Tabs
           'tabs' => ['EnrollmentFlowSteps', 'EnrollmentFlowSteps.Plugin', 'EnrollmentFlowSteps.Hierarchy'],
-          // What actions will include the subnavigation header
+          // What actions will inlcude the subnavigation header
           'action' => [
             // If a model renders in a subnavigation mode in edit/view mode, it cannot
             // render in index mode for the same use case/context
@@ -141,8 +144,11 @@ class EnrollmentFlowStepsTable extends Table {
             // EnrollmentFlowSteps -> plugin -> @plugin
             'EnrollmentFlowSteps.Hierarchy' => ['index']
           ],
-          // What model will have a counter-badge after the tab title
-          'counter' => ['EnrollmentFlowSteps.Hierarchy'],
+          // For whatever reason, we want to skip a tab from rendering. Here we do not render
+          // because the configuration has no fields.
+          // We do not do this dynamically since it is a very rare use case and the table
+          // has metadata fields. This means that we should filter them out.
+          'skipTab' => ['EnrollmentFlowSteps.Plugin']
         ]
       ]
     );

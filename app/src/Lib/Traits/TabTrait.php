@@ -40,11 +40,20 @@ trait TabTrait
   private array $tabsConfig = [];
 
   /**
-   * @return array
+   * Get the configuration for tabs based on the specified action.
+   *
+   * @param   string  $action  The action for which the tab configuration is requested.
+   *
+   * @return array The tab configuration for the specified action, or the entire tab configuration
+   *                if the action is not specified or invalid.
    * @since  COmanage Registry v5.0.0
  */
-  public function getTabsConfig(): array
+  public function getTabsConfig(string $action): array
   {
+    if(!empty($action) && !empty($this->tabsConfig[$action])) {
+      return $this->tabsConfig[$action];
+    }
+
     return $this->tabsConfig;
   }
 

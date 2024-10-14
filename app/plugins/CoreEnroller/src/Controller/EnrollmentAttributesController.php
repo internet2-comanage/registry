@@ -61,13 +61,28 @@ class EnrollmentAttributesController extends StandardEnrollerController {
 
     $ret = parent::beforeRender($event);
 
+    $attributes = $this->viewBuilder()->getVar('attributes');
+
     // Override the auto-generated title
     switch($this->request->getParam('action')) {
       case 'add':
-        $this->set('vv_title', __d('operation', 'add.a', [__d('core_enroller', 'controller.EnrollmentAttributes', [1])]));
+        $this->set(
+          'vv_title',
+          __d('operation', 'add.a-1', [
+            __d('core_enroller', 'controller.EnrollmentAttributes', [1]),
+            $attributes[$this->request->getQuery('attribute_type')]
+          ])
+        );
         break;
       case 'edit':
-        $this->set('vv_title', __d('operation', 'edit.a', [__d('core_enroller', 'controller.EnrollmentAttributes', [1])]));
+        $vv_obj = $this->viewBuilder()->getVar('vv_obj');
+        $this->set(
+          'vv_title',
+          __d('operation', 'edit.a-1', [
+            __d('core_enroller', 'controller.EnrollmentAttributes', [1]),
+            $attributes[ $vv_obj['attribute'] ]
+          ])
+        );
         break;
       case 'index':
         $this->set('vv_title', __d('core_enroller', 'controller.EnrollmentAttributes', [99]));

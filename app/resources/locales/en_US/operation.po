@@ -36,6 +36,9 @@ msgstr "Add"
 msgid "add.a"
 msgstr "Add a New {0}"
 
+msgid "add.a-1"
+msgstr "Add a New {0} `{1}`"
+
 msgid "add.attribute"
 msgstr "Add attribute"
 
@@ -134,6 +137,9 @@ msgstr "Edit"
 
 msgid "edit.a"
 msgstr "Edit {0}"
+
+msgid "edit.a-1"
+msgstr "Edit {0} `{1}`"
 
 msgid "edit.PersonRoles.a"
 msgstr "Edit Role {0}"

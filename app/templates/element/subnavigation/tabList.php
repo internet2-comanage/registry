@@ -36,6 +36,14 @@ extract($vv_sub_nav_attributes, EXTR_PREFIX_ALL, 'vv_subnavigation');
 ?>
 
 <?php foreach($vv_subnavigation_tabs as $tab): ?>
+<?php
+  if (isset($vv_sub_nav_attributes['skipTab'])
+    && \in_array($tab, $vv_sub_nav_attributes['skipTab'], true)
+  ) {
+    continue;
+  }
+?>
+<!-- if a tab has no fields do not render skip -->
   <li class="nav-item">
     <?php
     $curId = $this->Tab->getCurrentId($tab, $isNested);
