@@ -373,6 +373,11 @@ class FieldHelper extends Helper {
 
     // Get the field type from the map of fields (e.g. 'boolean', 'string', 'timestamp')
     $fieldType = $fieldType ?? $this->getFieldType($fieldName);
+    // $fieldType=select requires the $fieldSelectOptions. If the options are empty, we will
+    // force the usage of the default option
+    if(empty($fieldSelectOptions) && $fieldType === 'select') {
+      $fieldType = '';
+    }
     // Generate the form control or pass along the markup generated in a wrapper function
     return match($fieldType) {
       // A boolean field is a checkbox. Set the label and class to improve rendering
