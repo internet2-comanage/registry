@@ -33,7 +33,7 @@ $indexColumns = [
   'label' => [
     'type' => 'link',
     'sortable' => true,
-    'class' => 'cm-modal-link nospin', // launch this in a modal
+//    'class' => 'cm-modal-link nospin', // launch this in a modal
     'dataAttrs' => [
       ['data-cm-modal-title', __d('operation', 'EnrollmentAttributes', 1)]
     ]
@@ -95,7 +95,8 @@ $action_args['vv_actions_class'] = 'mvea-add-menu';
 $actionOrderDefault = $this->Menu->getMenuOrder('Default');
 foreach ($attributes as $attr => $hr_name) {
   $actionLabel = $hr_name;
-  $actionClass = 'cm-modal-link nospin';
+  // XXX This is already inside a modal. We just need the layout to be correct
+//  $actionClass = 'cm-modal-link nospin';
   $actionOrder = $actionOrderDefault++;
   $actionIcon = $attributeToIcons[$attr] ?? $this->Menu->getMenuIcon('Default');
   $dataAttrs = ['data-cm-modal-title', __d('file-connector', 'EnrollmentAttributes', 1)];
@@ -111,7 +112,7 @@ foreach ($attributes as $attr => $hr_name) {
     'icon' => $actionIcon,
     'iconClass' => '',
     'url' => $actionUrl,
-    'class' => $actionClass,
+    'class' => $actionClass ?? '',
     'label' => $actionLabel,
     'dataAttrs' => []
   ];

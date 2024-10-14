@@ -32,7 +32,7 @@ declare(strict_types = 1);
 $fullModelsName = !empty($this->getPlugin()) ? $this->getPlugin() . '.' . $modelsName : $modelsName;
 $modelsTable = $this->Tab->getModelTableReference($fullModelsName);
 if(method_exists($modelsTable, 'getTabsConfig')) {
-  $tabsConfiguration = $modelsTable->getTabsConfig();
+  $tabsConfiguration = $modelsTable->getTabsConfig($vv_action);
   $subnav = [
     'flashArgs' => $flashArgs ?? [],
     ...$tabsConfiguration

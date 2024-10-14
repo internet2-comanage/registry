@@ -38,6 +38,10 @@ trait LayoutTrait
    * @return string  Type of redirect
    */
   public function getLayout(string $action = ''): string {
+    if ($action === 'index' && $this->getTable() === 'enrollment_attributes') {
+      return 'iframe';
+    }
+
     return match($action) {
       'add',
       'view',

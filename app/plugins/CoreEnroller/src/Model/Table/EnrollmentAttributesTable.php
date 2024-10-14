@@ -41,12 +41,12 @@ use \App\Lib\Enum\SuspendableStatusEnum;
 class EnrollmentAttributesTable extends Table {
   use \App\Lib\Traits\AutoViewVarsTrait;
   use \App\Lib\Traits\CoLinkTrait;
+  use \App\Lib\Traits\LayoutTrait;
   use \App\Lib\Traits\PermissionsTrait;
   use \App\Lib\Traits\PrimaryLinkTrait;
+  use \App\Lib\Traits\TabTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
-  use \App\Lib\Traits\TabTrait;
-  use \App\Lib\Traits\LayoutTrait;
 
   /**
    * Perform Cake Model initialization.
@@ -162,33 +162,17 @@ class EnrollmentAttributesTable extends Table {
     $this->setTabsConfig(
       [
         // Ordered list of Tabs
-        'tabs' => ['EnrollmentFlows', 'EnrollmentFlowSteps', 'Petitions'],
+        'tabs' => ['EnrollmentFlowSteps', 'CoreEnroller.AttributeCollectors', 'CoreEnroller.EnrollmentAttributes'],
         // What actions will inlcude the subnavigation header
         'action' => [
           // If a model renders in a subnavigation mode in edit/view mode, it cannot
           // render in index mode for the same use case/context
           // XXX edit should go first.
-          'EnrollmentFlows' => ['edit', 'view'],
-          'EnrollmentFlowSteps' => ['index'],
-          'Petitions' => ['index'],
+          'EnrollmentFlowSteps' => ['edit', 'view'],
+          'CoreEnroller.AttributeCollectors' => ['edit'],
+          'CoreEnroller.EnrollmentAttributes' => ['index'],
         ],
-        // What model will have a counter-badge after the tab title
-        'counter' => ['EnrollmentFlowSteps', 'Petitions'],
-        'nested' => [
-          // Ordered list of Tabs
-          'tabs' => ['EnrollmentFlowSteps', 'CoreEnroller.AttributeCollectors', 'CoreEnroller.EnrollmentAttributes'],
-          // What actions will include the subnavigation header
-          'action' => [
-            // If a model renders in a subnavigation mode in edit/view mode, it cannot
-            // render in index mode for the same use case/context
-            // XXX edit should go first.
-            'EnrollmentFlowSteps' => ['edit', 'view'],
-            'CoreEnroller.AttributeCollectors' => ['edit'],
-            'CoreEnroller.EnrollmentAttributes' => ['index']
-          ],
-          // What model will have a counter-badge after the tab title
-          'counter' => ['CoreEnroller.EnrollmentAttributes'],
-        ]
+        'skipTab' => ['CoreEnroller.AttributeCollectors']
       ]
     );
 
