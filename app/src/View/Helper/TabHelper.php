@@ -245,11 +245,16 @@ class TabHelper extends Helper
   public function getHasManyAssociationModels(string $modelName): \Generator
   {
     $model = TableRegistry::getTableLocator()->get($modelName);
-    // We'll start by obtaining the set of models directly associated with the CO model.
-    $associations = $model->associations();
+    // We'll start by getting the set of models directly associated with the CO model.
+    $associations = $model->associations()->getByType(['hasMany', 'hasOne']);
 
-    foreach($associations->getByType(['hasMany', 'hasOne']) as $ta) {
-      $this>$this->setAssociation($ta->getClassName());
+    if(empty($associations)) {
+      // Yield null if empty
+      yield;
+    }
+
+    foreach($associations as $ta) {
+      $this->setAssociation($ta->getClassName());
       yield $ta->getClassName();
     }
   }
