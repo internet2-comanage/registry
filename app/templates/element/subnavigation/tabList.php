@@ -37,16 +37,20 @@ extract($vv_sub_nav_attributes, EXTR_PREFIX_ALL, 'vv_subnavigation');
 
 <?php foreach($vv_subnavigation_tabs as $tab): ?>
 <?php
-  if (isset($vv_sub_nav_attributes['skipTab'])
-    && \in_array($tab, $vv_sub_nav_attributes['skipTab'], true)
-  ) {
-    continue;
+  // calculate the id
+  $curId = $this->Tab->getCurrentId($tab, $isNested);
+  // Check if there are child models. If not continue
+  if (str_contains($tab, '.Hierarchy')) {
+    $modelName = $this->Tab->retrievePluginName($tab, (int)$curId);
+    [$plugin, ] = explode('.', $modelName);
+    if($this->Tab->getHasManyAssociationModels($modelName)->current() === null) {
+      continue;
+    }
   }
 ?>
 <!-- if a tab has no fields do not render skip -->
   <li class="nav-item">
     <?php
-    $curId = $this->Tab->getCurrentId($tab, $isNested);
     // Calculate Tab Title
     $title = $this->element('subnavigation/tabTitle', compact('tab', 'curId', 'isNested'));
     // Construct Target URL
