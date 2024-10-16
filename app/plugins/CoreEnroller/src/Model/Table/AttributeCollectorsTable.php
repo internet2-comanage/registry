@@ -89,8 +89,7 @@ class AttributeCollectorsTable extends Table {
           'EnrollmentFlowSteps' => ['edit', 'view'],
           'CoreEnroller.AttributeCollectors' => ['edit'],
           'CoreEnroller.EnrollmentAttributes' => ['index'],
-        ],
-        'skipTab' => ['CoreEnroller.AttributeCollectors']
+        ]
       ]
     );
 
