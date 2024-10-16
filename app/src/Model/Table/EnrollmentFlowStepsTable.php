@@ -41,14 +41,14 @@ class EnrollmentFlowStepsTable extends Table {
   use \App\Lib\Traits\AutoViewVarsTrait;
   use \App\Lib\Traits\ChangelogBehaviorTrait;
   use \App\Lib\Traits\CoLinkTrait;
+  use \App\Lib\Traits\LayoutTrait;
   use \App\Lib\Traits\PermissionsTrait;
   use \App\Lib\Traits\PluggableModelTrait;
   use \App\Lib\Traits\PrimaryLinkTrait;
   use \App\Lib\Traits\TabTrait;
-  use \App\Lib\Traits\LayoutTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
-    
+
   /**
    * Perform Cake Model initialization.
    *
@@ -142,13 +142,10 @@ class EnrollmentFlowStepsTable extends Table {
             'EnrollmentFlowSteps.Plugin' => ['edit'],
             // This means that we are looking at the plugins associated model
             // EnrollmentFlowSteps -> plugin -> @plugin
+            // XXX There might be plugins that have no hasMany associations. We will check
+            //     for these use cases inside the element.
             'EnrollmentFlowSteps.Hierarchy' => ['index']
           ],
-          // For whatever reason, we want to skip a tab from rendering. Here we do not render
-          // because the configuration has no fields.
-          // We do not do this dynamically since it is a very rare use case and the table
-          // has metadata fields. This means that we should filter them out.
-          'skipTab' => ['EnrollmentFlowSteps.Plugin']
         ]
       ]
     );

@@ -232,8 +232,6 @@ class TabHelper extends Helper
     return (int)$tid;
   }
 
-
-
   /**
    * Check the belongsTo tree hierarchy
    *
