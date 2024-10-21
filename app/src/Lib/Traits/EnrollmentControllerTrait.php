@@ -96,11 +96,11 @@ trait EnrollmentControllerTrait {
           $ret['roles'][] = EnrollmentActorEnum::Enrollee;
         }
       } elseif($ret['type'] == 'identifier' && !empty($ret['identifier'])) {
-        if($ret['identifier'] === $petitioner->petitioner_identifier) {
+        if($ret['identifier'] === $petition->petitioner_identifier) {
           $ret['roles'][] = EnrollmentActorEnum::Petitioner;
         }
 
-        if($ret['identifier'] === $petitioner->enrollee_identifier) {
+        if($ret['identifier'] === $petition->enrollee_identifier) {
           $ret['roles'][] = EnrollmentActorEnum::Enrollee;
         }
       } elseif($ret['type'] == 'anonymous') {
