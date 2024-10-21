@@ -211,54 +211,64 @@ class EnrollmentAttributesTable extends Table {
     // Single valued Person attributes
     $attrs['date_of_birth'] = [
       'label'     => __d('field', 'date_of_birth'),
-      'model'     => 'Person'
+      'model'     => 'Person',
+      'fieldType' => 'date'
     ];
 
     // Single valued Person Role attributes
 
     $attrs['affiliation_type_id'] = [
       'label'     => __d('field', 'affiliation'),
-      'model'     => 'PersonRole'
+      'model'     => 'PersonRole',
+      'fieldType' => 'string'
     ];
 
     $attrs['cou_id'] = [
       'label'     => __d('controller', 'Cous', [1]),
-      'model'     => 'PersonRole'
+      'model'     => 'PersonRole',
+      'fieldType' => 'integer'
     ];
 
     $attrs['department'] = [
       'label'     => __d('field', 'department'),
-      'model'     => 'PersonRole'
+      'model'     => 'PersonRole',
+      'fieldType' => 'string'
     ];
 
     $attrs['manager_person_id'] = [
       'label'     => __d('field', 'manager'),
-      'model'     => 'PersonRole'
+      'model'     => 'PersonRole',
+      'fieldType' => 'integer'
     ];
 
     $attrs['organization'] = [
       'label'     => __d('field', 'organization'),
-      'model'     => 'PersonRole'
+      'model'     => 'PersonRole',
+      'fieldType' => 'string'
     ];
 
     $attrs['sponsor_person_id'] = [
       'label'     => __d('field', 'sponsor'),
-      'model'     => 'PersonRole'
+      'model'     => 'PersonRole',
+      'fieldType' => 'integer'
     ];
 
     $attrs['title'] = [
       'label'     => __d('field', 'title'),
-      'model'     => 'PersonRole'
+      'model'     => 'PersonRole',
+      'fieldType' => 'string'
     ];
 
     $attrs['valid_from'] = [
       'label'     => __d('field', 'valid_from'),
-      'model'     => 'PersonRole'
+      'model'     => 'PersonRole',
+      'fieldType' => 'datetime'
     ];
 
     $attrs['valid_through'] = [
       'label'     => __d('field', 'valid_through'),
-      'model'     => 'PersonRole'
+      'model'     => 'PersonRole',
+      'fieldType' => 'datetime'
     ];
 
     // MVEAs, which might attach to the Person or Person Role or both
@@ -266,49 +276,57 @@ class EnrollmentAttributesTable extends Table {
     $attrs['address'] = [
       'label'       => __d('controller', 'Addresses', [1]),
       'mveaModel'   => 'Addresses',
-      'mveaParents' => ['Person', 'PersonRole']
+      'mveaParents' => ['Person', 'PersonRole'],
+      'fieldType'   => 'string'
     ];
 
     $attrs['adHocAttribute'] = [
       'label'       => __d('controller', 'AdHocAttributes', [1]),
       'mveaModel'   => 'AdHocAttributes',
-      'mveaParents' => ['Person', 'PersonRole']
+      'mveaParents' => ['Person', 'PersonRole'],
+      'fieldType'   => 'string'
     ];
 
     $attrs['emailAddress'] = [
       'label'       => __d('controller', 'EmailAddresses', [1]),
       'mveaModel'   => 'EmailAddresses',
-      'mveaParents' => ['Person']
+      'mveaParents' => ['Person'],
+      'fieldType'   => 'string'
     ];
 
     $attrs['identifier'] = [
       'label'       => __d('controller', 'Identifiers', [1]),
       'mveaModel'   => 'Identifiers',
-      'mveaParents' => ['Person']
+      'mveaParents' => ['Person'],
+      'fieldType'   => 'string'
     ];
 
     $attrs['name'] = [
       'label'       => __d('controller', 'Names', [1]),
       'mveaModel'   => 'Names',
-      'mveaParents' => ['Person']
+      'mveaParents' => ['Person'],
+      'fieldType'   => 'string'
     ];
 
     $attrs['pronoun'] = [
       'label'       => __d('controller', 'Pronouns', [1]),
       'mveaModel'   => 'Pronouns',
-      'mveaParents' => ['Person']
+      'mveaParents' => ['Person'],
+      'fieldType'   => 'string'
     ];
 
     $attrs['telephoneNumber'] = [
       'label'       => __d('controller', 'TelephoneNumbers', [1]),
       'mveaModel'   => 'TelephoneNumbers',
-      'mveaParents' => ['Person', 'PersonRole']
+      'mveaParents' => ['Person', 'PersonRole'],
+      'fieldType'   => 'string'
     ];
 
     $attrs['url'] = [
       'label'       => __d('controller', 'Urls', [1]),
       'mveaModel'   => 'Urls',
-      'mveaParents' => ['Person']
+      'mveaParents' => ['Person'],
+      'fieldType'   => 'string'
     ];
 
     // Group memberships, as reflected by the Group ID for the membership to be created in
@@ -318,19 +336,22 @@ class EnrollmentAttributesTable extends Table {
       // to attach the membership to, but the label says Group Member because that'll be
       // more obvious
       'label'       => __d('controller', 'GroupMembers', [1]),
-      'model'       => 'Group'
+      'model'       => 'Group',
+      'fieldType'   => 'integer'
     ];
 
     // Attributes that are only stored in the Petition
 
     $attrs['petition_text'] = [
       'label'     => __d('core_enroller', 'field.EnrollmentAttributes.petition_text'),
-      'model'     => 'Petition'
+      'model'     => 'Petition',
+      'fieldType' => 'string'
     ];
 
     $attrs['petition_textarea'] = [
       'label'     => __d('core_enroller', 'field.EnrollmentAttributes.petition_textarea'),
-      'model'     => 'Petition'
+      'model'     => 'Petition',
+      'fieldType' => 'text'
     ];
     
     switch($format) {

@@ -53,7 +53,7 @@ $hidden = [
  *  Include a "cancel" button next to the "save" button
  */
 
-$this->set('vv_include_cancel',true);
+$this->set('vv_include_cancel', true);
 
 /*
  * Common Fields for all attributes

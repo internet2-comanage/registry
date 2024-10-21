@@ -186,8 +186,13 @@ class FieldHelper extends Helper {
     $fieldName = $this->getView()->get('fieldName');
     $vv_field_arguments = $this->getView()->get('vv_field_arguments');
 
+    // Get the fieldtype directly from the configuration or calculate it
+    // The latter will always work for simple model forms. The first one is used
+    // for more complex use cases
+    $fieldType = $vv_field_arguments['fieldType'] ?? $this->getFieldType($fieldName);
+
     // Class calculation by field Type
-    $classes = match ($this->getFieldType($fieldName)) {
+    $classes = match ($fieldType) {
       'date',
       'datetime',
       'timestamp'     => 'fields-datepicker ',

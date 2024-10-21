@@ -46,13 +46,18 @@ foreach($vv_enrollment_attributes as $attr) {
     }
   }
 
+  $supportedAttributes = $this->Petition->getSupportedEnrollmentAttribute($attr->attribute);
+
+  $formArguments = [
+    // We prefix the attribute ID with a string because Cake seems to sometimes have
+    // problems with field names that are purely integers (even if cast to strings)
+    'fieldName' => 'field-' . $attr->id,
+    'fieldOptions' => $options,
+    'fieldLabel' => $attr->label,
+    'fieldType' => $supportedAttributes['fieldType']
+  ];
+
   print $this->element('form/listItem', [
-    'arguments' => [
-      // We prefix the attribute ID with a string because Cake seems to sometimes have
-      // problems with field names that are purely integers (even if cast to strings)
-      'fieldName' => 'field-' . $attr->id,
-      'fieldOptions' => $options,
-      'fieldLabel' => $attr->label
-    ]
+    'arguments' => $formArguments
   ]);
 }
