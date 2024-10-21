@@ -277,7 +277,8 @@ class EnrollmentAttributesTable extends Table {
       'label'       => __d('controller', 'Addresses', [1]),
       'mveaModel'   => 'Addresses',
       'mveaParents' => ['Person', 'PersonRole'],
-      'fieldType'   => 'string'
+      'fieldType'   => 'string',
+      'autoViewVar' => 'addressTypes',
     ];
 
     $attrs['adHocAttribute'] = [

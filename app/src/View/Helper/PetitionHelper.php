@@ -39,6 +39,18 @@ use CoreEnroller\Model\Table\EnrollmentAttributesTable;
 
 class PetitionHelper extends Helper
 {
+  protected ?object $enrollmentAttributesTable = null;
+
+  // The current entity, if edit or view
+  protected ?object $entity = null;
+
+  public function initialize(array $config): void
+  {
+    parent::initialize($config);
+    $this->entity = $this->getView()->get('vv_obj');
+    $this->enrollmentAttributesTable = new EnrollmentAttributesTable();
+  }
+
     /**
      * Get the
      *
@@ -47,10 +59,15 @@ class PetitionHelper extends Helper
      * @return array
      * @since  COmanage Registry v5.0.0
      */
-    public function getSupportedEnrollmentAttribute(string $attribute): array
-    {
-        $enrollment_attr_table = new EnrollmentAttributesTable();
+  public function getSupportedEnrollmentAttribute(string $attribute): array
+  {
+    return $this->enrollmentAttributesTable->supportedAttributes()[$attribute];
+  }
 
-        return $enrollment_attr_table->supportedAttributes()[$attribute];
+  public function populateAutoViewVars(): void
+  {
+    foreach ($this->enrollmentAttributesTable->calculateAutoViewVars(2, $this->entity) as $vvar => $value) {
+      $this->getView()->set($vvar, $value);
     }
+  }
 }

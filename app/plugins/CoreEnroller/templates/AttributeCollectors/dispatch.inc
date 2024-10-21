@@ -34,6 +34,9 @@ if($vv_action !== 'dispatch') {
 
 // Make the Form fields editable
 $this->Field->enableFormEditMode();
+$this->Petition->populateAutoViewVars();
+// We just populated the AutoViewVars. Add them to the current context
+extract($this->viewVars);
 
 foreach($vv_enrollment_attributes as $attr) {
   $options = [];
