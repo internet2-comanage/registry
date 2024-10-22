@@ -27,6 +27,9 @@
 
 declare(strict_types = 1);
 
+use App\Lib\Enum\StatusEnum;
+use \Cake\Utility\Inflector;
+
 // This view is intended to work with dispatch
 if($vv_action !== 'dispatch') {
   return;
@@ -34,13 +37,21 @@ if($vv_action !== 'dispatch') {
 
 // Make the Form fields editable
 $this->Field->enableFormEditMode();
+// Populate the AutoViewVars. These are the same we do for the EnrollmentAttributes configuration view
 $this->Petition->populateAutoViewVars();
 // We just populated the AutoViewVars. Add them to the current context
 extract($this->viewVars);
 
 foreach($vv_enrollment_attributes as $attr) {
-  $options = [];
+  // Do not render if this is not active
+  if ($attr->status !== StatusEnum::Active) {
+    continue;
+  }
 
+  $options = [];
+  $options['default'] = $attr->default_value ?? '';
+
+  // What does this mean???
   if(!empty($vv_petition_attributes)) {
     $curEntity = $vv_petition_attributes->firstMatch(['enrollment_attribute_id' => $attr->id]);
 
@@ -49,17 +60,59 @@ foreach($vv_enrollment_attributes as $attr) {
     }
   }
 
+  // Get the static configuration of my attribute
   $supportedAttributes = $this->Petition->getSupportedEnrollmentAttribute($attr->attribute);
-
+  // Construct the field arguments
   $formArguments = [
     // We prefix the attribute ID with a string because Cake seems to sometimes have
     // problems with field names that are purely integers (even if cast to strings)
-    'fieldName' => 'field-' . $attr->id,
-    'fieldOptions' => $options,
-    'fieldLabel' => $attr->label,
-    'fieldType' => $supportedAttributes['fieldType']
+    'fieldName'    => 'field-' . $attr->id,
+    'fieldLabel'   => $attr->label,
+    'fieldType'    => $supportedAttributes['fieldType']
   ];
 
+  // This field is called attribute_type and not attribute_type_id because we want this
+  // to behave as a hidden value populated by the appropriate select, and we don't want
+  // Cake to implement foreign key automagic.
+  $mveaAutoPopulatedVariable = $attr->attribute . 'Types';
+  // Check if this mvea model supports types, if it does then render the attribute type
+  // dropdown list
+  if ($this->get($mveaAutoPopulatedVariable) !== null) {
+    $formArguments['fieldType'] = 'select';
+    $formArguments['fieldSelectOptions'] = $this->get($mveaAutoPopulatedVariable);
+  }
+
+
+  /*
+   * Get the values for the attributes ending with _id
+   * Supported for attributes: group_id, cou_id, affiliation_type_id
+   */
+  if(str_ends_with($attr->attribute, '_id')) {
+    $suffix = substr($attr->attribute, 0, -3);
+    $suffix = Inflector::pluralize(Inflector::camelize($suffix)) ;
+    $defaultValuesPopulated = 'defaultValue' . $suffix;
+    if ($this->get($defaultValuesPopulated) !== null) {
+      $formArguments['fieldType'] = 'select';
+      $formArguments['fieldSelectOptions'] = $this->get($defaultValuesPopulated);
+    }
+  }
+
+  // READ-ONLY
+  if (isset($attr->modifiable) && !$attr->modifiable) {
+    $options['readonly'] = true;
+  }
+
+  // Set the final fieldOptions
+  $formArguments['fieldOptions'] = $options;
+
+  // HIDDEN Field
+  // We print directly, we do not delegate to the element for further processing
+  if ($attr->hidden) {
+    print $this->Form->hidden($formArguments['fieldName'], ['value' => $options['default']]);
+    continue;
+  }
+
+  // Print the element
   print $this->element('form/listItem', [
     'arguments' => $formArguments
   ]);
