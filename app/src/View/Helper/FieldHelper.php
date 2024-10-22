@@ -240,7 +240,8 @@ class FieldHelper extends Helper {
                    ? FrozenTime::parse($queryParams[$fieldName])
                    : $this->getEntity()?->$fieldName;
 
-    if($date_object === null && isset($fieldArgs['default'])) {
+    // Petition Attribute Collection use case
+    if($date_object === null && !empty($fieldArgs['default'])) {
       $date_object = $fieldArgs['default'];
     }
     // Create the options array for the (text input) form control

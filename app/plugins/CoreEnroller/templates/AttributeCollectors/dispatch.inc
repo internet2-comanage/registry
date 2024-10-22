@@ -42,7 +42,13 @@ $this->Petition->populateAutoViewVars();
 // We just populated the AutoViewVars. Add them to the current context
 extract($this->viewVars);
 
-foreach($vv_enrollment_attributes as $attr) {
+// Sort according to configuration
+$vv_enrollment_attributes_sorted = $vv_enrollment_attributes->sortBy(function ($attribute) {
+  return $attribute->ordr;
+}, SORT_ASC)->toList();
+
+// Iterate over the attributes and render
+foreach($vv_enrollment_attributes_sorted as $attr) {
   // Do not render if this is not active
   if ($attr->status !== StatusEnum::Active) {
     continue;
@@ -76,9 +82,6 @@ foreach($vv_enrollment_attributes as $attr) {
     }
   }
 
-  // Set the field Label
-//  $options['label'] = $attr->label;
-
   // Construct the field arguments
   $formArguments = [
     // We prefix the attribute ID with a string because Cake seems to sometimes have
@@ -89,17 +92,6 @@ foreach($vv_enrollment_attributes as $attr) {
     'fieldDescription' => $attr->description,
     'fieldNameAlias'   => $attr->attribute  // the field name to its enrollment attribute field name
   ];
-
-  // This field is called attribute_type and not attribute_type_id because we want this
-  // to behave as a hidden value populated by the appropriate select, and we don't want
-  // Cake to implement foreign key automagic.
-  $mveaAutoPopulatedVariable = $attr->attribute . 'Types';
-  // Check if this mvea model supports types, if it does then render the attribute type
-  // dropdown list
-  if ($this->get($mveaAutoPopulatedVariable) !== null) {
-    $formArguments['fieldType'] = 'select';
-    $formArguments['fieldSelectOptions'] = $this->get($mveaAutoPopulatedVariable);
-  }
 
 
   /*
