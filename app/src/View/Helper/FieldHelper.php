@@ -221,15 +221,15 @@ class FieldHelper extends Helper {
    *
    * @param   string       $fieldName  Form field
    * @param   string       $dateType   Standard, DateOnly, FromTime, ThroughTime
-   * @param   string|null  $label
+   * @param   array|null   $fieldArgs
    *
    * @return string HTML element
    * @since  COmanage Registry v5.0.0
    */
 
   public function dateField(string $fieldName,
-                            string $dateType=DateTypeEnum::Standard,
-                            string $label=null): string
+                            string $dateType = DateTypeEnum::Standard,
+                            array  $fieldArgs = null): string
   {
     // Initialize
     $dateFormat = $dateType === DateTypeEnum::DateOnly ? 'yyyy-MM-dd' : 'yyyy-MM-dd HH:mm:ss';
@@ -240,6 +240,9 @@ class FieldHelper extends Helper {
                    ? FrozenTime::parse($queryParams[$fieldName])
                    : $this->getEntity()?->$fieldName;
 
+    if($date_object === null && isset($fieldArgs['default'])) {
+      $date_object = $fieldArgs['default'];
+    }
     // Create the options array for the (text input) form control
     $coptions = [];
 
@@ -247,8 +250,12 @@ class FieldHelper extends Helper {
     // that will interact with the field value. Allowing direct access to the input field is for
     // accessibility purposes.
 
-    // ACTION VIEW
-    if($this->action == 'view') {
+    // ACTION VIEW or Readonly Field
+    // The latter applies for the attribute collection view
+    if($this->action == 'view'
+      ||
+      (isset($fieldArgs['readonly']) && $fieldArgs['readonly'])
+    ) {
       // return the date as plaintext
       $element = $this->getView()->element('form/notSetDiv', [], [
         'cache' => '_html_elements',
@@ -264,7 +271,8 @@ class FieldHelper extends Helper {
 
     // Special-case the very common "valid_from" and "valid_through" fields, so we won't need
     // to specify their types in fields.inc.
-    $pickerType = match ($fieldName) {
+    $pickerTypeName = $fieldArgs['fieldNameAlias'] ?? $fieldName;
+    $pickerType = match ($pickerTypeName) {
       'valid_from' => DateTypeEnum::FromTime,
       'valid_through' => DateTypeEnum::ThroughTime,
       default => $dateType
@@ -273,9 +281,6 @@ class FieldHelper extends Helper {
     // Append the timezone to the label
     $coptions['class'] = 'form-control datepicker';
     $coptions['placeholder'] = $dateFormat;
-    if(!empty($label)) {
-      $coptions['label'] = $label;
-    }
     $coptions['pattern'] = $datePattern;
     $coptions['title'] = __d('field', $dateTitle);
 
@@ -305,8 +310,14 @@ class FieldHelper extends Helper {
       'pickerFloor' => $pickerFloor,
     ];
 
+    $fieldLabel = '';
+    if(!empty($fieldArgs['label'])) {
+      $fieldLabel = $this->Form->label($fieldName, $fieldArgs['label']);
+    }
     // Create a text field to hold our value and call the datePicker
-    return $this->Form->text($fieldName, $coptions) . $this->getView()->element('datePicker', $date_picker_args);
+    return $fieldLabel                                              // label
+      . $this->Form->text($fieldName, $coptions)                    // hidden input
+      . $this->getView()->element('datePicker', $date_picker_args); // datepicker field
   }
 
   /**
@@ -314,11 +325,13 @@ class FieldHelper extends Helper {
    *
    * @param   string       $fieldName             Form field
    * @param   array|null   $fieldOptions          The second parameter of the Form->control helper. List of element options
-   * @param   string|null  $fieldLabel            Custom label thext
+   * @param   string|null  $fieldLabel            Custom label text. Applicable to checkboxes ONLY
    * @param   string       $fieldPrefix           If the field has a specil prefix provide the value
    * @param   string|null  $fieldType             Field type to override the one calculated from the schema
    * @param   array|null   $fieldSelectOptions    Options array to override the one calculated options from the AutoPopulate property
    *                                              fieldType has to be 'select'
+   * @param   string|null  $fieldNameAlias        Used for the Petition Attribute Collection form. The form uses generic field name.
+   *                                              The variable is used to map the generic field name to the actual enrollment attribute name
    *
    * @return string  HTML element
    * @since  COmanage Registry v5.0.0
@@ -328,7 +341,8 @@ class FieldHelper extends Helper {
                             string $fieldLabel = null,
                             string $fieldPrefix = '',
                             string $fieldType = null,
-                            array  $fieldSelectOptions = null): string
+                            array  $fieldSelectOptions = null,
+                            string $fieldNameAlias = null): string
   {
     $fieldArgs = $fieldOptions ?? [];
     $fieldArgs['label'] = $fieldOptions['label'] ?? false;
@@ -370,7 +384,7 @@ class FieldHelper extends Helper {
       $this->getView()->set($optionName, $optionValues);
     }
 
-    // Is this a multiple select
+    // Is this multiple select?
     $fieldArgs['multiple'] = !empty($fieldOptions['multiple']);
 
     // Manipulate the vv_object for the hasPrefix use case
@@ -394,9 +408,9 @@ class FieldHelper extends Helper {
                                             'class' => 'form-check-input',
                                           ]),
       'select'    => $this->Form->select($fieldName, $fieldSelectOptions, $fieldArgs),
-      'date'      => $this->dateField($fieldName, DateTypeEnum::DateOnly),
+      'date'      => $this->dateField(fieldName: $fieldName, dateType: DateTypeEnum::DateOnly, fieldArgs: $fieldArgs),
       'datetime',
-      'timestamp' => $this->dateField($fieldName),
+      'timestamp' => $this->dateField(fieldName: $fieldName, fieldArgs: $fieldArgs),
       default     => $this->Form->control($fieldName, $fieldArgs)
     };
   }

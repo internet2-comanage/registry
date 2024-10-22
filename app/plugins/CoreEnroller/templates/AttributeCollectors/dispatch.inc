@@ -48,10 +48,26 @@ foreach($vv_enrollment_attributes as $attr) {
     continue;
   }
 
-  $options = [];
-  $options['default'] = $attr->default_value ?? '';
+  // Get the static configuration of my attribute
+  $supportedAttributes = $this->Petition->getSupportedEnrollmentAttribute($attr->attribute);
 
-  // What does this mean???
+  // Field Options array
+  $options = [];
+
+
+  // Do we have a default value configured?
+  // Either a value or an Environmental Variable,
+  // Each default value is mutually exclusive to the rest. We do not have to worry about a conflict.
+  $options['default'] = match(true) {
+    isset($attr->default_value)                          => $attr->default_value,
+    isset($attr->default_value_env_name)
+    && getenv($attr->default_value_env_name) !== false   => getenv($attr->default_value_env_name),
+    isset($attr->default_value_datetime)                 => $attr->default_value_datetime,
+    default                                              => ''
+  };
+
+  // If we are rerendering the Petition override the default value with whatever
+  // was previously saved
   if(!empty($vv_petition_attributes)) {
     $curEntity = $vv_petition_attributes->firstMatch(['enrollment_attribute_id' => $attr->id]);
 
@@ -60,15 +76,18 @@ foreach($vv_enrollment_attributes as $attr) {
     }
   }
 
-  // Get the static configuration of my attribute
-  $supportedAttributes = $this->Petition->getSupportedEnrollmentAttribute($attr->attribute);
+  // Set the field Label
+//  $options['label'] = $attr->label;
+
   // Construct the field arguments
   $formArguments = [
     // We prefix the attribute ID with a string because Cake seems to sometimes have
     // problems with field names that are purely integers (even if cast to strings)
-    'fieldName'    => 'field-' . $attr->id,
-    'fieldLabel'   => $attr->label,
-    'fieldType'    => $supportedAttributes['fieldType']
+    'fieldName'        => 'field-' . $attr->id,
+    'fieldLabel'       => $attr->label,   // fieldLabel is only applicable to checkboxes
+    'fieldType'        => $supportedAttributes['fieldType'],
+    'fieldDescription' => $attr->description,
+    'fieldNameAlias'   => $attr->attribute  // the field name to its enrollment attribute field name
   ];
 
   // This field is called attribute_type and not attribute_type_id because we want this
@@ -102,12 +121,18 @@ foreach($vv_enrollment_attributes as $attr) {
     $options['readonly'] = true;
   }
 
+  // REQUIRED
+  if (isset($attr->required) && $attr->required) {
+    $options['required'] = true;
+  }
+
   // Set the final fieldOptions
   $formArguments['fieldOptions'] = $options;
 
   // HIDDEN Field
   // We print directly, we do not delegate to the element for further processing
   if ($attr->hidden) {
+    // In case this is a hidden field, we need to get only the value
     print $this->Form->hidden($formArguments['fieldName'], ['value' => $options['default']]);
     continue;
   }
