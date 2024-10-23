@@ -483,25 +483,25 @@
   }
   /* Attribute Specific Styles */
   /* addresses */
-  #dispatch_AttributeCollectors .attribute-address .fieldset-info {
+  #dispatch_AttributeCollectors .fields-address .fieldset-info {
     /* Retain the mobile style for addresses */
     flex-direction: column;
     padding: 1em;
     border: 1px solid var(--cmg-color-bg-006);
   }
-  #dispatch_AttributeCollectors .attribute-address .fieldset-info .fieldset-subgroup:first-child .fieldset-field:last-child {
+  #dispatch_AttributeCollectors .fields-address .fieldset-info .fieldset-subgroup:first-child .fieldset-field:last-child {
     flex-grow: 0;
   }
-  #dispatch_AttributeCollectors .attribute-address .fieldset-info .fieldset-subgroup:first-child .fieldset-field:last-child input {
+  #dispatch_AttributeCollectors .fields-address .fieldset-info .fieldset-subgroup:first-child .fieldset-field:last-child input {
     width: 12.4rem;
   }
   /* names */
-  #dispatch_AttributeCollectors .attribute-name .fieldset-info .fieldset-field:first-child input,
-  #dispatch_AttributeCollectors .attribute-name .fieldset-info .fieldset-field:last-child input {
+  #dispatch_AttributeCollectors .fields-name .fieldset-info .fieldset-field:first-child input,
+  #dispatch_AttributeCollectors .fields-name .fieldset-info .fieldset-field:last-child input {
     width: 5em;
   }
   /* telephone numbers */
-  #dispatch_AttributeCollectors .attribute-telephone-number .fieldset-info .fieldset-field:nth-child(3) input {
+  #dispatch_AttributeCollectors .fields-telephone-number .fieldset-info .fieldset-field:nth-child(3) input {
     width: 24em;
   }
   /* FOOTER */
