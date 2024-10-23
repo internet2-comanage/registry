@@ -467,6 +467,43 @@
   #view-external-identity-source-record td:first-child {
     white-space: nowrap;
   }
+  /* ENROLLMENT FLOWS: ATTRIBUTE COLLECTOR */
+  #dispatch_AttributeCollectors .fieldset-info {
+    flex-direction: row;
+    padding: 0;
+    border: none;
+  }
+  #dispatch_AttributeCollectors .fieldset-subgroup {
+    display: flex;
+    width: 100%;
+    gap: 1em;
+  }
+  #dispatch_AttributeCollectors .fieldset-subgroup .fieldset-field {
+    flex-grow: 1;
+  }
+  /* Attribute Specific Styles */
+  /* addresses */
+  #dispatch_AttributeCollectors .attribute-address .fieldset-info {
+    /* Retain the mobile style for addresses */
+    flex-direction: column;
+    padding: 1em;
+    border: 1px solid var(--cmg-color-bg-006);
+  }
+  #dispatch_AttributeCollectors .attribute-address .fieldset-info .fieldset-subgroup:first-child .fieldset-field:last-child {
+    flex-grow: 0;
+  }
+  #dispatch_AttributeCollectors .attribute-address .fieldset-info .fieldset-subgroup:first-child .fieldset-field:last-child input {
+    width: 12.4rem;
+  }
+  /* names */
+  #dispatch_AttributeCollectors .attribute-name .fieldset-info .fieldset-field:first-child input,
+  #dispatch_AttributeCollectors .attribute-name .fieldset-info .fieldset-field:last-child input {
+    width: 5em;
+  }
+  /* telephone numbers */
+  #dispatch_AttributeCollectors .attribute-telephone-number .fieldset-info .fieldset-field:nth-child(3) input {
+    width: 24em;
+  }
   /* FOOTER */
   #co-footer {
     position: static;
@@ -524,6 +561,21 @@
   /* CO CONFIGURATION DASHBOARD */
   .config-menu {
     column-count: 3;
+  }
+  /* ENROLLMENT FLOWS */
+  .page-title h2.flow-step-description {
+    font-size: 1.7em;
+    margin: 0.5em 0 0.25em;
+  }
+  body.attributecollectors #main-wrapper {
+    background-color: var(--cmg-color-bg-003);
+  }
+  body.attributecollectors #main {
+    background-color: var(--cmg-color-body-bg);
+    margin: 4em auto;
+    padding: 0 2em;
+    border: 1px solid var(--cmg-color-bg-006);
+    border-radius: 1em;
   }
 }
 
