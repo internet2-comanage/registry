@@ -666,6 +666,7 @@ ul.form-list li.alert-banner .co-alert {
   line-height: 1.2em;
 }
 .page-title h2.flow-step-description {
+  font-size: 1.4em;
   margin: 0.5em 0 0.25em;
 }
 .page-title .deleted,
@@ -1486,6 +1487,8 @@ ul.form-list textarea {
   font-size: 0.9em;
   width: 100%;
   height: 4em;
+  border: 1px solid var(--cmg-color-bg-007);
+  padding: 0.5em;
 }
 ul.form-list li.field-stack textarea {
   margin: 0;
@@ -1762,6 +1765,52 @@ li[data-pc-section="emptymessage"] {
   padding-top: 1em;
   color: var(--cmg-color-txt-soft);
   background-color: unset;
+}
+/* ENROLLMENT FLOWS: ATTRIBUTE COLLECTOR */
+body.attributecollectors main {
+  max-width: 800px;
+  margin: 0 auto;
+}
+body.attributecollectors form {
+  margin-top: 1em;
+}
+body.attributecollectors .submit {
+  width: 100%;
+  text-align: right;
+}
+#dispatch_AttributeCollectors li {
+  border: none;
+}
+#dispatch_AttributeCollectors .field,
+#dispatch_AttributeCollectors fieldset {
+  display: block;
+  padding: 0.75em 1em 1.5em;
+}
+#dispatch_AttributeCollectors .fieldset-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  padding: 1em;
+  border: 1px solid var(--cmg-color-bg-006);
+}
+#dispatch_AttributeCollectors li.fields-submit .field {
+  display: grid;
+}
+#dispatch_AttributeCollectors .field-name,
+#dispatch_AttributeCollectors .field-desc {
+  padding: 0;
+}
+#dispatch_AttributeCollectors .field-title,
+#dispatch_AttributeCollectors legend {
+  font-size: 1.05rem;
+  margin-bottom: 0;
+}
+#dispatch_AttributeCollectors .field-info {
+  padding-top: 0.5em;
+}
+#dispatch_AttributeCollectors input[type='text'],
+#dispatch_AttributeCollectors textarea {
+  padding: 0.5rem;
 }
 /* DIALOG BOX */
 #dialog .modal-header {
