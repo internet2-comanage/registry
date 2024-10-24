@@ -51,8 +51,14 @@ class StandardEnrollerController extends StandardPluginController {
    */
 
   public function beforeRender(\Cake\Event\EventInterface $event) {
+    $Petition = TableRegistry::getTableLocator()->get('Petitions');
     // Make the Petition available to the view
-    $this->set('vv_petition', $this->petition);
+    $this->set(
+      'vv_petition',
+      $Petition->findById($this->petition->id)
+        ->contain($Petition->getIndexContains())
+        ->firstOrFail()
+    );
 
     return parent::beforeRender($event);
   }
