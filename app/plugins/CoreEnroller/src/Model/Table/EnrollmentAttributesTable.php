@@ -155,7 +155,12 @@ class EnrollmentAttributesTable extends Table {
       'urlTypes' => [
         'type' => 'type',
         'attribute' => 'Urls.type'
-      ]
+      ],
+      // Required for attribute collection
+      'cosettings' => [
+        'type' => 'auxiliary',
+        'model' => 'CoSettings'
+      ],
     ]);
 
     $this->setLayout([ 'index' => 'iframe',

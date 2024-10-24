@@ -55,10 +55,11 @@ class StandardEnrollerController extends StandardPluginController {
     // Make the Petition available to the view
     $this->set(
       'vv_petition',
-      $Petition->findById($this->petition->id)
-        ->contain($Petition->getIndexContains())
-        ->firstOrFail()
-    );
+      $this->petition?->id ?
+        $Petition->findById($this->petition->id)
+          ->contain($Petition->getIndexContains())
+          ->firstOrFail() : null
+      );
 
     return parent::beforeRender($event);
   }
