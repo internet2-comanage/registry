@@ -98,6 +98,52 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
 }
 ?>
 
+<li>
+  <div class="field">
+    <div class="field-name ">
+      <div class="field-title">
+        <?= __d('controller','EnrollmentFlows', [1]) ?>
+      </div>
+    </div>
+    <div class="field-info">
+      <?= 
+        $this->Html->link(
+          $vv_obj->enrollment_flow->name,
+          [
+            'controller' => 'enrollment_flows',
+            'action' => 'edit',
+            $vv_obj->enrollment_flow->id
+          ]
+        ) 
+      ?>
+    </div>
+  </div>
+</li>
+<li>
+  <div class="field">
+    <div class="field-name ">
+      <div class="field-title">
+        <?= __d('field','created') ?>
+      </div>
+    </div>
+    <div class="field-info">
+      <?= $vv_obj->created ?>
+    </div>
+  </div>
+</li>
+<li>
+  <div class="field">
+    <div class="field-name ">
+      <div class="field-title">
+        <?= __d('field','modified') ?>
+      </div>
+    </div>
+    <div class="field-info">
+      <?= $vv_obj->modified ?>
+    </div>
+  </div>
+</li>
+
 <li class="form-list-header">
   <h2>
     <?= __d('information', 'enrollment.steps') ?>

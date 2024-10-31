@@ -185,6 +185,9 @@ msgstr "Middle"
 msgid "modifiable"
 msgstr "Modifiable"
 
+msgid "modified"
+msgstr "Modified"
+
 msgid "name"
 msgstr "Name"
 
