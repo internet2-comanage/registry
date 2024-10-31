@@ -33,6 +33,8 @@ if($vv_action == 'add' || $vv_action == 'edit') {
              'plugin',
              'ordr',
              'actor_type',
+             'message_template_id',
+             'redirect_on_handoff'
            ] as $field) {
     print $this->element('form/listItem', [
       'arguments' => [

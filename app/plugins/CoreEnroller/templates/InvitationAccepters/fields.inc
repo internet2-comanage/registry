@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Basic Petition Attribute Set Entity
+ * COmanage Registry Invitation Accepters Fields
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -20,30 +20,23 @@
  * limitations under the License.
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
- * @package       registry-plugins
+ * @package       registry
  * @since         COmanage Registry v5.1.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-declare(strict_types=1);
+// This view only supports edit
+if($vv_action == 'edit') {
+  print $this->element('form/listItem', [
+    'arguments' => [
+      'fieldName' => 'invitation_validity',
+      'fieldOptions' => [
+        'default'   => 1440
+      ]
+    ]
+  ]);
 
-namespace CoreEnroller\Model\Entity;
-
-use Cake\ORM\Entity;
-
-class BasicPetitionAttributeSet extends Entity {
-  /**
-   * Fields that can be mass assigned using newEntity() or patchEntity().
-   *
-   * Note that when '*' is set to true, this allows all unspecified fields to
-   * be mass assigned. For security purposes, it is advised to set '*' to false
-   * (or remove it), and explicitly make individual fields accessible as needed.
-   *
-   * @var array<string, bool>
-   */
-  protected $_accessible = [
-    '*' => true,
-    'id' => false,
-    'slug' => false,
-  ];
+  print $this->element('form/listItem', [
+    'arguments' => ['fieldName' => 'welcome_message']
+  ]);
 }

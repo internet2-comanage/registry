@@ -381,6 +381,15 @@ msgstr "Resolved"
 msgid "NotificationStatusEnum.X"
 msgstr "Canceled"
 
+msgid "PageContextEnum.EH"
+msgstr "Enrollment Handoff"
+
+msgid "PageContextEnum.ER"
+msgstr "Error Landing"
+
+msgid "PageContextEnum.G"
+msgstr "General"
+
 msgid "PermittedNameFieldsEnum.given,family"
 msgstr "Given, Family"
 
@@ -432,14 +441,24 @@ msgstr "Country Code, Area Code, Number, Extension"
 msgid "PetitionActionEnum.AU"
 msgstr "Attributes Updated"
 
+msgid "PetitionActionEnum.F"
+msgstr "Finalized"
+
+msgid "PetitionActionEnum.IV"
+msgstr "Invitation Viewed"
+
+msgid "PetitionActionEnum.SU"
+msgstr "Status Updated"
+
 msgid "PetitionStatusEnum.A"
 msgstr "Active"
 
 msgid "PetitionStatusEnum.Y"
 msgstr "Approved"
 
+# This was "Confirmed" in v4
 msgid "PetitionStatusEnum.C"
-msgstr "Confirmed"
+msgstr "Accepted"
 
 msgid "PetitionStatusEnum.CR"
 msgstr "Created"
@@ -457,7 +476,7 @@ msgid "PetitionStatusEnum.PA"
 msgstr "Pending Approval"
 
 msgid "PetitionStatusEnum.PC"
-msgstr "Pending Confirmation"
+msgstr "Pending Acceptance"
 
 msgid "PetitionStatusEnum.PV"
 msgstr "Pending Vetting"

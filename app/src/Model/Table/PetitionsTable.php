@@ -94,7 +94,7 @@ class PetitionsTable extends Table {
     
     $this->setPrimaryLink('enrollment_flow_id');
     $this->setRequiresCO(true);
-    $this->setAllowLookupPrimaryLink(['finalize', 'result', 'resume']);
+    $this->setAllowLookupPrimaryLink(['continue', 'finalize', 'pending', 'result', 'resume']);
 
     // These are required for the link to work from the Artifacts page
     $this->setAllowUnkeyedPrimaryCO(['index']);
@@ -146,6 +146,8 @@ class PetitionsTable extends Table {
     $this->setPermissions([
       // Actions that operate over an entity (ie: require an $id)
       'entity' => [
+        // We handle continue authorization in the Controller
+        'continue' => true,
         'delete' =>   false,
         'edit' =>     false,
         // We handle finalize authorization in the Controller

@@ -21,7 +21,7 @@
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry
- * @since         COmanage Registry v5.0.0
+ * @since         COmanage Registry v5.1.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -52,7 +52,7 @@ class EnrollmentFlowStepsTable extends Table {
   /**
    * Perform Cake Model initialization.
    *
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  array  $config Configuration options passed to constructor
    */
   
@@ -67,6 +67,7 @@ class EnrollmentFlowStepsTable extends Table {
     
     // Define associations
     $this->belongsTo('EnrollmentFlows');
+    $this->belongsTo('MessageTemplates');
     $this->hasMany('PetitionStepResults');
 
     $this->setPluginRelations();
@@ -81,6 +82,11 @@ class EnrollmentFlowStepsTable extends Table {
       'actorTypes' => [
         'type'  => 'enum',
         'class' => 'EnrollmentActorEnum'
+      ],
+      'messageTemplates' => [
+        'type' => 'select',
+        'model' => 'MessageTemplates',
+        'where' => ['context' => \App\Lib\Enum\MessageTemplateContextEnum::EnrollmentHandoff]
       ],
       'plugins' => [
         'type'        => 'plugin',
@@ -154,7 +160,7 @@ class EnrollmentFlowStepsTable extends Table {
   /**
    * Define business rules.
    *
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  RulesChecker $rules RulesChecker object
    * @return RulesChecker
    */
@@ -169,11 +175,38 @@ class EnrollmentFlowStepsTable extends Table {
     
     return $rules;
   }
+
+  /**
+   * Prepare for handoff to an Enrollment Flow Step.
+   * 
+   * @since  COmanage Registry v5.1.0
+   * @param  EnrollmentFlowStep $step     Enrollment Flow Step
+   * @param  Petition           $petition Petition to prepare for
+   */
+
+  public function prepare(
+    \App\Model\Entity\EnrollmentFlowStep $step,
+    \App\Model\Entity\Petition $petition
+  ) {
+    // We give the plugin for this Step an opportunity to do something before
+    // the handoff to the Step takes place. This is intended, for example, to
+    // allow the Petition to be set to a Pending status prior to the next Actor
+    // taking an action.
+
+    // (We accept a Step entity rather than an ID because in the context in which
+    // we're called we already have the Step, so no need to make another DB call.)
+
+    $Plugin = TableRegistry::getTableLocator()->get($step->plugin);
+
+    if(method_exists($Plugin, "prepare")) {
+      $Plugin->prepare($step, $petition);
+    }
+  }
   
   /**
    * Set validation rules.
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  Validator $validator Validator
    * @return Validator            Validator
    */
@@ -204,6 +237,16 @@ class EnrollmentFlowStepsTable extends Table {
       'content' => ['rule' => ['inList', EnrollmentActorEnum::getConstValues()]]
     ]);
     $validator->notEmptyString('actor_type');
+
+    $validator->add('message_template_id', [
+      'content' => ['rule' => 'isInteger']
+    ]);
+    $validator->allowEmptyString('message_template_id');
+
+    $validator->add('redirect_on_handoff', [
+      'content' => ['rule' => 'url']
+    ]);
+    $validator->allowEmptyString('redirect_on_handoff');
 
     return $validator; 
   }

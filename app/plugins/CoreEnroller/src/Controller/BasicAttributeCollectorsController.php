@@ -98,10 +98,10 @@ class BasicAttributeCollectorsController extends StandardEnrollerController {
   public function display(string $id) {
     $petition = $this->getPetition();
 
-    $this->set('vv_basic_petition_attribute_set', $this->BasicAttributeCollectors
-                                                       ->BasicPetitionAttributeSets
+    $this->set('vv_petition_basic_attribute_set', $this->BasicAttributeCollectors
+                                                       ->PetitionBasicAttributeSets
                                                        ->find()
-                                                       ->where(['BasicPetitionAttributeSets.petition_id' => $petition->id])
+                                                       ->where(['PetitionBasicAttributeSets.petition_id' => $petition->id])
                                                        ->firstOrFail());
   }
 }

@@ -21,7 +21,7 @@
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry
- * @since         COmanage Registry v5.0.0
+ * @since         COmanage Registry v5.1.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -57,7 +57,7 @@ class PetitionsController extends StandardController {
    * @param   EventInterface  $event  Cake Event
    *
    * @return Response|void
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    */
 
   public function beforeRender(EventInterface $event) {
@@ -75,7 +75,7 @@ class PetitionsController extends StandardController {
   /**
    * Calculate authorization for the current request.
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @return bool     True if the current request is permitted, false otherwise
    */
 
@@ -106,18 +106,18 @@ class PetitionsController extends StandardController {
   /**
    * Continue a Petition (re-enter an Enrollment Flow).
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  string   $id   Petition ID
    */
 
   public function continue(string $id) {
-    return $this->transitionToStep(int($id));
+    return $this->transitionToStep((int)$id);
   }
 
   /**
    * Finalize a Petition.
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  string   $id   Petition ID
    */
 
@@ -140,23 +140,17 @@ class PetitionsController extends StandardController {
       $this->Flash->error($e->getMessage());
     }
 
-    // For now redrect to the main dashboard on error or if there is no finalize
-    // redirect specified. XXX When we implement error landing pages, update this.
+    // Redirect to the default Petition Complete landing page.
 
-    return $this->redirect([
-      'plugin'      => null,
-      'controller'  => 'Dashboards',
-      'action'      => 'dashboard',
-      '?' => [
-        'co_id' => $this->getCOID()
-      ]
-    ]);
+    $coId = $this->getCOID();
+
+    return $this->redirect("/$coId/petition-complete");
   }
 
   /**
    * Redirect into a plugin to render the result of an Enrollment Flow Step.
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  string   $id   Petition ID
    */
 
@@ -205,9 +199,9 @@ class PetitionsController extends StandardController {
   }
 
   /**
-   * Resume an Enrollment Flow. More specifically.
+   * Resume an Enrollment Flow.
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  string   $id   Petition ID
    */
 
@@ -286,7 +280,7 @@ class PetitionsController extends StandardController {
   /**
    * Indicate whether this Controller will handle some or all authnz.
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  EventInterface   $event  Cake event, ie: from beforeFilter
    * @return string                   "no", "notauth", "open", "authz", or "yes"
    */
@@ -295,17 +289,37 @@ class PetitionsController extends StandardController {
     $request = $this->getRequest();
     $action = $request->getParam('action');
 
-    // We only take over authz for finalize, and only if the request will be
-    // authenticated via Petition Token.
+    // We take over authz for continue (which is really just a glorified redirect,
+    // but which will send handoff emails under certain circumstances); and for
+    // finalize but only if the request will be authenticated via Petition Token.
 
-    if($action == 'finalize') {
-      $petitionId = (int)$this->request->getParam('pass.0');
+    $petitionId = (int)$this->request->getParam('pass.0');
 
-      if(empty($petitionId)) {
-        $this->llog('error', "No Petition ID specified for finalize");
-        return 'notauth';
+    if(!in_array($action, ['continue', 'finalize'])) {
+      return 'no';
+    }
+    
+    if(empty($petitionId)) {
+      $this->llog('error', "No Petition ID specified for finalize");
+      return 'notauth';
+    }
+
+    if($action == 'continue') {
+      // For continue, we mostly just check that if the user type is anonymous
+      // that a token was provided and validates.
+      $actorInfo = $this->getCurrentActor($petitionId);
+
+      if($actorInfo['type'] == 'anonymous') {
+        if(!$actorInfo['token_ok']) {
+          $this->llog('trace', "Token validation failed for Petition " . $petitionId);
+          return 'notauth';
+        }
       }
 
+      // We'll allow any authenticated user through since continue is basically
+      // a redirect
+      return 'yes';
+    } elseif($action == 'finalize') {
       // For finalize, the relevant Step is the last one. We'll use calculateNextStep()
       // to get the last Step, which will also check if the petition is already completed.
       $this->nextStep = $this->Petitions->EnrollmentFlows->calculateNextStep($petitionId);

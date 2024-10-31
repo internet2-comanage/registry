@@ -102,6 +102,9 @@ msgstr "{0,plural,=1{Job} other{Jobs}}"
 msgid "MessageTemplates"
 msgstr "{0,plural,=1{Message Template} other{Message Templates}}"
 
+msgid "MostlyStaticPages"
+msgstr "{0,plural,=1{Mostly Static Page} other{Mostly Static Pages}}"
+
 msgid "Names"
 msgstr "{0,plural,=1{Name} other{Names}}"
 

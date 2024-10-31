@@ -112,6 +112,11 @@ class DashboardsController extends StandardController {
         'controller'    => 'message_templates',
         'action'        => 'index'
       ],
+      __d('controller', 'MostlyStaticPages', [99]) => [
+        'icon'          => 'article',
+        'controller'    => 'mostly_static_pages',
+        'action'        => 'index'
+      ],
       __d('controller', 'Pipelines', [99]) => [
         'icon'          => 'cable',
         'controller'    => 'pipelines',

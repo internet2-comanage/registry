@@ -2,7 +2,8 @@
   "types": {
     "enroller": [
       "AttributeCollectors",
-      "BasicAttributeCollectors"
+      "BasicAttributeCollectors",
+      "InvitationAccepters"
     ]
   },
   "schema": {
@@ -34,7 +35,7 @@
           "basic_attribute_collectors_i5": { "needed": false, "columns": [ "cou_id" ] }
         }
       },
-      "basic_petition_attribute_sets": {
+      "petition_basic_attribute_sets": {
         "columns": {
           "id": {},
           "petition_id": {},
@@ -47,8 +48,8 @@
           "mail": { "type": "string", "size": 256 }
         },
         "indexes": {
-          "basic_petition_attribute_sets_i1": { "columns": [ "petition_id" ] },
-          "basic_petition_attribute_sets_i2": { "columns": [ "basic_attribute_collector_id" ] }
+          "petition_basic_attribute_sets_i1": { "columns": [ "petition_id" ] },
+          "petition_basic_attribute_sets_i2": { "columns": [ "basic_attribute_collector_id" ] }
         }
       },
       "enrollment_attributes": {
@@ -74,6 +75,27 @@
         },
         "indexes": {
           "enrollment_attributes_i1": { "columns": [ "attribute_collector_id" ] }
+        }
+      },
+      "invitation_accepters": {
+        "columns": {
+          "id": {},
+          "enrollment_flow_step_id": {},
+          "invitation_validity": { "type": "integer" },
+          "welcome_message": { "type": "text" }
+        },
+        "indexes": {
+          "invitation_accepters_i1": { "columns": [ "enrollment_flow_step_id" ] }
+        }
+      },
+      "petition_acceptances": {
+        "columns": {
+          "id": {},
+          "petition_id": {},
+          "accepted": { "type": "boolean" }
+        },
+        "indexes": {
+          "petition_acceptances_i1": { "columns": [ "petition_id" ] }
         }
       },
       "petition_attributes": {
