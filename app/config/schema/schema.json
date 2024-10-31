@@ -25,6 +25,7 @@
       "id": { "type": "integer", "autoincrement": true, "primarykey": true },
       "identifier_assignment_id": { "type": "integer", "foreignkey": { "table": "identifier_assignments", "column": "id" }, "notnull": true },
       "language": { "type": "string", "size": 16 },
+      "message_template_id": { "type": "integer", "foreignkey": { "table": "message_templates", "column": "id" } },
       "name": { "type": "string", "size": 128, "notnull": true },
       "ordr": { "type": "integer" },
       "person_id": { "type": "integer", "foreignkey": { "table": "people", "column": "id" } },
@@ -598,6 +599,22 @@
       }
     },
 
+    "mostly_static_pages": {
+      "columns": {
+        "id": {},
+        "co_id": {},
+        "name": {},
+        "title": { "type": "string", "size": 256 },
+        "description": {},
+        "status": {},
+        "context": {},
+        "body": { "type": "text" }
+      },
+      "indexes": {
+        "mostly_static_pages_i1": { "columns": [ "co_id" ] }
+      }
+    },
+
     "enrollment_flows": {
       "columns": {
         "id": {},
@@ -626,10 +643,13 @@
         "status": {},
         "plugin": {},
         "ordr": {},
-        "actor_type": { "type": "string", "size": 2 }
+        "actor_type": { "type": "string", "size": 2 },
+        "message_template_id": {},
+        "redirect_on_handoff": { "type": "string", "size": 256 }
       },
       "indexes": {
-        "enrollment_flow_steps_i1": { "columns": [ "enrollment_flow_id" ]}
+        "enrollment_flow_steps_i1": { "columns": [ "enrollment_flow_id" ]},
+        "enrollment_flow_steps_i2": { "needed": false, "columns": [ "message_template_id" ]}
       }
     },
 

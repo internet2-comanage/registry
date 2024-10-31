@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Basic Petition Attribute Sets Table
+ * COmanage Registry Petition Basic Attribute Sets Table
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -34,7 +34,7 @@ use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
-class BasicPetitionAttributeSetsTable extends Table {
+class PetitionBasicAttributeSetsTable extends Table {
   use \App\Lib\Traits\CoLinkTrait;
   use \App\Lib\Traits\PermissionsTrait;
   use \App\Lib\Traits\PrimaryLinkTrait;

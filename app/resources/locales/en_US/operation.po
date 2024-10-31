@@ -24,6 +24,9 @@
 
 # Operations (Commands)
 
+msgid "accept"
+msgstr "Accept"
+
 msgid "acknowledge"
 msgstr "Acknowledge"
 
@@ -122,6 +125,9 @@ msgstr "{0} Configuration"
 
 msgid "deactivate"
 msgstr "Deactivate"
+
+msgid "decline"
+msgstr "Decline"
 
 msgid "delete"
 msgstr "Delete"

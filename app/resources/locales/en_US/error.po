@@ -127,6 +127,9 @@ msgstr "Email Address is already verified"
 msgid "EmailAddresses.mail.verify.force.person"
 msgstr "Email Addresses not associated with People cannot be force verified"
 
+msgid "EnrollmentFlowSteps.message_template"
+msgstr "Enrollment Flow Step {0} is transitioning Actor Types but does not have a Mesasge Template configured"
+
 msgid "EnrollmentFlowSteps.none"
 msgstr "This Enrollment Flow has no Active steps and so cannot be run"
 
@@ -234,6 +237,15 @@ msgstr "Job {0} is not in {1} status and cannot be set to {2} (Job is {3})"
 
 msgid "Jobs.status.invalid.cancel"
 msgstr "Job {0} is not in a cancelable status (Job is {1})"
+
+msgid "MostlyStaticPages.default.delete"
+msgstr "This page cannot be deleted"
+
+msgid "MostlyStaticPages.default.modify"
+msgstr "This page cannot be renamed, suspended, or given a different context"
+
+msgid "MostlyStaticPages.slug.invalid"
+msgstr "Slug contains invalid characters"
 
 msgid "Names.minimum"
 msgstr "At least one name is required"

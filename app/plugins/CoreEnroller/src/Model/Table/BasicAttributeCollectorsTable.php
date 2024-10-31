@@ -78,7 +78,7 @@ class BasicAttributeCollectorsTable extends Table {
          ->setProperty('affiliation_type');
     $this->belongsTo('Cous');
 
-    $this->hasMany('CoreEnroller.BasicPetitionAttributeSets')
+    $this->hasMany('CoreEnroller.PetitionBasicAttributeSets')
          ->setDependent(true)
          ->setCascadeCallbacks(true);
 
@@ -151,10 +151,10 @@ class BasicAttributeCollectorsTable extends Table {
     }
 
     $People = TableRegistry::getTableLocator()->get('People');
-
+    
     $person = $People->get($petition->enrollee_person_id);
 
-    $attributes = $this->BasicPetitionAttributeSets
+    $attributes = $this->PetitionBasicAttributeSets
                        ->find()
                        ->where([
                          'petition_id' => $petition->id,
@@ -237,7 +237,7 @@ class BasicAttributeCollectorsTable extends Table {
     // _all_ attributes for the Petition, not just those associated with this
     // particular Attribute Collector; however we'll only look at the attributes
     // we need below.
-    $entity = $this->BasicPetitionAttributeSets
+    $entity = $this->PetitionBasicAttributeSets
                    ->find()
                    ->where([
                      'petition_id' => $petitionId,
@@ -250,7 +250,7 @@ class BasicAttributeCollectorsTable extends Table {
     if(!$entity) {
       // insert, not update
 
-      $entity = $this->BasicPetitionAttributeSets->newEntity([
+      $entity = $this->PetitionBasicAttributeSets->newEntity([
         'basic_attribute_collector_id'  => $id,
         'petition_id'                   => $petitionId
       ]);
@@ -261,7 +261,7 @@ class BasicAttributeCollectorsTable extends Table {
       $entity->$f = $attributes[$f] ?? null;
     }
 
-    $this->BasicPetitionAttributeSets->saveOrFail($entity);
+    $this->PetitionBasicAttributeSets->saveOrFail($entity);
 
     // Record Petition History
 

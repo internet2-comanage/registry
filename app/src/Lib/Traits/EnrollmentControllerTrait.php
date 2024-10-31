@@ -21,7 +21,7 @@
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry
- * @since         COmanage Registry v5.0.0
+ * @since         COmanage Registry v5.1.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -32,6 +32,7 @@ namespace App\Lib\Traits;
 use Cake\Datasource\Exception\RecordNotFoundException;
 use Cake\ORM\TableRegistry;
 use \App\Lib\Enum\EnrollmentActorEnum;
+use \App\Lib\Util\DeliveryUtilities;
 use \App\Model\Entity\Petition;
 
 trait EnrollmentControllerTrait {
@@ -40,7 +41,7 @@ trait EnrollmentControllerTrait {
   /**
    * Determine information about the current actor.
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  int    $petitionId   Petition ID (if null, no role information is retrieved)
    * @return array                Array of actor information
    */
@@ -103,6 +104,34 @@ trait EnrollmentControllerTrait {
         if($ret['identifier'] === $petition->enrollee_identifier) {
           $ret['roles'][] = EnrollmentActorEnum::Enrollee;
         }
+
+        if(empty($petition->petitioner_identifier)
+           && empty($petition->enrollee_identifier)) {
+          // We have an identifier at run time but none in the petition.
+          // If we can validate a token we can store the identifier and 
+          // use it instead. (eg: An Enrollee receives an initial handoff
+          // email/invitation.)
+
+          // Note in general we should only accept an Enrollee identifier
+          // this way. Petitioner identifiers should be collected at Petition
+          // start, and Approvers shouldn't use tokens.
+
+          $tokenRoles = $this->validateToken($petition);
+
+          if(!empty($tokenRoles) && in_array(EnrollmentActorEnum::Enrollee, $tokenRoles)) {
+            $this->llog('trace', "Transitioning Enrollee to authenticated identifier " 
+                                 . $ret['identifier'] . " for Petition " . $petition->id);
+
+            // Update the Petition to store the identifier and remove the token
+            $petition->enrollee_identifier = $ret['identifier'];
+            $petition->token = null;
+
+// XXX Also add petition history?
+            $Petitions->saveOrFail($petition);
+
+            $ret['roles'][] = EnrollmentActorEnum::Enrollee;
+          }
+        }
       } elseif($ret['type'] == 'anonymous') {
         $ret['roles'] = $this->validateToken($petition);
 
@@ -143,9 +172,11 @@ trait EnrollmentControllerTrait {
    * Transition to an Enrollment Flow Step. Typically this will be the next step,
    * but this also permits re-entering a flow.
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  int  $petitionId Petition ID
    * @param  bool $start      True if transitioning from start
+   * @throws Cake\Network\Exception\SocketException   On SMTP error
+   * @throws RuntimeException                         If no SMTP server configured
    */
 
   protected function transitionToStep(int $petitionId, bool $start=false) {
@@ -153,6 +184,9 @@ trait EnrollmentControllerTrait {
 
     $stepInfo = $EnrollmentFlows->calculateNextStep($petitionId);
     $petition = $stepInfo['petition'];
+
+    $coId = $EnrollmentFlows->findCoForRecord($petition->enrollment_flow_id);
+
 /* no need to to this, we don't cache on start()
     if($start) {
       // $actorInfo was cached before the Petition was created, so force it to reload
@@ -160,6 +194,17 @@ trait EnrollmentControllerTrait {
     }*/
 
     $actorInfo = $this->getCurrentActor($petitionId);
+
+    // Before we process the handoff, give the plugin an opportunity to run any
+    // preparatory steps. We don't specifically support errors here, ie: if a plugin
+    // throws an Exception we let it bubble up because it's not really clear what we
+    // should do if a plugin fails.
+
+    // (If this is the last step, 'step' will be null, and there's no prepare() to call.)
+
+    if(!empty($stepInfo['step'])) {
+      $EnrollmentFlows->EnrollmentFlowSteps->prepare($stepInfo['step'], $petition);
+    }
 
     // We need to compare the current actor type with the actor type configured for the
     // next step. If they are the same, we can simply redirect. If they are different,
@@ -205,26 +250,65 @@ trait EnrollmentControllerTrait {
 
         $token = $EnrollmentFlows->Petitions->getToken($petitionId);
 
-        // Just inject the token into the URL we already have
-        $stepInfo['url']['?']['token'] = $token;
+        // For simplicity, we just inject the continue URL into the message.
+        $entryUrl = [
+          'controller'  => 'petitions',
+          'action'      => 'continue',
+          $petition->id,
+          '?' => [
+            'token' => $token //$this->requestParam('token')
+          ]
+        ];
 
-        // XXX send an email
+        // Message Templates handle substitutions, so if none is configured it's an error
+        if(empty($stepInfo['step']->message_template_id)) {
+          throw new \RuntimeException(__d('error', 'EnrollmentFlowSteps.message_template', [ $stepInfo['step']->id ]));
+        }
+
+        $MessageTemplates = TableRegistry::getTableLocator()->get('MessageTemplates');
+
+        // Perform substitutions
+
+        $msg = $MessageTemplates->generateMessage(
+          id: $stepInfo['step']->message_template_id,
+          entryUrl: $entryUrl,
+        );
+
+        // Send the message. sendEmailToAddress will throw an Exception if SMTP failed,
+        // but if there is no SMTP server configured we'll just get false back.
+
+        if(!DeliveryUtilities::sendEmailToAddress(
+          coId:       $coId,
+          recipient:  $petition->enrollee_email,
+          subject:    $msg['subject'],
+          body_text:  $msg['body_text'],
+          body_html:  $msg['body_html']
+        )) {
+          throw new \RuntimeException("Message delivery failed"); // XXX I18n. can we get an exception from sendEmailToAddress instead?
+        }
       } else {
         // XXX Register a notification or send an email or whatever
         // (once notification infrastructure is available)
-      }
 
 debug("Handing off to actor type " . $nextActorType . " would send a notitication to visit "
       . \Cake\Routing\Router::url(url: $stepInfo['url'], full: true));
-    }
+      }
 
-    return $this->redirect($stepInfo['url']);
+      // Redirect to a landing page indicating that no further action is required at this time
+      if(!empty($stepInfo['step']->redirect_on_handoff)) {
+        // Use the step specific handoff URL
+        return $this->redirect($stepInfo['step']->redirect_on_handoff);
+      } else {
+        // Redirect to the default Enrollment Handoff URL for this CO
+        return $this->redirect("/$coId/default-handoff");
+      }
+    }
   }
 
   /**
    * Validate a token associated with the requested petition.
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  Petition $petition Petition entity
    * @return array|bool         Roles associated with the token, or false on token error
    */

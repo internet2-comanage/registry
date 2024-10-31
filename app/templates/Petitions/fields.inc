@@ -41,6 +41,13 @@ print $this->element('form/listItem', [
   ]
 ]);
 
+// Enrollee Email, if provided
+print $this->element('form/listItem', [
+  'arguments' => [
+    'fieldName' => 'enrollee_email',
+  ]
+]);
+
 // Enrollee
 if (!empty($vv_obj?->enrollee_person?->id)) {
   $enrolleeStatus = $vv_obj->enrollee_person->primary_name->full_name ?? __d('field', 'Petitions.enrollee.new');
@@ -58,7 +65,6 @@ if (!empty($vv_obj?->enrollee_person?->id)) {
       'link' => !empty($vv_obj->enrollee_person->id) ? $enrolleeLink : [],
     ]
   ]);
-
 }
 
 // Petitioner

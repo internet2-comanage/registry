@@ -35,6 +35,15 @@ msgstr "{0,plural,=1{Enrollment Attribute} other{Enrollment Attributes}}"
 msgid "enumeration.DefaultValueValidityType.after"
 msgstr "Days After Finalization"
 
+msgid "error.PetitionAcceptances.exists"
+msgstr "An Invitation for this Petition already exists"
+
+msgid "error.PetitionAcceptances.expired"
+msgstr "This Invitation has expired"
+
+msgid "error.PetitionAcceptances.processed"
+msgstr "This Invitation has already been processed"
+
 msgid "field.BasicAttributeCollectors.affiliation_type_id"
 msgstr "Affiliation Type"
 
@@ -131,8 +140,32 @@ msgstr "Telephone Number Type"
 msgid "field.EnrollmentAttributes.url_type_id"
 msgstr "URL Type"
 
+msgid "field.InvitationAccepters.invitation_validity"
+msgstr "Invitation Validity"
+
+msgid "field.InvitationAccepters.invitation_validity.desc"
+msgstr "Time in minutes before the invitation expires, default is 1440 (1 day)"
+
+msgid "field.InvitationAccepters.welcome_message"
+msgstr "Welcome Message"
+
+msgid "result.accept.accepted"
+msgstr "Invitation Accepted"
+
+msgid "result.accept.declined"
+msgstr "Invitation Declined"
+
 msgid "result.attr.saved"
 msgstr "Petition Attributes recorded"
 
 msgid "result.basicattr.finalized"
 msgstr "Name, Email Address, and Person Role created during finalization"
+
+msgid "result.InvitationAccepters.accepted"
+msgstr "Invitation Accepted at {0}"
+
+msgid "result.InvitationAccepters.declined"
+msgstr "Invitation Declined at {0}"
+
+msgid "result.InvitationAccepters.none"
+msgstr "No response to invitation yet"

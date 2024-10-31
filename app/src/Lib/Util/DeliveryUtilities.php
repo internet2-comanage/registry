@@ -51,7 +51,8 @@ class DeliveryUtilities {
    * @param  string $cc         Addresses to cc
    * @param  string $bcc        Addresses to bcc
    * @param  string $replyTo    Reply-To address to use, instead of the default
-   * @return bool               Returns true if mail was sent, false otherwise (including if no SMTP server was sent)
+   * @return bool               Returns true if mail was sent, false if no SMTP server was set
+   * @throws Cake\Network\Exception\SocketException
    */
 
   public static function sendEmailToAddress(
@@ -127,9 +128,18 @@ class DeliveryUtilities {
       'tls' => $smtp->use_tls
     ]);
 
-    $result = $transport->send($message);
+    try {
+      $result = $transport->send($message);
+    }
+    catch(Cake\Network\Exception\SocketException $e) {
+      self::slog('error', $e->getMessage());
+
+      throw $e;
+    }
     
     self::slog('debug', "Mail for $to sent successfully");
+
+    return true;
   }
 
   /**

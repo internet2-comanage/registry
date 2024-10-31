@@ -30,16 +30,17 @@ declare(strict_types = 1);
 namespace App\Lib\Enum;
 
 class PetitionStatusEnum extends StandardEnum {
+  // Accepted replaces "Confirmed" from v4
+  const Accepted            = 'C';
   const Active              = 'A';
   const Approved            = 'Y';
-  const Confirmed           = 'C';
   const Created             = 'CR';
   const Declined            = 'X';
   const Denied              = 'N';
   const Duplicate           = 'D2';
   const Failed              = 'XX';
   const Finalized           = 'F';
+  const PendingAcceptance   = 'PC';
   const PendingApproval     = 'PA';
-  const PendingConfirmation = 'PC';
   const PendingVetting      = 'PV';
 }
