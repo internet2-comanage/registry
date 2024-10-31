@@ -28,6 +28,7 @@
 declare(strict_types = 1);
 
 use \Cake\Utility\Hash;
+use Cake\Utility\Inflector;
 
 // Petitions are read-only, though they can link to other actions
 if ($vv_action !== 'view') {
@@ -35,19 +36,29 @@ if ($vv_action !== 'view') {
 }
 
 // Start with the petition metadata
-print $this->element('form/listItem', [
-  'arguments' => [
-    'fieldName' => 'status',
-  ]
-]);
+$statusTitle = __d('enumeration','PetitionStatusEnum.' . $vv_obj->status);
+$statusCssClass = 'petition-status-title petition-status-title-' . Inflector::dasherize($statusTitle);
+?>
 
+<li class="form-list-header <?= $statusCssClass ?>">
+  <h2>
+    <?= $statusTitle ?>
+  </h2>
+</li>
+<li class="form-list-header">
+  <h2>
+    <?= __d('information', 'petition.information') ?>
+  </h2>
+</li>
+
+<?php
 // Enrollee Email, if provided
 print $this->element('form/listItem', [
   'arguments' => [
     'fieldName' => 'enrollee_email',
   ]
-]);
-
+]);  
+  
 // Enrollee
 if (!empty($vv_obj?->enrollee_person?->id)) {
   $enrolleeStatus = $vv_obj->enrollee_person->primary_name->full_name ?? __d('field', 'Petitions.enrollee.new');
@@ -86,30 +97,48 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
   ]);
 }
 
+// XXX Keep status available (even though it's presented above)
+print $this->element('form/listItem', [
+  'arguments' => [
+    'fieldName' => 'status',
+  ]
+]);
 ?>
 
+<li class="form-list-header">
+  <h2>
+    <?= __d('information', 'enrollment.steps') ?>
+  </h2>
+</li>
+
+
 <!-- XXX This needs work -->
-<ol>
-  <?php foreach($vv_obj->enrollment_flow->enrollment_flow_steps as $step): ?>
-    <?php
-      $result = Hash::extract($vv_obj->petition_step_results, "{n}[enrollment_flow_step_id=$step->id]");
+<?php foreach($vv_obj->enrollment_flow->enrollment_flow_steps as $step): ?>
+  <?php
+    $result = Hash::extract($vv_obj->petition_step_results, "{n}[enrollment_flow_step_id=$step->id]");
 
-      if(!empty($result)) {
-        $resultLink = [
-          'controller' => 'petitions',
-          'action' => 'result',
-          $vv_obj->id,
-          '?' => [
-            'enrollment_flow_step_id' => $step->id
-          ]
-        ];
-      }
-    ?>
+    if(!empty($result)) {
+      $resultLink = [
+        'controller' => 'petitions',
+        'action' => 'result',
+        $vv_obj->id,
+        '?' => [
+          'enrollment_flow_step_id' => $step->id
+        ]
+      ];
+    }
+  ?>
 
-    <li><?= $step->description ?></li>
-      <ul>
-        <li><?= !empty($result) ? $this->Html->link($result[0]->comment, $resultLink) : "" ?></li>
-      </ul>
-    </li>
-  <?php endforeach; ?>
-</ol>
+  <li>
+    <div class="field">
+      <div class="field-name ">
+        <div class="field-title">
+          <?= $step->description ?>            
+        </div>
+      </div>
+      <div class="field-info">
+        <?= !empty($result) ? $this->Html->link($result[0]->comment, $resultLink) : "" ?>
+      </div>
+    </div>
+  </li>
+<?php endforeach; ?>

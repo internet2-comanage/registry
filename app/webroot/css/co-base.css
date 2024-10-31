@@ -1369,6 +1369,15 @@ ul.form-list li {
   padding: 0;
   list-style: none;
 }
+ul.fields li.form-list-header {
+  overflow-x: unset;
+}
+ul.fields li.form-list-header h2 {
+  color: var(--cmg-color-txt-inverse);
+  background-color: var(--cmg-color-btn-bg-001);
+  font-size: 1.4em;
+  padding: 1rem;
+}
 ul.form-list li:focus-within {
   background-color: var(--cmg-color-bg-001);
 }
@@ -1883,6 +1892,21 @@ body.attributecollectors .submit {
 .btn.ef-rerun-step {
   padding-right: 1em;
   white-space: nowrap;
+}
+ul.form-list li.petition-status-title {
+  margin-bottom: 1rem;
+  border: none;
+}
+ul.form-list li.petition-status-title h2 {
+  /* default colors for most status titles */
+  background-color: var(--cmg-color-highlight-009);
+  color: var(--cmg-color-highlight-010);
+  border: 1px solid var(--cmg-color-highlight-011);
+}
+ul.form-list li.petition-status-title-finalized h2 {
+  background-color: var(--cmg-color-highlight-006);
+  color: var(--cmg-color-highlight-007);
+  border: 1px solid var(--cmg-color-highlight-008);
 }
 /* GENERAL */
 .hidden,
