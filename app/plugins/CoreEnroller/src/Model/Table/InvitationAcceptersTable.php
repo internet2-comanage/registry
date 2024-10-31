@@ -162,6 +162,15 @@ class InvitationAcceptersTable extends Table {
       $petition->status = PetitionStatusEnum::PendingAcceptance;
 
       $Petitions->saveOrFail($petition);
+
+      // Record history
+      $Petitions->PetitionHistoryRecords->record(
+        petitionId:           $petition->id,
+        enrollmentFlowStepId: $step->id,
+        action:               PetitionActionEnum::InvitationViewed,
+        comment:              __d('result', 'Petitions.viewed.inv')
+        // actorPersonId
+      );
     }
 
     return true;
