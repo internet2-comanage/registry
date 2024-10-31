@@ -96,13 +96,6 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
     ]
   ]);
 }
-
-// XXX Keep status available (even though it's presented above)
-print $this->element('form/listItem', [
-  'arguments' => [
-    'fieldName' => 'status',
-  ]
-]);
 ?>
 
 <li class="form-list-header">
