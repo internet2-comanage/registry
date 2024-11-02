@@ -85,6 +85,10 @@ class EnrollmentAttributesTable extends Table {
         'type' => 'enum',
         'class' => 'RequiredAddressFieldsEnum'
       ],
+      'addressGroupedFields' => [
+        'type' => 'enum',
+        'class' => 'GroupedAddressFieldsEnum'
+      ],
       'addressTypes' => [
         'type' => 'type',
         'attribute' => 'Addresses.type'
