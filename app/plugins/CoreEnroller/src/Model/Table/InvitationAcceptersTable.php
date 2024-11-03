@@ -138,7 +138,7 @@ class InvitationAcceptersTable extends Table {
       // more requirements we should probably change this to do something else (eg:
       // fast forward to the next step).
 
-      if(!is_null($acceptance)) {
+      if(!is_null($acceptance->accepted)) {
         throw new \RuntimeException(__d('core_enroller', 'error.PetitionAcceptances.exists'));
       }
 
@@ -146,10 +146,10 @@ class InvitationAcceptersTable extends Table {
     } else {
       // Register a new, pending invitation
 
-      $acceptance = [
+      $acceptance = $PetitionAcceptances->newEntity([
         'petition_id' => $petition->id,
         'accepted'    => null
-      ];
+      ]);
 
       // If for some reason there is already an acceptance record
       // for this petition we'll basically reset it
