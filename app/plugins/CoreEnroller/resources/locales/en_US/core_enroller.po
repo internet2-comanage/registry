@@ -140,6 +140,9 @@ msgstr "Telephone Number Type"
 msgid "field.EnrollmentAttributes.url_type_id"
 msgstr "URL Type"
 
+msgid "field.IdentifierCollectors.type_id.desc"
+msgstr "The collected Identifiers will be assigned this Type"
+
 msgid "field.InvitationAccepters.invitation_validity"
 msgstr "Invitation Validity"
 
@@ -160,6 +163,9 @@ msgstr "Petition Attributes recorded"
 
 msgid "result.basicattr.finalized"
 msgstr "Name, Email Address, and Person Role created during finalization"
+
+msgid "result.IdentifierCollector.collected"
+msgstr "Obtained login Identifier {0}"
 
 msgid "result.InvitationAccepters.accepted"
 msgstr "Invitation Accepted at {0}"

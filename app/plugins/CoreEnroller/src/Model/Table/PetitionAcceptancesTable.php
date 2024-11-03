@@ -79,7 +79,7 @@ class PetitionAcceptancesTable extends Table {
       // Actions that operate over a table (ie: do not require an $id)
       'table' => [
         'add' =>      false,
-        'index' =>    false //['platformAdmin', 'coAdmin']
+        'index' =>    false
       ]
     ]);
   }
@@ -144,7 +144,7 @@ class PetitionAcceptancesTable extends Table {
     $this->Petitions->PetitionHistoryRecords->record(
       petitionId:           $petitionId,
       enrollmentFlowStepId: $enrollmentFlowStepId,
-      action:               PetitionActionEnum::Finalized,
+      action:               PetitionActionEnum::StatusUpdated,
       comment:              __d('core_enroller', $accepted ? 'result.accept.accepted' : 'result.accept.declined')
 // We don't have $actorPersonId yet...
 //    ?int $actorPersonId=null
