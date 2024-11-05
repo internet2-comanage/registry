@@ -108,6 +108,9 @@ msgstr "Additional History Records may be available via Petitions and Provisioni
 msgid "pagination.format"
 msgstr "Page {{page}} of {{pages}}, Viewing {{start}}-{{end}} of {{count}}"
 
+msgid "petition.history"
+msgstr "Petition History"
+
 msgid "petition.information"
 msgstr "Petition Information"
 
