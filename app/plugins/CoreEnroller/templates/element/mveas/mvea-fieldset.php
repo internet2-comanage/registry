@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Fields Set Group
+ * COmanage Registry MVEAs Fieldset
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -29,26 +29,30 @@ declare(strict_types = 1);
 
 use \Cake\Utility\Inflector;
 
-?>
+// $attr: object
 
-<?php foreach($groupedFieldsArray as $idx => $fields): ?>
-  <div class="fieldset-subgroup">
-    <?php
-    foreach($fields as $field) {
-      // Remove the field we render from the permitted list.
-      $permitted_fields_list = $permitted_fields_list->filter(fn($value) => str_replace(' ', '_', Inflector::underscore($value)) !== $field);
-      include($vv_template_path . DS . 'fieldset-field.inc');
-    }
-    ?>
-  </div>
-<?php endforeach; ?>
-
-<?php
-
-// For all the remaining fields we do not need a group
-foreach ($permitted_fields_list as $field) {
-  include($vv_template_path . DS . 'fieldset-field.inc');
+// This field is called attribute_type and not attribute_type_id because we want this
+// to behave as a hidden value populated by the appropriate select, and we don't want
+// Cake to implement foreign key automagic.
+$mveaAutoPopulatedVariable = $attr->attribute . 'Types';
+// Check if this mvea model supports types, if it does then render the attribute type
+// dropdown list
+$fieldLabel = 'Not found';
+if ($this->get($mveaAutoPopulatedVariable) !== null) {
+  $fieldLabel = $this->get($mveaAutoPopulatedVariable)[$attr->attribute_type]
+    . ' '
+    . Inflector::humanize(Inflector::underscore($attr->attribute));
 }
+
 ?>
 
-
+<li class="fields-<?= $attr->attribute?>">
+  <fieldset>
+    <legend class="fieldset-<?= $attr->attribute?>">
+      <?= $fieldLabel ?>
+    </legend>
+    <div class="fieldset-info">
+      <?= $this->element('CoreEnroller.mveas/fieldset-group', compact( 'attr')) ?>
+    </div>
+  </fieldset>
+</li>

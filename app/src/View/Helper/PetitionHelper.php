@@ -34,6 +34,7 @@ use App\Lib\Util\TableUtilities;
 use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
 use Cake\Utility\Inflector;
+use Cake\Validation\Validator;
 use Cake\View\Helper;
 use CoreEnroller\Model\Table\EnrollmentAttributesTable;
 
@@ -80,5 +81,19 @@ class PetitionHelper extends Helper
     ) {
       $this->getView()->set($vvar, $value);
     }
+  }
+
+  /**
+   * Get the table validation rules
+   *
+   * @param   string  $tableName
+   *
+   * @return Validator
+   * @since  COmanage Registry v5.0.0
+   */
+  public function getTableValidator(string $tableName): \Cake\Validation\Validator
+  {
+    $ModelTable = TableRegistry::getTableLocator()->get($tableName);
+    return $ModelTable->getValidator();// For MVEAs we retrieve the validation rules from CoSettings. Telephone numbers are different
   }
 }

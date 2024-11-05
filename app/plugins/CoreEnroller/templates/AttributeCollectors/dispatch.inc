@@ -28,7 +28,6 @@
 declare(strict_types = 1);
 
 use App\Lib\Enum\StatusEnum;
-use \Cake\Utility\Inflector;
 
 // This view is intended to work with dispatch
 if($vv_action !== 'dispatch') {
@@ -54,13 +53,12 @@ foreach($vv_enrollment_attributes_sorted as $attr) {
     continue;
   }
 
-  // Get the static configuration of my attribute
-  $supportedAttributes = $this->Petition->getSupportedEnrollmentAttribute($attr->attribute);
-
-  if(empty($attr->attribute_required_fields)) {
-    include( $vv_template_path . DS . 'attribute.inc');
-  } else {
-    include( $vv_template_path . DS . 'multifield_attribute.inc');
+  // Fieldset with legend for MVEAs
+  if(\in_array($attr->attribute, ['name', 'address', 'telephoneNumber'], true)) {
+    print $this->element('CoreEnroller.mveas/mvea-fieldset', compact('attr'));
+    continue;
   }
 
+  // Default
+  print $this->element('CoreEnroller.field', compact('attr'));
 }

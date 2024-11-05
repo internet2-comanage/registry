@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Fields Set Field
+ * COmanage Registry Fieldset Field Used for MVEAs
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -25,14 +25,24 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
+
 declare(strict_types = 1);
 
 use \Cake\Utility\Inflector;
 
-// We get the Permitted Address fields from the resources. As a result we need to
-// bring them to a proper form. The following action will have not affect the rest of the fields
+// $field: string
+// $attr:  object
+
 $field = str_replace(' ', '_', Inflector::underscore($field));
 $label = Inflector::humanize($field);
+$isRequiredFromValidationRule = false;
+$supportedAttributes = $this->Petition->getSupportedEnrollmentAttribute($attr->attribute);
+
+if(isset($supportedAttributes['mveaModel'])) {
+  $supportedAttributes = $this->Petition->getSupportedEnrollmentAttribute($attr->attribute);
+  $tableValidator               = $this->Petition->getTableValidator($supportedAttributes['mveaModel']);
+  $isRequiredFromValidationRule = !$tableValidator->field($field)->isEmptyAllowed();
+}
 
 // Construct the field arguments
 $formArguments = [
@@ -47,8 +57,11 @@ $formArguments = [
 
 <div class="fieldset-field">
   <label for="<?= $field ?>"><?= $label ?></label>
-  <?= \in_array($field, $required_fields_list, true) ? $this->element('form/requiredSpan') : ''?>
+  <!--  --><?php //= \in_array($field, $required_fields_list, true) ? $this->element('form/requiredSpan') : ''?>
+  <?= $isRequiredFromValidationRule ? $this->element('form/requiredSpan') : ''?>
   <div class="input text">
     <?= $this->Field->formField(...$formArguments) ?>
   </div>
 </div>
+
+
