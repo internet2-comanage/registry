@@ -529,11 +529,8 @@ msgstr "Postal Code"
 msgid "RequiredAddressFieldsEnum.street"
 msgstr "Street"
 
-msgid "RequiredAddressFieldsEnum.street,room,locality,state,postal_code"
-msgstr "Street, Room, Locality, City, State, Postal Code"
-
-msgid "RequiredAddressFieldsEnum.street,room,locality,state,postal_code,country"
-msgstr "Street, Room, Locality, City, State, Postal Code, Country"
+msgid "RequiredAddressFieldsEnum.street,locality,state,postal_code"
+msgstr "Street, City, State, Postal Code"
 
 msgid "GroupedAddressFieldsEnum.street,room"
 msgstr "Street, Room"

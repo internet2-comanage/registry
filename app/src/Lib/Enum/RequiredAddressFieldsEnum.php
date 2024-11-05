@@ -34,6 +34,6 @@ class RequiredAddressFieldsEnum extends StandardEnum {
   const Country                      = "country";
   const Postal                       = "postal_code";
   const Street                       = "street";
-  const StreetCityStatePostal        = "street,room,locality,state,postal_code";
-  const StreetCityStatePostalCountry = "street,room,locality,state,postal_code,country";
+  const StreetCityStatePostal        = "street,locality,state,postal_code";
+  const StreetCityStatePostalCountry = "street,locality,state,postal_code,country";
 }

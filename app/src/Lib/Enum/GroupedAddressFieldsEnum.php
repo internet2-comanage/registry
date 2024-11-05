@@ -33,6 +33,6 @@ class GroupedAddressFieldsEnum extends StandardEnum {
   // The order needs to be from local to country. Since this is the
   // ordering that will be used for rendering
   const StreetRoom         = 'street,room';
-  const CityLocality       = 'city,locality';
+  const Locality           = 'locality';
   const StatePostalCountry = 'state,postal_code,country';
 }
