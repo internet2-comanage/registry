@@ -44,32 +44,28 @@ $permitted_fields_variable_name = 'permitted_fields_' . Inflector::underscore($a
 if (!empty($cosettings[0][$permitted_fields_variable_name])) {
   $permitted_fields_list = explode(',', $cosettings[0][$permitted_fields_variable_name]);
 }
-// Address has no permitted fields configuration at CO level. And according to our design,
-// the permitted fields are found in CoSettings.
-// For all the attributes that have no permitted configuration at the CO level,
-// we will get all the fields that we support
-// We will construct the list of permitted fields from the list of required fields.
-// The permitted fields will be the set that contains all the required fields.
-$requiredDropDownListVar = $attr->attribute . 'RequiredFields';
-if(empty($permitted_fields_list) && !empty($$requiredDropDownListVar)) {
-  usort($$requiredDropDownListVar, static fn($a, $b) => count(explode(',', $a)) <=>  count(explode(',', $b)));
-  $permitted_fields = end($$requiredDropDownListVar);
-  $permitted_fields_list = collection(explode(',', $permitted_fields))->map(fn($value) => trim($value));
+// Address has no permitted fields configuration at CO level. We will get them from
+// the model configuration
+$supportedAttributes = $this->Petition->getSupportedEnrollmentAttribute($attr->attribute);
+$modelTable = $this->Petition->getTable($supportedAttributes['mveaModel']);
+if(empty($permitted_fields_list) && !empty($modelTable?->getPermittedFields())) {
+  $permitted_fields_list = $modelTable->getPermittedFields();
 }
+
+$permitted_fields_list_flipped = array_flip($permitted_fields_list);
 
 ?>
 
 <?php foreach($groupedFieldsArray as $idx => $fields): ?>
   <div class="fieldset-subgroup">
     <?php
-    $permitted_fields_list = $permitted_fields_list->map(static fn($value) => str_replace(' ', '_', Inflector::underscore($value)));
     foreach($fields as $field) {
-      if($permitted_fields_list->contains($field)) {
+      if(isset($permitted_fields_list_flipped[$field])) {
         // Print the element
         print $this->element('CoreEnroller.mveas/fieldset-field', compact('field', 'attr'));
       }
-      // Remove the field we render from the permitted list.
-      $permitted_fields_list = $permitted_fields_list->filter(fn($value) => $value !== $field);
+      // Remove the field we rendered from the permitted list.
+      unset($permitted_fields_list_flipped[$field]);
     }
     ?>
   </div>
@@ -78,7 +74,7 @@ if(empty($permitted_fields_list) && !empty($$requiredDropDownListVar)) {
 <?php
 
 // For all the remaining fields we do not need a group
-foreach ($permitted_fields_list as $field) {
+foreach (array_flip($permitted_fields_list_flipped) as $field) {
   print $this->element('CoreEnroller.mveas/fieldset-field', compact('field', 'attr'));
 }
 ?>

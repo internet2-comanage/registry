@@ -59,6 +59,9 @@ class AddressesTable extends Table {
       'postal'
     ]
   ];
+
+  // Default permitted Fields. Used for the Attribute Collection
+  private $permittedFields = ['locality', 'state', 'postal_code', 'country', 'street', 'room'];
     
   /**
    * Perform Cake Model initialization.
@@ -261,5 +264,15 @@ class AddressesTable extends Table {
     $validator->allowEmptyString('source_address_id');
     
     return $validator; 
+  }
+
+  /**
+   * Get the hardcoded list of the Default Permitted Fields
+   *
+   * @since  COmanage Registry v5.0.0
+   * @return  array  List of permitted fields
+   */
+  public function getPermittedFields(): array {
+    return $this->permittedFields;
   }
 }

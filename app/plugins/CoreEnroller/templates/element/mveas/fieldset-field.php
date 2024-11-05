@@ -40,8 +40,8 @@ $supportedAttributes = $this->Petition->getSupportedEnrollmentAttribute($attr->a
 
 if(isset($supportedAttributes['mveaModel'])) {
   $supportedAttributes = $this->Petition->getSupportedEnrollmentAttribute($attr->attribute);
-  $tableValidator               = $this->Petition->getTableValidator($supportedAttributes['mveaModel']);
-  $isRequiredFromValidationRule = !$tableValidator->field($field)->isEmptyAllowed();
+  $modelTable = $this->Petition->getTable($supportedAttributes['mveaModel']);
+  $isRequiredFromValidationRule = !$modelTable->getValidator()->field($field)->isEmptyAllowed();
 }
 
 // Construct the field arguments
@@ -50,7 +50,7 @@ $formArguments = [
   // problems with field names that are purely integers (even if cast to strings)
   'fieldName'        => "field-$field-$attr->id",
   'fieldLabel'       => $attr->label,   // fieldLabel is only applicable to checkboxes
-  'fieldType'        => $supportedAttributes['fieldType'],
+  'fieldType'        => $modelTable->getSchema()->getColumn($field)['type'],
   'fieldNameAlias'   => $attr->attribute  // the field name to its enrollment attribute field name
 ];
 ?>

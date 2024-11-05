@@ -88,12 +88,11 @@ class PetitionHelper extends Helper
    *
    * @param   string  $tableName
    *
-   * @return Validator
+   * @return Table
    * @since  COmanage Registry v5.0.0
    */
-  public function getTableValidator(string $tableName): \Cake\Validation\Validator
+  public function getTable(string $tableName): Table
   {
-    $ModelTable = TableRegistry::getTableLocator()->get($tableName);
-    return $ModelTable->getValidator();// For MVEAs we retrieve the validation rules from CoSettings. Telephone numbers are different
+    return TableRegistry::getTableLocator()->get($tableName);
   }
 }
