@@ -489,19 +489,19 @@
     padding: 1em;
     border: 1px solid var(--cmg-color-bg-006);
   }
-  #dispatch_AttributeCollectors .fields-address .fieldset-info .fieldset-subgroup:first-child .fieldset-field.field-type-room {
+  #dispatch_AttributeCollectors .fields-address .fieldset-info .fieldset-subgroup:first-child .fieldset-field.fields-room {
     flex-grow: 0;
   }
-  #dispatch_AttributeCollectors .fields-address .fieldset-info .fieldset-subgroup:first-child .fieldset-field.field-type-room input {
+  #dispatch_AttributeCollectors .fields-address .fieldset-info .fieldset-subgroup:first-child .fieldset-field.fields-room input {
     width: 12.4rem;
   }
   /* names */
-  #dispatch_AttributeCollectors .fields-name .fieldset-info .fieldset-field.field-type-honorific input,
-  #dispatch_AttributeCollectors .fields-name .fieldset-info .fieldset-field.field-type-suffix input {
+  #dispatch_AttributeCollectors .fields-name .fieldset-info .fieldset-field.fields-honorific input,
+  #dispatch_AttributeCollectors .fields-name .fieldset-info .fieldset-field.fields-suffix input {
     width: 5em;
   }
   /* telephone numbers */
-  #dispatch_AttributeCollectors .fields-telephone-number .fieldset-info .fieldset-field.field-type-number input {
+  #dispatch_AttributeCollectors .fields-telephoneNumber .fieldset-info .fieldset-field.fields-number input {
     width: 24em;
   }
   /* FOOTER */
