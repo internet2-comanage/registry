@@ -58,9 +58,7 @@ $formArguments = [
 <div class="fieldset-field">
   <label for="<?= $field ?>"><?= $label ?></label>
   <?= $isRequiredFromValidationRule ? $this->element('form/requiredSpan') : ''?>
-  <div class="input text">
-    <?= $this->Field->formField(...$formArguments) ?>
-  </div>
+  <?= $this->Field->formField(...$formArguments) ?>
 </div>
 
 
