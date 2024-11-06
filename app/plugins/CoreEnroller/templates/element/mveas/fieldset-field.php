@@ -57,7 +57,6 @@ $formArguments = [
 
 <div class="fieldset-field">
   <label for="<?= $field ?>"><?= $label ?></label>
-  <!--  --><?php //= \in_array($field, $required_fields_list, true) ? $this->element('form/requiredSpan') : ''?>
   <?= $isRequiredFromValidationRule ? $this->element('form/requiredSpan') : ''?>
   <div class="input text">
     <?= $this->Field->formField(...$formArguments) ?>

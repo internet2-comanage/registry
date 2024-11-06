@@ -48,7 +48,7 @@ $options['default'] = match(true) {
   default                                              => ''
 };
 
-// If we are re-rendering the Petition override the default value with whatever
+// If we are re-rendering the Petition, override the default value with whatever
 // was previously saved
 if(!empty($vv_petition_attributes)) {
   $curEntity = $vv_petition_attributes->firstMatch(['enrollment_attribute_id' => $attr->id]);
@@ -97,14 +97,11 @@ if (isset($attr->required) && $attr->required) {
 // Set the final fieldOptions
 $formArguments['fieldOptions'] = $options;
 
-// HIDDEN Field
-// We print directly, we do not delegate to the element for further processing
-if ($attr->hidden) {
+print match(true) {
+  // HIDDEN Field
+  // We print directly, we do not delegate to the element for further processing
   // In case this is a hidden field, we need to get only the value
-  print $this->Form->hidden($formArguments['fieldName'], ['value' => $options['default']]);
-} else {
-  // Print the element
-  print $this->element('form/listItem', [
-    'arguments' => $formArguments
-  ]);
-}
+  $attr->hidden =>$this->Form->hidden($formArguments['fieldName'], ['value' => $options['default']]),
+  // Default use case
+  default       => $this->element('form/listItem', ['arguments' => $formArguments])
+};

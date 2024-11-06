@@ -53,7 +53,6 @@ if(empty($permitted_fields_list) && !empty($modelTable?->getPermittedFields())) 
 }
 
 $permitted_fields_list_flipped = array_flip($permitted_fields_list);
-
 ?>
 
 <?php foreach($groupedFieldsArray as $idx => $fields): ?>
