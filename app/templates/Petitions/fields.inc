@@ -183,8 +183,38 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
   </li>
 <?php endforeach; ?>
 
+
+<?php if(!empty($vv_obj->petition_history_records)): 
+  // XXX Generalize this into an element for all history records if we use this output elsewhere
+?>
 <li class="form-list-header">
   <h2>
     <?= __d('information', 'petition.history') ?>
   </h2>
 </li>
+<li class="petition-history">
+  <div class="table-container">
+    <table id="petition-history-table" class="history-table list-mode">
+      <thead>
+      <tr>
+        <th><?= __d('field', 'action'); ?></th>
+        <th><?= __d('field', 'actor'); ?></th>
+        <th><?= __d('field', 'comment'); ?></th>
+        <th><?= __d('field', 'created'); ?></th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <?php foreach($vv_obj->petition_history_records as $hr): ?>
+        <tr>
+          <td><?= $hr['action'] ?></td>
+          <td><?= $hr['actor_person_id'] // XXX Replace with link to actor and name of ?></td>
+          <td><?= $hr['comment'] ?></td>
+          <td><?= $hr['created'] ?></td>
+        </tr>
+      <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
+</li>
+<?php endif; ?>

@@ -1354,16 +1354,15 @@ field data is in the right column; see also ul.data-list
 above. ***/
 ul.form-list {
   clear: both;
+  margin-top: 0.5rem;
   padding: 0;
-}
-body.view ul.form-list {
-  border-bottom: 1px solid var(--cmg-color-bg-005);
+  border-top: 1px solid var(--cmg-color-bg-005);
 }
 .cm-time-picker-vals ul li,
 ul.form-list li {
   background-color: var(--cmg-color-body-bg);
   border-left: 1px solid var(--cmg-color-bg-005);
-  border-top: 1px solid var(--cmg-color-bg-005);
+  border-bottom: 1px solid var(--cmg-color-bg-005);
   border-right: 1px solid var(--cmg-color-bg-005);
   margin: 0;
   padding: 0;
@@ -1371,6 +1370,7 @@ ul.form-list li {
 }
 ul.fields li.form-list-header {
   overflow-x: unset;
+  margin-top: 2rem;
 }
 ul.fields li.form-list-header h2 {
   color: var(--cmg-color-txt-inverse);
@@ -1396,8 +1396,7 @@ ul.form-list li .field:hover {
 }
 ul.form-list li.fields-submit {
   background-color: unset;
-  border-left: none;
-  border-right: none;
+  border: none;
 }
 ul.form-list li.fields-submit .field:hover {
   background-color: var(--cmg-color-body-bg);
@@ -1893,8 +1892,12 @@ body.attributecollectors .submit {
   padding-right: 1em;
   white-space: nowrap;
 }
+ul#view_Petitions.form-list {
+  border-top: none;
+}
 ul.form-list li.petition-status-title {
-  margin-bottom: 1rem;
+  margin-top: 0.5rem;
+  margin-bottom: -1rem;
   border: none;
 }
 ul.form-list li.petition-status-title h2 {
@@ -2130,6 +2133,9 @@ table.table-striped tbody tr:nth-child(2n) td {
 }
 td .alert {
   margin-bottom: 0;
+}
+.history-table th {
+  font-weight: normal;
 }
 /* LOADING ANIMATION & SKELETONS */
 @keyframes loading {
