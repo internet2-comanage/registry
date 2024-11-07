@@ -52,9 +52,70 @@ $statusCssClass = 'petition-status-title petition-status-title-' . Inflector::da
 </li>
 <?php if(!empty($vv_obj?->enrollee_person?->id)): ?>
   <li class="petition-enrollee-items">
-    <ul>
-      <li>
-        <?= __d('enumeration','EnrollmentActorEnum.E') ?>:
+    <div class="field">
+      <div class="field-name ">
+        <div class="field-title">
+          <div class="petition-inline-item">
+            <span class="petition-inline-title">
+              <?= __d('enumeration','EnrollmentActorEnum.E') ?>:
+            </span>
+            <span class="petition-inline-value">
+              <?=
+                $this->Html->link(
+                  $vv_obj->enrollee_person->primary_name->full_name ?? __d('field', 'Petitions.enrollee.new'),
+                  [
+                    'controller' => 'people',
+                    'action' => 'edit',
+                    $vv_obj->enrollee_person_id
+                  ]
+                );
+              ?>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="field-info">
+        <?php if(!empty($vv_obj->enrollee_email)): ?>
+          <div class="petition-inline-item">
+            <span class="petition-inline-title">
+              <?= __d('field','email') ?>:
+            </span>
+            <span class="petition-inline-value">
+              <?=
+                $this->Html->link(
+                  $vv_obj->enrollee_email,
+                  'mailto:' . $vv_obj->enrollee_email,
+                  ['class' => 'nospin']
+                );
+              ?>
+            </span>
+          </div>
+        <?php endif; ?>
+        <?php if(!empty($vv_obj->enrollee_identifier)): ?>
+          <div class="petition-inline-item">
+            <span class="petition-inline-title">
+              <?= __d('field','identifier') ?>:
+            </span>
+            <span class="petition-inline-value">
+              <?= $vv_obj->enrollee_identifier ?>
+            </span>
+          </div>
+        <?php endif; ?>
+      </div>
+    </div>
+  </li> 
+  <?php /*
+  // XXX The following is an example of placing all enrollee information on a separate line. These rows could still 
+  // be rendered with a different background. Keep this for now so we can do A/B testing. Note: if identifiers are 
+  // very long, the following may be the better choice, even if less compact. 
+  <li class="petition-enrollee-items">
+    <div class="field">
+      <div class="field-name ">
+        <div class="field-title">
+          <?= __d('enumeration','EnrollmentActorEnum.E') ?>
+        </div>
+      </div>
+      <div class="field-info">
         <?=
           $this->Html->link(
             $vv_obj->enrollee_person->primary_name->full_name ?? __d('field', 'Petitions.enrollee.new'),
@@ -65,10 +126,18 @@ $statusCssClass = 'petition-status-title petition-status-title-' . Inflector::da
             ]
           );
         ?>
-      </li>
-      <?php if(!empty($vv_obj->enrollee_email)): ?>
-        <li>
-          <?= __d('field','email') ?>:
+      </div>
+    </div>
+  </li>
+  <?php if(!empty($vv_obj->enrollee_email)): ?>
+    <li class="petition-enrollee-items">
+      <div class="field">
+        <div class="field-name ">
+          <div class="field-title">
+            <?= __d('field','enrollee_email') ?>
+          </div>
+        </div>
+        <div class="field-info">
           <?=
             $this->Html->link(
               $vv_obj->enrollee_email,
@@ -76,16 +145,25 @@ $statusCssClass = 'petition-status-title petition-status-title-' . Inflector::da
               ['class' => 'nospin']
             );
           ?>
-        </li>
-      <?php endif; ?>
-      <?php if(!empty($vv_obj->enrollee_identifier)): ?>
-        <li>
-          <?= __d('field','identifier') ?>:
+        </div>
+      </div>
+    </li>
+  <?php endif; ?>
+  <?php if(!empty($vv_obj->enrollee_identifier)): ?>
+    <li class="petition-enrollee-items">
+      <div class="field">
+        <div class="field-name ">
+          <div class="field-title">
+            <?= __d('field','enrollee_identifier') ?>
+          </div>
+        </div>
+        <div class="field-info">
           <?= $vv_obj->enrollee_identifier ?>
-        </li>
-      <?php endif; ?>
-    </ul>
-  </li>
+        </div>
+      </div>
+    </li>
+  <?php endif; ?>
+ */ ?>
 <?php endif; ?>
 
 <?php
@@ -207,7 +285,7 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
       <tbody>
       <?php foreach($vv_obj->petition_history_records as $hr): ?>
         <tr>
-          <td><?= $hr['action'] ?></td>
+          <td><?= __d('enumeration','PetitionActionEnum.' . $hr['action']) ?></td>
           <td><?= $hr['actor_person_id'] // XXX Replace with link to actor and name of ?></td>
           <td><?= $hr['comment'] ?></td>
           <td><?= $hr['created'] ?></td>

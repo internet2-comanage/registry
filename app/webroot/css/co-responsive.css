@@ -505,9 +505,9 @@
     width: 24em;
   }
   /* PETITIONS */
-  ul.form-list li.petition-enrollee-items ul {
+  ul.form-list li.petition-enrollee-items .field-info {
     flex-direction: row;
-    gap: 2em;
+    gap: 3em;
   }
   /* FOOTER */
   #co-footer {

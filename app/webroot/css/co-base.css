@@ -29,7 +29,7 @@
 @import url("fonts/material-icons/material-icons.css");
 
 html * {
-  font-family: 'open_sansregular','Trebuchet MS',Arial,Helvetica,sans-serif;
+  font-family: var(--cmg-font-regular);
 }
 body {
   color: var(--cmg-color-body-txt);
@@ -1911,21 +1911,18 @@ ul.form-list li.petition-status-title-finalized h2 {
   color: var(--cmg-color-highlight-007);
   border: 1px solid var(--cmg-color-highlight-008);
 }
-ul.form-list li.petition-enrollee-items {
+ul.form-list li.petition-enrollee-items,
+ul.form-list li.petition-enrollee-items .field:hover {
   background-color: var(--cmg-color-highlight-004);
   color: var(--cmg-color-highlight-005);
-  padding: 1rem;
 }
-ul.form-list li.petition-enrollee-items ul {
+ul.form-list li.petition-enrollee-items .field-info {
   display: flex;
   flex-direction: column; /* changes to 'row' on desktop */
-  gap: 1em;
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
-ul.form-list li.petition-enrollee-items li {
-  background-color: transparent;
+ul.form-list li.petition-enrollee-items .petition-inline-value,
+ul.form-list li.petition-enrollee-items .petition-inline-value a {
+  font-family: var(--cmg-font-semibold);
 }
 /* GENERAL */
 .hidden,
