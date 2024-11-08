@@ -206,7 +206,10 @@ class StringUtilities {
       $field = $linkTable->getDisplayField();
 
       if(!empty($entity->$field)) {
-        $title = __d($domain, $msgId, $entity->$field);
+        $title = __d($domain, $msgIdOverride, $entity->$field);
+        if($msgIdOverride === $title) {
+          $title = __d($domain, $msgId, $entity->$field);
+        }
       } else {
         $title = __d($domain, $msgId, __d('controller', $modelsName, [1]));
       }

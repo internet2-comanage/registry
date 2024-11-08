@@ -291,6 +291,9 @@ msgstr "Visit link"
 msgid "view.PersonRoles.a"
 msgstr "View Role {0}"
 
+msgid "view.Petitions.a"
+msgstr "View Petition {0}"
+
 msgid "view.ExternalIdentityRoles.a"
 msgstr "View Role {0}"
 

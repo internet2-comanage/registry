@@ -504,6 +504,11 @@
   #dispatch_AttributeCollectors .fields-telephoneNumber .fieldset-info .fieldset-field.fields-number input {
     width: 24em;
   }
+  /* PETITIONS */
+  ul.form-list li.petition-enrollee-items .field-info {
+    flex-direction: row;
+    gap: 3em;
+  }
   /* FOOTER */
   #co-footer {
     position: static;

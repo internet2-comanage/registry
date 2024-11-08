@@ -116,6 +116,9 @@ msgstr "Ends at ({0})"
 msgid "enrollee_email"
 msgstr "Enrollee Email"
 
+msgid "enrollee_identifier"
+msgstr "Enrollee Identifier"
+
 msgid "extension"
 msgstr "Extension"
 
@@ -184,6 +187,9 @@ msgstr "Middle"
 
 msgid "modifiable"
 msgstr "Modifiable"
+
+msgid "modified"
+msgstr "Modified"
 
 msgid "name"
 msgstr "Name"
