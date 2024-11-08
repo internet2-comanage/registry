@@ -105,8 +105,8 @@ $statusCssClass = 'petition-status-title petition-status-title-' . Inflector::da
     </div>
   </li> 
   <?php /*
-  // XXX The following is an example of placing all enrollee information on a separate line. These rows could still 
-  // be rendered with a different background. Keep this for now so we can do A/B testing. Note: if identifiers are 
+  // XXX The following is an example of placing all enrollee information on a separate line. These rows are still 
+  // rendered with a different background color. Keep this for now so we can do A/B testing. Note: if identifiers are 
   // very long, the following may be the better choice, even if less compact. 
   <li class="petition-enrollee-items">
     <div class="field">

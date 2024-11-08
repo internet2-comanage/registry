@@ -86,8 +86,8 @@ $rowActions = [
     'controller'  => 'petitions',
     'action'      => 'resume',
     'class'       => '',
-// XXX this icon is supposed to be "resume" but that doesn't appear to render
-    'icon'        => 'start',
+// XXX this icon can be "resume" if we switch to Material Symbols - see: CFM-404
+    'icon'        => 'fast_forward',
     'label'       => __d('operation', 'resume'),
     'if'          => 'isResumable'
   ]
