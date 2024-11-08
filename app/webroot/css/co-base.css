@@ -29,7 +29,7 @@
 @import url("fonts/material-icons/material-icons.css");
 
 html * {
-  font-family: 'open_sansregular','Trebuchet MS',Arial,Helvetica,sans-serif;
+  font-family: var(--cmg-font-regular);
 }
 body {
   color: var(--cmg-color-body-txt);
@@ -1354,20 +1354,29 @@ field data is in the right column; see also ul.data-list
 above. ***/
 ul.form-list {
   clear: both;
+  margin-top: 0.5rem;
   padding: 0;
-}
-body.view ul.form-list {
-  border-bottom: 1px solid var(--cmg-color-bg-005);
+  border-top: 1px solid var(--cmg-color-bg-005);
 }
 .cm-time-picker-vals ul li,
 ul.form-list li {
   background-color: var(--cmg-color-body-bg);
   border-left: 1px solid var(--cmg-color-bg-005);
-  border-top: 1px solid var(--cmg-color-bg-005);
+  border-bottom: 1px solid var(--cmg-color-bg-005);
   border-right: 1px solid var(--cmg-color-bg-005);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+ul.fields li.form-list-header {
+  overflow-x: unset;
+  margin-top: 2rem;
+}
+ul.fields li.form-list-header h2 {
+  color: var(--cmg-color-txt-inverse);
+  background-color: var(--cmg-color-btn-bg-001);
+  font-size: 1.4em;
+  padding: 1rem;
 }
 ul.form-list li:focus-within {
   background-color: var(--cmg-color-bg-001);
@@ -1387,8 +1396,7 @@ ul.form-list li .field:hover {
 }
 ul.form-list li.fields-submit {
   background-color: unset;
-  border-left: none;
-  border-right: none;
+  border: none;
 }
 ul.form-list li.fields-submit .field:hover {
   background-color: var(--cmg-color-body-bg);
@@ -1884,6 +1892,38 @@ body.attributecollectors .submit {
   padding-right: 1em;
   white-space: nowrap;
 }
+ul#view_Petitions.form-list {
+  border-top: none;
+}
+ul.form-list li.petition-status-title {
+  margin-top: 0.5rem;
+  margin-bottom: -1rem;
+  border: none;
+}
+ul.form-list li.petition-status-title h2 {
+  /* default colors for most status titles */
+  background-color: var(--cmg-color-highlight-009);
+  color: var(--cmg-color-highlight-010);
+  border: 1px solid var(--cmg-color-highlight-011);
+}
+ul.form-list li.petition-status-title-finalized h2 {
+  background-color: var(--cmg-color-highlight-006);
+  color: var(--cmg-color-highlight-007);
+  border: 1px solid var(--cmg-color-highlight-008);
+}
+ul.form-list li.petition-enrollee-items,
+ul.form-list li.petition-enrollee-items .field:hover {
+  background-color: var(--cmg-color-highlight-004);
+  color: var(--cmg-color-highlight-005);
+}
+ul.form-list li.petition-enrollee-items .field-info {
+  display: flex;
+  flex-direction: column; /* changes to 'row' on desktop */
+}
+ul.form-list li.petition-enrollee-items .petition-inline-value,
+ul.form-list li.petition-enrollee-items .petition-inline-value a {
+  font-family: var(--cmg-font-semibold);
+}
 /* GENERAL */
 .hidden,
 .invisible,
@@ -2090,6 +2130,9 @@ table.table-striped tbody tr:nth-child(2n) td {
 }
 td .alert {
   margin-bottom: 0;
+}
+.history-table th {
+  font-weight: normal;
 }
 /* LOADING ANIMATION & SKELETONS */
 @keyframes loading {

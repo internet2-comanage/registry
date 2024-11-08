@@ -110,7 +110,8 @@ class PetitionsTable extends Table {
       'EnrollmentFlows' => ['EnrollmentFlowSteps' => ['sort' => ['ordr' => 'ASC']]],
       'EnrolleePeople' => ['PrimaryName' => ['foreignKey' => 'person_id']],
       'PetitionerPeople' => ['PrimaryName' => ['foreignKey' => 'person_id']],
-      'PetitionStepResults'
+      'PetitionStepResults',
+      'PetitionHistoryRecords'
     ]);
 
     $this->setAutoViewVars([

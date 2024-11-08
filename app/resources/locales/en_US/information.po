@@ -54,6 +54,9 @@ msgstr "not set"
 msgid "pagination.format"
 msgstr "Page {{page}} of {{pages}}, Viewing {{start}}-{{end}} of {{count}}"
 
+msgid "enrollment.steps"
+msgstr "Enrollment Steps"
+
 msgid "ExternalIdentities.source"
 msgstr "This External Identity was created from {0}."
 
@@ -104,6 +107,12 @@ msgstr "Additional History Records may be available via Petitions and Provisioni
 
 msgid "pagination.format"
 msgstr "Page {{page}} of {{pages}}, Viewing {{start}}-{{end}} of {{count}}"
+
+msgid "petition.history"
+msgstr "Petition History"
+
+msgid "petition.information"
+msgstr "Petition Information"
 
 msgid "Petitions.pending"
 msgstr "This Petition has now been assigned to someone else. There is no further action for you at this time."
