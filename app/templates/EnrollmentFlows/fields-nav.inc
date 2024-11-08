@@ -26,7 +26,7 @@
  */
 
 $topLinks[] = [
-  'icon'  => 'start',
+  'icon'  => 'play_arrow',
   'order' => 'Default',
   'label' => __d('operation', 'EnrollmentFlows.start'),
   'link'  => [
