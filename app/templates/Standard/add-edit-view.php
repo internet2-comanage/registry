@@ -158,6 +158,7 @@ if (
       $action_args['vv_actions'][] = [
         'order' => $this->Menu->getMenuOrder('Delete'),
         'icon' =>  $this->Menu->getMenuIcon('Delete'),
+        'iconClass' => 'material-symbols-outlined',
         'url' => ['action' => 'delete', $vv_obj->id],
         'label' => __d('operation', 'delete'),
         'class' => 'deletebutton',
