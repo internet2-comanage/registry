@@ -168,30 +168,9 @@ if (\in_array($attribute_type, ['adHocAttribute'], true)) {
 }
 
 /*
- * Attribute Required field
  * Attribute Language field
- *
- * Supported for attributes: name, address
  */
 if(\in_array($attribute_type, ['name', 'address', 'pronoun'], true)) {
-  $requiredFieldsPopulated = $attribute_type . 'RequiredFields';
-  // Pronouns have no required fields at the moment, as a result we will not render any.
-  if ($this->get($requiredFieldsPopulated) !== null) {
-    $label = __d('core_enroller', 'field.EnrollmentAttributes.' . $attribute_type . '_required_fields');
-    print $this->element('form/listItem', [
-      'arguments' => [
-        'fieldLabel'         => $label,
-        'fieldName'          => 'attribute_required_fields',
-        'fieldOptions'       => [
-          'empty' => true
-        ],
-        'fieldType'          => 'select',
-        'fieldSelectOptions' => $this->get($requiredFieldsPopulated)
-      ]
-    ]);
-  }
-
-
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'attribute_language',

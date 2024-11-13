@@ -1463,7 +1463,8 @@ ul.form-list li .field {
   margin: 0;
   padding: 0.75em;
 }
-ul.form-list li .field:hover {
+ul.form-list li .field:hover,
+ul.form-list li fieldset:hover {
   background-color: var(--cmg-color-bg-001);
 }
 ul.form-list li.fields-submit {

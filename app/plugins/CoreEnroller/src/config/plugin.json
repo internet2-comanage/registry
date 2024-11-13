@@ -72,7 +72,6 @@
           "attribute_type": { "type": "integer", "foreignkey": { "table": "types", "column": "id" } },
           "attribute_language": { "type": "string", "size": 16 },
           "attribute_mvea_parent": { "type": "string", "size": 32 },
-          "attribute_required_fields": { "type": "string", "size": 160 },
           "attribute_tag": { "type": "string", "size": 128 },
           "status": {},
           "label": { "type": "string", "size": 80 },

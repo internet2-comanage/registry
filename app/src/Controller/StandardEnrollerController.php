@@ -55,10 +55,14 @@ class StandardEnrollerController extends StandardPluginController {
     // Make the Petition available to the view
     $this->set(
       'vv_petition',
-      $Petition->findById($this->petition->id)
-        ->contain($Petition->getIndexContains())
-        ->firstOrFail()
-    );
+      $this->petition?->id ?
+        $Petition->findById($this->petition->id)
+          // We need to include the Enrollment Flow of the Petition.
+          // The least, we can get if the co id which cannot be calculated
+          // for unauthenticated use cases.
+          ->contain(['EnrollmentFlows'])
+          ->firstOrFail() : null
+      );
 
     return parent::beforeRender($event);
   }
