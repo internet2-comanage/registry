@@ -85,6 +85,10 @@ class EnrollmentAttributesTable extends Table {
         'type' => 'enum',
         'class' => 'RequiredAddressFieldsEnum'
       ],
+      'addressGroupedFields' => [
+        'type' => 'enum',
+        'class' => 'GroupedAddressFieldsEnum'
+      ],
       'addressTypes' => [
         'type' => 'type',
         'attribute' => 'Addresses.type'
@@ -155,7 +159,12 @@ class EnrollmentAttributesTable extends Table {
       'urlTypes' => [
         'type' => 'type',
         'attribute' => 'Urls.type'
-      ]
+      ],
+      // Required for attribute collection
+      'cosettings' => [
+        'type' => 'auxiliary',
+        'model' => 'CoSettings'
+      ],
     ]);
 
     $this->setLayout([ 'index' => 'iframe',
@@ -403,8 +412,6 @@ class EnrollmentAttributesTable extends Table {
       'content' => ['rule' => ['inList', ['Person', 'PersonRole']]]
     ]);
     $validator->allowEmptyString('attribute_mvea_parent');
-
-    $this->registerStringValidation($validator, $schema, 'attribute_required_fields', false);
 
     $this->registerStringValidation($validator, $schema, 'attribute_tag', false);
 

@@ -212,6 +212,10 @@ class FieldHelper extends Helper {
       $classes .= 'fields-people-autocomplete ';
     }
 
+    // Each field should have a class like `fields-<name of the field>`
+    $field = $vv_field_arguments['fieldNameAlias'] ?? $fieldName ?? 'unknown';
+    $classes .= " fields-$field";
+
     return $classes;
   }
 
@@ -409,6 +413,7 @@ class FieldHelper extends Helper {
                                             'class' => 'form-check-input',
                                           ]),
       'select'    => $this->Form->select($fieldName, $fieldSelectOptions, $fieldArgs),
+      'text'      => $this->Form->textarea($fieldName, $fieldArgs),
       'date'      => $this->dateField(fieldName: $fieldName, dateType: DateTypeEnum::DateOnly, fieldArgs: $fieldArgs),
       'datetime',
       'timestamp' => $this->dateField(fieldName: $fieldName, fieldArgs: $fieldArgs),
