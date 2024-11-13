@@ -57,7 +57,8 @@
             ],
             [
               'permission' => 'configuration',
-              'icon'       => 'play_circle_outline',
+              'icon'       => 'play_circle',
+              'iconClass' => 'material-symbols-outlined',
               'label' => __d('menu', 'co.operations'),
               'panel'      => 'operations'
             ],
@@ -71,7 +72,8 @@
     
           foreach($menuItems as $m) {
             if(!isset($m['permission']) || $vv_menu_permissions[ $m['permission'] ]) {
-              $linkContent = '<em class="material-icons" aria-hidden="true">' . $m['icon'] . '</em>'
+              $iconClass = !empty($m['iconClass']) ? $m['iconClass'] : 'material-symbols';
+              $linkContent = '<em class="' . $iconClass . '" aria-hidden="true">' . $m['icon'] . '</em>'
                 . '<span class="menu-title">' . $m['label'] . '</span>';
     
               print '<li>';
@@ -118,7 +120,7 @@
       </div>
     <?php endif; ?>
     <button id="co-menu-collapse" aria-label="<?= __d('menu','menu.toggle') ?>">
-      <em class="material-icons-outlined co-menu-collapse-icon" aria-hidden="true">
+      <em class="material-symbols-outlined co-menu-collapse-icon" aria-hidden="true">
         expand_circle_down
       </em>
       <div class="co-menu-collapse-text">close</div>

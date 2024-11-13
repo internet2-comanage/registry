@@ -80,14 +80,14 @@ $rowActions = [
     'action'      => 'view',
     'class'       => '',
     'icon'        => 'visibility',
+    'iconClass'   => 'material-symbols-outlined',
     'label'       => __d('operation', 'view')
   ],
   [
     'controller'  => 'petitions',
     'action'      => 'resume',
     'class'       => '',
-// XXX this icon can be "resume" if we switch to Material Symbols - see: CFM-404
-    'icon'        => 'fast_forward',
+    'icon'        => 'resume',
     'label'       => __d('operation', 'resume'),
     'if'          => 'isResumable'
   ]

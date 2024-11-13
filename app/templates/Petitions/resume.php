@@ -108,8 +108,8 @@ if(!empty($vv_cur_co) && $vv_user_roles['authuser']) {
       if(!$seenNextStep && !empty($vv_dispatch_urls[ $step->id ])) {
         print $this->Html->link(
           ($step->id == $vv_next_step_id) ? 
-            __d('operation', 'continue') . ' <span class="material-icons-outlined">arrow_forward</span>' : 
-            __d('operation', 'Petitions.rerun') . ' <span class="material-icons-outlined">restart_alt</span>',
+            __d('operation', 'continue') . ' <span class="material-symbols-outlined">arrow_forward</span>' : 
+            __d('operation', 'Petitions.rerun') . ' <span class="material-symbols-outlined">restart_alt</span>',
           $vv_dispatch_urls[ $step->id ],
           [
             'class' => 'btn btn-sm ' . (($step->id == $vv_next_step_id) ? 'btn-tertiary ef-continue-step' : 'btn-default ef-rerun-step'),
