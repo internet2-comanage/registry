@@ -94,6 +94,17 @@ if (isset($attr->required) && $attr->required) {
   $options['required'] = true;
 }
 
+$hidden = true;
+// XXX We need to render a field that is required and expects a value from the environment but
+//     the env value is empty.
+if (
+  isset($attr->default_value_env_name, $attr->required)
+  && empty($options['default'])
+  && $attr->required
+) {
+  $hidden = false;
+}
+
 // Set the final fieldOptions
 $formArguments['fieldOptions'] = $options;
 
@@ -101,7 +112,7 @@ print match(true) {
   // HIDDEN Field
   // We print directly, we do not delegate to the element for further processing
   // In case this is a hidden field, we need to get only the value
-  $attr->hidden =>$this->Form->hidden($formArguments['fieldName'], ['value' => $options['default']]),
+  $attr->hidden && $hidden =>$this->Form->hidden($formArguments['fieldName'], ['value' => $options['default']]),
   // Default use case
   default       => $this->element('form/listItem', ['arguments' => $formArguments])
 };

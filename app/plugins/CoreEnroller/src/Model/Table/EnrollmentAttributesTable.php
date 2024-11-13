@@ -413,8 +413,6 @@ class EnrollmentAttributesTable extends Table {
     ]);
     $validator->allowEmptyString('attribute_mvea_parent');
 
-    $this->registerStringValidation($validator, $schema, 'attribute_required_fields', false);
-
     $this->registerStringValidation($validator, $schema, 'attribute_tag', false);
 
     $validator->add('status', [
