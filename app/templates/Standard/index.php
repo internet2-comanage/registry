@@ -119,6 +119,7 @@ if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
       $action_configuration = [
         'order' => $this->Menu->getMenuOrder('Add'),
         'icon' => $this->Menu->getMenuIcon('Add'),
+        'iconClass' => 'material-symbols-outlined',
         'url' => [
           'controller' => $modelsName,
           'action' => 'add',
@@ -545,7 +546,7 @@ if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
                           $linkClass .= ' row-link-edit';
                         } elseif ($a == 'view') {
                           $linkClass .= ' row-link-view';
-                          $readOnlyIcon = ' <em class="material-icons-outlined read-only-icon">edit_off</em>';
+                          $readOnlyIcon = ' <em class="material-symbols-outlined read-only-icon">edit_off</em>';
                         } else {
                           $linkClass .= ' row-link-' . $a;
                         }
@@ -595,7 +596,7 @@ if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
                             $linkClass .= ' row-link-edit';
                           } elseif ($a == 'view') {
                             $linkClass .= ' row-link-view';
-                            $readOnlyIcon = ' <em class="material-icons-outlined read-only-icon">edit_off</em>';
+                            $readOnlyIcon = ' <em class="material-symbols-outlined read-only-icon">edit_off</em>';
                           }
                           $args = ['class' => $linkClass];
                           $isFirstLink = false;

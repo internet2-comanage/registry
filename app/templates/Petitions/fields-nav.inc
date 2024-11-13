@@ -27,7 +27,7 @@
 
 $topLinks = [
   [
-    'icon'  => 'fast_forward',
+    'icon'  => 'resume',
     'order' => 'Default',
     'label' => __d('operation', 'resume'),
     'link'  => [

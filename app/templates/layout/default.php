@@ -171,7 +171,7 @@ if(isset($_SERVER['HTTP_USER_AGENT']) && (strpos($_SERVER['HTTP_USER_AGENT'], 'M
         <div id="top-bar">
           <?php if(!empty($vv_user) && !empty($vv_cur_co) && !$isCoSelectView): ?>
             <div id="top-controls">
-              <div id="co-hamburger"><em class="material-icons">menu</em></div>
+              <div id="co-hamburger"><em class="material-symbols">menu</em></div>
               <?= $this->element('searchGlobal') ?>
             </div>
           <?php endif; // vv_user ?>

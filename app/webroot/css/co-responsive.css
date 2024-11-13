@@ -252,8 +252,8 @@
   #main-menu > li {
     border-bottom: none;
   }
-  #main-menu .material-icons,
-  #main-menu .material-icons-outlined {
+  #main-menu .material-symbols,
+  #main-menu .material-symbols-outlined {
     display: block;
     font-size: 2.5rem;
     margin: 0;
@@ -275,11 +275,15 @@
   #navigation-drawer.closed .co-menu-collapse-text {
     display: none;
   }
-  #navigation-drawer.closed #main-menu .material-icons {
+  #navigation-drawer.closed #main-menu .material-symbols,
+  #navigation-drawer.closed #main-menu .material-symbols-outlined {
     font-size: 1.8rem;
   }
   #navigation-drawer.closed .co-menu-collapse-icon {
     transform: rotate(-90deg);
+  }
+  #all-button-container {
+    padding-bottom: 0;
   }
   #navigation-drawer.closed #all-button {
     padding: 0.25rem 0.4rem;
