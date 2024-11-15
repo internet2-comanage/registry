@@ -81,8 +81,11 @@ $this->set('vv_submit_button_label', __d('operation', 'continue'));
 // By default, the form will POST to the current controller
 // Note we need to open the form for view so Cake will autopopulate values
 print $this->Form->create();
+
 // Form body
+print '<div id="dispatch-list-container">';
 print $this->element('form/unorderedList');
+print '</div>';
 
 // Inject the Petition ID into the form, though it will most likely
 // still be available in the URL.

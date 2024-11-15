@@ -31,15 +31,36 @@ declare(strict_types = 1);
 if($vv_action == 'dispatch') {
   // Make the Form fields editable
   $this->Field->enableFormEditMode();
-
-  foreach(['honorific', 'given', 'middle', 'family', 'suffix'] as $n) {
-    print $this->element('form/listItem', [
-      'arguments' => [
-        'fieldName' => $n,
-        'fieldLabel' => __d('field', $n)
-    ]]);
-  }
-
+?>
+  
+<li class="fields-name">
+  <fieldset>
+    <legend class="fieldset-name"><?=  __d('field','name') ?></legend>
+    <div class="fieldset-info">
+      
+      <?php foreach(['honorific', 'given', 'middle', 'family', 'suffix'] as $n): ?>
+        <?php if(in_array($n, $vv_permitted_name_fields)): ?>
+          <div class="fieldset-field fields-<?= $n ?>">
+            <label for="<?= $n ?>"><?= __d('field', $n) ?></label>
+            <?= in_array($n, $vv_required_name_fields) ? $this->element('form/requiredSpan') : ''?>
+            <?= $this->element('form/infoDiv/default', [
+              'vv_field_arguments' => [
+                'fieldName' => $n,
+                'fieldLabel' => __d('field', $n),
+                'fieldOptions' => [
+                  'required' => in_array($n, $vv_required_name_fields)
+                ]
+              ]]);
+            ?>
+          </div>
+        <?php endif; ?>
+      <?php endforeach; ?>
+    
+    </div>
+  </fieldset>
+</li>
+  
+<?php
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'mail',

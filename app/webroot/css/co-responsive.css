@@ -472,41 +472,55 @@
     white-space: nowrap;
   }
   /* ENROLLMENT FLOWS: ATTRIBUTE COLLECTOR */
-  #dispatch_AttributeCollectors .fieldset-info {
+  #dispatch-list-container .fieldset-info {
     flex-direction: row;
     padding: 0;
     border: none;
   }
-  #dispatch_AttributeCollectors .fieldset-subgroup {
+  #dispatch-list-container .fieldset-subgroup {
     display: flex;
     width: 100%;
     gap: 1em;
   }
-  #dispatch_AttributeCollectors .fieldset-subgroup .fieldset-field {
+  #dispatch-list-container .fieldset-subgroup .fieldset-field {
     flex-grow: 1;
   }
   /* Attribute Specific Styles */
   /* addresses */
-  #dispatch_AttributeCollectors .fields-address .fieldset-info {
+  #dispatch-list-container .fields-address .fieldset-info {
     /* Retain the mobile style for addresses */
     flex-direction: column;
     padding: 1em;
     border: 1px solid var(--cmg-color-bg-006);
   }
-  #dispatch_AttributeCollectors .fields-address .fieldset-info .fieldset-subgroup:first-child .fieldset-field.fields-room {
+  #dispatch-list-container .fields-address .fieldset-info .fieldset-subgroup:first-child .fieldset-field.fields-room {
     flex-grow: 0;
   }
-  #dispatch_AttributeCollectors .fields-address .fieldset-info .fieldset-subgroup:first-child .fieldset-field.fields-room input {
+  #dispatch-list-container .fields-address .fieldset-info .fieldset-subgroup:first-child .fieldset-field.fields-room input {
     width: 12.4rem;
   }
   /* names */
-  #dispatch_AttributeCollectors .fields-name .fieldset-info .fieldset-field.fields-honorific input,
-  #dispatch_AttributeCollectors .fields-name .fieldset-info .fieldset-field.fields-suffix input {
+  #dispatch-list-container .fields-name .fieldset-info .fieldset-field.fields-honorific, 
+  #dispatch-list-container .fields-name .fieldset-info .fieldset-field.fields-suffix {
+    flex-shrink: 1;
+    flex-grow: 0;
+  }
+  #dispatch-list-container .fields-name .fieldset-info .fieldset-field.fields-honorific input,
+  #dispatch-list-container .fields-name .fieldset-info .fieldset-field.fields-suffix input {
     width: 5em;
   }
   /* telephone numbers */
-  #dispatch_AttributeCollectors .fields-telephoneNumber .fieldset-info .fieldset-field.fields-number input {
-    width: 24em;
+  #dispatch-list-container .fields-telephoneNumber .fieldset-info .fieldset-field {
+    flex-shrink: 1;
+    flex-grow: 0;
+  }
+  #dispatch-list-container .fields-telephoneNumber .fieldset-info .fieldset-field.fields-number {
+    flex-grow: 1;
+  }
+  #dispatch-list-container .fields-telephoneNumber .fieldset-info .fieldset-field.fields-country_code input,
+  #dispatch-list-container .fields-telephoneNumber .fieldset-info .fieldset-field.fields-area_code input,
+  #dispatch-list-container .fields-telephoneNumber .fieldset-info .fieldset-field.fields-extension input {
+    width: 7em;
   }
   /* PETITIONS */
   ul.form-list li.petition-enrollee-items .field-info {
@@ -576,10 +590,12 @@
     font-size: 1.7em;
     margin: 0.5em 0 0.25em;
   }
-  body.attributecollectors #main-wrapper {
+  body.attributecollectors #main-wrapper,
+  body.basicattributecollectors #main-wrapper {
     background-color: var(--cmg-color-bg-003);
   }
-  body.attributecollectors #main {
+  body.attributecollectors #main,
+  body.basicattributecollectors #main {
     background-color: var(--cmg-color-body-bg);
     margin: 4em auto;
     padding: 0 2em;
