@@ -1782,49 +1782,58 @@ li[data-pc-section="emptymessage"] {
   background-color: unset;
 }
 /* ENROLLMENT FLOWS: ATTRIBUTE COLLECTOR */
-body.attributecollectors main {
+body.attributecollectors main,
+body.basicattributecollectors main {
   max-width: 800px;
   margin: 0 auto;
 }
-body.attributecollectors form {
+body.attributecollectors form,
+body.basicattributecollectors form {
   margin-top: 1em;
 }
-body.attributecollectors .submit {
+body.attributecollectors .submit,
+body.basicattributecollectors .submit {
   width: 100%;
   text-align: right;
 }
-#dispatch_AttributeCollectors li {
+#dispatch-list-container > ul {
+  border-top: none;
+}
+#dispatch-list-container li {
   border: none;
 }
-#dispatch_AttributeCollectors .field,
-#dispatch_AttributeCollectors fieldset {
+#dispatch-list-container .field,
+#dispatch-list-container fieldset {
   display: block;
   padding: 0.75em 1em 1.5em;
 }
-#dispatch_AttributeCollectors .fieldset-info {
+#dispatch-list-container .fieldset-info {
   display: flex;
   flex-direction: column;
   gap: 0.5em;
   padding: 1em;
   border: 1px solid var(--cmg-color-bg-006);
 }
-#dispatch_AttributeCollectors li.fields-submit .field {
+#dispatch-list-container .fieldset-info > div {
+  flex-grow: 1;
+}
+#dispatch-list-container li.fields-submit .field {
   display: grid;
 }
-#dispatch_AttributeCollectors .field-name,
-#dispatch_AttributeCollectors .field-desc {
+#dispatch-list-container .field-name,
+#dispatch-list-container .field-desc {
   padding: 0;
 }
-#dispatch_AttributeCollectors .field-title,
-#dispatch_AttributeCollectors legend {
+#dispatch-list-container .field-title,
+#dispatch-list-container legend {
   font-size: 1.05rem;
   margin-bottom: 0;
 }
-#dispatch_AttributeCollectors .field-info {
+#dispatch-list-container .field-info {
   padding-top: 0.5em;
 }
-#dispatch_AttributeCollectors input[type='text'],
-#dispatch_AttributeCollectors textarea {
+#dispatch-list-container input[type='text'],
+#dispatch-list-container textarea {
   padding: 0.5rem;
 }
 /* DIALOG BOX */
