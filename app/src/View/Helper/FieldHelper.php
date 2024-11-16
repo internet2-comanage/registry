@@ -249,7 +249,9 @@ class FieldHelper extends Helper {
         'htmlId' => $matchesId[0][1],
         'fieldName' => $matchesName[0][1],
         'containerClasses' => $matchesClass[0][1],
-        'type' => 'field'
+        'type' => 'field',
+        // we want the label to be an empty string to hide the default label introduced by the module.
+        'label' => ''
       ]);
     }
 

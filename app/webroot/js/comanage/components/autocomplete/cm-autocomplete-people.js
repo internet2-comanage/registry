@@ -272,11 +272,22 @@ export default {
       }
       // Otherwise return the default
       return this.txt['autocomplete.people.label'];
+    },
+    hasAutoCompleteLabel: function() {
+      // Check to see if a label has been passed in
+      return this.options.label !== undefined && this.options.label !== ''
+    },
+    getMiniLoaderClasses: function() {
+      if(this.options.label !== undefined && this.options.label !== '') {
+        return "co-loading-mini-container d-inline ms-1"
+      } else {
+        return "co-loading-mini-container d-inline ms-1 over-input"
+      }
     }
   },
   template: `
-    <label class="mr-2" :for="this.options.htmlId">{{ this.autoCompleteLabel }}</label>
-    <MiniLoader :isLoading="loading" classes="co-loading-mini-container d-inline ms-1"/>
+    <label v-if="hasAutoCompleteLabel" class="mr-2" :for="this.options.htmlId">{{ this.autoCompleteLabel }}</label>
+    <MiniLoader :isLoading="loading" :classes="getMiniLoaderClasses"/>
     <AutoComplete 
       v-model="person"
       inputClass="cm-autocomplete"
