@@ -112,7 +112,12 @@ print match(true) {
   // HIDDEN Field
   // We print directly, we do not delegate to the element for further processing
   // In case this is a hidden field, we need to get only the value
-  $attr->hidden && $hidden =>$this->Form->hidden($formArguments['fieldName'], ['value' => $options['default']]),
-  // Default use case
-  default       => $this->element('form/listItem', ['arguments' => $formArguments])
+  $attr->hidden && $hidden => $this->Form->hidden($formArguments['fieldName'], ['value' => $options['default']]),
+  // For the case of xxx_person_id fields, we will render the People a Picker element.
+  str_ends_with($attr->attribute, 'person_id') =>  $this->element('CoreEnroller.spa-field', [
+    'vueElementName' => 'peopleAutocomplete',
+    'formArguments' => $formArguments
+  ]),
+// Default use case
+  default                  => $this->element('form/listItem', ['arguments' => $formArguments])
 };

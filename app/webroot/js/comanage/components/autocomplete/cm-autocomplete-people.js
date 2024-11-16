@@ -194,8 +194,8 @@ export default {
         this.options.inputProps.dataPersonid = this.person.value
       } else if(this.options.type == 'field') {
         // The picker is part of a standard form field
-        const field = document.getElementById(this.options.fieldName);
-        field.value = this.person.value;
+        this.options.inputProps.dataPersonid = this.person.value
+        this.options.inputProps.value = `${this.person.label} (ID: ${this.person.value})`
       } else {
         // The picker is stand-alone, and should render the configured page in a modal on @item-select
         const urlForModal = this.options.actionUrl + '&person_id=' + this.person.value;
@@ -249,7 +249,7 @@ export default {
   mounted() {
     if(this.options.inputValue != undefined
       && this.options.inputValue != ''
-      && this.options.htmlId == 'person_id') {
+      && this.options.htmlId.endsWith('person_id')) {
       this.options.inputProps.value = `${this.options.formParams?.fullName} (ID: ${this.options.inputValue})`
     }
   },
