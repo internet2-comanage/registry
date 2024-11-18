@@ -73,6 +73,7 @@ class FieldHelper extends Helper {
    * @param   array  $config The configuration settings provided to this helper.
    *
    * @return void
+   * @since  COmanage Registry v5.0.0
    */
   public function initialize(array $config): void
   {
@@ -94,6 +95,7 @@ class FieldHelper extends Helper {
    * @param   string  $fieldName
    *
    * @return array
+   * @since  COmanage Registry v5.0.0
    */
   public function calculateLabelAndDescription(string $fieldName): array
   {
@@ -180,6 +182,7 @@ class FieldHelper extends Helper {
    * Calculate the list of classes for the li element
    *
    * @return string
+   * @since  COmanage Registry v5.0.0
    */
   public function calculateLiClasses(): string
   {
@@ -217,6 +220,42 @@ class FieldHelper extends Helper {
     $classes .= " fields-$field";
 
     return $classes;
+  }
+
+  /**
+   * Construct the SPA field element
+   *
+   * @param   string  $element         HTML element created with the CAKEPHP HTML Helper
+   * @param   string  $vueElementName  The name of the JavaScript module
+   *
+   * @return string
+   * @since  COmanage Registry v5.0.0
+   */
+  public function constructSPAField(string $element, string $vueElementName): string {
+    // Parse the ID attribute
+    $regexId = '/id="(.*?)"/m';
+    preg_match_all($regexId, $element, $matchesId, PREG_SET_ORDER, 0);
+
+    // Parse the Name attribute
+    $regexName = '/name="(.*?)"/m';
+    preg_match_all($regexName, $element, $matchesName, PREG_SET_ORDER, 0);
+
+    // Parse the Class attribute
+    $regexClass = '/class="(.*?)"/m';
+    preg_match_all($regexClass, $element, $matchesClass, PREG_SET_ORDER, 0);
+    if(!empty($matchesId[0][1]) && !empty($matchesName[0][1])) {
+      return $this->getView()->element($vueElementName, [
+        'htmlId' => $matchesId[0][1],
+        'fieldName' => $matchesName[0][1],
+        'containerClasses' => $matchesClass[0][1],
+        'type' => 'field',
+        // we want the label to be an empty string to hide the default label introduced by the module.
+        'label' => ''
+      ]);
+    }
+
+    // Fallback to an error element
+    return $this->getView()->element('elementFallback');
   }
 
   /**
