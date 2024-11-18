@@ -29,4 +29,4 @@
 declare(strict_types = 1);
 ?>
 
-<span>Element ID not provided</span>
+<span><?= __d('field', 'element_fallback') ?></span>
