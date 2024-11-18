@@ -234,6 +234,9 @@ msgstr "IP Address"
 msgid "required"
 msgstr "Required"
 
+msgid "element_fallback"
+msgstr "Element ID not provided"
+
 msgid "role_key"
 msgstr "Role Key"
 

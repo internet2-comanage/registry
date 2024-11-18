@@ -165,6 +165,10 @@ class EnrollmentAttributesTable extends Table {
         'type' => 'auxiliary',
         'model' => 'CoSettings'
       ],
+      'types' => [
+        'type' => 'auxiliary',
+        'model' => 'Types'
+      ],
     ]);
 
     $this->setLayout([ 'index' => 'iframe',
