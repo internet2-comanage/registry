@@ -225,9 +225,8 @@ class FieldHelper extends Helper {
   /**
    * Construct the SPA field element
    *
-   * @param   string  $fieldName        The field name
-   * @param   array   $formParams       The field parameters
-   * @param   string  $vueElementName   The name of the JavaScript module
+   * @param   string  $element         HTML element created with the CAKEPHP HTML Helper
+   * @param   string  $vueElementName  The name of the JavaScript module
    *
    * @return string
    * @since  COmanage Registry v5.0.0
