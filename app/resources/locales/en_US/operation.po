@@ -117,6 +117,9 @@ msgstr "Continue"
 msgid "copy"
 msgstr "Copy"
 
+msgid "copy.flowUrl"
+msgstr "Copy Enrollment Flow URL"
+
 msgid "copy.value"
 msgstr "Copy value"
 

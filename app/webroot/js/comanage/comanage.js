@@ -271,6 +271,38 @@ function clearTopSearch(formObj) {
 }
 
 /**
+ * COmanage Registry Copy to Clipboard (for static, non-vuejs buttons)
+ * @param val              {string} String to copy
+ * @param clickedObj       {object} DOM object clicked, typically a button containing both text and an icon
+ * @param copyTxt          {string} aria-label describing what to copy
+ * @param successTxt       {string} aria-label success message after copy
+ * @param errorTxt         {string} error message if browser can't copy
+ */
+async function copyValStatic(
+  val,
+  clickedObj,
+  copyTxt,
+  successTxt,
+  errorTxt
+) {
+  try {
+    // remove extra white spaces and trim the value
+    let valWithNormalizedSpaces = val.replace(/\s+/g, ' ').trim();
+    // copy to clipboard
+    await navigator.clipboard.writeText(valWithNormalizedSpaces);
+    // provide feedback
+    $(clickedObj).find('em').text('thumb_up');
+    $(clickedObj).attr('aria-label', successTxt);
+    // reset feedback
+    setTimeout(() => $(clickedObj).find('em').text('content_copy'), 1200);
+    setTimeout(() => $(clickedObj).attr('aria-label', copyTxt), 3000);
+  } catch($e) {
+    // this will be rendered if browser is not on HTTPS
+    alert(errorTxt + "\n" + $e);
+  }
+}
+
+/**
  * COmanage Registry API AJAX Calls: general function for making an ajax call to Registry API v.2
  * @param url              {string} API Url
  * @param method           {string} HTTP Method (GET, POST, PUT, DELETE)
