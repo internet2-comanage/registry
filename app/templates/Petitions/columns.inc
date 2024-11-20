@@ -28,16 +28,8 @@
 $indexColumns = [
   // We start with id to ensure there is a clickable field in the row
   'id' => [
-    'type' => 'link'
-  ],
-  'enrollee_person_id' => [
-    'type' => 'relatedLink',
-    'action' => 'edit',
-    'label' => __d('field', 'Petitions.enrollee_person_id'),
-    'model' => 'enrollee_person',
-    'submodel' => 'primary_name',
-    'field' => 'full_name',
-    'default' => __d('field', 'Petitions.enrollee.new')
+    'type' => 'link',
+    'labelPrefix' => __d('controller','Petitions',[1])
   ],
   'status' => [
     'type' => 'enum',
@@ -48,6 +40,15 @@ $indexColumns = [
     'type' => 'relatedLink',
     'model' => 'enrollment_flow',
     'field' => 'name'
+  ],
+  'enrollee_person_id' => [
+    'type' => 'relatedLink',
+    'action' => 'edit',
+    'label' => __d('field', 'Petitions.enrollee_person_id'),
+    'model' => 'enrollee_person',
+    'submodel' => 'primary_name',
+    'field' => 'full_name',
+    'default' => __d('field', 'Petitions.enrollee.new')
   ],
   'cou_id' => [
     'type' => 'relatedLink',
