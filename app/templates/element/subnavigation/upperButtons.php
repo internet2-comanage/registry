@@ -28,44 +28,45 @@
    */
   
 // Special "Start" and "Copy" buttons for Enrollment Flow configuration views.
-// This element can be expanded to other views if needed.  
+// This element can be expanded to other views if needed.
 if(
-  $vv_controller == 'EnrollmentFlows' ||
-  $vv_controller == 'EnrollmentFlowSteps' ||
-  $vv_controller == 'Petitions'
-):
+  $vv_controller != 'EnrollmentFlows' &&
+  $vv_controller != 'EnrollmentFlowSteps' &&
+  $vv_controller != 'Petitions'
+) {
+  return;
+}
   
-  $enrollmentFlowId = $vv_obj->id;
-  if($vv_controller != 'EnrollmentFlows') {
-    $enrollmentFlowId = $vv_primary_link_obj->id;
-  }
+$enrollmentFlowId = $vv_obj->id;
+if($vv_controller != 'EnrollmentFlows') {
+  $enrollmentFlowId = $vv_primary_link_obj->id;
+}
+
+$startButtonUrl = $this->Url->build(
+  ['controller'   => 'enrollment_flows',
+   'action'       => 'start',
+   $enrollmentFlowId
+  ],
+  ['fullBase' => true]
+);
+?>
+<div class="upper-buttons">
+  <a href="<?= $startButtonUrl ?>" class="btn btn-sm btn-tertiary">
+    <em class="material-symbols">play_arrow</em>
+    <?= __d('operation', 'EnrollmentFlows.start') ?>
+  </a>
   
-  $startButtonUrl = $this->Url->build(
-    ['controller'   => 'enrollment_flows',
-     'action'       => 'start',
-     $enrollmentFlowId
-    ],
-    ['fullBase' => true]
-  );
-  ?>
-  <div class="upper-buttons">
-    <a href="<?= $startButtonUrl ?>" class="btn btn-sm btn-tertiary">
-      <em class="material-symbols">play_arrow</em>
-      <?= __d('operation', 'EnrollmentFlows.start') ?>
-    </a>
-    
-    <button
-      aria-label="<?= __d('operation','copy.flowUrl') ?>"
-      onclick="copyValStatic(
-        '<?= $startButtonUrl ?>',
-        this,
-        '<?= __d('operation','copy.flowUrl') ?>',
-        '<?= __d('information','value.copied') ?>',
-        '<?= __d('error','copy.javascript.clipboard') ?>')"
-      class="btn btn-sm btn-primary"
-    >
-      <em class="material-symbols-outlined">content_copy</em>
-      <?= __d('operation','copy') ?>
-    </button>
-  </div>
-<?php endif; ?>
+  <button
+    aria-label="<?= __d('operation','copy.flowUrl') ?>"
+    onclick="copyValStatic(
+      '<?= $startButtonUrl ?>',
+      this,
+      '<?= __d('operation','copy.flowUrl') ?>',
+      '<?= __d('information','value.copied') ?>',
+      '<?= __d('error','copy.javascript.clipboard') ?>')"
+    class="btn btn-sm btn-primary"
+  >
+    <em class="material-symbols-outlined">content_copy</em>
+    <?= __d('operation','copy') ?>
+  </button>
+</div>
