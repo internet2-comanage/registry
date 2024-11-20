@@ -1781,12 +1781,12 @@ li[data-pc-section="emptymessage"] {
   background-color: unset;
 }
 /* ENROLLMENT FLOWS */
-.enrollment-flow-top-buttons {
+.upper-buttons {
   display: flex;
   gap: 0.5em;
   font-size: 0.9em;
 }
-.enrollment-flow-top-buttons a {
+.upper-buttons a {
   padding: 0.5em 1em;
 }
 /* ENROLLMENT FLOWS: ATTRIBUTE COLLECTOR */
