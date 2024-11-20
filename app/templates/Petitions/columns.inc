@@ -36,11 +36,6 @@ $indexColumns = [
     'class' => 'PetitionStatusEnum',
     'sortable' => true
   ],
-  'enrollment_flow_id' => [
-    'type' => 'relatedLink',
-    'model' => 'enrollment_flow',
-    'field' => 'name'
-  ],
   'enrollee_person_id' => [
     'type' => 'relatedLink',
     'action' => 'edit',
@@ -49,6 +44,11 @@ $indexColumns = [
     'submodel' => 'primary_name',
     'field' => 'full_name',
     'default' => __d('field', 'Petitions.enrollee.new')
+  ],
+  'enrollment_flow_id' => [
+    'type' => 'relatedLink',
+    'model' => 'enrollment_flow',
+    'field' => 'name'
   ],
   'cou_id' => [
     'type' => 'relatedLink',
