@@ -54,7 +54,7 @@ export default {
         setTimeout(() => this.ariaLabel = this.txt['copy.value'], 2200);
       } catch($e) {
         // this will be rendered if browser is not on HTTPS
-        alert(this.txt["copy.error"] + "\n" + $e);
+        alert(this.txt["copy.javascript.clipboard"] + "\n" + $e);
       }
     }
   },

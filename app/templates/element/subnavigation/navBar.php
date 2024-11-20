@@ -87,7 +87,7 @@ $fullModelsName = !empty($this->getPlugin()) ? $this->getPlugin() . '.' . $model
             this,
             '<?= __d('operation','copy.flowUrl') ?>',
             '<?= __d('information','value.copied') ?>',
-            '<?= __d('error','copy.error') ?>')" 
+            '<?= __d('error','copy.javascript.clipboard') ?>')" 
           class="btn btn-sm btn-primary"
         >
           <em class="material-symbols-outlined">content_copy</em>
