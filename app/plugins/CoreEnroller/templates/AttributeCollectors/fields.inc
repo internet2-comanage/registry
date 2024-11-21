@@ -31,5 +31,11 @@ declare(strict_types = 1);
 
 $this->Field->disableFormEditMode();
 
-print __d('information', 'plugin.config.none');
+?>
+
+<li>
+  <div class="field">
+    <?= __d('information', 'plugin.config.none'); ?>
+  </div>
+</li>
 

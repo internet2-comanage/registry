@@ -590,12 +590,12 @@
     font-size: 1.7em;
     margin: 0.5em 0 0.25em;
   }
-  body.attributecollectors #main-wrapper,
-  body.basicattributecollectors #main-wrapper {
+  body.dispatch #main-wrapper,
+  body.start #main-wrapper {
     background-color: var(--cmg-color-bg-003);
   }
-  body.attributecollectors #main,
-  body.basicattributecollectors #main {
+  body.dispatch #main,
+  body.start #main {
     background-color: var(--cmg-color-body-bg);
     margin: 4em auto;
     padding: 0 2em;
