@@ -27,8 +27,10 @@
    *
    */
   
-// Special "Start" and "Copy" buttons for Enrollment Flow configuration views.
+// Special "Start" button for Enrollment Flow configuration views.
 // This element can be expanded to other views if needed.
+/* XXX Should we want a "Copy URL" button for enrollment flow "Start", look at 
+   commit 4ff470cd72 for the needed additions to this file and to comanage.js. */   
 if(
   $vv_controller != 'EnrollmentFlows' &&
   $vv_controller != 'EnrollmentFlowSteps' &&
@@ -51,20 +53,6 @@ $startButtonUrl = $this->Url->build(
 );
 ?>
 <div class="upper-buttons">
-  <button
-    aria-label="<?= __d('operation','copy.flowUrl') ?>"
-    onclick="copyValStatic(
-      '<?= $startButtonUrl ?>',
-      this,
-      '<?= __d('operation','copy.flowUrl') ?>',
-      '<?= __d('information','value.copied') ?>',
-      '<?= __d('error','copy.javascript.clipboard') ?>')"
-    class="btn btn-sm"
-  >
-    <em class="material-symbols-outlined">content_copy</em>
-    <?= __d('operation','copy.url') ?>
-  </button>
-  
   <a href="<?= $startButtonUrl ?>" class="btn btn-sm btn-tertiary">
     <em class="material-symbols">play_arrow</em>
     <?= __d('operation', 'EnrollmentFlows.start') ?>
