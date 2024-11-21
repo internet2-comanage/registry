@@ -26,10 +26,6 @@
  */
 
 $indexColumns = [
-  'ordr' => [
-    'type' => 'echo',
-    'sortable' => true
-  ],
   'description' => [
     'type' => 'link',
     'sortable' => true,
@@ -37,6 +33,10 @@ $indexColumns = [
     'dataAttrs' => [
       ['data-cm-modal-title', __d('controller', 'EnrollmentFlowSteps', 1)]
     ]
+  ],  
+  'ordr' => [
+    'type' => 'echo',
+    'sortable' => true
   ],
   'actor_type' => [
     'type' => 'enum',
@@ -54,10 +54,11 @@ $indexColumns = [
 ];
 
 // $rowActions appear as row-level menu items in the index view gear icon
-$rowActions = [
-  [
-    'action'  => 'configure',
-    'label'   => __d('operation', 'configure.plugin'),
-    'icon'    => 'electrical_services'
-  ]
-];
+// XXX Turn this off, but leave for reference (for now): configure is a tab in the modal dialog  
+//$rowActions = [
+//  [
+//    'action'  => 'configure',
+//    'label'   => __d('operation', 'configure.plugin'),
+//    'icon'    => 'electrical_services'
+//  ]
+//];
