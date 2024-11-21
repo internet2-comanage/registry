@@ -1865,17 +1865,17 @@ li[data-pc-section="emptymessage"] {
   padding: 0.5em 1em;
 }
 /* ENROLLMENT FLOWS: ATTRIBUTE COLLECTOR */
-body.attributecollectors main,
-body.basicattributecollectors main {
+body.dispatch main,
+body.start main {
   max-width: 800px;
   margin: 0 auto;
 }
-body.attributecollectors form,
-body.basicattributecollectors form {
+body.dispatch form,
+body.start form {
   margin-top: 1em;
 }
-body.attributecollectors .submit,
-body.basicattributecollectors .submit {
+body.dispatch .submit,
+body.start .submit {
   width: 100%;
   text-align: right;
 }
