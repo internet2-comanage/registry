@@ -386,7 +386,12 @@ if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
         ?>
         <td<?= !empty($cellClass) ? ' class="' . $cellClass . '"' : ''; ?>>
           <?php
+            $prefix = "";
             $suffix = "";
+            
+            if(!empty($cfg['labelPrefix'])) {
+              $prefix = $cfg['labelPrefix'] . ' ';
+            }
             
             if(!empty($cfg['append'])) {
               // The value is a method on the entity that returns a string to
@@ -490,7 +495,7 @@ if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
               case 'echo':
               default:
                 // By default our label is the column value, but it might be overridden
-                $label = $entity->$col . $suffix;
+                $label = $prefix . $entity->$col . $suffix;
                 
                 // If there is no calculated default value but a default is configured,
                 // use that instead

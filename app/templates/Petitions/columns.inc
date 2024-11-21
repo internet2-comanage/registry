@@ -28,7 +28,13 @@
 $indexColumns = [
   // We start with id to ensure there is a clickable field in the row
   'id' => [
-    'type' => 'link'
+    'type' => 'link',
+    'labelPrefix' => __d('controller','Petitions',[1])
+  ],
+  'status' => [
+    'type' => 'enum',
+    'class' => 'PetitionStatusEnum',
+    'sortable' => true
   ],
   'enrollee_person_id' => [
     'type' => 'relatedLink',
@@ -38,11 +44,6 @@ $indexColumns = [
     'submodel' => 'primary_name',
     'field' => 'full_name',
     'default' => __d('field', 'Petitions.enrollee.new')
-  ],
-  'status' => [
-    'type' => 'enum',
-    'class' => 'PetitionStatusEnum',
-    'sortable' => true
   ],
   'enrollment_flow_id' => [
     'type' => 'relatedLink',
