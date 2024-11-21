@@ -47,7 +47,7 @@ class VueHelper extends Helper {
       'SuspendableStatusEnum.S'
     ],
     'error' => [
-      'copy.error'
+      'copy.javascript.clipboard'
     ],
     'field' => [
       'email',

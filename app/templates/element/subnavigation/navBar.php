@@ -52,6 +52,7 @@ $fullModelsName = !empty($this->getPlugin()) ? $this->getPlugin() . '.' . $model
       <?= $this->element('subnavigation/supertitle') ?>
       <?= $this->element('subnavigation/statusBadge') ?>
     </div>
+    <?= $this->element('subnavigation/upperButtons') ?>
   </div>
 
   <!-- Flash Messages are placed below supertitle when subnavigation exists. -->
