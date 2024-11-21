@@ -26,7 +26,6 @@
 
 /* HTML, BODY, HEADINGS, ANCHORS, FONTS */
 @import url("fonts/opensans/stylesheet.css");
-@import url("fonts.material-symbols.material-symbols.css");
 @import url("fonts/material-symbols/stylesheet.css");
 
 html * {
@@ -1855,6 +1854,15 @@ li[data-pc-section="emptymessage"] {
   padding-top: 1em;
   color: var(--cmg-color-txt-soft);
   background-color: unset;
+}
+/* ENROLLMENT FLOWS */
+.upper-buttons {
+  display: flex;
+  gap: 0.5em;
+  font-size: 0.9em;
+}
+.upper-buttons a {
+  padding: 0.5em 1em;
 }
 /* ENROLLMENT FLOWS: ATTRIBUTE COLLECTOR */
 body.attributecollectors main,
