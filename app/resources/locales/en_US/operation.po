@@ -120,6 +120,9 @@ msgstr "Copy"
 msgid "copy.flowUrl"
 msgstr "Copy Enrollment Flow URL"
 
+msgid "copy.url"
+msgstr "Copy URL"
+
 msgid "copy.value"
 msgstr "Copy value"
 

@@ -51,11 +51,6 @@ $startButtonUrl = $this->Url->build(
 );
 ?>
 <div class="upper-buttons">
-  <a href="<?= $startButtonUrl ?>" class="btn btn-sm btn-tertiary">
-    <em class="material-symbols">play_arrow</em>
-    <?= __d('operation', 'EnrollmentFlows.start') ?>
-  </a>
-  
   <button
     aria-label="<?= __d('operation','copy.flowUrl') ?>"
     onclick="copyValStatic(
@@ -64,9 +59,14 @@ $startButtonUrl = $this->Url->build(
       '<?= __d('operation','copy.flowUrl') ?>',
       '<?= __d('information','value.copied') ?>',
       '<?= __d('error','copy.javascript.clipboard') ?>')"
-    class="btn btn-sm btn-primary"
+    class="btn btn-sm"
   >
     <em class="material-symbols-outlined">content_copy</em>
-    <?= __d('operation','copy') ?>
+    <?= __d('operation','copy.url') ?>
   </button>
+  
+  <a href="<?= $startButtonUrl ?>" class="btn btn-sm btn-tertiary">
+    <em class="material-symbols">play_arrow</em>
+    <?= __d('operation', 'EnrollmentFlows.start') ?>
+  </a>
 </div>
