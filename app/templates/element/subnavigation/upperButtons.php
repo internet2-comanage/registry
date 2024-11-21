@@ -29,8 +29,6 @@
   
 // Special "Start" button for Enrollment Flow configuration views.
 // This element can be expanded to other views if needed.
-/* XXX Should we want a "Copy URL" button for enrollment flow "Start", look at 
-   commit 4ff470cd72 for the needed additions to this file and to comanage.js. */   
 if(
   $vv_controller != 'EnrollmentFlows' &&
   $vv_controller != 'EnrollmentFlowSteps' &&
