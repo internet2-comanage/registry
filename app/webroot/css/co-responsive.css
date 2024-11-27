@@ -468,6 +468,11 @@
   .field-actions.top-links .actions-expanded  a.dropdown-item:hover {
     background-color: transparent;
   }
+  /* Provide two-column dropdown for enrollment attributes. 
+     XXX We might generalize this for long lists. */
+  body.enrollmentattributes .top-links ul.dropdown-menu {
+    column-count: 2;
+  }
   #view-external-identity-source-record td:first-child {
     white-space: nowrap;
   }
