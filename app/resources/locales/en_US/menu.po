@@ -196,7 +196,7 @@ msgid "menu.home"
 msgstr "Home"
 
 msgid "menu.introduction"
-msgstr "Please select an action from the menu."
+msgstr "Welcome to COmanage Registry."
 
 msgid "menu.main"
 msgstr "Main Menu"

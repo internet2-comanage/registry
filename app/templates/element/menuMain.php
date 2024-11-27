@@ -26,7 +26,11 @@
  */
 
 // The following menu will only render if we have a user and CO (see default.ctp)
+// and if the user has any menu to render.   
+
+$userHasMenu = in_array( true, $vv_menu_permissions, true );
 ?>
+<?php if($userHasMenu): ?>
 <div id="navigation-drawer">
   <nav id="navigation" aria-label="<?= __d('menu','menu.main') ?>">
     <ul id="main-menu">
@@ -104,7 +108,7 @@
     </ul>
   </nav>
   <nav id="navigation-bottom" aria-label="<?= __d('menu','menu.advanced') ?>">
-    <?php if(!empty($vv_cur_co)): ?>
+    <?php if(!empty($vv_cur_co) && $vv_menu_permissions['configuration']): ?>
       <div id="all-button-container">
         <?= $this->Html->link(
           __d('menu', 'co.all'),
@@ -127,3 +131,4 @@
     </button>
   </nav>
 </div>
+<?php endif; ?>
