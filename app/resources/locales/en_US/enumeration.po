@@ -450,6 +450,9 @@ msgstr "Country Code, Area Code, Number, Extension"
 msgid "PetitionActionEnum.AU"
 msgstr "Attributes Updated"
 
+msgid "PetitionActionEnum.EV"
+msgstr "Email Verified"
+
 msgid "PetitionActionEnum.F"
 msgstr "Finalized"
 
@@ -461,9 +464,6 @@ msgstr "Status Updated"
 
 msgid "PetitionStatusEnum.A"
 msgstr "Active"
-
-msgid "PetitionStatusEnum.EV"
-msgstr "Email Verified"
 
 msgid "PetitionStatusEnum.Y"
 msgstr "Approved"
