@@ -32,6 +32,7 @@ namespace App\Lib\Traits;
 use Cake\Datasource\Exception\RecordNotFoundException;
 use Cake\ORM\TableRegistry;
 use \App\Lib\Enum\EnrollmentActorEnum;
+use \App\Lib\Enum\PetitionStatusEnum;
 use \App\Lib\Util\DeliveryUtilities;
 use \App\Model\Entity\Petition;
 
@@ -339,7 +340,10 @@ debug("Handing off to actor type " . $nextActorType . " would send a notiticatio
 
     // We can't use $petition->useToken because we don't have a role
 
-    if(!empty($petition->token) && ($reqToken == $petition->token)) {
+    if(!empty($petition->token)
+        // Completed Petitions no longer accept tokens for authorization
+        && !$petition->isComplete()
+        && ($reqToken == $petition->token)) {
       // Token match. The roles are whichever of petitioner and enrollee
       // _don't_ have a Petition value.
 
@@ -351,7 +355,8 @@ debug("Handing off to actor type " . $nextActorType . " would send a notiticatio
       }
 
       if(empty($petition->enrollee_identifier) 
-          && empty($petition->enrollee_person_id)) {
+          && (empty($petition->enrollee_person_id)
+              || $petition->status == PetitionStatusEnum::Finalizing)) {
         $roles[] = EnrollmentActorEnum::Enrollee;
       }
 

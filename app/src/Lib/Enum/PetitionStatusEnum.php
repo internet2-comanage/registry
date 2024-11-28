@@ -40,6 +40,7 @@ class PetitionStatusEnum extends StandardEnum {
   const Duplicate           = 'D2';
   const Failed              = 'XX';
   const Finalized           = 'F';
+  const Finalizing          = 'FI';
   const PendingAcceptance   = 'PC';
   const PendingApproval     = 'PA';
   const PendingVerification = 'PE';

@@ -21,7 +21,7 @@
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry
- * @since         COmanage Registry v5.0.0
+ * @since         COmanage Registry v5.1.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -37,6 +37,7 @@ use Cake\Validation\Validator;
 use \App\Lib\Enum\ActionEnum;
 use \App\Lib\Enum\PetitionActionEnum;
 use \App\Lib\Enum\PetitionStatusEnum;
+use \App\Lib\Enum\ProvisioningContextEnum;
 use \App\Lib\Enum\StatusEnum;
 use \App\Lib\Enum\SuspendableStatusEnum;
 use \App\Lib\Random\RandomString;
@@ -57,7 +58,7 @@ class PetitionsTable extends Table {
   /**
    * Perform Cake Model initialization.
    *
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  array  $config Configuration options passed to constructor
    */
   
@@ -151,12 +152,16 @@ class PetitionsTable extends Table {
     $this->setPermissions([
       // Actions that operate over an entity (ie: require an $id)
       'entity' => [
+        // We handle assign authorization in the Controller
+        // 'assign' => true,
         // We handle continue authorization in the Controller
         'continue' => true,
         'delete' =>   false,
         'edit' =>     false,
         // We handle finalize authorization in the Controller
         'finalize' => true,
+        // We handle provision authorization in the Controller
+        // 'provision' => true,
         // result just issues a redirect, so we're generous with permissions
         'result' =>   ['platformAdmin', 'coAdmin'],
         // resume renders a landing page, the admin can copy a URL and resend it
@@ -193,6 +198,50 @@ class PetitionsTable extends Table {
   }
 
   /**
+   * Assign Identifiers for a Petition.
+   * 
+   * @since  COmanage Registry v5.1.0
+   * @param  int  $id   Petition ID
+   * @throws InvalidArgumentException
+   */
+
+  public function assignIdentifiers(int $id) {
+    // AR-Petition-1 When a Petition is finalized, any configured Identifier Assignments will be run.
+    $this->llog('rule', "AR-Petition-1 Running Identifier Assignments for Petition $id");
+
+    $petition = $this->get($id);
+
+    if($petition->status != PetitionStatusEnum::Finalizing) {
+      throw new \InvalidArgumentException(__d('error', 'Petitions.status.finalizing', [$id]));
+    }
+
+    if(!$petition->enrollee_person_id) {
+      // No Person associated with the Petition, so nothing to do
+      $this->llog('debug', "No Enrollee Person ID found in Petition $id, so not assigning identifiers");
+      return;
+    }
+
+    $IdentifierAssignments = TableRegistry::getTableLocator()->get('IdentifierAssignments');
+
+    $ret = $IdentifierAssignments->assign(
+      entityType: 'People',
+      entityId:   $petition->enrollee_person_id,
+      provision:  false,
+// $actorPersonId: XXX
+    );
+
+    if(!empty($ret['assigned'])) {
+      $this->PetitionHistoryRecords->record(
+        petitionId:           $petition->id,
+        enrollmentFlowStepId: null,
+        action:               PetitionActionEnum::Finalized,
+        comment:              __d('result', 'IdentifierAssignments.assigned.ok', [implode(',', array_keys($ret['assigned']))])
+        // actorPersonId
+      );
+    }
+  }
+
+  /**
    * Define business rules.
    *
    * @since  COmanage Registry v5.0.0
@@ -212,11 +261,42 @@ class PetitionsTable extends Table {
   /**
    * Finalize a Petition.
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  int  $id   Petition ID
    */
 
   public function finalize(int $id) {
+    $petition = $this->get($id);
+
+    if($petition->isComplete()) {
+      throw new \InvalidArgumentException(__d('error', 'Petitions.completed', [$id]));
+    }
+    
+    // Update the Petition status and create a History Record.
+    $petition->status = PetitionStatusEnum::Finalized;
+
+    $this->saveOrFail($petition);
+
+    $this->PetitionHistoryRecords->record(
+      petitionId:           $petition->id,
+      enrollmentFlowStepId: null,
+      action:               PetitionActionEnum::Finalized,
+      comment:              __d('result', 'Petitions.finalized')
+      // actorPersonId
+    );
+  }
+
+  /**
+   * Perform Plugin finalization for a Petition.
+   * 
+   * @since  COmanage Registry v5.1.0
+   * @param  int  $id   Petition ID
+   */
+
+  public function finalizePlugins(int $id) {
+    // This is intended to be the first part of finalization, so we set the Petition status
+    // to Finalizing.
+
     $petition = $this->get($id, ['contain' => [
                                   'EnrollmentFlows' => [
                                     'EnrollmentFlowSteps' => array_merge(
@@ -228,6 +308,10 @@ class PetitionsTable extends Table {
     if($petition->isComplete()) {
       throw new \InvalidArgumentException(__d('error', 'Petitions.completed', [$id]));
     }
+
+    $petition->status = PetitionStatusEnum::Finalizing;
+
+    $this->saveOrFail($petition);
 
     // If there is no Person attached to this Petition, allocate a new Person now
     // (with no attributes).
@@ -260,6 +344,8 @@ class PetitionsTable extends Table {
       $this->llog('trace', 'Created new Person ' . $person->id . ' for Petition ' . $petition->id);
     }
 
+    // Tell each plugin to finalize
+
     if(!empty($petition->enrollment_flow->enrollment_flow_steps)) {
       foreach($petition->enrollment_flow->enrollment_flow_steps as $step) {
         if($step->status == SuspendableStatusEnum::Suspended) {
@@ -284,25 +370,12 @@ class PetitionsTable extends Table {
         }
       }
     }
-    
-    // Finally, update the Petition status and create a History Record.
-    $petition->status = PetitionStatusEnum::Finalized;
-
-    $this->saveOrFail($petition);
-
-    $this->PetitionHistoryRecords->record(
-      petitionId:           $petition->id,
-      enrollmentFlowStepId: null,
-      action:               PetitionActionEnum::Finalized,
-      comment:              __d('result', 'Petitions.finalized')
-      // actorPersonId
-    );
   }
 
   /**
    * Obtain a Petition's token.
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  int  $id   Petition ID
    * @return string     Petition token
    */
@@ -325,9 +398,37 @@ class PetitionsTable extends Table {
   }
 
   /**
+   * Run Provisioning for a Petition.
+   * 
+   * @since  COmanage Registry v5.1.0
+   * @param  int  $id   Petition ID
+   */
+
+  public function provision(int $id) {
+    // AR-Petition-2 When a Petition is finalized, any configured Provisioners will run, including those in Enrollment Only mode.
+    $this->llog('rule', "AR-Petition-2 Running Provisioning for Petition $id");
+
+    $petition = $this->get($id);
+
+    if($petition->status != PetitionStatusEnum::Finalizing) {
+      throw new \InvalidArgumentException(__d('error', 'Petitions.status.finalizing', [$id]));
+    }
+
+    if(!$petition->enrollee_person_id) {
+      // No Person associated with the Petition, so nothing to do
+      $this->llog('debug', "No Enrollee Person ID found in Petition $id, so not Provisioning");
+      return;
+    }
+
+    $People = TableRegistry::getTableLocator()->get('People');
+
+    $People->requestProvisioning(id: $petition->enrollee_person_id, context: ProvisioningContextEnum::Enrollment);
+  }
+
+  /**
    * Application Rule to determine if an Enrollee Email is required.
    *
-   * @since  COmanage Registyr v5.0.0
+   * @since  COmanage Registyr v5.1.0
    * @param  Entity  $entity  Entity to be validated
    * @param  array   $options Application rule options
    * @return boolean          true if the Rule check passes, false otherwise
@@ -359,7 +460,7 @@ class PetitionsTable extends Table {
   /**
    * Start a new Petition.
    * 
-   * @since  Registry v5.0.0
+   * @since  Registry v5.1.0
    * @param  int    $enrollmentFlowId       Enrollment Flow ID
    * @param  string $petitionerIdentifier   Authenticated Petitioner Identifier (NOT Person ID)
    * @param  int    $petitionerPersonId     Petitioner Person ID, if known
@@ -395,7 +496,7 @@ class PetitionsTable extends Table {
   /**
    * Set validation rules.
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  Validator $validator Validator
    * @return Validator            Validator
    */

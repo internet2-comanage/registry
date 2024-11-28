@@ -122,18 +122,72 @@ class PetitionsController extends StandardController {
    */
 
   public function finalize(string $id) {
+    // We split finalization up into several tasks, since we are constrained by browser and
+    // web server timeouts, and each step relies on plugins that might or might not behave
+    // as expected. We use an 'op' flag rather than separate actions in order to simplify
+    // the authorization logic (which is already custom for finalize).
+
+    // finalize: Tell all plugins to finalize
+    // assign: Assign Identifiers (if any)
+    // provision: Run provisioning, then set petition status to Finalized
+
+    $op = $this->requestParam('op');
+
+    $baseUrl = [
+      'controller'  => 'petitions',
+      'action'      => 'finalize',
+      $id
+    ];
+
+    $token = $this->injectToken((int)$id);
+
+    if($token) {
+      $baseUrl['?']['token'] = $token;
+    }
+
+    if(!$op) {
+      $op = 'finalize';
+    }
+
     try {
-      $this->Petitions->finalize((int)$id);
+      if($op == 'finalize') {
+        // Step 1
+        $this->Petitions->finalizePlugins((int)$id);
 
-      $this->Flash->success(__d('result', 'Petitions.finalized'));
+        // Next operation is assign
+        $baseUrl['?']['op'] = 'assign';
 
-      // We only use the Redirect on Finalize URL (if specified) on success,
-      // since otherwise the Flash error won't render
+        return $this->redirect($baseUrl);
+      } elseif($op == 'assign') {
+        // Step 2
+        $this->Petitions->assignIdentifiers((int)$id);
 
-      $petition = $this->Petitions->get((int)$id, ['contain' => ['EnrollmentFlows']]);
+        // Next operation is provision
+        $baseUrl['?']['op'] = 'provision';
 
-      if(!empty($petition->enrollment_flow->redirect_on_finalize)) {
-        return $this->redirect($petition->enrollment_flow->redirect_on_finalize);
+        return $this->redirect($baseUrl);
+      } elseif($op == 'provision') {
+        // Step 3
+        $this->Petitions->provision((int)$id);
+
+        // We're really done now, update the Petition status and redirect appropriately
+        // (This should be very fast and not require a separate page reload)
+        $this->Petitions->finalize((int)$id);
+
+        $this->Flash->success(__d('result', 'Petitions.finalized'));
+
+        // We only use the Redirect on Finalize URL (if specified) on success,
+        // since otherwise the Flash error won't render
+
+        $petition = $this->Petitions->get((int)$id, ['contain' => ['EnrollmentFlows']]);
+
+        if(!empty($petition->enrollment_flow->redirect_on_finalize)) {
+          return $this->redirect($petition->enrollment_flow->redirect_on_finalize);
+        }
+      } else {
+        // Unknown op, throw error
+
+        throw new \InvalidArgumentException(__d('error', 'unknown', $op));
       }
     }
     catch(\Exception $e) {
