@@ -125,8 +125,8 @@ if($vv_action == 'dispatch') {
   } elseif($vv_op == 'verify') {
     if(!empty($vv_verify_address)) {
       // Render a form prompting for the code that was sent to the Enrollee
-      
-      print __d('core_enroller', 'information.EmailVerifiers.code_sent', [$vv_verified_address]);
+
+      print __d('core_enroller', 'information.EmailVerifiers.code_sent', [$vv_verify_address]);
 
       $this->Field->enableFormEditMode();
 

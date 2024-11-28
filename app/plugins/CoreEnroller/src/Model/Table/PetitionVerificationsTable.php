@@ -105,12 +105,13 @@ class PetitionVerificationsTable extends Table {
    * 
    * @since  COmanage Registry v5.1.0
    * @param  integer  $petitionId   Petition ID
+   * @param  integer  $enrollmentFlowStepId Enrollment Flow Step ID
    * @param  string   $mail         Email Address that was verified
    * @return bool                   true if validation is successful
    * @throws \InvalidArgumentException
    */
 
-  public function verifyCode(int $petitionId, string $mail, string $code) {
+  public function verifyCode(int $petitionId, int $enrollmentFlowStepId, string $mail, string $code): bool {
     // Find the PetitionVerification for the requested petition and address,
     // then use the verification ID to process the code.
 
@@ -121,7 +122,21 @@ class PetitionVerificationsTable extends Table {
                           ])
                           ->firstOrFail();
     
-    return $this->Verifications->verifyCode($pVerification->verification_id, $code);
+    // This will throw an error on failure
+    $this->Verifications->verifyCode($pVerification->verification_id, $code);
+
+    // Record Petition History
+
+    $this->Petitions->PetitionHistoryRecords->record(
+      petitionId:           $petitionId,
+      enrollmentFlowStepId: $enrollmentFlowStepId,
+      action:               PetitionActionEnum::EmailVerified,
+      comment:              __d('core_enroller', 'result.EmailVerifiers.verified.history', [$mail, __d('enumeration', 'VerificationMethodEnum.C')])
+// We don't have $actorPersonId yet...
+//    ?int $actorPersonId=null
+    );
+
+    return true;
   }
 
   /**

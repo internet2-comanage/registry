@@ -118,7 +118,12 @@ class EmailVerifiersController extends StandardEnrollerController {
           $code = $this->requestParam('code');
           
           try {
-            $PetitionVerifications->verifyCode($petition->id, $mail, $code);
+            $PetitionVerifications->verifyCode(
+              $petition->id, 
+              $cfg->enrollment_flow_step_id,
+              $mail,
+              $code
+            );
 
             $this->llog('debug', "Successfully verified $mail");
 

@@ -245,7 +245,7 @@ class VerificationsTable extends Table {
    * @throws \InvalidArgumentException
    */
 
-  public function verifyCode(int $id, string $code) {
+  public function verifyCode(int $id, string $code): bool {
     $verification = $this->get($id);
 
     if($verification->verification_time) {
@@ -269,6 +269,8 @@ class VerificationsTable extends Table {
     $verification->verification_time = time();
     
     $this->saveOrFail($verification);
+
+    return true;
   }
 
   /**
