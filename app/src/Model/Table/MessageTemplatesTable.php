@@ -111,6 +111,7 @@ class MessageTemplatesTable extends Table {
    * @param  array        $entryUrl       Entry URL for responding to a handoff or notification
    * @param  Notification $notification   Notification
    * @param  Person       $subjectPerson  Subject Person, including Primary Name
+   * @param  string       $code           Verification code
    * @return array                        'subject': Message subject
    *                                      'body_text': Plaintext message
    *                                      'body_html': HTML message
@@ -120,7 +121,8 @@ class MessageTemplatesTable extends Table {
     int                             $id,
     array                           $entryUrl=[],
     \App\Model\Entity\Notification  $notification=null,
-    \App\Model\Entity\Person        $subjectPerson=null
+    \App\Model\Entity\Person        $subjectPerson=null,
+    ?string                         $code=null
   ): array {
     // We return "" instead of null by default for compatibility with DeliveryUtilities
     $ret = [
@@ -156,6 +158,8 @@ class MessageTemplatesTable extends Table {
     if($subjectPerson && !empty($subjectPerson->primary_name)) {
       $substitutions['SUBJECT_NAME'] = $subjectPerson->primary_name->full_name;
     }
+
+    $substitutions['VERIFICATION_CODE'] = $code;
 
     // Finally run the substitutions through each of the supported parts
     

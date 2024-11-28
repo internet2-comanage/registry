@@ -66,6 +66,29 @@ class RandomString {
     return $key;
   }
 
+  /** 
+   * Generate a string suitable for use as a confirmation code. Codes are intended to be
+   * typed in or copied by a human, for confirmation codes that are embedded in URLs use
+   * generateToken() instead.
+   * 
+   * @since  COmanage REgistry v5.1.0
+   * @return string Token
+   */
+
+  public static function generateCode(): string {
+    // We only use numbers for codes in order to avoid problems with case.
+
+    $numbers = '0123456789';
+
+    $key = "";
+
+    for($i = 0;$i < 8;$i++) {
+      $key .= $numbers[random_int(0, strlen($numbers)-1)];
+    }
+
+    return $key;
+  }
+
   /**
    * Generate a string suitable for use as a token. Unlike an application key,
    * a token is not expected to be directly visible or handled by a human, but

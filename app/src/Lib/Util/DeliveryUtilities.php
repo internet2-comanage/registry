@@ -158,6 +158,7 @@ class DeliveryUtilities {
    * @param  string       $address            Recipient Email Address
    * @param  Person       $subjectPerson      Subject Person, including Primary Name
    * @param  Notification $notification       Notification
+   * @param  string       $code               Verification code
    * @return array                            'recipient': Recipient email address ("to" only, not "cc" or "bcc")
    */
 
@@ -166,15 +167,19 @@ class DeliveryUtilities {
     ?int                              $personId=null,
     ?string                           $address=null,
     ?\App\Model\Entity\Person         $subjectPerson=null,
-    ?\App\Model\Entity\Notification   $notification=null
+    ?\App\Model\Entity\Notification   $notification=null,
+    ?string                           $code=null
   ): array {
     $MessageTemplates = TableRegistry::getTableLocator()->get('MessageTemplates');
+
+    $messageTemplate = $MessageTemplates->get($messageTemplateId);
 
     // Generate the message from the template
     $message = $MessageTemplates->generateMessage(
       id:             $messageTemplateId,
       subjectPerson:  $subjectPerson,
-      notification:   $notification
+      notification:   $notification,
+      code:           $code
     );
 
     if($notification) {
@@ -189,12 +194,32 @@ class DeliveryUtilities {
       $Notifications->save($notification);
     }
 
-    return self::sendEmailToPerson(
-      personId:   $personId,
-      subject:    $message['subject'],
-      body_text:  $message['body_text'] ?? "",
-      body_html:  $message['body_html'] ?? ""
-    );
+    if($personId) {
+      return self::sendEmailToPerson(
+        personId:   $personId,
+        subject:    $message['subject'],
+        body_text:  $message['body_text'] ?? "",
+        body_html:  $message['body_html'] ?? "",
+        cc:         $messageTemplate->cc,
+        bcc:        $messageTemplate->bcc,
+        replyTo:    $messageTemplate->reply_to
+      );
+    } else {
+      self::sendEmailToAddress(
+        coId:       $messageTemplate->co_id,
+        recipient:  $address,
+        subject:    $message['subject'],
+        body_text:  $message['body_text'] ?? "",
+        body_html:  $message['body_html'] ?? "",
+        cc:         $messageTemplate->cc,
+        bcc:        $messageTemplate->bcc,
+        replyTo:    $messageTemplate->reply_to
+      );
+
+      return [
+        'recipient' => $address
+      ];
+    }
   }
 
   /**

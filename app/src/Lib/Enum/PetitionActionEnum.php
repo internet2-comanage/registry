@@ -31,6 +31,7 @@ namespace App\Lib\Enum;
 
 class PetitionActionEnum extends StandardEnum {
   const AttributesUpdated       = 'AU';
+  const EmailVerified           = 'EV';
   const Finalized               = 'F';
   const InvitationViewed        = 'IV';
   const StatusUpdated           = 'SU';

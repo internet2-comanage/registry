@@ -25,6 +25,7 @@
       "id": { "type": "integer", "autoincrement": true, "primarykey": true },
       "identifier_assignment_id": { "type": "integer", "foreignkey": { "table": "identifier_assignments", "column": "id" }, "notnull": true },
       "language": { "type": "string", "size": 16 },
+      "mail": { "type": "string", "size": 256 },
       "message_template_id": { "type": "integer", "foreignkey": { "table": "message_templates", "column": "id" } },
       "name": { "type": "string", "size": 128, "notnull": true },
       "ordr": { "type": "integer" },
@@ -402,11 +403,11 @@
       "mvea": [ "person", "person_role", "external_identity", "external_identity_role" ],
       "sourced": true
     },
-    
+
     "email_addresses": {
       "columns": {
         "id": {},
-        "mail": { "type": "string", "size": 256 },
+        "mail": {},
         "description": {},
         "type_id": {},
         "verified": { "type": "boolean" }
@@ -703,6 +704,22 @@
       }
     },
 
+    "verifications": {
+      "columns": {
+        "id": {},
+        "code": { "type": "string", "size": 32 },
+        "verification_time": { "type": "datetime" },
+        "request_expiration_time": { "type": "datetime" },
+        "method": { "type": "string", "size": 2 },
+        "email_address_id": { "type": "integer", "foreignkey": { "table": "email_addresses", "column": "id" } },
+        "petition_id": {}
+      },
+      "indexes": {
+        "verifications_i1": { "columns": [ "email_address_id" ] },
+        "verifications_i2": { "columns": [ "petition_id" ] }
+      }
+    },
+    
     "jobs": {
       "columns": {
         "id": {},

@@ -42,5 +42,8 @@ class PetitionStatusEnum extends StandardEnum {
   const Finalized           = 'F';
   const PendingAcceptance   = 'PC';
   const PendingApproval     = 'PA';
+  const PendingVerification = 'PE';
   const PendingVetting      = 'PV';
+  const Verified            = 'VE';
+  const Vetted              = 'VT';
 }

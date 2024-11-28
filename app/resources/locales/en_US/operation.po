@@ -285,6 +285,9 @@ msgstr "Switch To This CO"
 msgid "unfreeze"
 msgstr "Unfreeze"
 
+msgid "verify"
+msgstr "Verify"
+
 msgid "view"
 msgstr "View"
 

@@ -281,6 +281,19 @@ class StringUtilities {
   }
 
   /**
+   * Convert a plugin name (in Plugin.Model format) to the field name it will be found
+   * in as a related model to the Pluggable Entity (ie: $entity->my_plugin).
+   * 
+   * @since  COmanage Registry v5.1.0
+   * @param  string $plugin   Plugin path, in Plugin.Model format
+   * @return string           Plugin field name, in underscore_format
+   */
+
+  public static function pluginToEntityField(string $plugin): string {
+    return Inflector::singularize(Inflector::underscore(self::pluginModel($plugin)));
+  }
+
+  /**
    * Determine the Entity name from a Table object.
    * 
    * @since  COmanage Registry v5.0.0

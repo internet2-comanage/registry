@@ -90,6 +90,10 @@ class PetitionsTable extends Table {
          ->setDependent(true)
          ->setCascadeCallbacks(true);
 
+    $this->hasOne('Verifications')
+         ->setDependent(true)
+         ->setCascadeCallbacks(true);
+
     $this->setDisplayField('id');
     
     $this->setPrimaryLink('enrollment_flow_id');
@@ -110,8 +114,8 @@ class PetitionsTable extends Table {
       'EnrollmentFlows' => ['EnrollmentFlowSteps' => ['sort' => ['ordr' => 'ASC']]],
       'EnrolleePeople' => ['PrimaryName' => ['foreignKey' => 'person_id']],
       'PetitionerPeople' => ['PrimaryName' => ['foreignKey' => 'person_id']],
-      'PetitionStepResults',
-      'PetitionHistoryRecords'
+      'PetitionHistoryRecords',
+      'PetitionStepResults'
     ]);
 
     $this->setAutoViewVars([

@@ -232,3 +232,12 @@ msgstr "Test message sent"
 
 msgid "updated"
 msgstr "updated"
+
+msgid "Verifications.status"
+msgstr "{0} verification at {1}"
+
+msgid "verified"
+msgstr "Verified"
+
+msgid "verified.not"
+msgstr "Not Verified"
