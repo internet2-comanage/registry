@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace CoreEnroller\Model\Table;
 
 use Cake\Datasource\ConnectionManager;
+use Cake\Datasource\EntityInterface;
 use Cake\ORM\Query;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
@@ -41,11 +42,12 @@ use App\Lib\Enum\StatusEnum;
 class BasicAttributeCollectorsTable extends Table {
   use \App\Lib\Traits\AutoViewVarsTrait;
   use \App\Lib\Traits\CoLinkTrait;
+  use \App\Lib\Traits\LayoutTrait;
+  use \App\Lib\Traits\LabeledLogTrait;
   use \App\Lib\Traits\PermissionsTrait;
   use \App\Lib\Traits\PrimaryLinkTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
-  use \App\Lib\Traits\LayoutTrait;
 
   /**
    * Perform Cake Model initialization.
@@ -134,7 +136,7 @@ class BasicAttributeCollectorsTable extends Table {
    * Perform steps necessary to finalize the Petition.
    * 
    * @since  COmanage Registry v5.1.0
-   * @param  int      $id           Attribute Collector ID
+   * @param  int      $id           Basic Attribute Collector ID
    * @param  Petition $petition     Petition
    * @return bool                   true on success
    */
@@ -317,5 +319,29 @@ class BasicAttributeCollectorsTable extends Table {
     $validator->allowEmptyString('cou_id');
 
     return $validator;
+  }
+
+  /**
+   * Obtain the set of Email Addresses known to this plugin that are eligible for
+   * verification.
+   * 
+   * @since  COmanage Registry v5.1.0
+   * @param  EntityInterface  $config       Configuration entity for this plugin
+   * @param  int              $petitionId   Petition ID
+   * @return array                          Array of Email Addrsses that are eligible for verification
+   */
+
+  public function verifiableEmailAddresses(
+    EntityInterface $config, 
+    int $petitionId
+  ): array {
+    $set = $this->PetitionBasicAttributeSets->find()
+                                            ->where([
+                                              'basic_attribute_collector_id' => $config->id,
+                                              'petition_id' => $petitionId
+                                            ])
+                                            ->first();
+    
+    return !empty($set->mail) ? [$set->mail] : [];
   }
 }

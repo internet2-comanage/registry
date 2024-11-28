@@ -121,18 +121,18 @@ trait AutoViewVarsTrait {
 // XXX add list as in match?
         case 'select':
           $avvmodel = $avv['model'];
-          $this->$avvmodel = TableRegistry::getTableLocator()->get($avvmodel);
+          $AModel = TableRegistry::getTableLocator()->get($avvmodel);
           // XXX We should probably move to a more generic approach.
           // Models can have various types of parent keys (and sometimes multiple concurrently),
           // so it’s better to use PrimaryLinkTrait to handle this.
           // if(method_exists($this->$avvmodel, "calculateCoForRecord")) {
           //  $avv['where']['co_id'] = $this->$avvmodel->calculateCoForRecord($obj)
           // }
-          if($this->$avvmodel->getSchema()->hasColumn('co_id')) {
+          if($AModel->getSchema()->hasColumn('co_id')) {
             $avv['where']['co_id'] = $coId;
           }
 
-          $query = $this->$avvmodel->find($avv['type'] == 'auxiliary' ? 'all' : 'list');
+          $query = $AModel->find($avv['type'] == 'auxiliary' ? 'all' : 'list');
 
           if(!empty($avv['find'])) {
             if($avv['find'] == 'filterPrimaryLink') {
@@ -190,8 +190,8 @@ trait AutoViewVarsTrait {
           }
 
           // Sort the list by display field
-          if(!empty($avv['model']) && method_exists($this->$avvmodel, "getDisplayField")) {
-            $query->order([$this->$avvmodel->getDisplayField() => 'ASC']);
+          if(!empty($avv['model']) && method_exists($AModel, "getDisplayField")) {
+            $query->order([$AModel->getDisplayField() => 'ASC']);
           } elseif(method_exists($table, "getDisplayField")) {
             $query->order([$table->getDisplayField() => 'ASC']);
           }

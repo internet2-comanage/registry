@@ -220,7 +220,7 @@ if($attribute_type === 'valid_through') {
   print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'default_value',
-      'fieldDescription' => __d('core_enroller', 'enumeration.DefaultValueValidityType.after'),
+      'fieldDescription' => __d('core_enroller', 'field.AttributeCollectors.valid_through.default.after.desc'),
       'fieldOptions' => [
         'type' => 'number'
       ]

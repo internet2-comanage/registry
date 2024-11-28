@@ -91,6 +91,10 @@ class EmailAddressesTable extends Table {
          ->setClassName('EmailAddresses')
          ->setForeignKey('source_email_address_id')
          ->setProperty('source_email_address');
+    
+    $this->hasOne('Verifications')
+         ->setDependent(true)
+         ->setCascadeCallbacks(true);
 
     $this->setDisplayField('mail');
     
@@ -99,7 +103,7 @@ class EmailAddressesTable extends Table {
     $this->setRequiresCO(true);
     $this->setRedirectGoal('self');
     $this->setAllowLookupPrimaryLink(['forceVerify', 'unfreeze']);
-    $this->setEditContains(['ExternalIdentities', 'SourceEmailAddresses']);
+    $this->setEditContains(['ExternalIdentities', 'SourceEmailAddresses', 'Verifications']);
 
     $this->setAutoViewVars([
       'types' => [
@@ -151,6 +155,8 @@ class EmailAddressesTable extends Table {
 
       $entity->verified = false;
       $data['verified'] = false;
+
+      $this->Verifications->unverify($entity->id);
     }
   }
 
@@ -239,6 +245,9 @@ class EmailAddressesTable extends Table {
 
     $email->verified = true;
     $this->save($email);
+
+    // Create a Verification record
+    $this->Verifications->manual($id);
 
     $HistoryRecords = TableRegistry::getTableLocator()->get('HistoryRecords');
 

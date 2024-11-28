@@ -169,6 +169,27 @@ trait EnrollmentControllerTrait {
   }
 
   /**
+   * Determine whether or not a token should be injected into URLs created by Enroller plugins.
+   * 
+   * For normal use cases, tranisitionToStep() and dispatch.php will handle token management,
+   * but if Enroller plugins need to create custom flows for unregistered enrollees, this call
+   * will determine if a token needs to be injected into the URL.
+   * 
+   * @since  COmanage Registry v5.1.0
+   * @return string       Token to insert, or false if no token is required
+   */
+
+  protected function injectToken(int $petitionId): string|false {
+    $actor = $this->getCurrentActor($petitionId);
+
+    if($actor['token_ok']) {
+      return $actor['petition']->token;
+    }
+
+    return false;
+  }
+
+  /**
    * Transition to an Enrollment Flow Step. Typically this will be the next step,
    * but this also permits re-entering a flow.
    * 
@@ -315,6 +336,8 @@ debug("Handing off to actor type " . $nextActorType . " would send a notiticatio
 
   protected function validateToken(Petition $petition): array|bool {
     $reqToken = $this->requestParam('token');
+
+    // We can't use $petition->useToken because we don't have a role
 
     if(!empty($petition->token) && ($reqToken == $petition->token)) {
       // Token match. The roles are whichever of petitioner and enrollee

@@ -21,7 +21,7 @@
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry
- * @since         COmanage Registry v5.0.0
+ * @since         COmanage Registry v5.1.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -45,24 +45,30 @@ class StandardEnrollerController extends StandardPluginController {
   /**
    * Callback run prior to the request render.
    *
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  EventInterface $event Cake Event
    * @return \Cake\Http\Response   HTTP Response
    */
 
   public function beforeRender(\Cake\Event\EventInterface $event) {
     $Petition = TableRegistry::getTableLocator()->get('Petitions');
-    // Make the Petition available to the view
-    $this->set(
-      'vv_petition',
-      $this->petition?->id ?
+
+    // Make the Petition available to the view. Note there may not be a Petition,
+    // eg if we're editing the plugin's configuration.
+
+    if(!empty($this->petition->id)) {
+      $this->set(
+        'vv_petition',
         $Petition->findById($this->petition->id)
           // We need to include the Enrollment Flow of the Petition.
           // The least, we can get if the co id which cannot be calculated
           // for unauthenticated use cases.
           ->contain(['EnrollmentFlows'])
-          ->firstOrFail() : null
+          ->firstOrFail()
       );
+    } else {
+      $this->set('vv_petition', null);
+    }
 
     return parent::beforeRender($event);
   }
@@ -70,7 +76,7 @@ class StandardEnrollerController extends StandardPluginController {
   /**
    * Calculate authorization for the current request.
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @return bool     True if the current request is permitted, false otherwise
    */
 
@@ -143,7 +149,7 @@ class StandardEnrollerController extends StandardPluginController {
   /**
    * Record a result for the Enrollment Step and redirect to the next Step.
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  int    $enrollmentFlowStepId Enrollment Flow Step Id
    * @param  int    $petitionId           Petition ID
    * @param  string $status               PetitionStatusEnum
@@ -174,7 +180,7 @@ class StandardEnrollerController extends StandardPluginController {
   /**
    * Obtain the Petition artifact associated with this request.
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @return Petition       Petition artifact
    */
 
@@ -185,7 +191,7 @@ class StandardEnrollerController extends StandardPluginController {
   /**
    * Indicate whether this Controller will handle some or all authnz.
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  EventInterface   $event  Cake event, ie: from beforeFilter
    * @return string                   "no", "open", "authz", or "yes"
    */
