@@ -481,6 +481,9 @@ msgstr "Duplicate"
 msgid "PetitionStatusEnum.F"
 msgstr "Finalized"
 
+msgid "PetitionStatusEnum.FI"
+msgstr "Finalizing"
+
 msgid "PetitionStatusEnum.N"
 msgstr "Denied"
 

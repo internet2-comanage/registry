@@ -304,6 +304,9 @@ msgstr "Enrollee Person not found in Petition {0}"
 msgid "Petitions.enrollee_email"
 msgstr "An Email Address for the Enrollee is required by this Enrollment Flow"
 
+msgid "Petitions.status.finalizing"
+msgstr "Petition {0} is not in Finalizing status"
+
 msgid "Pipelines.plugin.notimpl"
 msgstr "Pipeline plugin does not implement {0}"
 

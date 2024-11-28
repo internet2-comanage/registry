@@ -59,6 +59,8 @@ class Petition extends Entity {
       PetitionStatusEnum::Duplicate,
       PetitionStatusEnum::Failed,
       PetitionStatusEnum::Finalized
+      // A Finalizing Petition is NOT complete
+      // PetitionStatusEnum::Finalizing
     ]);
   }
 
@@ -105,7 +107,9 @@ class Petition extends Entity {
         ||
         ($actorRole == EnrollmentActorEnum::Enrollee
         && empty($this->enrollee_identifier)
-        && empty($this->enrollee_person_id))) {
+        // Once finalization begins, we'll have an enrollee_person_id but they
+        // most likel won't be able to authenticate
+        && (empty($this->enrollee_person_id) || $this->status == PetitionStatusEnum::Finalizing))) {
       // Note presence of a token is not an indicator as to whether a token should be used
       return true;
     }
