@@ -36,10 +36,10 @@ if(
 ) {
   return;
 }
-  
-$enrollmentFlowId = $vv_obj->id;
-if($vv_controller != 'EnrollmentFlows') {
-  $enrollmentFlowId = $vv_primary_link_obj->id;
+
+$enrollmentFlowId = (!empty($vv_primary_link_obj->id) ? $vv_primary_link_obj->id : null);
+if($vv_action == 'edit' || $vv_action == 'view') {
+  $enrollmentFlowId = $vv_obj->id;
 }
 
 $startButtonUrl = $this->Url->build(
