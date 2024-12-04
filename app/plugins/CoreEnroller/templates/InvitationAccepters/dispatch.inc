@@ -29,7 +29,7 @@ declare(strict_types = 1);
 
 // This view is intended to work with dispatch
 if($vv_action == 'dispatch') {
-  print $vv_config->welcome_message . "\n";
+  print '<li class="dispatch-welcome">' . $vv_config->welcome_message . "</li>\n";
 
   // Make the Form fields editable
   $this->Field->enableFormEditMode();

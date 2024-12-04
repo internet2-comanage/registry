@@ -1535,6 +1535,16 @@ ul.form-list li.info-title {
 .form-control {
   font-size: 1em; /* bootstrap override */
 }
+.field .radio {
+  display: flex;
+  gap: 1em;
+}
+.field .radio input {
+  margin-right: 0.25em;
+}
+.field .radio.required {
+  color: var(--cmg-color-body-txt);
+}
 /* DATE and TIME PICKERS */
 .cm-datetime-picker {
   display: flex;
@@ -1843,6 +1853,10 @@ body.start .submit {
 #dispatch-list-container input[type='text'],
 #dispatch-list-container textarea {
   padding: 0.5rem;
+}
+#dispatch-list-container li.dispatch-welcome {
+  margin: 2rem 1rem;
+  font-size: 1.1em;
 }
 /* DIALOG BOX */
 #dialog .modal-header {
