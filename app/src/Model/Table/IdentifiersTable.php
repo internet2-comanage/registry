@@ -41,11 +41,8 @@ class IdentifiersTable extends Table {
   use \App\Lib\Traits\ChangelogBehaviorTrait;
   use \App\Lib\Traits\CoLinkTrait;
   use \App\Lib\Traits\HistoryTrait;
-<<<<<<< HEAD
   use \App\Lib\Traits\LabeledLogTrait;
-=======
   use \App\Lib\Traits\LayoutTrait;
->>>>>>> 63c59680 (Render Enrollment Attributes edit/add/view in a modal)
   use \App\Lib\Traits\PermissionsTrait;
   use \App\Lib\Traits\PrimaryLinkTrait;
   use \App\Lib\Traits\ProvisionableTrait;
