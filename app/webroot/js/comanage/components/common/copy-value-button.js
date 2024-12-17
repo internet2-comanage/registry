@@ -69,7 +69,7 @@ export default {
       :aria-label="this.ariaLabel" 
       @click.stop.prevent="copyValue(this.valueToCopy)">
       <span class="material-symbols-outlined">{{ this.copyIcon }}</span>
-      <span class="cm-copy-value-text">{{ this.txt.copy }}</span>
+      <span class="cm-copy-value-text">{{ this.txt['operation.copy'] }}</span>
     </button>
   `
 }
