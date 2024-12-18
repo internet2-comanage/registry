@@ -93,6 +93,9 @@ msgstr "{0} already exists with this name"
 msgid "exists.GroupMember"
 msgstr "{0} is already a member of Group {1}"
 
+msgid "data.Load"
+msgstr "Failed to Load Data"
+
 msgid "fields"
 msgstr "Please recheck these fields: {0}"
 
