@@ -74,6 +74,7 @@ class UrlsTable extends Table {
     // Define associations
     $this->belongsTo('People');
     $this->belongsTo('ExternalIdentities');
+    $this->belongsTo('ExternalIdentityRoles');
     $this->belongsTo('Types');
     $this->belongsTo('SourceUrls')
          ->setClassName('Urls')
@@ -82,7 +83,7 @@ class UrlsTable extends Table {
     
     $this->setDisplayField('url');
     
-    $this->setPrimaryLink(['external_identity_id', 'person_id']);
+    $this->setPrimaryLink(['external_identity_id', 'external_identity_role_id', 'person_id', 'person_role_id']);
     $this->setRequiresCO(true);
     $this->setRedirectGoal('self');
     $this->setRedirectGoal(action: 'delete', goal: 'deleted');
