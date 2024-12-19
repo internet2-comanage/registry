@@ -269,7 +269,7 @@ export default {
         return this.options.label;
       }
       // Otherwise return the default
-      return this.txt['autocomplete.people.label'];
+      return this.txt['operation.autocomplete.people.label'];
     },
     hasAutoCompleteLabel: function() {
       // Check to see if a label has been passed in
@@ -312,7 +312,7 @@ export default {
               <!-- XXX The input field will be updated with the option.label value. Here we only need the full name -->
               <span class="cm-ac-name-value" v-if="slotProps.option.isMember" v-html="slotProps.option.fullName"></span>
               <span class="cm-ac-name-value" v-else v-html="this.highlightedquery(slotProps.option.fullName, query)"></span>
-              <span class="mr-1 badge bg-success" v-if="slotProps.option.isMember">{{ this.txt['GroupMembers'] }}</span>
+              <span class="mr-1 badge bg-success" v-if="slotProps.option.isMember">{{ this.txt['controller.GroupMembers'] }}</span>
             </div>
             <div class="cm-ac-item-id">
               ID: {{ slotProps.option.itemId }}
