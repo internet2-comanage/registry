@@ -32,6 +32,7 @@ $seenNextStep = false;
 
 $action_args = [];
 if(!empty($vv_cur_co) && $vv_user_roles['authuser']) {
+  $action_args['vv_attr_id'] = $vv_primary_link_obj->name;
   if($vv_user_roles['co'] || $vv_user_roles['platform']) {
     $action_args['vv_actions'][] = [
       'order' => $this->Menu->getMenuOrder('Default'),

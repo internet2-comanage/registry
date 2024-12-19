@@ -63,6 +63,7 @@ class VueHelper extends Helper {
     'information' => [
       'global.attributes.none',
       'global.value.none',
+      'global.visit.link',
       'record',
       'report.for',
       'value.copied'

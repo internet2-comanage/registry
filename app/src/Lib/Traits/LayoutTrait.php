@@ -55,6 +55,7 @@ trait LayoutTrait
       'add',
       'view',
       'edit' => 'iframe',
+      'deleted' => 'iframe',
       default => 'default'
     };
   }
