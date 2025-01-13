@@ -33,4 +33,6 @@ class ApplicationStateEnum extends StandardEnum {
   const UiDrawerState      = 'UD';
   const SearchBlockOptions = 'SO';
   const PaginationLimit   = 'PL';
+  const ProfileDarkMode = 'PM';
+  const ProfileDensity = 'PD';
 }

@@ -358,12 +358,42 @@
     // Density toggles (medium is default)
     $("#setting-density-small").click(function(e) {
       $('html').removeClass('density-large').addClass('density-small');
+      setApplicationState(
+        $("#form-profile-menu-density").data('stateattr'),
+        "small",
+        $("#form-profile-menu-density").data('username'),
+        $("#form-profile-menu-density").data('webroot'),
+        $("#form-profile-menu-density").data('coid'),
+        $("#form-profile-menu-density").data('personid'),
+        false,
+        $("#form-profile-menu-density").data('appstateid')
+      );
     });
     $("#setting-density-medium").click(function(e) {
       $('html').removeClass('density-small').removeClass('density-large');
+      setApplicationState(
+        $("#form-profile-menu-density").data('stateattr'),
+        "medium",
+        $("#form-profile-menu-density").data('username'),
+        $("#form-profile-menu-density").data('webroot'),
+        $("#form-profile-menu-density").data('coid'),
+        $("#form-profile-menu-density").data('personid'),
+        false,
+        $("#form-profile-menu-density").data('appstateid')
+      );
     });
     $("#setting-density-large").click(function(e) {
       $('html').removeClass('density-small').addClass('density-large');
+      setApplicationState(
+        $("#form-profile-menu-density").data('stateattr'),
+        "large",
+        $("#form-profile-menu-density").data('username'),
+        $("#form-profile-menu-density").data('webroot'),
+        $("#form-profile-menu-density").data('coid'),
+        $("#form-profile-menu-density").data('personid'),
+        false,
+        $("#form-profile-menu-density").data('appstateid')
+      );
     });
     
   });
