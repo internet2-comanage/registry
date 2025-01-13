@@ -39,6 +39,32 @@
     
     // DESKTOP MENU DRAWER BEHAVIOR
     $('#co-menu-collapse').click(function(){
+      // Desktop mode
+      if ($("#navigation-drawer").hasClass("closed")) {
+        setApplicationPreference(
+          $("#navigation-drawer").data('stateattr'),
+          "open",
+          $("#navigation-drawer").data('username'),
+          $("#navigation-drawer").data('webroot'),
+          $("#navigation-drawer").data('coid'),
+          $("#navigation-drawer").data('personid'),
+          false,
+          false,
+          $("#navigation-drawer").data('appstateid')
+        );
+      } else {
+        setApplicationPreference(
+          $("#navigation-drawer").data('stateattr'),
+          "closed",
+          $("#navigation-drawer").data('username'),
+          $("#navigation-drawer").data('webroot'),
+          $("#navigation-drawer").data('coid'),
+          $("#navigation-drawer").data('personid'),
+          false,
+          false,
+          $("#navigation-drawer").data('appstateid')
+        );
+      }
       $('#navigation-drawer').toggleClass('closed');
     });
 

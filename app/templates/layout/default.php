@@ -37,6 +37,19 @@ header("Content-Security-Policy: frame-ancestors 'self'");
 if(isset($_SERVER['HTTP_USER_AGENT']) && (strpos($_SERVER['HTTP_USER_AGENT'], 'MSIE') !== false)) {
   header('X-UA-Compatible: IE=edge,chrome=1');
 }
+
+// Set the token in a global JavaScript variable.
+// This will be very handy when dealing with AJAX requests
+try {
+  print $this->Html->scriptBlock(
+    sprintf(
+      'var csrfToken = %s;',
+      json_encode($this->request->getAttribute('csrfToken'), JSON_THROW_ON_ERROR)
+    )
+  );
+} catch (JsonException $e) {
+  // do nothing
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?= __('registry.meta.lang'); ?>">
