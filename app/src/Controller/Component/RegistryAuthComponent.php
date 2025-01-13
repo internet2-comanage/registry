@@ -597,11 +597,11 @@ class RegistryAuthComponent extends Component
   }
   
   /**
-   * Obtain permissions suitable for menu rendering, specifically by
+   * Get permissions suitable for menu rendering, specifically by
    * templates/element/menuMain.php.
    * 
    * @since  COmanage Registry v5.0.0
-   * @param  int   $coId  Current CO ID, if known
+   * @param  int|null   $coId  Current CO ID, if known
    * @return array        Array of permissions
    */
   

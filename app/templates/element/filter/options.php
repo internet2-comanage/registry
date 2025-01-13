@@ -27,10 +27,23 @@
 
 declare(strict_types = 1);
 
+use App\Lib\Enum\ApplicationStateEnum;
+
+$searchBlockOptionsState = $this->ApplicationState->getValue(ApplicationStateEnum::SearchBlockOptions, '');
+$appStateId = $this->ApplicationState->getId(ApplicationStateEnum::SearchBlockOptions);
+
 ?>
 
 <div id="top-filters-options-container">
-  <button id="top-filters-options-button" class="btn btn-default options-button dropdown-toggle"
+  <button id="top-filters-options-button"
+          class="btn btn-default options-button dropdown-toggle"
+          data-coid="<?= $vv_cur_co->id ?? '' ?>"
+          data-appstateid="<?= $appStateId ?>"
+          data-model="<?= $this->getName() ?>"
+          data-stateattr="<?= ApplicationStateEnum::SearchBlockOptions?>"
+          data-webroot="<?= $this->request->getAttribute('webroot') ?>"
+          data-username="<?= $vv_user['username'] ?? '' ?>"
+          data-personid="<?= $vv_person_id ?? '' ?>"
           type="button" data-bs-toggle="dropdown" aria-expanded="false">
     <?= __d('menu', 'options') ?>
   </button>

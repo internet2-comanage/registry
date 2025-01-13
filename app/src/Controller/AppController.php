@@ -141,11 +141,11 @@ class AppController extends Controller {
       // We need to populate this in beforeFilter (rather than beforeRender)
       // so it's available to CosController::select
       $this->populateAvailableCos();
-    }
 
-    // Find and populate the person ID
-    if($this->getCOID() !== null) {
-      $this->set('vv_person_id', $this->RegistryAuth->getPersonId($this->getCOID()));
+      // Get Person ID
+      if($this->RegistryAuth->getAuthenticatedUser() !== null && $this->getCOID() !== null) {
+        $this->set('vv_person_id', $this->RegistryAuth->getPersonId($this->getCOID()));
+      }
     }
 
     $this->getAppPrefs();
@@ -161,7 +161,6 @@ class AppController extends Controller {
    */
     
   public function beforeRender(\Cake\Event\EventInterface $event) {
-    // $this->name = Models
     $modelsName = $this->name;
     
     // Views can also inspect the request object to determine the current
@@ -176,7 +175,7 @@ class AppController extends Controller {
       // Provide the user's application roles to the views.
       $this->set('vv_user_roles', $this->RegistryAuth->getApplicationUserRoles($this->getCOID()));
     }
-    
+
     return parent::beforeRender($event);
   }
   

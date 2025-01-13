@@ -41,7 +41,7 @@
     $('#co-menu-collapse').click(function(){
       // Desktop mode
       if ($("#navigation-drawer").hasClass("closed")) {
-        setApplicationPreference(
+        setApplicationState(
           $("#navigation-drawer").data('stateattr'),
           "open",
           $("#navigation-drawer").data('username'),
@@ -49,18 +49,16 @@
           $("#navigation-drawer").data('coid'),
           $("#navigation-drawer").data('personid'),
           false,
-          false,
           $("#navigation-drawer").data('appstateid')
         );
       } else {
-        setApplicationPreference(
+        setApplicationState(
           $("#navigation-drawer").data('stateattr'),
           "closed",
           $("#navigation-drawer").data('username'),
           $("#navigation-drawer").data('webroot'),
           $("#navigation-drawer").data('coid'),
           $("#navigation-drawer").data('personid'),
-          false,
           false,
           $("#navigation-drawer").data('appstateid')
         );
@@ -183,7 +181,8 @@
       // Get the checkbox and the target filter id held in the checkbox value
       let cb = $(this).find('input');
       let target = $(cb).val();
-      
+      let topFilterOptionsBtnObj = $('#top-filters-options-button')
+
       // Toggle the active and inactive state of the target filter
       if(cb.prop('checked')) {
         $('#' + target).closest('.filter-inactive').removeClass('filter-inactive').addClass('filter-active');

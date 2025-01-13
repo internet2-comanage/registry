@@ -30,5 +30,7 @@ declare(strict_types = 1);
 namespace App\Lib\Enum;
 
 class ApplicationStateEnum extends StandardEnum {
-  const UiDrawerState  = 'UD';
+  const UiDrawerState      = 'UD';
+  const SearchBlockOptions = 'SO';
+  const PaginationLimit   = 'PL';
 }
