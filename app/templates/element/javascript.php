@@ -167,17 +167,31 @@
     // Hide and show filter fields using the Available Filters menu
     $('#top-filters-form .filter-selector').click(function(e) {
       e.stopPropagation();
-      
+
       // Get the checkbox and the target filter id held in the checkbox value
       let cb = $(this).find('input');
       let target = $(cb).val();
-      let topFilterOptionsBtnObj = $('#top-filters-options-button')
+      let targetFromPicker = $(cb).val().replaceAll('-', '_');
 
       // Toggle the active and inactive state of the target filter
       if(cb.prop('checked')) {
+        // XXX we need o check both for person_id and person-id because the picker has the first while form helper
+        // creates the latter
         $('#' + target).closest('.filter-inactive').removeClass('filter-inactive').addClass('filter-active');
+        $('#' + targetFromPicker).closest('.filter-inactive').removeClass('filter-inactive').addClass('filter-active');
+        setApplicationState(
+          "on",
+          cb,
+          false
+        );
       } else {
-        $('#' + target).closest('.filter-active').removeClass('filter-active').addClass('filter-inactive');
+        $('#' + target).closest('.filter-active').removeClass('filter-active').addClass('filter-inactive')
+        $('#' + targetFromPicker).closest('.filter-active').removeClass('filter-active').addClass('filter-inactive')
+        setApplicationState(
+          "off",
+          cb,
+          false
+        );
       }
       
       // Toggle the submit container rebalance class so long as there are no datetime pickers

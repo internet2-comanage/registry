@@ -877,7 +877,7 @@
         "co_id": {},
         "person_id": {},
         "username": { "type": "string", "size": 512 },
-        "tag": { "type": "string", "size": 2 },
+        "tag": { "type": "string", "size": 128 },
         "value": { "type": "string", "size": 256 }
       },
       "indexes": {

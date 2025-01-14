@@ -29,21 +29,13 @@ declare(strict_types = 1);
 
 use App\Lib\Enum\ApplicationStateEnum;
 
-$searchBlockOptionsState = $this->ApplicationState->getValue(ApplicationStateEnum::SearchBlockOptions, '');
-$appStateId = $this->ApplicationState->getId(ApplicationStateEnum::SearchBlockOptions);
+$modelsName = $this->name;
 
 ?>
 
 <div id="top-filters-options-container">
   <button id="top-filters-options-button"
           class="btn btn-default options-button dropdown-toggle"
-          data-coid="<?= $vv_cur_co->id ?? '' ?>"
-          data-appstateid="<?= $appStateId ?>"
-          data-model="<?= $this->getName() ?>"
-          data-stateattr="<?= ApplicationStateEnum::SearchBlockOptions?>"
-          data-webroot="<?= $this->request->getAttribute('webroot') ?>"
-          data-username="<?= $vv_user['username'] ?? '' ?>"
-          data-personid="<?= $vv_person_id ?? '' ?>"
           type="button" data-bs-toggle="dropdown" aria-expanded="false">
     <?= __d('menu', 'options') ?>
   </button>
@@ -52,22 +44,73 @@ $appStateId = $this->ApplicationState->getId(ApplicationStateEnum::SearchBlockOp
     <div id="top-filters-options">
       <?php foreach($vv_searchable_attributes as $key => $options): ?>
         <?php if($options['type'] == 'timestamp' || $options['type'] == 'boolean') continue; // skip timestamp types and put booleans at the bottom of the list ?>
+        <?php
+          $propertyName = $this->ApplicationState->constructComplexStateTag(
+            [ ApplicationStateEnum::SearchBlockOptions, $modelsName, $options['label']]
+          );
+          $searchBlockOptionsState = $this->ApplicationState->getValue($propertyName, '');
+          $appStateId = $this->ApplicationState->getId($propertyName);
+        ?>
         <div class="form-check filter-selector filter-selector-text">
           <input class="form-check-input"
                  type="checkbox"
+                 id="filter-selector-<?= $key ?>"
+                 <?php
+                 if (
+                   ($searchBlockOptionsState === ''
+                   && isset($options['active'])
+                   && filter_var($options['active'], FILTER_VALIDATE_BOOLEAN))
+                   ||
+                   ($searchBlockOptionsState !== '' && filter_var($searchBlockOptionsState, FILTER_VALIDATE_BOOLEAN))
+                 ) {
+                   print 'checked';
+                 }
+                 ?>
                  value="<?= Cake\Utility\Inflector::dasherize($key) ?>"
-                 id="filter-selector-<?= $key ?>"<?= !empty($options['active']) ? ' checked' : '' ?>>
+                 data-coid="<?= $vv_cur_co->id ?? '' ?>"
+                 data-appstateid="<?= $appStateId ?>"
+                 data-model="<?= $this->getName() ?>"
+                 data-stateattr="<?= $propertyName ?>"
+                 data-webroot="<?= $this->request->getAttribute('webroot') ?>"
+                 data-username="<?= $vv_user['username'] ?? '' ?>"
+                 data-personid="<?= $vv_person_id ?? '' ?>"
+          >
           <label class="form-check-label" for="filter-selector-<?= $key ?>">
             <?= $options['label'] ?>
           </label>
         </div>
       <?php endforeach; ?>
       <?php foreach($field_booleans_columns as $key => $options): ?>
+        <?php
+        $propertyName = $this->ApplicationState->constructComplexStateTag(
+          [ ApplicationStateEnum::SearchBlockOptions, $modelsName, $options['label']]
+        );
+        $searchBlockOptionsState = $this->ApplicationState->getValue($propertyName, '');
+        $appStateId = $this->ApplicationState->getId($propertyName);
+        ?>
         <div class="form-check filter-selector filter-selector-boolean">
           <input class="form-check-input"
                  type="checkbox"
                  value="<?= Cake\Utility\Inflector::dasherize($key) ?>"
-                 id="filter-selector-<?= $key ?>"<?= !empty($options['active']) ? ' checked' : '' ?>>
+                 id="filter-selector-<?= $key ?>"
+                 <?php
+                 if (
+                   ($searchBlockOptionsState === ''
+                     && isset($options['active'])
+                     && filter_var($options['active'], FILTER_VALIDATE_BOOLEAN))
+                   ||
+                   ($searchBlockOptionsState !== '' && filter_var($searchBlockOptionsState, FILTER_VALIDATE_BOOLEAN))
+                 ) {
+                   print 'checked';
+                 }
+                 ?>
+                 data-coid="<?= $vv_cur_co->id ?? '' ?>"
+                 data-appstateid="<?= $appStateId ?>"
+                 data-model="<?= $this->getName() ?>"
+                 data-stateattr="<?= $propertyName ?>"
+                 data-webroot="<?= $this->request->getAttribute('webroot') ?>"
+                 data-username="<?= $vv_user['username'] ?? '' ?>"
+                 data-personid="<?= $vv_person_id ?? '' ?>">
           <label class="form-check-label" for="filter-selector-<?= $key ?>">
             <?= $options['label'] ?>
           </label>

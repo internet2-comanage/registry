@@ -29,8 +29,24 @@ declare(strict_types = 1);
 
 namespace App\Lib\Traits;
 
+use Cake\Collection\Collection;
+
 trait ApplicationStatesTrait
 {
+  /**
+   * Return a string of structure: <prefix>.<body>
+   *
+   * @param   array  $nameParts
+   *
+   * @return string
+   * @since  COmanage Registry v5.1.0
+   */
+  public function constructComplexStateTag(array $nameParts): string
+  {
+    $nameParts = (new Collection($nameParts))->map(fn($item) => str_replace(' ', '_', $item))->toArray();
+    return implode('.', $nameParts);
+  }
+
   /**
    * @param   string      $stateTag
    * @param   string|int  $defaultValue
