@@ -42,25 +42,15 @@
       // Desktop mode
       if ($("#navigation-drawer").hasClass("closed")) {
         setApplicationState(
-          $("#navigation-drawer").data('stateattr'),
           "open",
-          $("#navigation-drawer").data('username'),
-          $("#navigation-drawer").data('webroot'),
-          $("#navigation-drawer").data('coid'),
-          $("#navigation-drawer").data('personid'),
-          false,
-          $("#navigation-drawer").data('appstateid')
+          $("#navigation-drawer"),
+          false
         );
       } else {
         setApplicationState(
-          $("#navigation-drawer").data('stateattr'),
           "closed",
-          $("#navigation-drawer").data('username'),
-          $("#navigation-drawer").data('webroot'),
-          $("#navigation-drawer").data('coid'),
-          $("#navigation-drawer").data('personid'),
-          false,
-          $("#navigation-drawer").data('appstateid')
+          $("#navigation-drawer"),
+          false
         );
       }
       $('#navigation-drawer').toggleClass('closed');
@@ -332,17 +322,41 @@
       }
 
     });
-    
+
     // SETTINGS (from User Menu)
     // Dark Mode toggles (auto is default)
     $("#setting-darkmode-dark").click(function(e) {
-      $('html').removeClass('light-mode').addClass('dark-mode');
+      $('html')
+        .removeClass('light-mode')
+        .removeClass('auto-mode')
+        .addClass('dark-mode');
+      setApplicationState(
+        "dark",
+        $("#form-profile-menu-dark"),
+        false
+      );
     });
     $("#setting-darkmode-light").click(function(e) {
-      $('html').removeClass('dark-mode').addClass('light-mode');
+      $('html')
+        .removeClass('dark-mode')
+        .removeClass('auto-mode')
+        .addClass('light-mode');
+      setApplicationState(
+        "light",
+        $("#form-profile-menu-dark"),
+        false
+      );
     });
     $("#setting-darkmode-auto").click(function(e) {
-      $('html').removeClass('dark-mode').removeClass('light-mode');
+      $('html')
+        .removeClass('dark-mode')
+        .removeClass('light-mode')
+        .addClass('auto-mode');
+      setApplicationState(
+        "auto",
+        $("#form-profile-menu-dark"),
+        false
+      );
     });
     
     // Test for dark mode OS preference, and add the 'dark-mode' body class by default if it is present.
@@ -357,50 +371,43 @@
 
     // Density toggles (medium is default)
     $("#setting-density-small").click(function(e) {
-      $('html').removeClass('density-large').addClass('density-small');
+      $('html')
+        .removeClass('density-large')
+        .removeClass('density-medium')
+        .addClass('density-small');
       setApplicationState(
-        $("#form-profile-menu-density").data('stateattr'),
         "small",
-        $("#form-profile-menu-density").data('username'),
-        $("#form-profile-menu-density").data('webroot'),
-        $("#form-profile-menu-density").data('coid'),
-        $("#form-profile-menu-density").data('personid'),
-        false,
-        $("#form-profile-menu-density").data('appstateid')
+        $("#form-profile-menu-density"),
+        false
       );
     });
     $("#setting-density-medium").click(function(e) {
-      $('html').removeClass('density-small').removeClass('density-large');
+      $('html')
+        .removeClass('density-small')
+        .removeClass('density-large')
+        .addClass('density-medium');
       setApplicationState(
-        $("#form-profile-menu-density").data('stateattr'),
         "medium",
-        $("#form-profile-menu-density").data('username'),
-        $("#form-profile-menu-density").data('webroot'),
-        $("#form-profile-menu-density").data('coid'),
-        $("#form-profile-menu-density").data('personid'),
-        false,
-        $("#form-profile-menu-density").data('appstateid')
+        $("#form-profile-menu-density"),
+        false
       );
     });
     $("#setting-density-large").click(function(e) {
-      $('html').removeClass('density-small').addClass('density-large');
+      $('html')
+        .removeClass('density-small')
+        .removeClass('density-medium')
+        .addClass('density-large');
       setApplicationState(
-        $("#form-profile-menu-density").data('stateattr'),
         "large",
-        $("#form-profile-menu-density").data('username'),
-        $("#form-profile-menu-density").data('webroot'),
-        $("#form-profile-menu-density").data('coid'),
-        $("#form-profile-menu-density").data('personid'),
-        false,
-        $("#form-profile-menu-density").data('appstateid')
+        $("#form-profile-menu-density"),
+        false
       );
     });
-    
   });
 
   // Define default text for confirm dialog
-  var defaultConfirmOk = "<?php print __d('operation', 'ok'); ?>";
-  var defaultConfirmCancel = "<?php print __d('operation', 'cancel'); ?>";
-  var defaultConfirmTitle = "<?php print __d('operation', 'confirm'); ?>";
+  var defaultConfirmOk = "<?= __d('operation', 'ok') ?>";
+  var defaultConfirmCancel = "<?= __d('operation', 'cancel') ?>";
+  var defaultConfirmTitle = "<?= __d('operation', 'confirm') ?>";
 
 </script>

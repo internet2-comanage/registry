@@ -109,14 +109,9 @@ $appStateId = $this->ApplicationState->getId(ApplicationStateEnum::PaginationLim
           event.preventDefault()
           const submitButton = $(this).find('[type=submit]')[0]
           setApplicationState(
-            $(submitButton).data('stateattr'),
             $('#limit').find(":selected").val(),
-            $(submitButton).data('username'),
-            $(submitButton).data('webroot'),
-            $(submitButton).data('coid'),
-            $(submitButton).data('personid'),
-            true, // view reload
-            $(submitButton).data('appstateid')
+            $(submitButton),
+            true // view reload
           );
         })
       });
