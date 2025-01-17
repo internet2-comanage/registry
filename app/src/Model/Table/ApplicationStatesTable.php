@@ -132,7 +132,7 @@ class ApplicationStatesTable extends Table {
       $subquery = $subquery->where(fn(QueryExpression $exp, Query $query) => $exp->isNull('co_id'));
     }
     if ($personid !== null) {
-      $subquery = $subquery->where(['person_id' => $coid]);
+      $subquery = $subquery->where(['person_id' => $personid]);
     } else {
       $subquery = $subquery->where(fn(QueryExpression $exp, Query $query) => $exp->isNull('person_id'));
     }

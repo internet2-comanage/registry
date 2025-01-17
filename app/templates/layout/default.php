@@ -45,18 +45,6 @@ $darkModeState = $this->ApplicationState->getValue(ApplicationStateEnum::Profile
 // Density State
 $densityState = $this->ApplicationState->getValue(ApplicationStateEnum::ProfileDensity, 'medium');
 
-// Set the token in a global JavaScript variable.
-// This will be very handy when dealing with AJAX requests
-try {
-  print $this->Html->scriptBlock(
-    sprintf(
-      'var csrfToken = %s;',
-      json_encode($this->request->getAttribute('csrfToken'), JSON_THROW_ON_ERROR)
-    )
-  );
-} catch (JsonException $e) {
-  // do nothing
-}
 ?>
 <!DOCTYPE html>
 <html lang="<?= __('registry.meta.lang'); ?>" class="<?= $darkModeState ?>-mode density-<?= $densityState ?>">
@@ -85,6 +73,21 @@ try {
       'co-base',
       'co-responsive',
     ]) . PHP_EOL ?>
+
+    <?php
+    // Set the token in a global JavaScript variable.
+    // This will be very handy when dealing with AJAX requests
+    try {
+      print $this->Html->scriptBlock(
+        sprintf(
+          'var csrfToken = %s;',
+          json_encode($this->request->getAttribute('csrfToken'), JSON_THROW_ON_ERROR)
+        )
+      );
+    } catch (JsonException $e) {
+      // do nothing
+    }
+    ?>
 
     <!-- Load Bootstrap, jQuery, and Vue (other scripts at bottom) -->
     <!-- https://unpkg.com/primevue@3.52.0  -->

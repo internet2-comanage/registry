@@ -362,12 +362,9 @@ function setApplicationState(value, elem, reload= false) {
   let coId = elem.data('coid')
   let personId = elem.data('personid')
   let id = elem.data('appstateid')
+  let method = 'POST'
 
   let apUrl = `${webroot}api/ajax/v2/application_states`;
-
-  if (!!id) {
-    apUrl += `/${id}`
-  };
 
   // POST body structure
   let jsonData = {
@@ -383,7 +380,10 @@ function setApplicationState(value, elem, reload= false) {
   }
 
   // PUT body structure
-  if (!!id) {
+  if (id) {
+    apUrl += `/${id}`
+    method = 'PUT'
+
     jsonData = {
       ApplicationStates: {
         tag: tag,
@@ -392,7 +392,7 @@ function setApplicationState(value, elem, reload= false) {
         co_id: !!coId ? coId : null,
         person_id: !!personId ? personId : null
       }
-    };
+    }
   }
   // jsonData.noty = displayNoty
 
@@ -401,7 +401,7 @@ function setApplicationState(value, elem, reload= false) {
     url: apUrl,
     // The csrfToken variable is global and set in the default.ctp
     headers: {'X-CSRF-Token': csrfToken},
-    type: !!id ? 'PUT' : 'POST',
+    type: method,
     data: jsonData
   });
 
