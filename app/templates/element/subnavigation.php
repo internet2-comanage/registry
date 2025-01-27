@@ -290,7 +290,8 @@ if(!empty($tabsSupertitle)) {
             print $this->Html->link(
               __d('controller', 'Properties', [99]),
               [ 'controller' => 'groups',
-                'action' => $vv_primary_link_obj->isReadOnly() ? 'view' : 'edit',
+                'action' => (isset($vv_obj) && $vv_obj->isReadOnly())
+                            || $vv_primary_link_obj?->isReadOnly() ? 'view' : 'edit',
                 $curId
               ],
               ['class' => $linkClass]
