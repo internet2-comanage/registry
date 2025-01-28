@@ -35,6 +35,7 @@ use Cake\ORM\TableRegistry;
 use Cake\Utility\Inflector;
 use Cake\View\Helper;
 use CoreEnroller\Model\Table\EnrollmentAttributesTable;
+use DOMDocument;
 
 class PetitionHelper extends Helper
 {

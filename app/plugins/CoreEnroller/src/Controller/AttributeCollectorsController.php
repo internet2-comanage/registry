@@ -30,9 +30,9 @@ declare(strict_types=1);
 namespace CoreEnroller\Controller;
 
 use App\Controller\StandardEnrollerController;
-use App\Lib\Enum\PetitionStatusEnum;
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
+use Cake\ORM\TableRegistry;
 
 class AttributeCollectorsController extends StandardEnrollerController {
   public $paginate = [
@@ -125,12 +125,19 @@ class AttributeCollectorsController extends StandardEnrollerController {
   /**
    * Display information about this Step.
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  string  $id    Attribute Collector ID
    */
 
-  public function display(string $id) {
-    debug("display something for this petition");
-    debug($this->getPetition());
+  public function display(string $id): void {
+    $petition = $this->getPetition();
+
+    $this->set('vv_petition_attributes',
+               $this->AttributeCollectors
+                 ->EnrollmentAttributes
+                 ->PetitionAttributes
+                 ->find()
+                 ->where(['petition_id' => $petition->id])
+                 ->all());
   }
 }
