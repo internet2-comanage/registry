@@ -125,12 +125,20 @@ class AttributeCollectorsController extends StandardEnrollerController {
   /**
    * Display information about this Step.
    * 
-   * @since  COmanage Registry v5.0.0
+   * @since  COmanage Registry v5.1.0
    * @param  string  $id    Attribute Collector ID
    */
 
-  public function display(string $id) {
-    debug("display something for this petition");
-    debug($this->getPetition());
+  public function display(string $id): void {
+    $petition = $this->getPetition();
+
+    $this->set(
+      'vv_petition_attribute_collector_sets',
+      $this->AttributeCollectors
+        ->PetitionAttributes
+        ->find()
+        ->where(['PetitionAttributes.petition_id' => $petition->id])
+        ->all()
+    );
   }
 }

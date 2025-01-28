@@ -166,7 +166,9 @@ debug("in AttributeCollector finalize");
 
     foreach($attributes as $enrollmentAttributeLabel => $value) {
       // Remove field- prefix from the form field name
-      $enrollmentAttributeId = (int)substr($enrollmentAttributeLabel, 6);
+      $fieldToParts = explode('-', $enrollmentAttributeLabel);
+      // The enrollment Attribute ID is the last part
+      $enrollmentAttributeId = (int)array_pop($fieldToParts);
 
       $newAttribute = [
         'petition_id'             => $petitionId,
@@ -174,7 +176,7 @@ debug("in AttributeCollector finalize");
         'value'                   => $value
       ];
 
-      if(array_key_exists($enrollmentAttributeId, $currentAttributes)) {
+      if(\array_key_exists($enrollmentAttributeId, $currentAttributes)) {
         // This is an update of an existing attribute
 
         $newAttribute['id'] = $currentAttributes[$enrollmentAttributeId];
