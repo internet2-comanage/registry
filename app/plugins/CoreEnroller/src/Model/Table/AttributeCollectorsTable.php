@@ -167,13 +167,22 @@ debug("in AttributeCollector finalize");
     foreach($attributes as $enrollmentAttributeLabel => $value) {
       // Remove field- prefix from the form field name
       $fieldToParts = explode('-', $enrollmentAttributeLabel);
+      // MVAs have multiple columns. For example a name has:
+      // given, surname, prefix, ...
+      $columnName = null;
+      if (count($fieldToParts) > 2) {
+        // There is a type ID in the middle
+        $columnName = $fieldToParts[1];
+      }
       // The enrollment Attribute ID is the last part
       $enrollmentAttributeId = (int)array_pop($fieldToParts);
 
       $newAttribute = [
         'petition_id'             => $petitionId,
         'enrollment_attribute_id' => $enrollmentAttributeId,
-        'value'                   => $value
+        'value'                   => $value,
+        // This is the column name for the attributes that consist of multiple fields, like the name or the address
+        'column_name'             => $columnName,
       ];
 
       if(\array_key_exists($enrollmentAttributeId, $currentAttributes)) {
