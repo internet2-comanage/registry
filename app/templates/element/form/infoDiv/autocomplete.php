@@ -27,29 +27,19 @@
 
 declare(strict_types = 1);
 
-// Create a field name for the autocomplete input
-$autoCompleteFieldName = 'cm_autocomplete_' . $fieldName;
+unset($vv_field_arguments['autocomplete']);
+if (isset($vv_field_arguments['formParams'])) {
+  $formParams = $vv_field_arguments['formParams'];
+  unset($vv_field_arguments['formParams']);
+}
 
-// Because we use JavaScript to set the value of the hidden field,
-// disable form-tamper checking for the autocomplete fields.
-// XXX We ought not have to do this for the hidden field ($fieldName) at least
-$this->Form->unlockField($fieldName);
-$this->Form->unlockField($autoCompleteFieldName);
-
-$autocompleteArgs = [
-  'type' => 'field',
-  'fieldName' => $fieldName,
-  'personType' => 'person',
-  'htmlId' => $autoCompleteFieldName,
-  'viewConfigParameters' => $vv_field_arguments['autocomplete']['configuration']
-];
-
-?>
-
-
-<?php
-  // Create a hidden field to hold our value and emit the autocomplete widget
-  print $this->Form->hidden($fieldName, $vv_field_arguments['fieldOptions']) . $this->element('peopleAutocomplete', $autocompleteArgs);
+print $this->Field->constructSPAField(
+  // The Default field will be used to harvest the attributes
+  element:        $this->Field->formField(...$vv_field_arguments),
+  // Vue/JS element
+  vueElementName: 'peopleAutocomplete',
+  formParams:     $formParams ?? []
+);
 ?>
 <div class="field-desc field-autocomplete-desc">
   <span class="material-symbols-outlined">info</span>

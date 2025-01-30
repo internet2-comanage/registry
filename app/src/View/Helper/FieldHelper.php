@@ -227,11 +227,12 @@ class FieldHelper extends Helper {
    *
    * @param   string  $element         HTML element created with the CAKEPHP HTML Helper
    * @param   string  $vueElementName  The name of the JavaScript module
+   * @param   array   $formParams      List of element parameters
    *
    * @return string
    * @since  COmanage Registry v5.0.0
    */
-  public function constructSPAField(string $element, string $vueElementName): string {
+  public function constructSPAField(string $element, string $vueElementName, array $formParams = []): string {
     // Parse the ID attribute
     $regexId = '/id="(.*?)"/m';
     preg_match_all($regexId, $element, $matchesId, PREG_SET_ORDER, 0);
@@ -244,14 +245,18 @@ class FieldHelper extends Helper {
     $regexClass = '/class="(.*?)"/m';
     preg_match_all($regexClass, $element, $matchesClass, PREG_SET_ORDER, 0);
     if(!empty($matchesId[0][1]) && !empty($matchesName[0][1])) {
-      return $this->getView()->element($vueElementName, [
+      $arguments = [
         'htmlId' => $matchesId[0][1],
         'fieldName' => $matchesName[0][1],
         'containerClasses' => $matchesClass[0][1],
         'type' => 'field',
         // we want the label to be an empty string to hide the default label introduced by the module.
         'label' => ''
-      ]);
+      ];
+      if (!empty($formParams)) {
+        $arguments['formParams'] = $formParams;
+      }
+      return $this->getView()->element($vueElementName, $arguments);
     }
 
     // Fallback to an error element

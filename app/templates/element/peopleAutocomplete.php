@@ -84,7 +84,7 @@
           actionUrl: '<?= $constructedActionUrl ?>',
           inputValue: '<?= $inputValue ?>',
           inputProps: {
-            name: '<?= $htmlId ?>',
+            name: '<?= $fieldName ?>',
             // This is not translated to data-personid but to datapersonid.
             dataPersonid: '<?= $inputValue ?>'
           },

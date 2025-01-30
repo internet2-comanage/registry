@@ -247,8 +247,8 @@ export default {
   mounted() {
     if(this.options.inputValue != undefined
       && this.options.inputValue != ''
-      && this.options.htmlId.endsWith('person_id')) {
-      this.options.inputProps.value = `${this.options.formParams?.fullName} (ID: ${this.options.inputValue})`
+      && this.options.inputProps.name.endsWith('person_id')) {
+      this.person = `${this.options.formParams?.fullName} (ID: ${this.options.inputValue})`
     }
   },
   computed: {
