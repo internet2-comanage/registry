@@ -41,7 +41,4 @@ print $this->Field->constructSPAField(
   formParams:     $formParams ?? []
 );
 ?>
-<div class="field-desc field-autocomplete-desc">
-  <span class="material-symbols-outlined">info</span>
-  <span><?= __d('operation','autocomplete.people.desc',['2']) ?></span>
-</div>
+

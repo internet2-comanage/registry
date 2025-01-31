@@ -1825,6 +1825,10 @@ ul.form-list .cm-time-picker-vals li {
   text-decoration: underline;
   background-color: var(--cmg-color-bg-002);
 }
+.cm-ac-change-btn {
+  padding: 0.25em 0.5em !important;
+  margin-left: 1em;
+}
 .item-with-type {
   display: grid;
   grid-template-columns: 1fr 1fr;

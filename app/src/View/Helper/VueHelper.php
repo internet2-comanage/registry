@@ -74,6 +74,7 @@ class VueHelper extends Helper {
       'add.member',
       'add.owner',
       'autocomplete.pager.show.more',
+      'autocomplete.people.desc',
       'autocomplete.people.label',
       'autocomplete.people.placeholder',
       'close',
