@@ -177,6 +177,13 @@ debug("in AttributeCollector finalize");
       // The enrollment Attribute ID is the last part
       $enrollmentAttributeId = (int)array_pop($fieldToParts);
 
+      // The people picker will send a complex string and not just the id. We need to extract it ourselves.
+      $re = '/^.*\(ID: (\d+)\)$/m';
+      preg_match_all($re, $value, $matches, PREG_SET_ORDER, 0);
+      if(!empty($matches)) {
+        $value = $matches[0][1];
+      }
+
       $newAttribute = [
         'petition_id'             => $petitionId,
         'enrollment_attribute_id' => $enrollmentAttributeId,
