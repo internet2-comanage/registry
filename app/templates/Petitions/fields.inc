@@ -232,21 +232,6 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
 
 <!-- XXX This needs work -->
 <?php foreach($vv_obj->enrollment_flow->enrollment_flow_steps as $step): ?>
-  <?php
-    $result = Hash::extract($vv_obj->petition_step_results, "{n}[enrollment_flow_step_id=$step->id]");
-
-    if(!empty($result)) {
-      $resultLink = [
-        'controller' => 'petitions',
-        'action' => 'result',
-        $vv_obj->id,
-        '?' => [
-          'enrollment_flow_step_id' => $step->id
-        ]
-      ];
-    }
-  ?>
-
   <li>
     <div class="field">
       <div class="field-name ">
@@ -255,7 +240,7 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
         </div>
       </div>
       <div class="field-info">
-        <?= !empty($result) ? $this->Html->link($result[0]->comment, $resultLink) : "" ?>
+        <?= $this->element('petition/enrollmentFlowStep', ['vv_step' => $step])?>
       </div>
     </div>
   </li>

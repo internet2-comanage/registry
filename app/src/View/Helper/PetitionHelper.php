@@ -30,11 +30,8 @@ declare(strict_types = 1);
 namespace App\View\Helper;
 
 use App\Lib\Util\StringUtilities;
-use App\Lib\Util\TableUtilities;
 use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
-use Cake\Utility\Inflector;
-use Cake\Validation\Validator;
 use Cake\View\Helper;
 use CoreEnroller\Model\Table\EnrollmentAttributesTable;
 
@@ -94,5 +91,22 @@ class PetitionHelper extends Helper
   public function getTable(string $tableName): Table
   {
     return TableRegistry::getTableLocator()->get($tableName);
+  }
+
+  /**
+   * @param   string      $foreignKey
+   * @param   int|string  $id
+   * @param   array       $contains
+   *
+   * @return array
+   */
+  public function getRecordForId(string $foreignKey, int|string $id, array $contains = []): array
+  {
+    $tableName = StringUtilities::foreignKeyToClassName($foreignKey);
+    $table = $this->getTable($tableName);
+    if(!empty($contains)) {
+      return $table->find('all')->where([$tableName . '.id' => $id])->contain($contains)->toArray();
+    }
+    return $table->get($id)->toArray();
   }
 }
