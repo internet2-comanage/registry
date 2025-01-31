@@ -230,19 +230,25 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
 </li>
 
 
-<!-- XXX This needs work -->
 <?php foreach($vv_obj->enrollment_flow->enrollment_flow_steps as $step): ?>
+  <?php $result = Hash::extract($vv_obj->petition_step_results, "{n}[enrollment_flow_step_id=$step->id]"); ?>
   <li>
     <div class="field">
       <div class="field-name ">
         <div class="field-title">
-          <?= $step->description ?>            
+          <?= $step->description ?>
         </div>
       </div>
       <div class="field-info">
-        <?= $this->element('petition/enrollmentFlowStep', ['vv_step' => $step])?>
+        <?= !empty($result) ? $result[0]->comment : '' ?>
       </div>
     </div>
+  </li>
+  <li class="petition-attrs">
+    <h3>
+      <?= __d('menu', 'co.attributes') ?>
+    </h3>
+    <?= $this->element('petition/enrollmentFlowStep', ['vv_step' => $step])?>
   </li>
 <?php endforeach; ?>
 

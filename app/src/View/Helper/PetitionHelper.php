@@ -32,6 +32,7 @@ namespace App\View\Helper;
 use App\Lib\Util\StringUtilities;
 use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
+use Cake\Utility\Inflector;
 use Cake\View\Helper;
 use CoreEnroller\Model\Table\EnrollmentAttributesTable;
 
@@ -99,6 +100,7 @@ class PetitionHelper extends Helper
    * @param   array       $contains
    *
    * @return array
+   * @since  COmanage Registry v5.1.0
    */
   public function getRecordForId(string $foreignKey, int|string $id, array $contains = []): array
   {
@@ -108,5 +110,19 @@ class PetitionHelper extends Helper
       return $table->find('all')->where([$tableName . '.id' => $id])->contain($contains)->toArray();
     }
     return $table->get($id)->toArray();
+  }
+
+  /**
+   * @param string $attributeName
+   * @return string
+   * @since  COmanage Registry v5.1.0
+   */
+  public function getClassPostfixFromAttributeName(string $attributeName): string
+  {
+    if(str_ends_with($attributeName, '_id')) {
+      $attributeName = substr($attributeName, 0, -3);
+    }
+    $attributeName = Inflector::underscore($attributeName);
+    return str_replace('_', '-', $attributeName);
   }
 }
