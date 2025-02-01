@@ -241,10 +241,21 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
       </div>
       <div class="field-info">
         <?= !empty($result) ? $result[0]->comment : '' ?>
+        <a class="cm-toggle nospin petition-step-collapse-link"
+           data-bs-toggle="collapse"
+           href="#collapse-box-<?= $step->id ?>"
+           onclick="stepCollapseTongle(event, this)"
+           role="button"
+           aria-expanded="false"
+           aria-controls="collapse-box-<?= $step->id ?>">
+          <em class="material-symbols-outlined petition-step-collapse-icon" aria-hidden="true">
+            arrow_drop_down
+          </em>
+        </a>
       </div>
     </div>
   </li>
-  <li class="petition-attrs">
+  <li id="collapse-box-<?= $step->id ?>" class="petition-attrs collapse">
     <h3>
       <?= __d('menu', 'co.attributes') ?>
     </h3>

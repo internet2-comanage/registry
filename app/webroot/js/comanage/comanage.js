@@ -424,3 +424,21 @@ function setApplicationState(value, elem, reload= false) {
     }
   });
 }
+
+/**
+ * Toggles the collapse state of an item.
+ *
+ * @param {Event} event - The event triggered by the toggle action.
+ * @param {HTMLElement} item - The DOM element to toggle the collapse state for.
+ */
+function stepCollapseTongle(event, item) {
+  event.preventDefault();
+  event.stopPropagation();
+  if ($(item).hasClass("collapsed")) {
+    $(item).attr("aria-expanded","false")
+    $(item).find('em').text("arrow_drop_down");
+  } else {
+    $(item).attr("aria-expanded","true")
+    $(item).find('em').text("arrow_drop_up");
+  }
+}

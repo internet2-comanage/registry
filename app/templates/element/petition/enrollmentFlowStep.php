@@ -35,19 +35,6 @@ $parsePluginName = explode('.', $vv_step->plugin);
 $modelName = array_pop($parsePluginName);
 $elementName = lcfirst($modelName) . 'Step';
 
-//$result = Hash::extract($vv_obj->petition_step_results, "{n}[enrollment_flow_step_id=$vv_step->id]");
-//
-//if(!empty($result)) {
-//  $resultLink = [
-//    'controller' => 'petitions',
-//    'action' => 'result',
-//    $vv_obj->id,
-//    '?' => [
-//      'enrollment_flow_step_id' => $vv_step->id
-//    ]
-//  ];
-//}
-
 // The convention is that the element name for each step is the name of the EnrollmentFlow Step model followed by
 // the word Step
 print $this->element("petition/enrollmentFlowSteps/$elementName", ['vv_step' => $vv_step]);
