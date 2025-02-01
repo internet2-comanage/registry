@@ -58,7 +58,7 @@ $vv_enrollment_attributes = $enrollmentAttributesTable->find()
         $associatedModel = $this->Petition->getRecordForId('person_id', $attr->value, ['PrimaryName']);
         $value = $associatedModel[0]->primary_name->given . ' '
           . $associatedModel[0]->primary_name->family . ' '
-          .  '(' . $associatedModel[0]->id . ')';
+          .  '(ID: ' . $associatedModel[0]->id . ')';
         $value = $this->Html->link($value,
           ['controller' => 'people', 'action' => 'edit', $attr->value]);
       } elseif(!empty($value) && str_ends_with($attribute->attribute, '_id')) {

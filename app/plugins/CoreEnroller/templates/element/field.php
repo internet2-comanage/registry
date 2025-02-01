@@ -119,5 +119,5 @@ print match(true) {
     'formArguments' => $formArguments
   ]),
 // Default use case
-  default                  => $this->Field->getElementsForDisabledInput($formArguments)
+  default                  => $this->Field->getElementsForDisabledInput('form/listItem', $formArguments)
 };
