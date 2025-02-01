@@ -60,7 +60,7 @@ $vv_enrollment_attributes = $enrollmentAttributesTable->find()
           . $associatedModel[0]->primary_name->family . ' '
           .  '(' . $associatedModel[0]->id . ')';
         $value = $this->Html->link($value,
-          ['controller' => \App\Lib\Util\StringUtilities::foreignKeyToController($attribute->attribute), 'action' => 'edit', $attr->value]);
+          ['controller' => 'people', 'action' => 'edit', $attr->value]);
       } elseif(!empty($value) && str_ends_with($attribute->attribute, '_id')) {
         // We need to load the associated model data
         $associatedModel = $this->Petition->getRecordForId($attribute->attribute, $attr->value);
