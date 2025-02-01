@@ -34,6 +34,7 @@ use Cake\Utility\Inflector;
 use Cake\View\Helper;
 use App\Lib\Enum\DateTypeEnum;
 use App\Lib\Util\StringUtilities;
+use DOMDocument;
 
 class FieldHelper extends Helper {
   public $helpers = ['Form', 'Html'];
@@ -397,6 +398,8 @@ class FieldHelper extends Helper {
                              || ($fieldName == 'plugin' && $this->action == 'edit');
 
     // Selects, Checkboxes, and Radio Buttons use "disabled"
+    // XXX For this use case we need to add a hidden input field. If we do not we will not be able
+    //     to post the value
     $fieldArgs['disabled'] = $fieldArgs['readonly'];
 
     // required can be overridden by the fields.inc, but start with the default expectation
@@ -618,4 +621,47 @@ class FieldHelper extends Helper {
     return $link;
   }
 
+  /**
+   * Iterate over form arguments, parse the generated HTML element using XMLReader,
+   * and inject a hidden input field if the element (e.g., select, checkbox, radio) is disabled.
+   * Finally, outputs the original HTML element.
+   *
+   * @param string $element
+   * @param array $formArguments An array containing options/attributes for the HTML form element.
+   * @return void
+   * @since  COmanage Registry v5.1.0
+   */
+  public function getElementsForDisabledInput(string $element, array $formArguments): void
+  {
+    $orginalElement = $this->getView()->element($element, ['arguments' => $formArguments]);
+    if ($orginalElement) {
+      $htmlObj = new DOMDocument();
+      $htmlObj->loadHTML($orginalElement, LIBXML_NOERROR);
+      if($htmlObj->getElementsByTagName('select')->length > 0) {
+        // Check if it is disabled. If it is then print a hidden element
+        foreach($htmlObj->getElementsByTagName('select')->item(0)->attributes as $attr) {
+          if($attr->name == 'disabled' && $attr->value == 'disabled') {
+            print $this->getView()->Form->hidden($formArguments['fieldName'], ['value' => $formArguments["fieldOptions"]["default"]]);
+          }
+        }
+      } elseif ($htmlObj->getElementsByTagName('radio')->length) {
+        // Check if it is disabled. If it is then print a hidden element
+        foreach($htmlObj->getElementsByTagName('radio')->item(0)->attributes as $attr) {
+          if($attr->name == 'disabled' && $attr->value == 'disabled') {
+            print $this->getView()->Form->hidden($formArguments['fieldName'], ['value' => $formArguments["fieldOptions"]["default"]]);
+          }
+        }
+      } elseif ($htmlObj->getElementsByTagName('checkbox')->length) {
+        // Check if it is disabled. If it is then print a hidden element
+        foreach($htmlObj->getElementsByTagName('checkbox')->item(0)->attributes as $attr) {
+          if($attr->name == 'disabled' && $attr->value == 'disabled') {
+            print $this->getView()->Form->hidden($formArguments['fieldName'], ['value' => $formArguments["fieldOptions"]["default"]]);
+          }
+        }
+      }
+    }
+
+    // Print the original element
+    print $orginalElement;
+  }
 }

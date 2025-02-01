@@ -35,6 +35,7 @@ use Cake\ORM\TableRegistry;
 use Cake\Utility\Inflector;
 use Cake\View\Helper;
 use CoreEnroller\Model\Table\EnrollmentAttributesTable;
+use DOMDocument;
 
 class PetitionHelper extends Helper
 {
@@ -105,6 +106,9 @@ class PetitionHelper extends Helper
   public function getRecordForId(string $foreignKey, int|string $id, array $contains = []): array
   {
     $tableName = StringUtilities::foreignKeyToClassName($foreignKey);
+    if($tableName === 'AffiliationTypes') {
+      $tableName = 'Types';
+    }
     $table = $this->getTable($tableName);
     if(!empty($contains)) {
       return $table->find('all')->where([$tableName . '.id' => $id])->contain($contains)->toArray();

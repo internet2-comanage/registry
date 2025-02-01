@@ -246,6 +246,9 @@ class StringUtilities {
    */
 
   public static function foreignKeyToController(string $s): string {
+    if($s === 'affiliation_type_id') {
+      $s = 'type_id';
+    }
     return Inflector::underscore(Inflector::pluralize(substr($s, 0, strlen($s)-3)));
   }
 
