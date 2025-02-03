@@ -29,11 +29,11 @@ declare(strict_types = 1);
 
 namespace App\View\Helper;
 
+use App\Lib\Enum\DateTypeEnum;
+use App\Lib\Util\StringUtilities;
 use Cake\I18n\FrozenTime;
 use Cake\Utility\Inflector;
 use Cake\View\Helper;
-use App\Lib\Enum\DateTypeEnum;
-use App\Lib\Util\StringUtilities;
 use DOMDocument;
 
 class FieldHelper extends Helper {
@@ -244,15 +244,25 @@ class FieldHelper extends Helper {
     // Parse the Class attribute
     $regexClass = '/class="(.*?)"/m';
     preg_match_all($regexClass, $element, $matchesClass, PREG_SET_ORDER, 0);
+
+    // Parse the Value attribute
+    $regexClass = '/value="(.*?)"/m';
+    preg_match_all($regexClass, $element, $matchesValue, PREG_SET_ORDER, 0);
     if(!empty($matchesId[0][1]) && !empty($matchesName[0][1])) {
-      return $this->getView()->element($vueElementName, [
+      $vueElementProperties = [
         'htmlId' => $matchesId[0][1],
         'fieldName' => $matchesName[0][1],
         'containerClasses' => $matchesClass[0][1],
         'type' => 'field',
         // we want the label to be an empty string to hide the default label introduced by the module.
         'label' => ''
-      ]);
+      ];
+
+      if (isset($matchesValue[0][1])) {
+        $vueElementProperties['inputValue'] = $matchesValue[0][1];
+      }
+
+      return $this->getView()->element($vueElementName, $vueElementProperties);
     }
 
     // Fallback to an error element
@@ -280,14 +290,18 @@ class FieldHelper extends Helper {
     $dateTitle = $dateType === DateTypeEnum::DateOnly ? 'datepicker.enterDate' : 'datepicker.enterDateTime';
     $datePattern = $dateType === DateTypeEnum::DateOnly ? '\d{4}-\d{2}-\d{2}' : '\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}';
     $queryParams = $this->getView()->getRequest()->getQueryParams();
-    $date_object = !empty($queryParams[$fieldName])
-                   ? FrozenTime::parse($queryParams[$fieldName])
-                   : $this->getEntity()?->$fieldName;
 
-    // Petition Attribute Collection use case
-    if($date_object === null && !empty($fieldArgs['default'])) {
-      $date_object = $fieldArgs['default'];
-    }
+    $date_object = match(true) {
+      // filtering block
+      !empty($queryParams[$fieldName])                                   => FrozenTime::parse($queryParams[$fieldName]),
+      // Petition View/ Value saved as string
+      isset($fieldArgs['default']) && is_string($fieldArgs['default'])   => FrozenTime::parse($fieldArgs['default']),
+      // Petition View/ Value saved a FronzenTime
+      isset($fieldArgs['default'])
+      && is_a($fieldArgs['default'], 'Cake\I18n\FrozenTime')       => $fieldArgs['default'],
+      // Table record/ Retrive it from the Entity object
+      default                                                            => $this->getEntity()?->$fieldName,
+    };
     // Create the options array for the (text input) form control
     $coptions = [];
 
