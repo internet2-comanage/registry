@@ -90,7 +90,10 @@
           },
           formParams: <?= json_encode($formParams ?? []) ?>,
         },
-        error: ''
+        error: '',
+        core: {
+          webroot: '<?= $this->request->getAttribute('webroot') ?>'
+        }
       }
     },
     components: {
