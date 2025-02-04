@@ -52,6 +52,8 @@ if(isset($supportedAttributes['mveaModel'])) {
 // Each default value is mutually exclusive to the rest. We do not have to worry about a conflict.
 $options['default'] = match(true) {
   isset($attr->default_value)                          => $attr->default_value,
+  // XXX The $attr->default_value_env_name for the name attribute is tricky. Since the name has many values.
+  //     Check the EnvSource plugin
   isset($attr->default_value_env_name)
   && getenv($attr->default_value_env_name) !== false   => getenv($attr->default_value_env_name),
   isset($attr->default_value_datetime)                 => $attr->default_value_datetime,
