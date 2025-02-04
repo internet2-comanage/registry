@@ -73,11 +73,8 @@ if($vv_action == 'add' || $vv_action == 'edit' || $vv_action == 'view') {
     ];
     
     if(!empty($vv_obj->$fp->names[0])) {
-      $flink = ['url' => ['controller' => 'people', 'action' => 'edit', $vv_obj->$fp->id]];
-      $vv_autocomplete_arguments['formParams'] = [
-        'value' => $vv_obj->$fp->id,
-        'fullName' => $vv_obj->$fp->names[0]->full_name,
-        'link' => $flink,
+      $vv_autocomplete_arguments['fieldOptions'] = [
+        'default' => $vv_obj->$fp->id
       ];
     }
 

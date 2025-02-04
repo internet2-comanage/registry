@@ -249,8 +249,8 @@ export default {
     if(this.options.inputValue != undefined
       && this.options.inputValue != ''
       && this.options.inputProps.name.endsWith('person_id')) {
-      this.person = `${this.options.formParams?.fullName} (ID: ${this.options.inputValue})`;
-      this.personUrl = `${this.core.webroot}people/edit/${this.options.inputValue}`;
+      this.person = `${this.options.personRecord.primary_name.given} ${this.options.personRecord.primary_name.family} (ID: ${this.options.personRecord.id})`;
+      this.personUrl = `${this.options.canvasUrl}`;
     }
   },
   computed: {
@@ -283,6 +283,9 @@ export default {
       } else {
         return "co-loading-mini-container d-inline ms-1 over-input"
       }
+    },
+    canRenderElementPostfix: function() {
+      return (this.person && this.options.personRecord && this.options.type === 'field')
     }
   },
   template: `
@@ -357,7 +360,7 @@ export default {
             </div>
           </template>
         </AutoComplete>
-        <a v-if="this.person" :href="this.personUrl" class="input-group-text cm-ac-link-to-person">
+        <a v-if="canRenderElementPostfix" :href="this.personUrl" class="input-group-text cm-ac-link-to-person">
           <span class="material-symbols">person_check</span>
           <span class="cm-ac-link-to-person-text">{{ this.txt['menu.person.canvas'] }}</span>
         </a>

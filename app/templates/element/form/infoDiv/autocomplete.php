@@ -28,17 +28,12 @@
 declare(strict_types = 1);
 
 unset($vv_field_arguments['autocomplete']);
-if (isset($vv_field_arguments['formParams'])) {
-  $formParams = $vv_field_arguments['formParams'];
-  unset($vv_field_arguments['formParams']);
-}
 
 print $this->Field->constructSPAField(
   // The Default field will be used to harvest the attributes
   element:        $this->Field->formField(...$vv_field_arguments),
   // Vue/JS element
   vueElementName: 'peopleAutocomplete',
-  formParams:     $formParams ?? []
 );
 ?>
 
