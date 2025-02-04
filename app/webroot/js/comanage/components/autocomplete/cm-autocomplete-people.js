@@ -243,6 +243,11 @@ export default {
         }
       }
       this.listLastPos = itemPosition
+    },
+    onEnter(ev) {
+      if(this.options.type == 'field') {
+        return false;
+      }
     }
   },
   mounted() {
@@ -310,7 +315,8 @@ export default {
           @show="calculateDisabled"
           @keyup.arrow-down="onListNavigate"
           @keyup.arrow-up="onListNavigate"
-          @item-select="setPerson">
+          @item-select="setPerson"
+          @keydown.enter.stop.prevent="onEnter">
           <template #option="slotProps">
             <div class="cm-ac-item">
               <div class="cm-ac-item-primary">
