@@ -105,7 +105,7 @@
             // This is not translated to data-personid but to datapersonid.
             dataPersonid: '<?= $inputValue ?>'
           },
-          personRecord: <?= json_encode($personRecord ?? []) ?>,
+          personRecord: <?= json_encode($personRecord ?? [])?>,
           canvasUrl: '<?= $canvasUrl ?? '' ?>',
         },
         error: '',

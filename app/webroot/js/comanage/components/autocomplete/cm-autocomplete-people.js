@@ -193,7 +193,7 @@ export default {
       })
     },
     setPerson() {
-      if(['default', 'field'].includes(this.options.type)) {
+      if(['search', 'field'].includes(this.options.type)) {
         this.options.inputProps.dataPersonid = this.person.value;
       } else {
         // The picker is stand-alone, and should render the configured page in a modal on @item-select
@@ -285,7 +285,7 @@ export default {
       }
     },
     canRenderElementPostfix: function() {
-      return (this.person && this.options.personRecord && this.options.type === 'field')
+      return (this.person && this.options.personRecord && this.options.personRecord?.id && this.options.type === 'field')
     }
   },
   template: `
@@ -361,7 +361,7 @@ export default {
           </template>
         </AutoComplete>
         <a v-if="canRenderElementPostfix" :href="this.personUrl" class="input-group-text cm-ac-link-to-person">
-          <span class="material-symbols">person_check</span>
+          <span class="material-symbols-outlined">person_edit</span>
           <span class="cm-ac-link-to-person-text">{{ this.txt['menu.person.canvas'] }}</span>
         </a>
       </div>
