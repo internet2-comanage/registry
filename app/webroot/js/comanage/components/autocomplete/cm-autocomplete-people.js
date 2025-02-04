@@ -245,7 +245,7 @@ export default {
       this.listLastPos = itemPosition
     },
     onEnter(ev) {
-      if(this.options.type == 'field') {
+      if(this.options.type != 'stand-alone') {
         return false;
       }
     }
