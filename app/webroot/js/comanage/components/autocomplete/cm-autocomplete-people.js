@@ -245,7 +245,12 @@ export default {
       this.listLastPos = itemPosition
     },
     onEnter(ev) {
-      if(this.options.type != 'stand-alone') {
+      if(this.options.type != 'stand-alone'
+        && this.person != '') {
+        // Allow the Enter key to submit the form only if we're in 
+        // stand-alone mode or the field is empty. 
+        ev.preventDefault();
+        ev.stopPropagation();
         return false;
       }
     }
@@ -316,7 +321,7 @@ export default {
           @keyup.arrow-down="onListNavigate"
           @keyup.arrow-up="onListNavigate"
           @item-select="setPerson"
-          @keydown.enter.stop.prevent="onEnter">
+          @keydown.enter="onEnter">
           <template #option="slotProps">
             <div class="cm-ac-item">
               <div class="cm-ac-item-primary">
