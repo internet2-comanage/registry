@@ -1,6 +1,6 @@
 <?php
-/*
- * COmanage Registry Enrollment Flow Step
+/**
+ * COmanage Registry Basic Attribute Collector Set
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -23,18 +23,25 @@
  * @package       registry
  * @since         COmanage Registry v5.1.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
- *
- * This generic modal dialog stub is used for confirmations, e.g. when deleting a record.
- * The text of the box is overridden with JavaScript, and the confirm button is intended to
- * click a CakePHP postLink or postButton in the DOM. Use jsConfirmGeneric() to call it.
  */
 
-declare(strict_types = 1);
+  declare(strict_types = 1);
 
-$parsePluginName = explode('.', $vv_step->plugin);
-$modelName = array_pop($parsePluginName);
-$elementName = lcfirst($modelName) . 'Step';
+  if($vv_obj->id === null) {
+    return __d('error', 'notfound', 'Petition Attributes');
+  }
 
-// The convention is that the element name for each step is the name of the EnrollmentFlow Step model followed by
-// the word Step
-print $this->element("petition/enrollmentFlowSteps/$elementName", ['vv_step' => $vv_step]);
+  $tableObj = $this->Petition->getTable('PetitionBasicAttributeSets');
+  $vv_petition_basic_attribute_set = $tableObj->find()
+    ->where(['PetitionBasicAttributeSets.petition_id' => $vv_obj->id])
+    ->firstOrFail();
+?>
+
+<ul>
+  <li>Honorific: <?= $vv_petition_basic_attribute_set['honorific'] ?? "" ?></li>
+  <li>Given: <?= $vv_petition_basic_attribute_set['given'] ?? "" ?></li>
+  <li>Middle: <?= $vv_petition_basic_attribute_set['middle'] ?? "" ?></li>
+  <li>Family: <?= $vv_petition_basic_attribute_set['family'] ?? "" ?></li>
+  <li>Suffix: <?= $vv_petition_basic_attribute_set['suffix'] ?? "" ?></li>
+  <li>Email: <?= $vv_petition_basic_attribute_set['mail'] ?? "" ?></li>
+</ul>

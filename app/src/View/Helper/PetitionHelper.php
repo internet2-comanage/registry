@@ -83,7 +83,7 @@ class PetitionHelper extends Helper
   }
 
   /**
-   * Get the table validation rules
+   * Get reference to the Table Object
    *
    * @param   string  $tableName
    *

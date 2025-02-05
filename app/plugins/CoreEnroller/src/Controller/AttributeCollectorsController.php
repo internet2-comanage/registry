@@ -121,23 +121,4 @@ class AttributeCollectorsController extends StandardEnrollerController {
 
     $this->render('/Standard/dispatch');
   }
-
-  /**
-   * Display information about this Step.
-   * 
-   * @since  COmanage Registry v5.1.0
-   * @param  string  $id    Attribute Collector ID
-   */
-
-  public function display(string $id): void {
-    $petition = $this->getPetition();
-
-    $this->set('vv_petition_attributes',
-               $this->AttributeCollectors
-                 ->EnrollmentAttributes
-                 ->PetitionAttributes
-                 ->find()
-                 ->where(['petition_id' => $petition->id])
-                 ->all());
-  }
 }

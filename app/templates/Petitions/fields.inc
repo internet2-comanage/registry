@@ -256,10 +256,13 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
     </div>
   </li>
   <li id="collapse-box-<?= $step->id ?>" class="petition-attrs collapse">
-    <h3>
-      <?= __d('menu', 'co.attributes') ?>
-    </h3>
-    <?= $this->element('petition/enrollmentFlowStep', ['vv_step' => $step])?>
+    <h3><?= $step->plugin ?></h3>
+    <?php
+    [$pluginName, $pluginClass] = explode('.', $step->plugin);
+    $elementName = lcfirst($pluginClass) . 'Step';
+
+    print $this->element("$pluginName.petition/$elementName", ['vv_step' => $step]);
+    ?>
   </li>
 <?php endforeach; ?>
 

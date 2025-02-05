@@ -90,7 +90,7 @@ class PetitionsTable extends Table {
     $this->hasMany('PetitionStepResults')
          ->setDependent(true)
          ->setCascadeCallbacks(true);
-    $this->hasMany('PetitionAttributes')
+    $this->hasMany('CoreEnroller.PetitionAttributes')
          ->setDependent(true)
          ->setCascadeCallbacks(true);
 
