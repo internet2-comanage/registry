@@ -38,10 +38,48 @@
 ?>
 
 <ul>
-  <li>Honorific: <?= $vv_petition_basic_attribute_set['honorific'] ?? "" ?></li>
-  <li>Given: <?= $vv_petition_basic_attribute_set['given'] ?? "" ?></li>
-  <li>Middle: <?= $vv_petition_basic_attribute_set['middle'] ?? "" ?></li>
-  <li>Family: <?= $vv_petition_basic_attribute_set['family'] ?? "" ?></li>
-  <li>Suffix: <?= $vv_petition_basic_attribute_set['suffix'] ?? "" ?></li>
-  <li>Email: <?= $vv_petition_basic_attribute_set['mail'] ?? "" ?></li>
+  <li class="petition-attr-name">
+    <h4 class="petition-attr-label">Full Name</h4>
+    <ul class="petition-attrs-subset">
+      <li>
+        <div class="petition-attrs-subset-label">honorific</div>
+        <div class="petition-attr-subset-value"><?= $vv_petition_basic_attribute_set['honorific'] ?? "" ?></div>
+      </li>
+      <li>
+        <div class="petition-attrs-subset-label">
+          given
+        </div>
+        <div class="petition-attr-subset-value">
+          <?= $vv_petition_basic_attribute_set['given'] ?? "" ?>
+        </div>
+      </li>
+      <li>
+        <div class="petition-attrs-subset-label">
+          <?= $vv_petition_basic_attribute_set['middle'] ?? "" ?>
+        </div>
+        <div class="petition-attr-subset-value">
+        </div>
+      </li>
+      <li>
+        <div class="petition-attrs-subset-label">
+          family
+        </div>
+        <div class="petition-attr-subset-value">
+          <?= $vv_petition_basic_attribute_set['family'] ?? "" ?>
+        </div>
+      </li>
+      <li>
+        <div class="petition-attrs-subset-label">
+          suffix
+        </div>
+        <div class="petition-attr-subset-value">
+          <?= $vv_petition_basic_attribute_set['suffix'] ?? "" ?>
+        </div>
+      </li>
+    </ul>
+  </li>
+  <li class="petition-attr-email">
+    <h4 class="petition-attr-label">Email Address</h4>
+    <div class="petition-attr-value"><?= $vv_petition_basic_attribute_set['mail'] ?? "" ?></div>
+  </li>
 </ul>
