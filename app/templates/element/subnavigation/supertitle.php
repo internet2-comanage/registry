@@ -38,7 +38,7 @@ extract($vv_sub_nav_attributes, EXTR_PREFIX_ALL, 'vv_subnavigation');
  * Person with deep nested dependency
  */
 
-$person_id = (int)($vv_person_id ?? $vv_obj?->person_id ?? $this->getRequest()->getQuery('person_id'));
+$person_id = (int)($vv_mvea_person_id ?? $vv_obj?->person_id ?? $this->getRequest()->getQuery('person_id'));
 if ($person_id) {
   $personFullName = $this->Tab->getPersonPrimaryName($person_id);
 }
