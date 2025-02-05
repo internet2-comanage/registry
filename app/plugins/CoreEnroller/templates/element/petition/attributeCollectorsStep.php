@@ -42,6 +42,7 @@ $vv_enrollment_atttributes_ids = array_unique($vv_enrollment_atttributes_ids);
 $enrollmentAttributesTable = $this->Petition->getTable('EnrollmentAttributes');
 $vv_enrollment_attributes = $enrollmentAttributesTable->find()
   ->where(fn(QueryExpression $exp, Query $q) => $exp->in('id', $vv_enrollment_atttributes_ids))
+  ->order(['ordr' => 'ASC'])
   ->toArray();
 
 ?>

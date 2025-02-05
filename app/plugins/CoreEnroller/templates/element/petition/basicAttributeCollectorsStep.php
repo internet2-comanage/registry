@@ -36,7 +36,6 @@
     ->where(['PetitionBasicAttributeSets.petition_id' => $vv_obj->id])
     ->firstOrFail();
 ?>
-
 <ul>
   <li class="petition-attr-name">
     <h4 class="petition-attr-label">Full Name</h4>
