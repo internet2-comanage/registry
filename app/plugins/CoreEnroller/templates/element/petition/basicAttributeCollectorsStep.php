@@ -45,35 +45,20 @@
         <div class="petition-attr-subset-value"><?= $vv_petition_basic_attribute_set['honorific'] ?? "" ?></div>
       </li>
       <li>
-        <div class="petition-attrs-subset-label">
-          given
-        </div>
-        <div class="petition-attr-subset-value">
-          <?= $vv_petition_basic_attribute_set['given'] ?? "" ?>
-        </div>
+        <div class="petition-attrs-subset-label">given</div>
+        <div class="petition-attr-subset-value"><?= $vv_petition_basic_attribute_set['given'] ?? "" ?></div>
       </li>
       <li>
-        <div class="petition-attrs-subset-label">
-          <?= $vv_petition_basic_attribute_set['middle'] ?? "" ?>
-        </div>
-        <div class="petition-attr-subset-value">
-        </div>
+        <div class="petition-attrs-subset-label">middle</div>
+        <div class="petition-attr-subset-value"><?= $vv_petition_basic_attribute_set['middle'] ?? "" ?></div>
       </li>
       <li>
-        <div class="petition-attrs-subset-label">
-          family
-        </div>
-        <div class="petition-attr-subset-value">
-          <?= $vv_petition_basic_attribute_set['family'] ?? "" ?>
-        </div>
+        <div class="petition-attrs-subset-label">family</div>
+        <div class="petition-attr-subset-value"><?= $vv_petition_basic_attribute_set['family'] ?? "" ?></div>
       </li>
       <li>
-        <div class="petition-attrs-subset-label">
-          suffix
-        </div>
-        <div class="petition-attr-subset-value">
-          <?= $vv_petition_basic_attribute_set['suffix'] ?? "" ?>
-        </div>
+        <div class="petition-attrs-subset-label">suffix</div>
+        <div class="petition-attr-subset-value"><?= $vv_petition_basic_attribute_set['suffix'] ?? "" ?></div>
       </li>
     </ul>
   </li>
