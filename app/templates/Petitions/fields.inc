@@ -244,7 +244,7 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
         <a class="cm-toggle nospin petition-step-collapse-link"
            data-bs-toggle="collapse"
            href="#collapse-box-<?= $step->id ?>"
-           onclick="stepCollapseTongle(event, this)"
+           onclick="stepCollapseToggle(event, this)"
            role="button"
            aria-expanded="false"
            aria-controls="collapse-box-<?= $step->id ?>">

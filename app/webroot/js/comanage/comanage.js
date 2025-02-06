@@ -425,7 +425,7 @@ function setApplicationState(value, elem, reload= false) {
   });
 }
 
-function stepCollapseTongle(event, item) {
+function stepCollapseToggle(event, item) {
   /**
    * Toggles the expanded or collapsed state of the step element.
    *
