@@ -265,14 +265,7 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
         </div>
         <div class="petition-step-meta">
           <span class="petition-step-modified">
-            <?= __d('field','modified') . ' ' . $step->modified ?>
-          </span>
-          <?php
-            $stepStatusClass = 'petition-step-status badge ';
-            $stepStatusClass .= ($step->status == 'A' ? ' bg-outline-secondary primary' : 'bg-danger');
-          ?>
-          <span class="<?= $stepStatusClass ?>">
-            <?= __d('enumeration', 'SuspendableStatusEnum.' . $step->status) ?>
+            <?= $step->modified ?>
           </span>
           <button class="cm-toggle nospin petition-step-toggle collapsed"
                   type="button"
