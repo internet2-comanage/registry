@@ -123,10 +123,10 @@ class AttributeCollectorsTable extends Table {
   }
 
   /**
-   * Perform steps necessary to finalize the Petition.
+   * Perform steps necessary to hydrate the Person record as part of Petition finalization.
    *
    * @param int $id Attribute Collector ID
-   * @param Petition $petition
+   * @param \App\Model\Entity\Petition $petition
    * @return bool                 true on success
    * @since  COmanage Registry v5.1.0
    */
