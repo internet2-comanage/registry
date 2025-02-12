@@ -2188,6 +2188,9 @@ body.pages.logged-out #breadcrumbs {
 body.pages.logged-out .page-title-container {
   margin: 0;
 }
+.page-body {
+  margin-top: 1em;
+}
 /* GENERAL */
 .hidden,
 .invisible,
