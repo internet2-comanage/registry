@@ -571,7 +571,6 @@ class GroupMembersTable extends Table {
       'person_id'     => $personId,
     ];
 
-    // We need to get this from CoSettings??
     foreach($fields as $fld) {
       $member[$fld->enrollment_attribute->attribute] = $fld->value;
     }

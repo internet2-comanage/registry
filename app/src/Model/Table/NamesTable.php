@@ -489,7 +489,6 @@ class NamesTable extends Table {
       $name['primary_name'] = true;
     }
 
-    // We need to get this from CoSettings??
     foreach($fields as $fld) {
       $name[$fld->column_name] = $fld->value;
     }

@@ -729,7 +729,6 @@ class PersonRolesTable extends Table {
       'person_id'     => $personId,
     ];
 
-    // We need to get this from CoSettings??
     foreach($fields as $fld) {
       $attribute = $fld->enrollment_attribute->attribute;
       $value = $fld->value;
