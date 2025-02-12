@@ -494,8 +494,6 @@ class NamesTable extends Table {
       $name[$fld->column_name] = $fld->value;
     }
 
-    // XXX Check if we already have an this value saved
-
     $this->saveOrFail($this->newEntity($name));
     return true;
   }
