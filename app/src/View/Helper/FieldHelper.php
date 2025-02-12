@@ -358,11 +358,12 @@ class FieldHelper extends Helper {
       ]);
       if ($date_object !== null) {
         // Adjust the time back to the user's timezone
-        $element = '<time>' . $date_object->i18nFormat($dateFormat) . '</time>';
+        $element = $this->Form->hidden($fieldName, $coptions)
+        . '<time>' . $date_object->i18nFormat($dateFormat) . '</time>';
       }
 
       // Return this to the generic control() function
-      return $this->Form->hidden($fieldName, $coptions) . $element;
+      return $element;
     }
 
     // Set the date picker floor year value (-100 years)()
