@@ -2178,6 +2178,7 @@ ul.petition-attrs-subset li {
   color: var(--cmg-color-txt-soft);
 }
 /* MOSTLY STATIC PAGES */
+body.pages.logged-out #top-bar,
 body.pages.logged-out #breadcrumbs {
   display: none;
 }
