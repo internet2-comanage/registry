@@ -27,6 +27,13 @@
 
 declare(strict_types = 1);
 
+if (empty($vv_petition_env_identities)) {
+  print $this->element('emptyPetitionFlowStep', [], [
+    'cache' => '_html_elements',
+  ]);
+  return;
+}
+
 $env_attributes = json_decode($vv_petition_env_identities->env_source_identity->env_attributes);
 
 ?>
