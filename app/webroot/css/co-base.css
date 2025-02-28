@@ -1704,7 +1704,7 @@ table.duet-date__table tr th:first-child,
 table.duet-date__table tr td:first-child,
 table.duet-date__table th,
 table.duet-date__table td {
-  padding: unset;
+  padding: unset !important;
 }
 table.duet-date__table th.duet-date__table-header {
   padding: 8px;
@@ -1964,8 +1964,17 @@ body.start .submit {
 #dispatch-list-container > ul {
   border-top: none;
 }
+#dispatch-list-container ul {
+  padding-left: 0;
+}
 #dispatch-list-container li {
   border: none;
+}
+#dispatch-list-container li.petition-key-value {
+  padding: 0.5rem 0;
+}
+#dispatch-list-container li.env-source-key-value-newgroup {
+  border-top: 1px solid var(--cmg-color-bg-005);
 }
 #dispatch-list-container .field,
 #dispatch-list-container fieldset {
