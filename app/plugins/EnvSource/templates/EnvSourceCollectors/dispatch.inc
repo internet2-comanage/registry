@@ -31,6 +31,7 @@ declare(strict_types = 1);
 if($vv_action == 'dispatch') {
   // Make the Form fields editable
   $this->Field->enableFormEditMode();
+  ksort($vv_env_source_vars);
   $previousKey = '';
   // Render the parsed variables
 ?>  
