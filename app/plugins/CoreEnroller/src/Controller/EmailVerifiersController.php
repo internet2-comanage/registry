@@ -30,15 +30,18 @@ declare(strict_types=1);
 namespace CoreEnroller\Controller;
 
 use App\Controller\StandardEnrollerController;
+use App\Lib\Enum\ApplicationStateEnum;
 use App\Lib\Enum\PetitionStatusEnum;
+use App\Lib\Traits\ApplicationStatesTrait;
 use App\Lib\Util\StringUtilities;
 use Cake\Http\Exception\BadRequestException;
-use Cake\I18n\FrozenTime;
 use Cake\ORM\TableRegistry;
 use CoreEnroller\Lib\Enum\VerificationModeEnum;
 use \App\Lib\Enum\HttpStatusCodesEnum;
 
 class EmailVerifiersController extends StandardEnrollerController {
+  use ApplicationStatesTrait;
+
   public $paginate = [
     'order' => [
       'EmailVerifiers.id' => 'asc'
@@ -125,6 +128,10 @@ class EmailVerifiersController extends StandardEnrollerController {
    */
 
   public function dispatch(string $id) {
+    $request = $this->getRequest();
+    $session = $request->getSession();
+    $username = $session->read('Auth.external.user');
+
     $op = $this->requestParam('op');
     
     if(!$op) {
@@ -140,6 +147,7 @@ class EmailVerifiersController extends StandardEnrollerController {
     $candidateAddresses = $this->EmailVerifiers->assembleVerifiableAddresses($cfg, $petition);
 
     $this->set('vv_config', $cfg);
+    $this->set('controller', $this);
     $this->set('vv_email_addresses', $candidateAddresses);
 
     // To make things easier for the view, we'll create a separate view var with the
@@ -241,7 +249,24 @@ class EmailVerifiersController extends StandardEnrollerController {
           catch(\Exception $e) {
             $this->llog('error', $e->getMessage());
             $this->Flash->error($e->getMessage());
-          } 
+
+            if ($e->getMessage() === __d('error', 'Verifications.code')) {
+              // Add a flag to the session to instruct the UI to handle blocking.
+              $this->request->getSession()->write('verification_error', 1);
+              // Get preferences if we have an Auth.User.co_person_id
+              if(!empty($username)) {
+                $ApplicationStates = $this->fetchTable('ApplicationStates');
+                $columnStatement = $this->viewBuilder()->getVar('vv_person_id') === null ? 'person_id IS'  : 'person_id';
+                $data = [
+                  'tag' => ApplicationStateEnum::VerifyEmailBlocked,
+                  'username' => $username,
+                  'co_id' => $this->getCOID(),
+                  $columnStatement => $this->viewBuilder()->getVar('vv_person_id') ?? null
+                ];
+                $ApplicationStates->createOrUpdate($data, 'lock');
+              }
+            }
+          }
         } else {
           // Generate a Verification request, then render a form to collect it.
           // If there is already a pending request, overwrite it (generate a new code).

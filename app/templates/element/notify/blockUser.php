@@ -14,6 +14,7 @@ $retrySeconds = pow($vv_attempts_count, 2);
   #main {
     align-content: center;
   }
+  #flash-messages,
   .page-title-container {
     display: none;
   }
@@ -99,8 +100,6 @@ $retrySeconds = pow($vv_attempts_count, 2);
         $('#count-down-container'),
         true
       );
-      // Reload the page
-      // window.location.replace(reloadUrl);
     }
   }, 1000);
 </script>

@@ -31,10 +31,17 @@ use App\Lib\Enum\ApplicationStateEnum;
 use App\Lib\Util\StringUtilities;
 use Cake\Routing\Router;
 
-if (filter_var($vv_config->enable_blockonfailure, FILTER_VALIDATE_BOOLEAN)) {
+
+$session = $this->getRequest()->getSession();
+$hasVerificationError = $session->read('verification_error') ?? 0; // Replace 'keyName' with the actual session key you want to access
+if (
+  filter_var($vv_config->enable_blockonfailure, FILTER_VALIDATE_BOOLEAN)
+  && filter_var($hasVerificationError, FILTER_VALIDATE_BOOLEAN)
+) {
+  $session->delete('verification_error');
   $stateAttr = ApplicationStateEnum::VerifyEmailBlocked;
-  $appStateValue = $this->ApplicationState->getValue($stateAttr, 'lock');
-  $appStateId = $this->ApplicationState->getId($stateAttr);
+  $appStateValue = $this->ApplicationState->getValue($stateAttr, 'lock', true);
+  $appStateId = $this->ApplicationState->getId($stateAttr, true);
 
   if ($vv_attempts_count > 0 && $appStateValue !== 'unlock') {
     $currentUrl = Router::url(null, true);
@@ -45,18 +52,6 @@ if (filter_var($vv_config->enable_blockonfailure, FILTER_VALIDATE_BOOLEAN)) {
       'appStateId',
     ));
     return;
-  }
-
-  // Reset the locker
-  if ($appStateValue !== 'lock') {
-    $data = [
-      'tag' => $stateAttr,
-      'value' => 'lock',
-      'username' => $vv_user['username'] ?? '',
-      'co_id' => $vv_cur_co->id,
-      'person_id' => $vv_person_id ??  $vv_user_roles["person_id"] ?? null
-    ];
-    $this->ApplicationState->updateState($data, (int)$appStateId);
   }
 }
 

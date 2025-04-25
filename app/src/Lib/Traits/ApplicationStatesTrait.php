@@ -30,7 +30,7 @@ declare(strict_types = 1);
 namespace App\Lib\Traits;
 
 use Cake\Collection\Collection;
-use Cake\ORM\Table;
+use Cake\Controller\ControllerFactory;
 use Cake\ORM\TableRegistry;
 
 trait ApplicationStatesTrait
@@ -50,16 +50,22 @@ trait ApplicationStatesTrait
   }
 
   /**
-   * @param   string      $stateTag
-   * @param   string|int  $defaultValue
-   *
+   * @param string $stateTag
+   * @param string|int $defaultValue
+   * @param bool $invalidate
    * @return string
    * @since  COmanage Registry v5.1.0
    */
-  public function getValue(string $stateTag, string|int $defaultValue): string
+  public function getValue(string $stateTag, string|int $defaultValue, $invalidate = false): string
   {
     $vv_app_prefs = [];
-    if(method_exists($this, 'getView')) {
+
+    if ($invalidate) {
+      // View, refetch
+      $curController = $this->getView()->get('controller');
+      $curController->getAppPrefs();
+      $vv_app_prefs = $curController->viewBuilder()->getVar('vv_app_prefs');
+    } elseif(method_exists($this, 'getView')) {
       // View
       $vv_app_prefs = $this->getView()?->get('vv_app_prefs');
     } elseif(method_exists($this, 'viewBuilder')) {
@@ -79,15 +85,21 @@ trait ApplicationStatesTrait
   }
 
   /**
-   * @param   string  $stateTag
-   *
+   * @param string $stateTag
+   * @param bool $invalidate
    * @return string
    * @since  COmanage Registry v5.1.0
    */
-  public function getId(string $stateTag): string
+  public function getId(string $stateTag, $invalidate = false): string
   {
     $vv_app_prefs = [];
-    if(method_exists($this, 'getView')) {
+
+    if ($invalidate) {
+      // View, refetch
+      $curController = $this->getView()->get('controller');
+      $curController->getAppPrefs();
+      $vv_app_prefs = $curController->viewBuilder()->getVar('vv_app_prefs');
+    } elseif(method_exists($this, 'getView')) {
       // View
       $vv_app_prefs = $this->getView()?->get('vv_app_prefs');
     } elseif(method_exists($this, 'viewBuilder')) {
@@ -104,34 +116,5 @@ trait ApplicationStatesTrait
     }
 
     return (string)$appStateId;
-  }
-  
-
-  /**
-   * Update or create a state record in the ApplicationStates table.
-   *
-   * @param array $data The data to be saved.
-   * @param int|null $id The ID of the record to update, or null to create a new record.
-   *
-   * @return void
-   * @throws \Cake\ORM\Exception\PersistenceFailedException When the save operation fails.
-   * @since  COmanage Registry v5.2.0
-   */
-  public function updateState(array $data, ?int $id): void
-  {
-    $appstate = TableRegistry::getTableLocator()->get('ApplicationStates');
-    If ($id !== null) {
-      // Update existing record
-      $record = $appstate
-        ->find()
-        ->where(['id' => $id])
-        ->first();
-      $record->set($data);
-      $appstate->saveOrFail($record);
-    } else {
-      $newRecord = $appstate->newEntity($data);
-      // Create new entry
-      $appstate->saveOrFail($newRecord);
-    }
   }
 }
