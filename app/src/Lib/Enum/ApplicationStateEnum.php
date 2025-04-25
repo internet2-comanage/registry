@@ -35,4 +35,5 @@ class ApplicationStateEnum extends StandardEnum {
   const PaginationLimit    = 'PL';
   const ProfileDarkMode    = 'PM';
   const ProfileDensity     = 'PD';
+  const VerifyEmailBlocked = 'VE';
 }

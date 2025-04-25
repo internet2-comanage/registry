@@ -183,18 +183,26 @@ class EmailVerifiersController extends StandardEnrollerController {
 
         $this->Flash->error(__d('core_enroller', 'error.EmailVerifiers.verified'));
       } else {
+        $PetitionVerifications = TableRegistry::getTableLocator()->get('CoreEnroller.PetitionVerifications');
+        $pVerification = $PetitionVerifications->getPetitionVerification($petition->id, $mail, false);
+
+        // Tell dispatch.inc to render a verification form
+        $this->set('vv_verify_address', $mail);
+        $this->set('vv_attempts_count', $pVerification->attempts_count ?? 0);
+
         if($this->request->is('post')) {
-          $PetitionVerifications = TableRegistry::getTableLocator()->get('CoreEnroller.PetitionVerifications');
 
           // We're back with the code. Note many parameters (but not code) will be in
           // both the URL and the post body because of how dispatch.php sets up
           // FormHelper.
 
           $code = $this->requestParam('code');
+          // Strip any dashes from the code
+          $code = str_replace('-', '', $code);
           
           try {
             $PetitionVerifications->verifyCode(
-              $petition->id, 
+              $petition->id,
               $cfg->enrollment_flow_step_id,
               $mail,
               $code
@@ -234,9 +242,6 @@ class EmailVerifiersController extends StandardEnrollerController {
 
           $this->EmailVerifiers->sendVerificationRequest($cfg, $petition, $mail);
         }
-
-        // Tell dispatch.inc to render a verification form
-        $this->set('vv_verify_address', $mail);
       }
     } elseif($op == 'finish') {
       if($minimumMet) {

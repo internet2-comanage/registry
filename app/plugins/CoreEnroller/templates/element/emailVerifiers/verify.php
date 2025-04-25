@@ -27,7 +27,38 @@
 
 declare(strict_types = 1);
 
+use App\Lib\Enum\ApplicationStateEnum;
 use App\Lib\Util\StringUtilities;
+use Cake\Routing\Router;
+
+$stateAttr = ApplicationStateEnum::VerifyEmailBlocked;
+$appStateValue = $this->ApplicationState->getValue($stateAttr, 'lock');
+$appStateId = $this->ApplicationState->getId($stateAttr);
+
+if ($vv_attempts_count > 0 && $appStateValue !== 'unlock') {
+  $currentUrl = Router::url(null, true);
+  print $this->element('notify/blockUser', compact(
+    'vv_attempts_count',
+    'currentUrl',
+    'stateAttr',
+    'appStateId',
+  ));
+  return;
+}
+
+// Reset the locker
+if ($appStateValue !== 'lock') {
+  $data = [
+    'tag' => $stateAttr,
+    'value' => 'lock',
+    'username' => $vv_user['username'] ?? '',
+    'co_id' => $vv_cur_co->id,
+    'person_id' => $vv_person_id ??  $vv_user_roles["person_id"] ?? null
+  ];
+  $this->ApplicationState->updateState($data, (int)$appStateId);
+}
+
+$this->Field->enableFormEditMode();
 
 if(empty($vv_verify_address)) {
   print __d('core_enroller', 'information.EmailVerifiers.done');
@@ -36,15 +67,13 @@ if(empty($vv_verify_address)) {
 
 // Render a form prompting for the code that was sent to the Enrollee
 
-print __d('core_enroller', 'information.EmailVerifiers.code_sent', [$vv_verify_address]);
-
-$this->Field->enableFormEditMode();
-
 $m = StringUtilities::urlbase64encode($vv_verify_address);
 
 print $this->Form->hidden('op', ['default' => 'verify']);
 print $this->Form->hidden('co_id', ['default' => $vv_cur_co->id]);
 print $this->Form->hidden('m', ['default' => $m]);
+
+print __d('core_enroller', 'information.EmailVerifiers.code_sent', [$vv_verify_address]);
 
 print $this->element('form/listItem', [
   'arguments' => [
@@ -62,6 +91,7 @@ $resendLink = $this->Html->link(
 );
 
 ?>
+
 <?php if($this->Field->isEditable()): ?>
   <li class="fields-submit">
     <div class="field">
@@ -88,4 +118,3 @@ $resendLink = $this->Html->link(
   'emailAddress' => $m,
   'vv_config' => $vv_config,
 ]) ?>
-

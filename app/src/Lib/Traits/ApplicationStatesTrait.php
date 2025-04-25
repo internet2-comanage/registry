@@ -30,6 +30,8 @@ declare(strict_types = 1);
 namespace App\Lib\Traits;
 
 use Cake\Collection\Collection;
+use Cake\ORM\Table;
+use Cake\ORM\TableRegistry;
 
 trait ApplicationStatesTrait
 {
@@ -102,5 +104,24 @@ trait ApplicationStatesTrait
     }
 
     return (string)$appStateId;
+  }
+  
+
+  public function updateState(array $data, ?int $id): void
+  {
+    $appstate = TableRegistry::getTableLocator()->get('ApplicationStates');
+    If ($id !== null) {
+      // Update existing record
+      $record = $appstate
+        ->find()
+        ->where(['id' => $id])
+        ->first();
+      $record->set($data);
+      $appstate->saveOrFail($record);
+    } else {
+      $newRecord = $appstate->newEntity($data);
+      // Create new entry
+      $appstate->saveOrFail($newRecord);
+    }
   }
 }
