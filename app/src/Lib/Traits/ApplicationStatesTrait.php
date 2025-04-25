@@ -107,6 +107,16 @@ trait ApplicationStatesTrait
   }
   
 
+  /**
+   * Update or create a state record in the ApplicationStates table.
+   *
+   * @param array $data The data to be saved.
+   * @param int|null $id The ID of the record to update, or null to create a new record.
+   *
+   * @return void
+   * @throws \Cake\ORM\Exception\PersistenceFailedException When the save operation fails.
+   * @since  COmanage Registry v5.2.0
+   */
   public function updateState(array $data, ?int $id): void
   {
     $appstate = TableRegistry::getTableLocator()->get('ApplicationStates');

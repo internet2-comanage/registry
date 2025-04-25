@@ -33,6 +33,7 @@ use App\Controller\StandardEnrollerController;
 use App\Lib\Enum\PetitionStatusEnum;
 use App\Lib\Util\StringUtilities;
 use Cake\Http\Exception\BadRequestException;
+use Cake\I18n\FrozenTime;
 use Cake\ORM\TableRegistry;
 use CoreEnroller\Lib\Enum\VerificationModeEnum;
 use \App\Lib\Enum\HttpStatusCodesEnum;
@@ -185,6 +186,11 @@ class EmailVerifiersController extends StandardEnrollerController {
       } else {
         $PetitionVerifications = TableRegistry::getTableLocator()->get('CoreEnroller.PetitionVerifications');
         $pVerification = $PetitionVerifications->getPetitionVerification($petition->id, $mail, false);
+        // Reset the counter if nothing happened for the last 30 minutes
+        if (!empty($pVerification->modified) && !$pVerification->modified->wasWithinLast('30 minute')) {
+          $pVerification->attempts_count = 0;
+          $PetitionVerifications->save($pVerification);
+        }
 
         // Tell dispatch.inc to render a verification form
         $this->set('vv_verify_address', $mail);

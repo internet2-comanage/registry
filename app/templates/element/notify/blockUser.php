@@ -6,8 +6,6 @@ if ($vv_attempts_count == 0) {
   return;
 }
 
-// todo: remove hardcoded debug value
-$vv_attempts_count = 3;
 $retrySeconds = pow($vv_attempts_count, 2);
 
 ?>

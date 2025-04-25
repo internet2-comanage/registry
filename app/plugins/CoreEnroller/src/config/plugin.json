@@ -44,6 +44,7 @@
           "mode": { "type": "string", "size": 2 },
           "message_template_id": {},
           "request_validity": { "type": "integer" },
+          "enable_blockonfailure": { "type": "boolean" },
           "verification_code_length": { "type": "integer" },
           "verification_code_charset": { "type": "string", "size": 64 }
         },

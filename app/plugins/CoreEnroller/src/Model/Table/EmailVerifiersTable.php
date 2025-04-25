@@ -555,6 +555,11 @@ class EmailVerifiersTable extends Table {
       ]);
     $validator->allowEmptyString('verification_code_length');
 
+    $validator->add('enable_blockonfailure', [
+      'content' => ['rule' => ['boolean']]
+    ]);
+    $validator->allowEmptyString('enable_blockonfailure');
+    
     return $validator;
   }
 }

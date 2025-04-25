@@ -31,31 +31,33 @@ use App\Lib\Enum\ApplicationStateEnum;
 use App\Lib\Util\StringUtilities;
 use Cake\Routing\Router;
 
-$stateAttr = ApplicationStateEnum::VerifyEmailBlocked;
-$appStateValue = $this->ApplicationState->getValue($stateAttr, 'lock');
-$appStateId = $this->ApplicationState->getId($stateAttr);
+if (filter_var($vv_config->enable_blockonfailure, FILTER_VALIDATE_BOOLEAN)) {
+  $stateAttr = ApplicationStateEnum::VerifyEmailBlocked;
+  $appStateValue = $this->ApplicationState->getValue($stateAttr, 'lock');
+  $appStateId = $this->ApplicationState->getId($stateAttr);
 
-if ($vv_attempts_count > 0 && $appStateValue !== 'unlock') {
-  $currentUrl = Router::url(null, true);
-  print $this->element('notify/blockUser', compact(
-    'vv_attempts_count',
-    'currentUrl',
-    'stateAttr',
-    'appStateId',
-  ));
-  return;
-}
+  if ($vv_attempts_count > 0 && $appStateValue !== 'unlock') {
+    $currentUrl = Router::url(null, true);
+    print $this->element('notify/blockUser', compact(
+      'vv_attempts_count',
+      'currentUrl',
+      'stateAttr',
+      'appStateId',
+    ));
+    return;
+  }
 
-// Reset the locker
-if ($appStateValue !== 'lock') {
-  $data = [
-    'tag' => $stateAttr,
-    'value' => 'lock',
-    'username' => $vv_user['username'] ?? '',
-    'co_id' => $vv_cur_co->id,
-    'person_id' => $vv_person_id ??  $vv_user_roles["person_id"] ?? null
-  ];
-  $this->ApplicationState->updateState($data, (int)$appStateId);
+  // Reset the locker
+  if ($appStateValue !== 'lock') {
+    $data = [
+      'tag' => $stateAttr,
+      'value' => 'lock',
+      'username' => $vv_user['username'] ?? '',
+      'co_id' => $vv_cur_co->id,
+      'person_id' => $vv_person_id ??  $vv_user_roles["person_id"] ?? null
+    ];
+    $this->ApplicationState->updateState($data, (int)$appStateId);
+  }
 }
 
 $this->Field->enableFormEditMode();
@@ -118,3 +120,35 @@ $resendLink = $this->Html->link(
   'emailAddress' => $m,
   'vv_config' => $vv_config,
 ]) ?>
+
+<script type="text/javascript">
+  $(document).ready(function() {
+    // See https://stackoverflow.com/a/25665232 , 'Update' version
+    history.pushState(null, null, document.URL);
+    window.addEventListener('popstate', function () {
+      history.pushState(null, null, document.URL);
+    });
+
+    $('#code').bind('keypress', function (event) {
+      if (event.charCode === 13) {
+        $("#verification-code-form").submit();
+      } else {
+        // Allow for regular characters and include these special few:
+        // comma, period, explanation point, new line
+        var regex = new RegExp("^[a-zA-Z0-9\-]+$");
+        var key = String.fromCharCode(!event.charCode ? event.which : event.charCode);
+        if (!regex.test(key)) {
+          event.preventDefault();
+          return false;
+        }
+      }
+    });
+
+    $('#code').on('keyup', function() {
+      $(this).val (function () {
+        return this.value.toUpperCase();
+      }).trigger('change');
+    })
+  });
+
+</script>

@@ -68,3 +68,11 @@ print $this->element('form/listItem', [
       'placeholder' => $defaultValues['DefaultCodeLength']
     ]]
 ]);
+
+print $this->element('form/listItem', [
+  'arguments' => [
+    'fieldName' => 'enable_blockonfailure',
+    'fieldOptions' => [
+      'default' => true,
+    ]]
+]);
