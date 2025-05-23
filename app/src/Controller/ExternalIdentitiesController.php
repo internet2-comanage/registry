@@ -31,6 +31,7 @@ namespace App\Controller;
 
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
+use \App\Lib\Util\StringUtilities;
 use Cake\ORM\TableRegistry;
 
 // Use extend MVEAController for breadcrumb rendering. ExternalIdentities is
@@ -84,6 +85,7 @@ class ExternalIdentitiesController extends MVEAController {
     // Pull the Person name for breadcrumb rendering
 
     $link = $this->getPrimaryLink(true);
+    $this->populateAutoViewVars();
 
     if(!empty($link->value)) {
       $this->set('vv_bc_parent_obj', $this->ExternalIdentities->People->get($link->value));
@@ -109,7 +111,7 @@ class ExternalIdentitiesController extends MVEAController {
         try {
           $Pipelines = TableRegistry::getTableLocator()->get('Pipelines');
 
-          $Pipelines->relink((int)$id, (int)$reqData['target_person_id']);
+          $Pipelines->relink((int)$id, StringUtilities::extractPeoplePickerPersonId($reqData['target_person_id']));
 
           $this->Flash->success(__d('result', 'ExternalIdentities.relinked', [$id, $reqData['target_person_id']]));
         
