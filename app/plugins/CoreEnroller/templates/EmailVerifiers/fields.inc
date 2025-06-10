@@ -58,7 +58,6 @@ $otherField = $this->Form->control('verification_code_charset', [
   'id' => 'verification-code-charset',
   'style' => !empty($vv_obj?->verification_code_charset) ? '' : 'display: none;',
   'required' => false,
-  'placeholder' => $defaultValues['DefaultCharset'],
 ]);
 
 $checked = !empty($vv_obj?->verification_code_charset) ? 'checked' : '';
