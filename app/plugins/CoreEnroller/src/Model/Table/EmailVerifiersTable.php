@@ -506,7 +506,7 @@ class EmailVerifiersTable extends Table {
    *
    * @param  ?string $charset Custom charset for verification code
    * @param  ?string $permitted Permitted characters enum value
-   * @return string            Resolved charset to use for verification code
+   * @return array Resolved charset to use for verification code
    * @since  COmanage Registry v5.1.0
    */
   protected function calculateVerificationCodeCharsetMode(
@@ -572,7 +572,7 @@ class EmailVerifiersTable extends Table {
     $validator->add('verification_code_regex', [
       'content' => ['rule' => ['inList', PermittedCharactersEnum::getConstValues()]]
     ]);
-    $validator->notEmptyString('verification_code_regex');
+    $validator->allowEmptyString('verification_code_regex');
 
     $validator
       ->add('verification_code_length', 'content', [

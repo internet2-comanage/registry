@@ -52,20 +52,21 @@ print $this->element('form/listItem', [
 ]);
 
 // Textbox for "Other"
-$otherField = $this->Form->control('verification-code-charset', [
+$otherField = $this->Form->control('verification_code_charset', [
   'type' => 'text',
   'label' => false,
   'id' => 'verification-code-charset',
-  'style' => 'display: none;',
+  'style' => !empty($vv_obj?->verification_code_charset) ? '' : 'display: none;',
+  'required' => false,
   'placeholder' => $defaultValues['DefaultCharset'],
-  'disabled' => true,
 ]);
 
+$checked = !empty($vv_obj?->verification_code_charset) ? 'checked' : '';
 $otherLabel = __d('field','other.value');
 $beforeField = <<<OTHER
 <div class="field-suppliment">
   <div class="form-check">
-    <input class="form-check-input" type="checkbox" value="" id="other-toggle">
+    <input class="form-check-input" type="checkbox" value="" id="other-toggle" $checked/>
     <label class="form-check-label" for="other-toggle">$otherLabel</label>
   </div>
 </div>
@@ -84,17 +85,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
     checkbox.addEventListener('change', function() {
         if (checkbox.checked) {
-            select.value = true;
             select.style.display = 'none';
+            select.value = '';
             textbox.style.display = '';
-            textbox.disabled = false;
             
             // Restore previous textbox value if it exists
             if (previousTextboxValue !== undefined && previousTextboxValue !== '') {
                 textbox.value = previousTextboxValue;
             }
         } else {
-            select.disabled = false;
             select.style.display = '';
             textbox.style.display = 'none';
             textbox.value = '';
@@ -102,8 +101,6 @@ document.addEventListener('DOMContentLoaded', function() {
             if (previousSelectValue !== undefined && previousSelectValue !== '') {
                 select.value = previousSelectValue;
             }
-
-            
         }
     });
 });
@@ -117,8 +114,9 @@ print $this->element('form/listItem', [
       'fieldLabel' => __d('core_enroller','field.EmailVerifiers.verification_code_charset'),
       'fieldOptions' => [
         'id' => 'verification-code-regex',
-        'required' => true,
-        'empty' => false
+        'required' => false,
+        'empty' => true,
+        'style' => !empty($vv_obj?->verification_code_regex) ? '' : 'display: none;',
       ],
       'fieldType' => 'select',
       'fieldSelectOptions' => $permittedCharacters,
