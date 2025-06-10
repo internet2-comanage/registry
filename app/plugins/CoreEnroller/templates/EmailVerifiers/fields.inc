@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 JS;
 
-
+$regexDisplayFirstTime = empty($vv_obj?->verification_code_charset) && empty($vv_obj?->verification_code_regex);
 print $this->element('form/listItem', [
     'arguments' => [
       'fieldName' => 'verification_code_regex',
@@ -115,7 +115,7 @@ print $this->element('form/listItem', [
         'id' => 'verification-code-regex',
         'required' => false,
         'empty' => true,
-        'style' => !empty($vv_obj?->verification_code_regex) ? '' : 'display: none;',
+        'style' => $regexDisplayFirstTime || !empty($vv_obj?->verification_code_regex) ? '' : 'display: none;',
       ],
       'fieldType' => 'select',
       'fieldSelectOptions' => $permittedCharacters,
