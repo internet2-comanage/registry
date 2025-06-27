@@ -125,7 +125,7 @@ msgid "field.Oauth2Servers.access_grant_type"
 msgstr "Access Token Grant Type"
 
 msgid "field.Oauth2Servers.url"
-msgstr "Server  URL"
+msgstr "Server URL"
 
 msgid "field.Oauth2Servers.redirect_uri"
 msgstr "Redirect URI"
