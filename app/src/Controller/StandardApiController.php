@@ -33,6 +33,7 @@ use Cake\ORM\TableRegistry;
 use Cake\Utility\Inflector;
 use App\Lib\Enum\SuspendableStatusEnum;
 
+#[\AllowDynamicProperties]
 class StandardApiController extends AppController {
   /**
    * Perform Cake Controller initialization.

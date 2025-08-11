@@ -29,7 +29,10 @@ declare(strict_types = 1);
 
 namespace App\Model\Table;
 
+use Cake\Datasource\Exception\InvalidPrimaryKeyException;
 use Cake\Event\EventInterface;
+use Cake\ORM\Exception\PersistenceFailedException;
+use Cake\ORM\Exception\RolledbackTransactionException;
 use Cake\ORM\Query;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
@@ -240,18 +243,17 @@ class GroupsTable extends Table {
       ]
     ]);
   }
-  
+
   /**
    * Add the system groups for a CO or COU. (AR-CO-6, AR-COU-4)
    *
-   * @since  COmanage Registry v5.0.0
-   * @param  int   $coId    CO ID
-   * @param  int   $couId   COU ID
-   * @param  bool  $rename  If true, rename any existing groups
+   * @param int $coId CO ID
+   * @param int|null $couId COU ID
+   * @param bool $rename If true, rename any existing groups
    * @return bool           True on success
-   * @throws InvalidArgumentException
-   * @throws RuntimeException
-   * @throws PersistenceFailedException
+   * @throws InvalidPrimaryKeyException
+   * @throws RolledbackTransactionException
+   * @since  COmanage Registry v5.0.0
    */
 
   public function addDefaults(int $coId, int $couId=null, bool $rename=false): bool {
@@ -462,11 +464,11 @@ class GroupsTable extends Table {
 
   /**
    * Create an Owners Group for the requested Group.
-   * 
-   * @since  COmanage Registry v5.0.0
-   * @param  Group  $group  Group Entity to create an Owners Group for
+   *
+   * @param Group $group Group Entity to create an Owners Group for
    * @return int            Owners Group ID
    * @throws PersistenceFailedException
+   * @since  COmanage Registry v5.0.0
    */
 
   public function createOwnersGroup($group): int {
@@ -492,7 +494,8 @@ class GroupsTable extends Table {
     // Update the original Group with a pointer to this one
     $group->owners_group_id = $ownerGroup->id;
 
-    $this->saveOrFail($group);
+    // We do not want to create an archive on the new group we just created.
+    $this->saveOrFail($group, ['archive' => false]);
 
     return $ownerGroup->id;
   }
@@ -755,15 +758,9 @@ class GroupsTable extends Table {
   public function marshalProvisioningData(int $id): array {
     $ret = [];
 
-    $ret['data'] = $this->get($id, [
-      // We need archives for handling deleted records
-      'archived' => 'true',
-      'contain' => [
-        'GroupMembers',
-        'Identifiers'
-      ]
-    ]);
-    
+    // We need archives for handling deleted records
+    $ret['data'] = $this->get($id, archived: true, contain: ['GroupMembers', 'Identifiers']);
+
     // Provisioning Eligibility is
     // - Deleted if the changelog deleted flag is true
     // - Eligible if the status is Active and the group type is not Owners
@@ -1115,7 +1112,7 @@ class GroupsTable extends Table {
     return $this->find()
                 ->where($whereClause)
                 ->andWhere(['Groups.co_id' => $coId])
-                ->order(['Groups.name'])
+                ->orderBy(['Groups.name'])
                 ->limit($limit)
                 ->all();
   }

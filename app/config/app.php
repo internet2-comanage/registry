@@ -215,8 +215,6 @@ return [
      */
     'Error' => [
         'errorLevel' => E_ALL,
-// This is deprecated and could probably be completely removed
-//        'exceptionRenderer' => 'Cake\Error\ExceptionRenderer',
         'skipLog' => [],
         'log' => true,
         'trace' => true,
@@ -318,7 +316,7 @@ return [
             'flags' => [],
             'cacheMetadata' => true,
             // Set to true to get query log for debugging
-            'log' => false,
+            'log' => null,
 
             /**
              * Set identifier quoting to true if you are using reserved words or
@@ -358,7 +356,7 @@ return [
             'timezone' => 'UTC',
             'cacheMetadata' => true,
             'quoteIdentifiers' => false,
-            'log' => false,
+            'log' => null,
             //'init' => ['SET GLOBAL innodb_stats_on_metadata = 0'],
             'url' => env('DATABASE_TEST_URL', null),
         ],
@@ -374,14 +372,14 @@ return [
                      'className' => 'Cake\Log\Engine\ConsoleLog',
                      'stream' => 'php://stdout',
                      'outputAs' => 0,
-                     'scopes' => false,
+                     'scopes' => null,
                      'levels' => ['notice', 'info', 'debug'],
                  ],
                  'error' => [
                      'className' => 'Cake\Log\Engine\ConsoleLog',
                      'stream' => 'php://stderr',
                      'outputAs' => 0,
-                     'scopes' => false,
+                     'scopes' => null,
                      'levels' => ['warning', 'error', 'critical', 'alert', 'emergency'],
                  ],
                  'queries' => [
@@ -404,7 +402,7 @@ return [
                      'path' => LOGS,
                      'file' => 'debug',
                      'url' => env('LOG_DEBUG_URL', null),
-                     'scopes' => false,
+                     'scopes' => null,
                      'levels' => ['notice', 'info', 'debug'],
                  ],
                  'error' => [
@@ -412,7 +410,7 @@ return [
                      'path' => LOGS,
                      'file' => 'error',
                      'url' => env('LOG_ERROR_URL', null),
-                     'scopes' => false,
+                     'scopes' => null,
                      'levels' => ['warning', 'error', 'critical', 'alert', 'emergency'],
                  ],
                  // To enable this dedicated query log, you need set your datasource's log flag to true

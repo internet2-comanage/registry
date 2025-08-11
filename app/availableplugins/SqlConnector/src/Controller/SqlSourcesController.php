@@ -32,7 +32,7 @@ namespace SqlConnector\Controller;
 use App\Controller\StandardPluginController;
 
 class SqlSourcesController extends StandardPluginController {
-  public $paginate = [
+  public array $paginate = [
     'order' => [
       'SqlSources.id' => 'asc'
     ]

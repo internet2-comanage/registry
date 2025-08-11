@@ -35,6 +35,7 @@ use Cake\ORM\TableRegistry;
 use Cake\Utility\Inflector;
 use \App\Lib\Util\StringUtilities;
 
+#[\AllowDynamicProperties]
 class MVEAController extends StandardController {
   /**
    * Callback run prior to the request action.
@@ -127,7 +128,7 @@ class MVEAController extends StandardController {
       }
     }
     
-    return parent::beforeFilter($event);
+    parent::beforeFilter($event);
   }
 
   /**

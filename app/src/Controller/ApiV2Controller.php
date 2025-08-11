@@ -40,6 +40,7 @@ use Cake\Utility\Inflector;
 use \App\Lib\Enum\ProvisioningContextEnum;
 use \App\Lib\Enum\SuspendableStatusEnum;
 
+#[\AllowDynamicProperties]
 class ApiV2Controller extends AppController {
   use \App\Lib\Traits\LabeledLogTrait;
   use \App\Lib\Traits\IndexQueryTrait;
@@ -119,6 +120,7 @@ class ApiV2Controller extends AppController {
     $this->set('vv_results', $results);
 
     // Let the view render
+    $this->viewBuilder()->setLayout(null);
     $this->render('/Standard/api/v2/json/add-edit');
   }
 
@@ -206,6 +208,7 @@ class ApiV2Controller extends AppController {
       }
 
       // Render an empty view
+      $this->viewBuilder()->setLayout('rest');
       $this->render('/Standard/api/v2/json/delete');
     }
     catch(\Exception $e) {
@@ -251,6 +254,7 @@ class ApiV2Controller extends AppController {
     $this->set($this->tableName, $this->paginate($query));
 
     // Let the view render
+    $this->viewBuilder()->setLayout('rest');
     $this->render('/Standard/api/v2/json/index');
   }
 
@@ -296,6 +300,7 @@ class ApiV2Controller extends AppController {
       }
 
       // Let the view render
+      $this->viewBuilder()->setLayout('rest');
       $this->render('/Standard/api/v2/json/add-edit');
     }
     catch(\Exception $e) {
@@ -362,6 +367,7 @@ class ApiV2Controller extends AppController {
     $this->set('vv_results', ['api_key' => $api_key]);
     
     // Let the view render
+    $this->viewBuilder()->setLayout('rest');
     $this->render('/Standard/api/v2/json/add-edit');
   }
   
@@ -398,6 +404,7 @@ class ApiV2Controller extends AppController {
     $this->set($tableName, [$obj]);
     
     // Let the view render
+    $this->viewBuilder()->setLayout('rest');
     $this->render('/Standard/api/v2/json/index');
   }
 

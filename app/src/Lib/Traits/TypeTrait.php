@@ -54,7 +54,7 @@ trait TypeTrait {
                    ->where(['co_id'     => $coId,
                             'attribute' => $attribute,
                             'status'    => SuspendableStatusEnum::Active])
-                   ->order(['Types.display_name' => 'ASC']);
+                   ->orderBy(['Types.display_name' => 'ASC']);
     
     return $query->toArray();
   }

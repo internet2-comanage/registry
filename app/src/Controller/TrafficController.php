@@ -38,6 +38,7 @@ use \App\Lib\Util\StringUtilities;
 // XXX not doing anything with Log yet
 use \Cake\Log\Log;
 
+#[\AllowDynamicProperties]
 class TrafficController extends Controller {
   /**
    * Initiate a login transaction.

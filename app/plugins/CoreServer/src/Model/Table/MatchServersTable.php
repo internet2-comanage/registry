@@ -49,7 +49,7 @@ class MatchServersTable extends HttpServersTable {
    */
 
   public function initialize(array $config): void {
-    parent::initialize($config);
+//    parent::initialize($config);
 
     $this->addBehavior('Changelog');
     $this->addBehavior('Log');
@@ -230,9 +230,7 @@ class MatchServersTable extends HttpServersTable {
 
     $matchServer = $this->Servers->get(
       $serverId, 
-      [ 'contain' => [ 
-        'MatchServers' => ['MatchServerAttributes' => 'Types']
-      ]]
+      contain: ['MatchServers' => ['MatchServerAttributes' => 'Types']]
     );
 
     if($matchServer->status != SuspendableStatusEnum::Active) {

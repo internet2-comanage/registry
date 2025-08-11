@@ -29,6 +29,7 @@ declare(strict_types = 1);
 
 namespace App\Model\Behavior;
 
+use Cake\Core\Exception\CakeException;
 use Cake\Datasource\EntityInterface;
 use Cake\Event\Event;
 use Cake\ORM\Behavior;
@@ -81,17 +82,20 @@ class ChangelogBehavior extends Behavior
   /**
    * Adjust find query conditions for changelog.
    *
+   * @param Event $event The beforeFind event
+   * @param Query $query Query
+   * @param \ArrayObject $options The options for the query
+   * @param boolean $primary Whether or not this is the root query (vs an associated query)
+   * @return void
+   * @throws CakeException
    * @since  COmanage Registry v5.0.0
-   * @param  Event       $event   The beforeFind event
-   * @param  Query       $query   Query
-   * @param  ArrayObject $options The options for the query
-   * @param  boolean     $primary Whether or not this is the root query (vs an associated query)
    */
   
   public function beforeFind(Event $event, Query $query, \ArrayObject $options, bool $primary) {
     if(isset($options['archived']) && $options['archived']) {
       // Archived records requested (including possiblf expunge), so just return
-      return true;
+      $event->setResult(true);
+      return;
     }
 
     $subject = $event->getSubject();
@@ -170,43 +174,41 @@ class ChangelogBehavior extends Behavior
       $entity->deleted = false;
       $entity->revision = 0;
       $entity->actor_identifier = $actor;
-      
-      return;
-    } else {
-      // This is an edit, so copy on write
-      
-      LogBehavior::strace($alias, 'Changelog creating archive copy of record ' . $entity->id);
-      
-// XXX start a transaction that gets finished in afterSave
-//     we're normally already in a transaction (if atomic), maybe we don't need to manage another one?
-      $class = get_class($entity);
-      
-      // We disable setters because we want an exact copy of the original record
-      $archive = new $class($entity->getOriginalValues(), ['useSetters' => false]);
-      
-      // Update the appropriate attributes
-      unset($archive->id);
-      $archive->$parentfk = $entity->id;
-      
-      // We actually want to update the *current* record with $actor, not the
-      // archived copy (which was presumably updated by the previous $actor)
-      $entity->actor_identifier = $actor;
-      
-      // We also increment the revision on the entity, not the archive
-      $entity->revision++;
 
-      // Cake 3+ doesn't have callbacks=false, so we use the archive flag so we
-      // don't recurse indefinitely. We also skip validation in case (eg) validation
-      // rules changed since the original record was created.
-      $subject->saveOrFail($archive, [
-                            'checkRules' => false,
-                            'archive' => false,
-                            // We don't want to save associated models by default since
-                            // it will rekey them to the new archive copy.
-                            'associated' => false
-                           ]);
-      
       return;
     }
+
+    // This is an edit, so copy on write
+
+    LogBehavior::strace($alias, 'Changelog creating archive copy of record ' . $entity->id);
+
+// XXX start a transaction that gets finished in afterSave
+//     we're normally already in a transaction (if atomic), maybe we don't need to manage another one?
+    $class = get_class($entity);
+
+    // We disable setters because we want an exact copy of the original record
+    $archive = new $class($entity->getOriginalValues(), ['useSetters' => false]);
+
+    // Update the appropriate attributes
+    unset($archive->id);
+    $archive->$parentfk = $entity->id;
+
+    // We actually want to update the *current* record with $actor, not the
+    // archived copy (which was presumably updated by the previous $actor)
+    $entity->actor_identifier = $actor;
+
+    // We also increment the revision on the entity, not the archive
+    $entity->revision++;
+
+    // Cake 3+ doesn't have callbacks=false, so we use the archive flag so we
+    // don't recurse indefinitely. We also skip validation in case (eg) validation
+    // rules changed since the original record was created.
+    $subject->saveOrFail($archive, [
+      'checkRules' => false,
+      'archive' => false,
+      // We don't want to save associated models by default since
+      // it will rekey them to the new archive copy.
+      'associated' => false
+    ]);
   }
 }

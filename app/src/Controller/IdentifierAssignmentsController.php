@@ -34,8 +34,9 @@ use Cake\Log\Log;
 use Cake\ORM\TableRegistry;
 use \App\Lib\Util\StringUtilities;
 
+#[\AllowDynamicProperties]
 class IdentifierAssignmentsController extends StandardPluggableController {
-  public $paginate = [
+  protected array $paginate = [
     'order' => [
       'IdentifierAssignments.description' => 'asc'
     ]

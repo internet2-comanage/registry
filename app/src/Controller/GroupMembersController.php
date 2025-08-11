@@ -34,8 +34,9 @@ use Cake\Event\EventInterface;
 use Cake\Http\Response;
 use Cake\Log\Log;
 
+#[\AllowDynamicProperties]
 class GroupMembersController extends StandardController {
-  public $paginate = [
+  protected array $paginate = [
     'order' => [
       'People.primary_name.name' => 'asc'
     ]

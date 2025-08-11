@@ -33,8 +33,9 @@ namespace App\Controller;
 use Cake\Log\Log;
 use Cake\ORM\TableRegistry;
 
+#[\AllowDynamicProperties]
 class ExtIdentitySourceRecordsController extends StandardController {
-  public $paginate = [
+  protected array $paginate = [
     'order' => [
       'ExtIdentitySourceRecords.id' => 'asc'
     ]

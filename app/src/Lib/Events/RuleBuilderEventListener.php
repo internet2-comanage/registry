@@ -29,16 +29,20 @@ declare(strict_types = 1);
 
 namespace App\Lib\Events;
 
+use App\Lib\Traits\LabeledLogTrait;
 use ArrayObject;
+use Cake\Cache\Exception\InvalidArgumentException;
+use Cake\Core\Exception\CakeException;
 use Cake\Datasource\EntityInterface;
 use Cake\Event\Event;
 use Cake\Event\EventListenerInterface;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\TableRegistry;
 use Cake\Utility\Inflector;
+use PHPUnit\Event\RuntimeException;
 
 class RuleBuilderEventListener Implements EventListenerInterface {
-  use \App\Lib\Traits\LabeledLogTrait;
+  use LabeledLogTrait;
   
   /**
    * Build rules event listener.
@@ -64,7 +68,9 @@ class RuleBuilderEventListener Implements EventListenerInterface {
     
     if(strncmp($subjectTable->getRegistryAlias(), "DebugKit.", 9)==0) {
       // Skip DebugKit calls
-      return $rules;
+      $event->setResult($rules);
+      return;
+
     }
 
     $schema = $subjectTable->getSchema();
@@ -81,7 +87,7 @@ class RuleBuilderEventListener Implements EventListenerInterface {
     if(method_exists($subjectTable, "getPrimaryLinks")) {
       $primaryLinks = $subjectTable->getPrimaryLinks();
     }
-    
+
     foreach($schema->columns() as $col) {
       if(in_array($col, [$cl, $eis])) {
         // Skip the changelog key since it will only every have pointed to a
@@ -93,7 +99,7 @@ class RuleBuilderEventListener Implements EventListenerInterface {
       if(in_array($col, $primaryLinks)) {
         $rules->addUpdate(
           [$this, 'ruleFreezePrimaryLink'],
-          'freezePrimaryLink',
+          'freezePrimaryLink_' . $col,
           ['errorField' => $col]
         );
       } elseif(preg_match('/^.*_id$/', $col)) {
@@ -101,7 +107,7 @@ class RuleBuilderEventListener Implements EventListenerInterface {
 // XXX still need to handle whatever "unfreeze" is going to become
         $rules->add(
           [$this, 'ruleValidateCO'],
-          'validateCO',
+          'validateCO_' .  $col,
           ['errorField' => $col]
         );
       }
@@ -109,7 +115,7 @@ class RuleBuilderEventListener Implements EventListenerInterface {
     
     // The documentation is ambiguous as to whether or not we need to return $rules.
     // The API docs say yes but the example doesn't have it.
-    return $rules;
+    $event->setResult($rules);
   }
   
   /**

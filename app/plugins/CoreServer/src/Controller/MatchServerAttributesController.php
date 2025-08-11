@@ -33,7 +33,7 @@ use App\Controller\StandardPluginController;
 use Cake\Event\EventInterface;
 
 class MatchServerAttributesController extends StandardPluginController {
-  public $paginate = [
+  public array $paginate = [
     'order' => [
       'MatchServerAttributes.attribute' => 'asc'
     ]

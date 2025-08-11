@@ -34,9 +34,10 @@ use App\Lib\Util\StringUtilities;
 use Cake\Log\Log;
 use Cake\ORM\TableRegistry;
 
+#[\AllowDynamicProperties]
 class ExternalIdentitySourcesController extends StandardPluggableController {
 
-  public $paginate = [
+  protected array $paginate = [
     'order' => [
       'ExternalIdentitySources.description' => 'asc'
     ]
@@ -95,7 +96,7 @@ class ExternalIdentitySourcesController extends StandardPluggableController {
       }
     }
 
-    return parent::beforeFilter($event);
+    parent::beforeFilter($event);
   }
 
   /**

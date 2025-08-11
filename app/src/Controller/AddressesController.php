@@ -33,8 +33,9 @@ namespace App\Controller;
 use Cake\Log\Log;
 use Cake\ORM\TableRegistry;
 
+#[\AllowDynamicProperties]
 class AddressesController extends MVEAController {
-  public $paginate = [
+  protected array $paginate = [
     'order' => [
       'Addresses.street' => 'asc'
     ]

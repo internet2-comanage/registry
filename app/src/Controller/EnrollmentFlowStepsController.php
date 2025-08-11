@@ -34,8 +34,9 @@ use Cake\Event\EventInterface;
 use Cake\Http\Response;
 use Cake\Log\Log;
 
+#[\AllowDynamicProperties]
 class EnrollmentFlowStepsController extends StandardPluggableController {
-  public $paginate = [
+  protected array $paginate = [
     'order' => [
       'EnrollmentFlowSteps.ordr' => 'asc'
     ]

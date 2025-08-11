@@ -32,7 +32,7 @@ namespace PipelineToolkit\Controller;
 use App\Controller\StandardPluginController;
 
 class LoginIdentifierTypesController extends StandardPluginController {
-  public $paginate = [
+  public array $paginate = [
     'order' => [
       'LoginIdentifierTypes.id' => 'asc'
     ]

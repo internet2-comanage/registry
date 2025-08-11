@@ -35,6 +35,7 @@ use Cake\ORM\TableRegistry;
 use \App\Lib\Enum\EnrollmentActorEnum;
 use \App\Lib\Util\StringUtilities;
 
+#[\AllowDynamicProperties]
 class StandardEnrollerController extends StandardPluginController {
   use \App\Lib\Traits\EnrollmentControllerTrait;
 

@@ -33,8 +33,9 @@ namespace App\Controller;
 use Cake\Log\Log;
 //use \App\Lib\Enum\PermissionEnum;
 
+#[\AllowDynamicProperties]
 class CousController extends StandardController {
-  public $paginate = [
+  protected array $paginate = [
     'order' => [
       'Cous.name' => 'asc'
     ]

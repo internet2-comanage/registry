@@ -33,7 +33,7 @@ use Cake\ORM\TableRegistry;
 use App\Controller\StandardEnrollerController;
 
 class IdentifierCollectorsController extends StandardEnrollerController {
-  public $paginate = [
+  public array $paginate = [
     'order' => [
       'IdentifierCollectors.id' => 'asc'
     ]

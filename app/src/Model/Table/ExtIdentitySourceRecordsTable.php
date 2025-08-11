@@ -186,6 +186,7 @@ class ExtIdentitySourceRecordsTable extends Table {
     // Note that adopting an EIS Record briefly creates a second EIS Record for the same
     // source key, so we shouldn't try to enforce uniqueness of the source key here.
     // (See ExternalIdentitiesTable::adopt.)
+    // XXX Resyncing breaks things for OrcidSource
     $this->registerStringValidation($validator, $schema, 'source_key', true);
     
 // Since source_record comes from upstream, it's not clear that we should

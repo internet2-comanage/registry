@@ -34,7 +34,7 @@ use Cake\Event\EventInterface;
 use Cake\Http\Response;
 
 class OrcidSourcesController extends StandardPluginController {
-    public $paginate = [
+    public array $paginate = [
         'order' => [
             'EnvSources.id' => 'asc'
         ]

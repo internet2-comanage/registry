@@ -32,6 +32,7 @@ namespace App\Controller;
 // XXX not doing anything with Log yet
 use Cake\Log\Log;
 
+#[\AllowDynamicProperties]
 class CoSettingsController extends StandardController {
   /**
    * Perform Controller initialization.

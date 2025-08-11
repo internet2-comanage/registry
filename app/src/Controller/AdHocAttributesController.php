@@ -33,8 +33,9 @@ namespace App\Controller;
 use Cake\Log\Log;
 use Cake\ORM\TableRegistry;
 
+#[\AllowDynamicProperties]
 class AdHocAttributesController extends MVEAController {
-  public $paginate = [
+  protected array $paginate = [
     'order' => [
       'AdHocAttributes.tag' => 'asc'
     ]

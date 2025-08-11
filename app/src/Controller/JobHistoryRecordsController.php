@@ -33,8 +33,9 @@ namespace App\Controller;
 use Cake\Log\Log;
 use Cake\ORM\TableRegistry;
 
+#[\AllowDynamicProperties]
 class JobHistoryRecordsController extends StandardController {
-  public $paginate = [
+  protected array $paginate = [
     'order' => [
       'JobHistoryRecords.id' => 'desc'
     ]

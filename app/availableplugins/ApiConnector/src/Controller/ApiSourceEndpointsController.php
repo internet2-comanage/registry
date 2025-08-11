@@ -33,7 +33,7 @@ use Cake\Routing\Router;
 use App\Controller\StandardPluginController;
 
 class ApiSourceEndpointsController extends StandardPluginController {
-  public $paginate = [
+  public array $paginate = [
     'order' => [
       'ApiSourceEndpoints.id' => 'asc'
     ]

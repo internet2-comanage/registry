@@ -213,7 +213,7 @@ class BreadcrumbComponent extends Component
     $linkTable = TableRegistry::getTableLocator()->get($modelPath);
     $contain = method_exists($linkTable, $containsList) ? $linkTable->$containsList() : [];
 
-    $linkObj = $linkTable->get($link->value, ['contain' => $contain]);
+    $linkObj = $linkTable->get($link->value, contain: $contain);
 
     if($index) {
       // We need to determine the primary link of the parent, which might or might

@@ -23,6 +23,7 @@ use Cake\Event\EventInterface;
  *
  * Controller used by ExceptionRenderer to render error responses.
  */
+#[\AllowDynamicProperties]
 class ErrorController extends AppController
 {
     /**
@@ -32,7 +33,6 @@ class ErrorController extends AppController
      */
     public function initialize(): void
     {
-        $this->loadComponent('RequestHandler');
     }
 
     /**

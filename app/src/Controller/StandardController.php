@@ -42,6 +42,7 @@ use \App\Lib\Enum\SuspendableStatusEnum;
 use \App\Lib\Util\{StringUtilities, FunctionUtilities};
 use \Cake\Http\Exception\BadRequestException;
 
+#[\AllowDynamicProperties]
 class StandardController extends AppController {
   use IndexQueryTrait;
   use ApplicationStatesTrait;
@@ -162,7 +163,7 @@ class StandardController extends AppController {
       }
     }
 
-    return parent::beforeFilter($event);
+    parent::beforeFilter($event);
   }
 
   /**

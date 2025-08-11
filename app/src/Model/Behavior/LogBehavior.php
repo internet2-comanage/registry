@@ -29,24 +29,28 @@ declare(strict_types = 1);
 
 namespace App\Model\Behavior;
 
+use Cake\Core\Exception\CakeException;
+use Cake\Event\Event;
 use Cake\Log\Log;
 use Cake\ORM\Behavior;
+use Cake\ORM\Query;
 
 class LogBehavior extends Behavior 
 {
   /**
    * Automatic logging before a find.
    *
+   * @param Event $event The beforeFind event that was fired.
+   * @param Query $query Query
+   * @param \ArrayObject $options The options for the query
+   * @param boolean $primary Whether or not this is the root query (vs an associated query)
+   * @throws CakeException
    * @since  COmanage Registry v5.0.0
-   * @param  Event       $event   The beforeFind event that was fired.
-   * @param  Query       $query   Query
-   * @param  ArrayObject $options The options for the query
-   * @param  boolean     $primary Whether or not this is the root query (vs an associated query)
    */
   
 // XXX most likely we can't use Cake's log level to suppress trace logging, since it
 // isn't a log level. Maybe define a global config option like "trace=true"?
-  public function beforeFind(\Cake\Event\Event $event, \Cake\ORM\Query $query, \ArrayObject $options, bool $primary) {
+  public function beforeFind(Event $event, Query $query, \ArrayObject $options, bool $primary) {
     $subject = $event->getSubject();
     $label = getmypid() . "/" . $subject->getAlias() . ": ";
 // XXX can we inject IP address of requester (where available)?

@@ -36,6 +36,7 @@ use Cake\ORM\TableRegistry;
 use \App\Lib\Util\StringUtilities;
 use \App\Lib\Enum\SuspendableStatusEnum;
 
+#[\AllowDynamicProperties]
 class StandardPluginController extends StandardController {
   /**
    * Callback run prior to the request action.
@@ -71,7 +72,7 @@ class StandardPluginController extends StandardController {
       }
     }
     
-    return parent::beforeFilter($event);
+    parent::beforeFilter($event);
   }
 
   /**

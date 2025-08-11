@@ -35,6 +35,7 @@ use Cake\ORM\TableRegistry;
 use \App\Lib\Enum\EnrollmentActorEnum;
 use \App\Lib\Util\StringUtilities;
 
+#[\AllowDynamicProperties]
 class StandardDetourController extends StandardPluginController {
   /**
    * Generate the redirect for the completion of a Detour.

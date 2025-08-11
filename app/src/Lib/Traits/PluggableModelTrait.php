@@ -162,11 +162,11 @@ trait PluggableModelTrait {
    * 
    * @since  COmanage Registry v5.0.0
    * @param  int    $id       Entity ID
-   * @param  array  $options  Options, as supported by get()
+   * @param  array  $options  Options, as supported by get(). Array has to be associative!
    */
 
   public function pluginModelForEntityId(int $id, array $options=[]) {
-    $entity = $this->get($id, $options);
+    $entity = $this->get($id, ...$options);
     $pModel = StringUtilities::pluginModel($entity->plugin);
 
     return $this->$pModel;

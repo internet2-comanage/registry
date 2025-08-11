@@ -31,8 +31,9 @@ namespace App\Controller;
 
 use App\Lib\Util\StringUtilities;
 
+#[\AllowDynamicProperties]
 class ApiUsersController extends StandardController {
-  public $paginate = [
+  protected array $paginate = [
     'order' => [
       'ApiUsers.username' => 'asc'
     ]

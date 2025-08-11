@@ -93,13 +93,14 @@ class TrafficDetoursTable extends Table {
       ]
     ]);
   }
-  
+
   /**
    * Determine the next Traffic Detour to process, given the last Traffic Detour to run.
-   * 
+   *
+   * @param string $context
+   * @param int $lastDetourId ID of last Traffic Detour to run, or 0 if none
+   * @return TrafficDetour|null The next Traffic Detour to process, or null if none left
    * @since  COmanage Registry v5.1.0
-   * @param  int  $lastDetourId   ID of last Traffic Detour to run, or 0 if none
-   * @return TrafficDetour        The next Traffic Detour to process, or null if none left
    */
 
   public function calculateNextDetour(string $context, int $lastDetourId=0): ?TrafficDetour {
@@ -107,7 +108,7 @@ class TrafficDetoursTable extends Table {
 
     $detours = $this->find()
                           ->where(['status' => SuspendableStatusEnum::Active])
-                          ->order(['TrafficDetours.ordr' => 'ASC'])
+                          ->orderBy(['TrafficDetours.ordr' => 'ASC'])
                           ->all();
 
     // Should we return the next Traffic Detour? If we haven't seen any yet then we

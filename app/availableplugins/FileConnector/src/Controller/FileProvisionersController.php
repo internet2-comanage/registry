@@ -32,7 +32,7 @@ namespace FileConnector\Controller;
 use App\Controller\StandardPluginController;
 
 class FileProvisionersController extends StandardPluginController {
-  public $paginate = [
+  public array $paginate = [
     'order' => [
       'FileProvisioners.id' => 'asc'
     ]

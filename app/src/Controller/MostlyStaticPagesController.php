@@ -32,8 +32,9 @@ namespace App\Controller;
 // XXX not doing anything with Log yet
 use Cake\Log\Log;
 
+#[\AllowDynamicProperties]
 class MostlyStaticPagesController extends StandardController {
-  public $paginate = [
+  protected array $paginate = [
     'order' => [
       'MostlyStaticPages.title' => 'asc'
     ]

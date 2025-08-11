@@ -565,7 +565,7 @@ class PipelinesTable extends Table {
     // pass around.
     $pipeline->flanges = $this->Flanges->find()
                               ->where(['pipeline_id' => $id])
-                              ->order(['Flanges.ordr' => 'ASC'])
+                              ->orderBy(['Flanges.ordr' => 'ASC'])
                               ->contain($this->Flanges->getPluginRelations())
                               ->all();
 
@@ -2513,9 +2513,9 @@ class PipelinesTable extends Table {
     ]);
     $validator->notEmptyString(
       field: 'match_email_address_type_id',
-      when: function ($context) { 
-        return (!empty($context['data']['match_strategy'])
-                && ($context['data']['match_strategy'] == MatchStrategyEnum::EmailAddress));
+      when: function ($ctx) {
+        return (!empty($ctx['data']['match_strategy'])
+                && ($ctx['data']['match_strategy'] == MatchStrategyEnum::EmailAddress));
       }
     );
 
@@ -2524,9 +2524,9 @@ class PipelinesTable extends Table {
     ]);
     $validator->notEmptyString(
       field: 'match_identifier_type_id',
-      when: function ($context) { 
-        return (!empty($context['data']['match_strategy'])
-                && ($context['data']['match_strategy'] == MatchStrategyEnum::Identifier));
+      when: function ($ctx) {
+        return (!empty($ctx['data']['match_strategy'])
+                && ($ctx['data']['match_strategy'] == MatchStrategyEnum::Identifier));
       }
     );
 

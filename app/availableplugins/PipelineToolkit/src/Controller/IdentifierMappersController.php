@@ -32,7 +32,7 @@ namespace PipelineToolkit\Controller;
 use App\Controller\StandardPluginController;
 
 class IdentifierMappersController extends StandardPluginController {
-  public $paginate = [
+  public array $paginate = [
     'order' => [
       'IdentifierMappers.id' => 'asc'
     ]

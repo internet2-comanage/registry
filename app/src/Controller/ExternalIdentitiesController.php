@@ -35,8 +35,9 @@ use Cake\ORM\TableRegistry;
 
 // Use extend MVEAController for breadcrumb rendering. ExternalIdentities is
 // sort of an MVEA, so maybe it makes sense to treat it as such.
+#[\AllowDynamicProperties]
 class ExternalIdentitiesController extends MVEAController {
-  public $paginate = [
+  protected array $paginate = [
     'order' => [
       'Name.family' => 'asc'
     ],

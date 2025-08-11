@@ -285,7 +285,7 @@ class TypesTable extends Table {
   public function marshalProvisioningData(int $id): array {
     $ret = [];
     // We need the archived record on delete to properly deprovision
-    $ret['data'] = $this->get($id, ['archived' => true]);
+    $ret['data'] = $this->get($id, archived: true);
 
     // Provisioning Eligibility is
     // - Deleted if the changelog deleted flag is true

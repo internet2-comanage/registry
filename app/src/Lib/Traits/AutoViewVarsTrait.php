@@ -191,9 +191,9 @@ trait AutoViewVarsTrait {
 
           // Sort the list by display field
           if(!empty($avv['model']) && method_exists($AModel, "getDisplayField")) {
-            $query->order([$AModel->getDisplayField() => 'ASC']);
+            $query->orderBy([$AModel->getDisplayField() => 'ASC']);
           } elseif(method_exists($table, "getDisplayField")) {
-            $query->order([$table->getDisplayField() => 'ASC']);
+            $query->orderBy([$table->getDisplayField() => 'ASC']);
           }
 
           $generatedValue = $query->toArray();

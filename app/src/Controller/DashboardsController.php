@@ -37,6 +37,7 @@ use Cake\Utility\Hash;
 use Cake\Utility\Inflector;
 //use \App\Lib\Enum\PermissionEnum;
 
+#[\AllowDynamicProperties]
 class DashboardsController extends StandardController {
   /**
    * Perform Controller initialization.

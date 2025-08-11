@@ -44,6 +44,7 @@ use Cake\Event\EventManager;
 use Cake\ORM\TableRegistry;
 use Cake\Utility\Hash;
 use InvalidArgumentException;
+use josegonzalez\Dotenv\Filter\NullFilter;
 use JsonSchema\Iterator\ObjectIterator;
 
 class AppController extends Controller {
@@ -55,6 +56,12 @@ class AppController extends Controller {
   
   // If set, the current primary link.
   protected $cur_pl = null;
+
+  protected $RegistryAuth = null;
+  protected $Breadcrumb = null;
+
+  protected $Flash = null;
+  protected $FormProtection = null;
     
   /**
    * Initialization callback.
@@ -64,11 +71,7 @@ class AppController extends Controller {
   
   public function initialize(): void {
     parent::initialize();
-    
-    // Load Components used by most or all controllers
-    
-    $this->loadComponent('RequestHandler');
-    
+
     // Add a detector so we can tell restful from non-restful calls
     $request = $this->getRequest();
     
@@ -79,9 +82,11 @@ class AppController extends Controller {
     
     // COmanage specific component that handles authn/z processintg
     $this->loadComponent('RegistryAuth');
+    $this->RegistryAuth = $this->components()->get('RegistryAuth');
     
     // Breadcrumb Manager
     $this->loadComponent('Breadcrumb');
+    $this->Breadcrumb = $this->components()->get('Breadcrumb');
     
     $ActorEventListener = new ActorEventListener($this->RegistryAuth);
     EventManager::instance()->on($ActorEventListener);
@@ -92,6 +97,7 @@ class AppController extends Controller {
     if(!$this->request->is('restful')) {
       // Initialization for non-RESTful
       $this->loadComponent('Flash');
+      $this->Flash = $this->components()->get('Flash');
       
       /*
        * Enable the following components for recommended CakePHP security settings.
@@ -100,6 +106,7 @@ class AppController extends Controller {
        * In general, we don't need these protections for transactional API calls.
        */
       $this->loadComponent('FormProtection');
+      $this->FormProtection = $this->components()->get('FormProtection');
       
       // CSRF Protection is enabled via in Middleware via Application.php.
     }
@@ -211,7 +218,7 @@ class AppController extends Controller {
 
     $this->getAppPrefs();
 
-    return parent::beforeFilter($event);
+    parent::beforeFilter($event);
   }
   
   /**

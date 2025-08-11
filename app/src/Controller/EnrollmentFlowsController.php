@@ -33,10 +33,11 @@ namespace App\Controller;
 use Cake\Log\Log;
 use \App\Lib\Enum\EnrollmentAuthzEnum;
 
+#[\AllowDynamicProperties]
 class EnrollmentFlowsController extends StandardController {
   use \App\Lib\Traits\EnrollmentControllerTrait;
 
-  public $paginate = [
+  protected array $paginate = [
     'order' => [
       'EnrollmentFlows.name' => 'asc'
     ]

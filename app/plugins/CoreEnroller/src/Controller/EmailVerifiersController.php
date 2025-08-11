@@ -42,7 +42,7 @@ use \App\Lib\Enum\HttpStatusCodesEnum;
 class EmailVerifiersController extends StandardEnrollerController {
   use ApplicationStatesTrait;
 
-  public $paginate = [
+  public array $paginate = [
     'order' => [
       'EmailVerifiers.id' => 'asc'
     ]

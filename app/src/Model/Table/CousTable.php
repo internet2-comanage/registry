@@ -227,7 +227,7 @@ class CousTable extends Table {
   public function marshalProvisioningData(int $id): array {
     $ret = [];
     // We need the archived record on delete to properly deprovision
-    $ret['data'] = $this->get($id, ['archived' => true]);
+    $ret['data'] = $this->get($id, archived: true);
 
     // Provisioning Eligibility is
     // - Deleted if the changelog deleted flag is true
@@ -260,7 +260,7 @@ class CousTable extends Table {
     $query = null;
     
     if($hierarchy) {
-      $query = $this->find('treeList', ['spacer' => '-']);
+      $query = $this->find('treeList', spacer: '-');
     } else {
       $query = $this->find('list');
     }
@@ -268,7 +268,7 @@ class CousTable extends Table {
     $query = $query->where(['co_id' => $coId])
                   // true overrides the default Cake order for treeList so we get
                   // our items sorted alphabetically instead of by tree ID
-                   ->order(['name' => 'ASC'], true);
+                   ->orderBy(['name' => 'ASC'], true);
     
     if($id) {
       $query = $query->where(['id <>' => $id]);
@@ -333,21 +333,21 @@ class CousTable extends Table {
       'content' => ['rule' => 'isInteger']
     ]);
     $validator->notEmptyString('co_id');
-    
+
     $this->registerStringValidation($validator, $schema, 'name', true);
-    
+
     $this->registerStringValidation($validator, $schema, 'description', false);
-    
+
     $validator->add('parent_id', [
       'content' => ['rule' => 'isInteger']
     ]);
     $validator->allowEmptyString('parent_id');
-    
+
     $validator->add('lft', [
       'content' => ['rule' => 'isInteger']
     ]);
     $validator->allowEmptyString('lft');
-    
+
     $validator->add('rght', [
       'content' => ['rule' => 'isInteger']
     ]);
