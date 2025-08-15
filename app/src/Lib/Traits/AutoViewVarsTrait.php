@@ -231,10 +231,10 @@ trait AutoViewVarsTrait {
                 // we require all Pluggable Models to have a status field, and define "S" as the
                 // value that will remove values from this list. (The recommendation is to use "X"
                 // to disable but allow the value to still appear.) 
-                $generatedValue = $PluggableTable->find('list', [
-                                     'keyField' => 'id',
-                                     'valueField' => 'description'
-                                   ])
+                $generatedValue = $PluggableTable->find('list',
+                                     keyField: 'id',
+                                     valueField: 'description'
+                                   )
                                    // We assume Pluggable tables always FK to co_id which
                                    // is currently true but might not always be true
                                    ->where([

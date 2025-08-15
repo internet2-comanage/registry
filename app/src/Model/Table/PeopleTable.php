@@ -469,10 +469,10 @@ class PeopleTable extends Table {
   public function marshalProvisioningData(int $id): array {
     $ret = [];
 
-    $ret['data'] = $this->get($id, [
+    $ret['data'] = $this->get($id,
       // We need archives for handling deleted records
-      'archived' => 'true',
-      'contain' => [
+      archived: 'true',
+      contain: [
         'PrimaryName' => [ 'Types' ],
         'Addresses' => [ 'Types' ],
         'AdHocAttributes',
@@ -510,7 +510,7 @@ class PeopleTable extends Table {
         'TelephoneNumbers' => [ 'Types' ],
         'Urls' => [ 'Types' ]
       ]
-    ]);
+    );
 
     // Provisioning Eligibility is
     // - Deleted if the changelog deleted flag is true OR status is Archived

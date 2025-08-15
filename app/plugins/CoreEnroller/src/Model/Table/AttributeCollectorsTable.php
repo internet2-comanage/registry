@@ -442,7 +442,7 @@ class AttributeCollectorsTable extends Table {
         'attribute' => 'emailAddress',
         'status' => StatusEnum::Active,
       ])
-      ->order(['ordr' => 'ASC'])
+      ->orderBy(['ordr' => 'ASC'])
       ->toArray();
 
     if (empty($vv_enrollment_attributes)) {

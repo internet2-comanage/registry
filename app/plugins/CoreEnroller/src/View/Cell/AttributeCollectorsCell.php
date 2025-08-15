@@ -96,7 +96,7 @@ class AttributeCollectorsCell extends Cell
       $vv_enrollment_attributes = $this->fetchTable('EnrollmentAttributes')
         ->find()
         ->where(fn(QueryExpression $exp, Query $q) => $exp->in('id', $vv_enrollment_atttributes_ids))
-        ->order(['ordr' => 'ASC'])
+        ->orderBy(['ordr' => 'ASC'])
         ->toArray();
     }
 

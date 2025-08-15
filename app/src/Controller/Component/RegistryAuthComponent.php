@@ -152,7 +152,8 @@ class RegistryAuthComponent extends Component
           break;
         case 'open':
           // The current request is open/public, no auth required
-          return true;
+          $event->setResult(true);
+          return;
           break;
         case 'no':
           // The controller will not do either authn or authz, so apply
@@ -162,7 +163,8 @@ class RegistryAuthComponent extends Component
           // The controller will handle both authn and authz, simply return
           // (The expectation is that the controller already performed the appropriate
           // checks before returning 'yes', on failure 'notauth' should be returned.)
-          return true;
+          $event->setResult(true);
+          return;
           break;
         case 'notauth':
           // The controller has rejected this request as unauthenticated or unauthorized
@@ -823,7 +825,7 @@ class RegistryAuthComponent extends Component
         $Identifiers = TableRegistry::getTableLocator()->get('Identifiers');
 
         // Pull the Petition to find its CO
-        $petition = $Petitions->get($petitionId, ['contain' => 'EnrollmentFlows']);
+        $petition = $Petitions->get($petitionId, contain: ['EnrollmentFlows']);
 
         try {
           // Map the authenticated user to a Person ID
