@@ -29,6 +29,8 @@ declare(strict_types = 1);
 
 namespace OrcidSource\Model\Table;
 
+use App\Lib\Rules\IsUniqueChangelog;
+use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Utility\Security;
 use Cake\Validation\Validator;
@@ -118,6 +120,31 @@ class OrcidTokensTable extends Table {
         }
 
     }
+
+  /**
+   * Define business rules.
+   *
+   * @since  COmanage Registry v5.2.0
+   * @param  RulesChecker $rules RulesChecker object
+   * @return RulesChecker
+   */
+
+  public function buildRules(RulesChecker $rules): RulesChecker {
+    // We don't want to perform the uniqueness check until after then namespacing
+    // check in order to avoid information leakage. This requires more complicated
+    // rule building.
+
+    $rules->add(
+      new IsUniqueChangelog(["orcid_source_id",  "orcid_identifier"]),
+      '_isUniqueChangelog',
+      [
+        'errorField' => 'orcid_identifier',
+        'message' => __d('orcid_source', 'error.exists', [__d('controller', 'OrcidTokens', [1])]),
+      ]
+    );
+
+    return $rules;
+  }
 
     /**
      * Unencrypt a value previously encrypted using salt
