@@ -29,7 +29,6 @@ declare(strict_types = 1);
 
 namespace OrcidSource\Model\Table;
 
-use App\Lib\Rules\IsUniqueChangelog;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Utility\Security;
@@ -130,17 +129,10 @@ class OrcidTokensTable extends Table {
    */
 
   public function buildRules(RulesChecker $rules): RulesChecker {
-    // We don't want to perform the uniqueness check until after then namespacing
-    // check in order to avoid information leakage. This requires more complicated
-    // rule building.
-
     $rules->add(
-      new IsUniqueChangelog(["orcid_source_id",  "orcid_identifier"]),
-      '_isUniqueChangelog',
-      [
-        'errorField' => 'orcid_identifier',
-        'message' => __d('orcid_source', 'error.exists', [__d('controller', 'OrcidTokens', [1])]),
-      ]
+     $rules->isUnique(
+         ["orcid_source_id",  "orcid_identifier"]),
+        __d('orcid_source', 'error.exists')
     );
 
     return $rules;

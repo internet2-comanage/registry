@@ -59,7 +59,7 @@ msgid "error.response.no_orcid"
 msgstr "ORCID identifier missing from response."
 
 msgid "error.exists"
-msgstr "{0} already exists with this Identitifier"
+msgstr "Orcid Token already exists with this Identifier"
 
 msgid "field.OrcidSources.api_type"
 msgstr "API Type"
