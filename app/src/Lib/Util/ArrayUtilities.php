@@ -54,4 +54,27 @@ class ArrayUtilities {
     return $assocArray;
   }
 
+  /**
+   * Preserve order while removing duplicates.
+   *
+   * @param array<int, string> $items
+   * @return array<int, string>
+   * @since  COmanage Registry v5.0.0
+   *
+   */
+
+  public static function uniquePreserveOrder(array $items): array
+  {
+    $seen = [];
+    $out = [];
+    foreach ($items as $item) {
+      if (!isset($seen[$item])) {
+        $seen[$item] = true;
+        $out[] = $item;
+      }
+    }
+    return $out;
+  }
+
+
 }

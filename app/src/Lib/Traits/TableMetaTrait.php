@@ -29,12 +29,27 @@ declare(strict_types = 1);
 
 namespace App\Lib\Traits;
 
+use App\Lib\Enum\MetadataModesEnum;
+use App\Lib\Util\ArrayUtilities;
 use Cake\ORM\TableRegistry;
 use Cake\Utility\Inflector;
 use App\Lib\Enum\TableTypeEnum;
 use App\Lib\Util\StringUtilities;
 
 trait TableMetaTrait {
+  /**
+   * Base common fields excluding the model foreign key which is dynamic per table.
+   */
+  protected const COMMON_META_FIELDS = [
+    'actor_identifier',
+    'created',
+    'deleted',
+    'id',
+    'modified',
+    'revision',
+  ];
+
+
   // What type of Table is this?
   private $tableType = null;
 
@@ -163,7 +178,8 @@ trait TableMetaTrait {
   }
 
   /**
-   * Filter metadata fields.
+   * Introspect a Table’s schema and associations to classify columns into “metadata” vs “non-metadata”,
+   * returning column names mapped to types, not values. Used primarily for UI and search/filter building.
    *
    * @since  COmanage Registry v5.0.0
    * @return array             An array of columns distinguished in metadata and non-metadata
@@ -172,57 +188,15 @@ trait TableMetaTrait {
   protected function filterMetadataFields() {
     // Get the list of columns
     $coltype = $this->getSchema()->typeMap();
-    $entity = $this->getEntityClass();
-    $entity_namespace = explode('\\', $entity);
-    $modelName = end($entity_namespace);
 
-    // Get the list of belongs_to associations and construct an exclude array
-    $assc_keys = [];
-    foreach ($this->associations() as $assc) {
-      if($assc->type() === "manyToOne") {
-        $assc_keys[] = Inflector::underscore(Inflector::classify($assc->getClassName())) . "_id";
-      }
-    }
-    // Map the model (eg: Person) to the changelog key (person_id)
-    $mfk = Inflector::underscore($modelName) . "_id";
-
-    $meta_fields = [
-      ...$assc_keys,
-      $mfk,
-      'actor_identifier',
-      // 'provisioning_target_id',
-      'created', // todo: I might need to revisit this. We might want to filter according to date in some occassions. Like petitions
-      'deleted',
-      'id',
-      'modified',
-      'revision',
-      'lft',  // XXX For now i skip lft.rght column for tree structures
-      'rght',
-      'api_key',
-      // XXX maybe replace this with a regex, source_*_id?
-      'source_ad_hoc_attribute_id',
-      'source_address_id',
-      'source_email_address_id',
-      'source_external_identity_id',
-      'source_identifier_id',
-      'source_name_id',
-      'source_pronoun_id',
-      'source_telephone_number_id',
-      'source_url_id',
-      'owners_group_id',
-      'enrollee_person_id',
-      'petitioner_person_id',
-      'authz_group_id',
-      'authz_cou_id',
-      'redirect_on_finalize',
-      'collect_enrollee_email'
-    ];
+    // Central source for metadata fields
+    $meta_fields = $this->getMetadataFields();
 
     $newa = array();
     foreach($coltype as $clmn => $type) {
-      // XXX We need to check if the type is an enum or plain string. The enum is a string
-      //     but during filtering we do not use like but eq
-      //     If required we can treat enum types as string types
+      // XXX We need to check if the type is an enum or plain string. The enum is a string,
+      //     but during filtering we do not use the ORM `like` method but `eq` method.
+      //     If required, we can treat enum types as string types
 
       $fType = $type;
       // XXX Cakephp Inflector's camel-case function returns a Pascal case string while the variable function
@@ -243,7 +217,141 @@ trait TableMetaTrait {
 
     return $newa ?? [];
   }
-  
+
+  /**
+   * Return the list of metadata field names for this Table by merging association-derived
+   * keys, changelog/model keys, and known curated metadata fields, plus additional fields
+   * filtered during duplication flows.
+   *
+   * @since  COmanage Registry v5.2.0
+   * @return array<string>
+   * @todo consider caching the output
+   */
+  protected function getMetadataFields(string $mode = MetadataModesEnum::Search): array {
+    $modelName = StringUtilities::tableToEntityName($this);
+
+    // Association foreign keys (belongsTo/manyToOne)
+    $asscKeys = [];
+    foreach ($this->associations() as $assc) {
+      if($assc->type() === "manyToOne") {
+        $asscKeys[] = Inflector::underscore(Inflector::classify($assc->getClassName())) . "_id";
+      }
+    }
+    // Map the model (eg: Person) to the changelog key (person_id)
+    $mfk = Inflector::underscore($modelName) . "_id";
+
+    // Common metadata fields used across UI/search and schema classification
+    $common = array_merge([$mfk], self::COMMON_META_FIELDS);
+
+    // Dynamically detect source_*_id keys
+    $sourceKeys = $this->detectSourceForeignKeys();
+
+    // At the moment we exclude them for all modes
+    $foreignKeysNonSource = [
+      // Group filter block
+      'owners_group_id',
+      // Petitioner filter block
+      'enrollee_person_id',
+      'petitioner_person_id',
+      'authz_group_id',
+      'authz_cou_id',
+      // Pipeline filter Entity Data
+      'external_identity_id',
+      'external_identity_role_id'
+    ];
+
+    // No required for search, but we want to include in the list
+    $searchSpecific = [
+      'redirect_on_finalize',
+      'manager_person_id',
+      'sponsor_person_id',
+      'collect_enrollee_email',
+      'api_key',
+      'lft',
+      'rght',
+    ];
+
+    // Fields filtered during duplication/pipeline flows
+    // This list is a combination of eliminating fields that create
+    // noise in change detection for History creation, as well as
+    // functional attributes that cause problems if set (eg: frozen).
+    $dupSpecific = [
+      'frozen',
+      'full_name',
+      // XXX we temporarily filter manager and sponsor identifiers because
+      // we haven't yet implemented support for mapping them
+      // sponsor/manager mapping CFM-33 - related to mapExternalIdentityRoles()
+      'manager_identifier',
+      'sponsor_identifier',
+      'primary_name',
+      'role_key',
+      // We don't want status for the External Identity, and we handle it
+      // especially for External Identity Roles
+      'status',
+    ];
+
+    $modeSpecific = match ($mode) {
+      MetadataModesEnum::Search   => array_merge($searchSpecific, $asscKeys),
+      MetadataModesEnum::Pipeline => $dupSpecific,
+      MetadataModesEnum::CoreApi  => [],
+      default => throw new \InvalidArgumentException("Unknown Metadata Mode: $mode"),
+    };
+
+    return ArrayUtilities::uniquePreserveOrder(array_merge(
+      $common,
+      $sourceKeys,
+      $foreignKeysNonSource,
+      $modeSpecific
+    ));
+
+  }
+
+  /**
+   * Detect columns that look like "source_*_id".
+   *
+   * - Convention match: /^source_[a-z_]+_id$/
+   * - Optional validation: ensure there is a BelongsTo association whose foreignKey matches
+   *
+   * @param bool $requireAssociation If true, only include keys backed by a matching BelongsTo association
+   * @return array<int, string>
+   * @since  COmanage Registry v5.2.0
+   * */
+  protected function detectSourceForeignKeys(bool $requireAssociation = false): array
+  {
+    $columns = $this->getSchema()->columns();
+
+    // 1) Convention-based candidates
+    $candidates = array_values(array_filter($columns, static function (string $col): bool {
+      return (bool)preg_match('/^source_[a-z_]+_id$/', $col);
+    }));
+
+    if (!$requireAssociation) {
+      return $candidates;
+    }
+
+    // 2) Validate candidates against BelongsTo associations and foreignKey
+    $validated = [];
+    foreach ($candidates as $col) {
+      // remove "_id"
+      $base = substr($col, 0, -3);
+      // e.g., source_ad_hoc_attribute -> SourceAdHocAttribute
+      $alias = Inflector::camelize(Inflector::singularize($base));
+
+      if ($this->associations()->has($alias)) {
+        $assoc = $this->associations()->get($alias);
+
+        $isBelongsTo = $assoc instanceof BelongsTo;
+        $fkMatches = method_exists($assoc, 'getForeignKey') ? ($assoc->getForeignKey() === $col) : false;
+
+        if ($isBelongsTo && $fkMatches) {
+          $validated[] = $col;
+        }
+      }
+    }
+
+    return $validated;
+  }
+
   /**
    * Determine if this Table represents Registry artifacts.
    *

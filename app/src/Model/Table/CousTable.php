@@ -116,12 +116,6 @@ class CousTable extends Table {
     ]);
 
     $this->setFilterConfig([
-     'identifier' => [
-       'type' => 'string',
-       'model' => 'Identifiers',
-       'active' => true,
-       'order' => 4
-     ],
      'parent_id' => [
        // We want to keep the default column configuration and add extra functionality.
        // Here the extra functionality is additional to select options since the parent_id

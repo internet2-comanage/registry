@@ -646,6 +646,8 @@ class StandardController extends AppController {
     $table = $this->$modelsName;
     // $tableName = models
     $tableName = $table->getTable();
+    // AutoViewVarsTrait
+    $this->populateAutoViewVars();
     // Construct the Query
     $query = $this->getIndexQuery();
 
