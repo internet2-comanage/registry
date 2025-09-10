@@ -207,9 +207,6 @@ msgstr "Name"
 msgid "ordr"
 msgstr "Order"
 
-msgid "other.value"
-msgstr "Other Value"
-
 msgid "organization"
 msgstr "Organization"
 
