@@ -36,9 +36,12 @@ use Cake\Console\ConsoleOptionParser;
 use Cake\Utility\Security;
 use App\Lib\Enum\PermissionEnum;
 use App\Lib\Enum\SuspendableStatusEnum;
+use Cake\ORM\Locator\LocatorAwareTrait;
 
 class SetupCommand extends BaseCommand
 {
+  use LocatorAwareTrait;
+
   /**
    * Register command specific options.
    *

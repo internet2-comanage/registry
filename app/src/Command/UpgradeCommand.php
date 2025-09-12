@@ -34,9 +34,12 @@ use Cake\Console\BaseCommand;
 use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
 use Cake\Datasource\ConnectionManager;
+use Cake\ORM\Locator\LocatorAwareTrait;
 
 class UpgradeCommand extends BaseCommand
 {
+  use LocatorAwareTrait;
+
   protected $io = null;
 
   // A list of known versions, must be semantic versioning compliant. The value

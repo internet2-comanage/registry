@@ -59,7 +59,10 @@ class MatchServersTable extends HttpServersTable {
     $this->setTableType(\App\Lib\Enum\TableTypeEnum::Configuration);
 
     // Define associations
-    $this->belongsTo('Servers');
+    // Avoid redefining the association if the parent already set it
+    if (!$this->hasAssociation('Servers')) {
+      $this->belongsTo('Servers');
+    }
     $this->hasMany('CoreServer.MatchServerAttributes')
          ->setDependent(true)
          ->setCascadeCallbacks(true);
