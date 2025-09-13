@@ -276,8 +276,8 @@ class AppController extends Controller {
     /** @var string $modelsName */
     $modelsName = $this->getName();
 
-    $alias = $this->plugin !== null
-      ? $this->plugin . '.' . $modelsName
+    $alias = $this->getPlugin() !== null
+      ? $this->getPlugin() . '.' . $modelsName
       : $modelsName;
 
     return $this->fetchTable($alias);

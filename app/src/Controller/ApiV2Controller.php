@@ -46,8 +46,6 @@ class ApiV2Controller extends AppController {
 
   protected string $tableName = '';
 
-  protected \Cake\ORM\Table $table;
-
   /**
    * Perform Cake Controller initialization.
    *
@@ -67,10 +65,8 @@ class ApiV2Controller extends AppController {
     $this->setName($modelsName);
     // Make this the default table for fetchTable()
     $this->defaultTable = $modelsName;
-    // If you need a reusable handle for this request, keep it in a declared property
-    $this->table = $this->fetchTable();
-    // If you still need the table name as a property, assign it to a declared one
-    $this->tableName = $this->table->getTable();
+    $table = $this->fetchTable();
+    $this->tableName = $table->getTable();
     
     // We want API auth, not Web Auth
     $this->RegistryAuth->setConfig('apiUser', true);

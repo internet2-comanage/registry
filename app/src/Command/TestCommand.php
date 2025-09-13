@@ -35,11 +35,10 @@ use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
 use Cake\Datasource\ConnectionManager;
 use \App\Lib\Util\DeliveryUtilities;
-use Cake\ORM\Locator\LocatorAwareTrait;
 
 class TestCommand extends BaseCommand
 {
-  use LocatorAwareTrait;
+  use Cake\ORM\Locator\LocatorAwareTrait;
 
   protected $io = null;
 

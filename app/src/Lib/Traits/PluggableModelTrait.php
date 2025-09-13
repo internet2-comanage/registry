@@ -200,13 +200,6 @@ trait PluggableModelTrait {
       // Derive association alias from "Plugin.Model"
       [$pluginName, $modelAlias] = explode('.', $m->plugin, 2);
 
-      // Skip if alias would clash with this table alias or already exists
-      if ($modelAlias === $this->getAlias()) {
-        // Avoid "Association alias 'X' is already set."
-        $this->llog('debug', "Skipping association for plugin '{$m->plugin}' due to alias clash with table alias '{$this->getAlias()}'");
-        continue;
-      }
-
       if ($this->associations()->has($modelAlias)) {
         // Association already defined elsewhere; don't rebind
         $this->llog('debug', "Association '{$modelAlias}' already exists, skipping plugin relation '{$m->plugin}'");

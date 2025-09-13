@@ -38,11 +38,10 @@ use Cake\Event\EventManager;
 use Cake\Utility\Security;
 use App\Lib\Enum\JobStatusEnum;
 use App\Lib\Events\CoIdEventListener;
-use Cake\ORM\Locator\LocatorAwareTrait;
 
 class JobCommand extends BaseCommand
 {
-  use LocatorAwareTrait;
+  use Cake\ORM\Locator\LocatorAwareTrait;
 
   /**
    * Register command specific options.

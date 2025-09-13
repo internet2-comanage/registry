@@ -33,12 +33,11 @@ use Cake\Console\Arguments;
 use Cake\Console\BaseCommand;
 use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
-use Cake\ORM\Locator\LocatorAwareTrait;
 use Cake\ORM\TableRegistry;
 
 class NotificationCommand extends BaseCommand
 {
-  use LocatorAwareTrait;
+  use Cake\ORM\Locator\LocatorAwareTrait;
 
   /**
    * Register command specific options.
