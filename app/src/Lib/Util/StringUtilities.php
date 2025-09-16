@@ -424,7 +424,7 @@ class StringUtilities {
   }
 
   /**
-   * Strips action prefix (Add/Edit/Delete) from a title
+   * Strips action prefix (Edit|Delete|View) from a title
    *
    * @param string $title Title to process
    * @return string Title without action prefix
@@ -432,7 +432,7 @@ class StringUtilities {
    */
   public static function stripActionPrefix(string $title): string
   {
-    return preg_replace('/^(Configure|Add|Edit|Delete|View)\s+/u', '', $title) ?? $title;
+    return preg_replace('/^(Edit|Delete|View)\s+/u', '', $title) ?? $title;
   }
 
   /**
