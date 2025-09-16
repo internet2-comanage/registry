@@ -430,7 +430,7 @@ class StringUtilities {
    */
   public static function stripActionPrefix(string $title): string
   {
-    return preg_replace('/^(Add|Edit|Delete)\s+/u', '', $title) ?? $title;
+    return preg_replace('/^(Configure|Add|Edit|Delete|View)\s+/u', '', $title) ?? $title;
   }
 
   /**
