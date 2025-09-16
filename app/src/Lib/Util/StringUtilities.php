@@ -227,7 +227,9 @@ class StringUtilities {
     $msgId          = "{$action}.a";               // eg: "edit.a"
     $msgIdOverride  = "{$action}.{$modelsName}.a"; // eg: "edit.People.a"
     if (method_exists($linkTable, 'isConfigurationTable')
-      && $linkTable->isConfigurationTable()) {
+      && $linkTable->isConfigurationTable()
+      && str_contains($linkTable->getRegistryAlias(), '.')
+    ) {
       $msgId          = "configure.a";               // eg: "edit.a"
       $msgIdOverride  = "configure.{$modelsName}.a"; // eg: "edit.People.a"
     }
