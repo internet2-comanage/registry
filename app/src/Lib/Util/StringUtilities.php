@@ -226,6 +226,7 @@ class StringUtilities {
     $linkTable      = TableRegistry::getTableLocator()->get($modelPath);
     $msgId          = "{$action}.a";               // eg: "edit.a"
     $msgIdOverride  = "{$action}.{$modelsName}.a"; // eg: "edit.People.a"
+    // If the model is a configuration table and a plugin, we render Configure instead of Edit
     if (method_exists($linkTable, 'isConfigurationTable')
       && $linkTable->isConfigurationTable()
       && str_contains($linkTable->getRegistryAlias(), '.')

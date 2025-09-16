@@ -60,17 +60,6 @@ class MVEAController extends StandardController {
       // or external_identity_role_id) we need to look up the further links.
       $primaryLink = $this->getPrimaryLink(true);
 
-//      if($primaryLink->attr == 'person_id' || $primaryLink->attr == 'group_id') {
-//        $this->Breadcrumb->injectPrimaryLink($primaryLink);
-//      } else {
-//        $parentModel = StringUtilities::foreignKeyToClassName($primaryLink->attr);
-//
-//        $parentPrimaryLink = $table->$parentModel->findPrimaryLink((int)$primaryLink->value);
-//
-//        $this->Breadcrumb->injectPrimaryLink($parentPrimaryLink);
-//        $this->Breadcrumb->injectPrimaryLink($primaryLink);
-//      }
-
       $this->Breadcrumb->injectPrimaryLink($primaryLink);
       
       // Set up the supertitle and links for subnavigation
