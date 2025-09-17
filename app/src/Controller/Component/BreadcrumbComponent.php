@@ -250,11 +250,10 @@ class BreadcrumbComponent extends Component {
       if ($index && method_exists($linkTable, 'findPrimaryLink')) {
         $parentLink = $linkTable->findPrimaryLink($linkedEntity->id);
 
-        // https://comanage-ioi-dev.workbench.incommon.org/registry-pe/authenticators?co_id=2
         $this->injectParents[strtolower($linkModelFqn) . ':index'] = [
           'target' => [
-            'plugin'      => $parentLink->plugin ?? null,
-            'controller'  => $linkModelFqn,
+            'plugin'      => $parentLink->plugin ?? StringUtilities::blankToNull(StringUtilities::pluginPlugin($linkModelFqn)) ?? null,
+            'controller'  => StringUtilities::pluginModel($linkModelFqn),
             'action'      => 'index',
             '?'           => [
               $parentLink->attr => $parentLink->value
@@ -284,9 +283,9 @@ class BreadcrumbComponent extends Component {
       // Inject the entity breadcrumb (unique per table:id)
       $this->injectParents[$this->composeEntityKey($linkTable->getTable(), (int)$linkedEntity->id)] = [
         'target' => [
-          'plugin'     => $link->plugin ?? null,
-          'controller' => $linkModelFqn,
-          'action'     => $breadcrumbAction,
+          'plugin'      => $parentLink->plugin ?? StringUtilities::blankToNull(StringUtilities::pluginPlugin($linkModelFqn)) ?? null,
+          'controller'  => StringUtilities::pluginModel($linkModelFqn),
+          'action'      => $breadcrumbAction,
           (int)$linkedEntity->id
         ],
         'label'  => $linkLabel ?? $title,
