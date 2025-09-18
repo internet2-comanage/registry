@@ -26,10 +26,18 @@
  */
 
 // This view does currently not support read-only
-if($vv_action == 'edit') {
-  print '<li class="info-title"><h3>' . __d('api_connector', 'field.ApiSources.push_mode') . '</h3></li>';
-
-  print $this->element('notify/banner', [
-    'info' => __d('information', 'plugin.config.none',)
-  ]);
+if($vv_action !== 'edit') {
+  return;
 }
+
+// XXX https://todos.internet2.edu/browse/CFM-465 send type - this should be 'information' (not a warning)
+$banners = [
+  __d('information', 'plugin.config.none')
+];
+
+// XXX Revisit this - what's the "Push Mode" text attempting to convey here (with no other information)?
+$fields = [
+  'SUBTITLE' => [
+    'subtitle' => __d('api_connector', 'field.ApiSources.push_mode')
+  ]
+];

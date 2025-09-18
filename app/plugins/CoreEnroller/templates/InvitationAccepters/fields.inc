@@ -26,17 +26,15 @@
  */
 
 // This view only supports edit
-if($vv_action == 'edit') {
-  print $this->element('form/listItem', [
-    'arguments' => [
-      'fieldName' => 'invitation_validity',
-      'fieldOptions' => [
-        'default'   => 1440
-      ]
-    ]
-  ]);
-
-  print $this->element('form/listItem', [
-    'arguments' => ['fieldName' => 'welcome_message']
-  ]);
+if($vv_action !== 'edit') {
+  return;
 }
+
+$fields = [
+  'invitation_validity' => [
+    'fieldOptions' => [
+      'default'   => 1440
+    ]
+  ],
+  'welcome_message'
+];

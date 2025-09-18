@@ -26,17 +26,14 @@
  */
 
 // This view does currently not support read-only, and add is not used
-if($vv_action == 'edit') {
-  foreach ([
-             'url',
-             'username',
-             'password',
-             'auth_type',
-             'skip_ssl_verification'
-           ] as $field) {
-    print $this->element('form/listItem', [
-      'arguments' => [
-        'fieldName' => $field
-      ]]);
-  }
-}
+if($vv_action !== 'edit') {
+  return;
+}  
+
+$fields = [
+  'url',
+  'username',
+  'password',
+  'auth_type',
+  'skip_ssl_verification'
+];

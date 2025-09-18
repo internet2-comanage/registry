@@ -26,8 +26,10 @@
  */
 
 // This view only supports edit
-if($vv_action == 'edit') {
-  print $this->element('form/listItem', [
-    'arguments' => ['fieldName' => 'type_id']
-  ]);
+if($vv_action !== 'edit') {
+  return;
 }
+
+$fields = [
+  'type_id'
+];

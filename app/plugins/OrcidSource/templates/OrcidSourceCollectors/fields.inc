@@ -26,11 +26,12 @@
  */
 
 // This view only supports edit
-if($vv_action == 'edit') {
-  print $this->element('form/listItem', [
-    'arguments' => [
-      'fieldName' => 'external_identity_source_id',
-      'fieldLabel' => __d('orcid_source', 'controller.OrcidSources', [1])
-    ]
-  ]);
+if($vv_action !== 'edit') {
+  return;
 }
+
+$fields = [
+  'external_identity_source_id' => [
+    'fieldLabel' => __d('orcid_source', 'controller.OrcidSources', [1])
+  ]
+];

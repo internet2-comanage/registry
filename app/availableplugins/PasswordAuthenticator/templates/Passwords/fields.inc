@@ -28,21 +28,20 @@
 // We provide the current password status in a banner message since that's all the
 // information we really want to display about a password.
 
-print $this->element('notify/banner', ['info' => $vv_status->comment]);
+// XXX https://todos.internet2.edu/browse/CFM-465 send type - this should be 'information' (not a warning)
+$banners = [
+  $vv_status->comment
+];
+
+$fields = [];
 
 if(!$vv_status->locked) {
-  print $this->element('form/listItem', [
-    'arguments' => [
-      'fieldName' => 'password',
-    ]
-  ]);
-
-  print $this->element('form/listItem', [
-    'arguments' => [
-      'fieldName' => 'password2',
+  $fields = [
+    'password',
+    'password2' => [
       'fieldOptions' => [
         'type' => 'password'
       ]
     ]
-  ]);
+  ];
 }

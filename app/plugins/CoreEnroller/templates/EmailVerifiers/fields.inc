@@ -35,21 +35,16 @@ $defaultValues = array_combine(
   array_keys($defaults)
 );
 
-foreach(['mode',
-          'message_template_id'
-        ] as $field) {
-  print $this->element('form/listItem', [
-    'arguments' => ['fieldName' => $field]
-  ]);
-}
-
-print $this->element('form/listItem', [
-  'arguments' => [
-    'fieldName' => 'request_validity',
+$fields = [
+  'mode',
+  'message_template_id',
+  'request_validity' => [
     'fieldOptions' => [
       'placeholder' => $defaultValues['DefaultVerificationValidity']
-    ]]
-]);
+    ]
+  ]
+];
+
 
 // Textbox for "Other"
 $otherField = $this->Form->control('verification_code_charset', [
@@ -107,37 +102,29 @@ document.addEventListener('DOMContentLoaded', function() {
 JS;
 
 $regexDisplayFirstTime = empty($vv_obj?->verification_code_charset) && empty($vv_obj?->verification_code_regex);
-print $this->element('form/listItem', [
-    'arguments' => [
-      'fieldName' => 'verification_code_regex',
-      'fieldLabel' => __d('core_enroller','field.EmailVerifiers.verification_code_charset'),
-      'fieldOptions' => [
-        'id' => 'verification-code-regex',
-        'required' => false,
-        'empty' => true,
-        'style' => $regexDisplayFirstTime || !empty($vv_obj?->verification_code_regex) ? '' : 'display: none;',
-      ],
-      'fieldType' => 'select',
-      'fieldSelectOptions' => $permittedCharacters,
-    ],
-    'beforeField' => $beforeField,
-    'afterField' => $afterField,
+$fields['verification_code_regex'] = [
+  'fieldLabel' => __d('core_enroller','field.EmailVerifiers.verification_code_charset'),
+  'fieldOptions' => [
+    'id' => 'verification-code-regex',
+    'required' => false,
+    'empty' => true,
+    'style' => $regexDisplayFirstTime || !empty($vv_obj?->verification_code_regex) ? '' : 'display: none;',
+  ],
+  'fieldType' => 'select',
+  'fieldSelectOptions' => $permittedCharacters,
+  'beforeField' => $beforeField,
+  'afterField' => $afterField,
+];
+
+$fields['verification_code_length'] = [
+  'fieldOptions' => [
+    'required' => false,
+    'placeholder' => $defaultValues['DefaultCodeLength']
   ]
-);
+];
 
-print $this->element('form/listItem', [
-  'arguments' => [
-    'fieldName' => 'verification_code_length',
-    'fieldOptions' => [
-      'required' => false,
-      'placeholder' => $defaultValues['DefaultCodeLength']
-    ]]
-]);
-
-print $this->element('form/listItem', [
-  'arguments' => [
-    'fieldName' => 'enable_blockonfailure',
-    'fieldOptions' => [
-      'default' => true,
-    ]]
-]);
+$fields['enable_blockonfailure'] = [
+  'fieldOptions' => [
+    'default' => true,
+  ]
+];

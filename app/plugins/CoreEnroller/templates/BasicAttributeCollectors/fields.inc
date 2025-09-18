@@ -26,20 +26,13 @@
  */
 
 // This view only supports edit
-if($vv_action == 'edit') {
-  print $this->element('form/listItem', [
-    'arguments' => ['fieldName' => 'name_type_id']
-  ]);
-
-  print $this->element('form/listItem', [
-    'arguments' => ['fieldName' => 'email_address_type_id']
-  ]);
-
-  print $this->element('form/listItem', [
-    'arguments' => ['fieldName' => 'affiliation_type_id']
-  ]);
-
-  print $this->element('form/listItem', [
-    'arguments' => ['fieldName' => 'cou_id']
-  ]);
-}
+if($vv_action !== 'edit') {
+  return;
+}  
+  
+$fields = [
+  'name_type_id',
+  'email_address_type_id',
+  'affiliation_type_id',
+  'cou_id'
+];

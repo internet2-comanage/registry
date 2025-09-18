@@ -31,47 +31,29 @@ if($vv_action !== 'edit') {
 }
 
 // Render the Redirect URI
-print $this->element('form/listItem', [
-  'arguments' => [
-    'fieldName' => 'redirect_uri',
+$fields = [
+  'redirect_uri' => [
     'fieldOptions' => [
       'readOnly' => true,
       'default' => $vv_redirect_uri
     ]
-  ]]);
-
-print $this->element('form/listItem', [
-  'arguments' => [
-    'fieldName' => 'url'
-  ]]);
-
-print $this->element('form/listItem', [
-  'arguments' => [
-    'fieldName' => 'access_grant_type',
+  ],
+  'url',
+  'access_grant_type' => [
     'fieldSelectOptions' => $types,
     'fieldType' => 'select',
     'fieldOptions' => [
       'empty' => false,
-    ],
-  ]]);
-
-foreach ([
-           "clientid",
-           "client_secret",
-         ] as $field) {
-  print $this->element('form/listItem', [
-    'arguments' => [
-      'fieldName' => $field
-    ]]);
-}
-
-print $this->element('form/listItem', [
-  'arguments' => [
-    'fieldName' => 'scope',
+    ]
+  ],
+  'clientid',
+  'client_secret',
+  'scope' => [
     'fieldOptions' => [
       'placeholder' => '/authenticate',
-    ],
-  ]]);
+    ]
+  ]
+];
 
 $generateLink = [];
 if(!empty($vv_obj->id)) {
@@ -87,11 +69,8 @@ if(!empty($vv_obj->id)) {
   ];
 }
 
-print $this->element('form/listItem', [
-  'arguments' => [
-    'fieldName' => 'access_token',
-    'status' => !empty($vv_obj->access_token) ? __d('enumeration', 'SetBooleanEnum.1') : __d('enumeration', 'SetBooleanEnum.0'),
-    'link' => $generateLink,
-    'labelIsTextOnly' => true
-  ]
-]);
+$fields['access_token'] = [
+  'status' => !empty($vv_obj->access_token) ? __d('enumeration', 'SetBooleanEnum.1') : __d('enumeration', 'SetBooleanEnum.0'),
+  'link' => $generateLink,
+  'labelIsTextOnly' => true
+];

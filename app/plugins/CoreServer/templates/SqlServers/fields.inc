@@ -26,19 +26,15 @@
  */
 
 // This view does currently not support read-only, and add is not used
-if($vv_action == 'edit') {
-  foreach([
-            'type',
-            'hostname',
-            'port',
-            'databas',
-            'username',
-            'password',
-          ] as $field) {
-    print $this->element('form/listItem', [
-      'arguments' => [
-        'fieldName' => $field,
-      ]
-    ]);
-  }
+if($vv_action !== 'edit') {
+  return;
 }
+
+$fields = [
+  'type',
+  'hostname',
+  'port',
+  'databas',
+  'username',
+  'password'
+];

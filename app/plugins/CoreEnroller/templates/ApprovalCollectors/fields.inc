@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Attribute Collectors Fields
+ * COmanage Registry Approval Collectors Fields
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -30,11 +30,8 @@ if($vv_action !== 'edit') {
   return;
 }
 
-foreach(['require_comment',
-         'denial_message_template_id',
-         'redirect_on_denial'
-        ] as $field) {
-  print $this->element('form/listItem', [
-    'arguments' => ['fieldName' => $field]
-  ]);
-}
+$fields = [
+  'require_comment',
+  'denial_message_template_id',
+  'redirect_on_denial'
+];

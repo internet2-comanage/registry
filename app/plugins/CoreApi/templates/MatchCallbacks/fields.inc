@@ -26,16 +26,17 @@
  */
 
 // This view does currently not support read-only, and add is not used
-if($vv_action == 'edit') {
-  if(!empty($vv_api_endpoint)) {
-    print $this->element('notify/banner', [
-      'info' => __d('core_api', 'information.endpoint.match.callback', [$vv_api_endpoint])
-    ]);
-  }
-
-  print $this->element('form/listItem', [
-    'arguments' => [
-      'fieldName' => 'server_id',
-    ]
-  ]);
+if($vv_action !== 'edit') {
+  return;
 }
+
+if(!empty($vv_api_endpoint)) {
+  // XXX https://todos.internet2.edu/browse/CFM-465 send type - this should be 'information' (not a warning)
+  $banners = [
+    __d('core_api', 'information.endpoint.match.callback', [$vv_api_endpoint])
+  ];
+}
+
+$fields = [
+  'server_id'
+];

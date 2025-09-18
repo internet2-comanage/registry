@@ -22,6 +22,9 @@
 # @since         COmanage Registry v5.2.0
 # @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
 
+msgid "add.a"
+msgstr "Add an SSH Key"
+
 msgid "controller.SshKeyAuthenticators"
 msgstr "{0,plural,=1{SSH Key Authenticator} other{SSH Key Authenticators}}"
 

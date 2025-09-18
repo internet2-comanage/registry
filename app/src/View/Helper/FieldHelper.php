@@ -692,4 +692,25 @@ class FieldHelper extends Helper {
     // Print the original element
     print $orginalElement;
   }
+
+  /**
+   * Determine if we have a file field to render. If we do, the form must be created 
+   * with multipart/form-data encoding. This is used by the add-edit-view.php file
+   * when generating the form.
+   *
+   * @param array $fields The array of form fields.
+   * @return bool
+   * @since  COmanage Registry v5.2.0
+   */
+  function includesFileField(array $array): bool {
+    foreach ($array as $subarray) {
+      // XXX flatten fieldOptions for all $fields[] --- then update this search.
+      if (is_array($subarray) 
+        && isset($subarray['fieldOptions']['type']) 
+        && $subarray['fieldOptions']['type'] === 'file') {
+        return true;
+      }
+    }
+    return false;
+  }
 }

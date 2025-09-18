@@ -76,6 +76,7 @@ if(isset($indexColumns)) {
 // $flashArgs pass banner messages to the flash element container
 $flashArgs = [];
 if(!empty($banners)) {
+  // Pass in any configured banners from columns.inc
   $flashArgs['vv_banners'] = $banners;
 }
 

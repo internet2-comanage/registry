@@ -30,20 +30,20 @@
 declare(strict_types=1);
 
 // View vars
-// $title
+// $subtitle
 // $vv_action
 
-if (empty($title)) {
+if (empty($subtitle)) {
     return;
 }
 
-$unique = md5($title);
+$unique = md5($subtitle);
 
 ?>
 
 <!-- Close the previous one-->
 </ul>
 <!-- Add the header -->
-<h3><?= $title ?></h3>
+<h3><?= $subtitle ?></h3>
 <!-- Start a the new one -->
 <ul id="<?= $vv_action . '_' . $this->name . '_' . $unique?>" class="fields form-list">
