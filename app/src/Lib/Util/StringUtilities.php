@@ -180,13 +180,13 @@ class StringUtilities {
    * Determines the translation domain for a plugin
    *
    * @param string|null $plugin Plugin name
-   * @return string Translation domain
+   * @return string|null Translation domain
    * @since  COmanage Registry v5.2.0
    */
-  public static function pluginToTextDomain(?string $plugin): string
+  public static function pluginToTextDomain(?string $plugin): ?string
   {
     if (empty($plugin)) {
-      return 'operation';
+      return null;
     }
     return Inflector::underscore($plugin);
   }
