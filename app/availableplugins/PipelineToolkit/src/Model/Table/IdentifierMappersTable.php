@@ -38,6 +38,7 @@ class IdentifierMappersTable extends Table {
   use \App\Lib\Traits\LabeledLogTrait;
   use \App\Lib\Traits\PermissionsTrait;
   use \App\Lib\Traits\PrimaryLinkTrait;
+  use \App\Lib\Traits\QueryModificationTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
 
@@ -67,6 +68,19 @@ class IdentifierMappersTable extends Table {
     
     $this->setPrimaryLink(['flange_id']);
     $this->setRequiresCO(true);
+
+    $this->setViewContains([
+      'Flanges',
+    ]);
+
+    $this->setEditContains([
+      'Flanges',
+    ]);
+
+    // Required for deep Breadcrumb calculations
+    $this->setIndexContains([
+      'Flanges',
+    ]);
 
     $this->setPermissions([
       // Actions that operate over an entity (ie: require an $id)
@@ -133,6 +147,17 @@ class IdentifierMappersTable extends Table {
     }
 
     return $retdata;
+  }
+
+  /**
+   * Table specific logic to generate a display field.
+   *
+   * @since  COmanage Registry v5.2.0
+   * @param  \PipelineToolkit\Model\Entity\IdentifierMapper $entity Entity to generate display field for
+   * @return string         Display field
+   */
+  public function generateDisplayField(\PipelineToolkit\Model\Entity\IdentifierMapper $entity): string {
+    return $entity->flange->description;
   }
 
   /**

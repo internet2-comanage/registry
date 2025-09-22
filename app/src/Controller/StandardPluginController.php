@@ -37,6 +37,8 @@ use \App\Lib\Util\StringUtilities;
 use \App\Lib\Enum\SuspendableStatusEnum;
 
 class StandardPluginController extends StandardController {
+  use \App\Lib\Traits\BreadcrumbsTrait;
+
   /**
    * Callback run prior to the request action.
    *
@@ -109,6 +111,18 @@ class StandardPluginController extends StandardController {
 
       [$title, , ] = StringUtilities::entityAndActionToTitle($parentObj, $link->model_name, 'configure');
       $this->set('vv_title', $title);
+    }
+
+    // Check for missing Breadcrumbs
+    if ($this->viewBuilder()->getVar('vv_obj')) {
+      // Check if this is a PipelineToolkit Mapper controller
+      if (str_ends_with($this->getName(), 'Mappers')
+        && $this->getPlugin() == 'PipelineToolkit') {
+        $obj = $this->viewBuilder()->getVar('vv_obj');
+        $breadcrumbs = $this->buildPipelineBreadcrumbs($obj);
+        $vv_bc_parents = (array)$this->viewBuilder()->getVar('vv_bc_parents');
+        $this->set('vv_bc_parents', [...$breadcrumbs, ...$vv_bc_parents]);
+      }
     }
 
     return parent::beforeRender($event);

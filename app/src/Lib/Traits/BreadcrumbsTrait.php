@@ -30,6 +30,7 @@ declare(strict_types = 1);
 namespace App\Lib\Traits;
 
 use App\Lib\Util\StringUtilities;
+use Cake\Datasource\EntityInterface;
 
 trait BreadcrumbsTrait {
   /**
@@ -43,6 +44,7 @@ trait BreadcrumbsTrait {
    * - oauth2_server_id → CoreServer.Oauth2Servers
    *
    * @return array<string,array{label:string,target:array}> Breadcrumb parents to prepend
+   * @since COmanage Registry v5.2.0
    */
   protected function buildServerParamBreadcrumbs(): array
   {
@@ -137,6 +139,7 @@ trait BreadcrumbsTrait {
    * @param int $personId The person ID to build crumbs for.
    * @param bool $includePeopleIndex Whether to include the People index crumb.
    * @return array<string,array{label:string,target:array}>
+   * @since COmanage Registry v5.2.0
    */
   protected function buildPersonBreadcrumbs(int $personId, bool $includePeopleIndex = true): array
   {
@@ -175,6 +178,83 @@ trait BreadcrumbsTrait {
           $personId,
         ],
       ];
+    }
+
+    return $parents;
+  }
+
+
+  /**
+   * Build the pipeline-related breadcrumb parents.
+   *
+   * Returns only the parents to prepend (does not overwrite existing `vv_bc_parents`).
+   * Safely de-duplicates by checking currently set parents.
+   *
+   * @param \Cake\Datasource\EntityInterface $entity The entity containing flange information
+   * @return array<string,array{label:string,target:array}> Breadcrumb parents to prepend
+   * @since COmanage Registry v5.2.0
+   */
+  protected function buildPipelineBreadcrumbs(EntityInterface $entity): array
+  {
+    // 1) Get the flange id
+    $flangeId = $entity->get('flange')->id
+      ?? $entity->get('flange_id')
+      ?? null;
+
+    if (!$flangeId) {
+      return [];
+    }
+    
+    $coId = method_exists($this, 'getCOID') ? (int)$this->getCOID() : 0;
+
+    try {
+      // 2) Get the Flange to obtain pipeline_id
+      $Flanges = $this->fetchTable('Flanges');
+      $flange = $Flanges->get($flangeId);
+      $pipelineId = (int)($flange->pipeline_id ?? 0);
+
+      if ($pipelineId <= 0) {
+        return [];
+      }
+
+      $vv_bc_parents = (array)$this->viewBuilder()->getVar('vv_bc_parents');
+      $parents = [];
+
+      // 3) Pipelines index 
+      $pipelinesIndexKey = 'pipelines:' . $coId;
+      if ($coId > 0 && empty($vv_bc_parents[$pipelinesIndexKey])) {
+        $parents[$pipelinesIndexKey] = [
+          'label' => __('Pipelines'),
+          'target' => [
+            'plugin' => null,
+            'controller' => 'Pipelines',
+            'action' => 'index',
+            '?' => ['co_id' => $coId],
+          ],
+        ];
+      }
+
+      // 4) Current Pipeline
+      $Pipelines = $this->fetchTable('Pipelines');
+      $pipeline = $Pipelines->get($pipelineId);
+      $pipelineKey = 'pipelines:' . $pipelineId;
+
+      if (empty($vv_bc_parents[$pipelineKey])) {
+        $parents[$pipelineKey] = [
+          'label' => method_exists($Pipelines, 'generateDisplayField')
+            ? $Pipelines->generateDisplayField($pipeline)
+            : ($pipeline->{$Pipelines->getDisplayField()} ?? ('Pipeline #' . $pipelineId)),
+          'target' => [
+            'plugin' => null,
+            'controller' => 'Pipelines',
+            'action' => 'edit',
+            $pipelineId,
+          ],
+        ];
+      }
+    } catch (\Throwable $e) {
+      // Fail-soft: no pipeline → no crumbs
+      return [];
     }
 
     return $parents;
