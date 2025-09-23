@@ -139,8 +139,10 @@ class StandardPluginController extends StandardController {
     // For the Pipeline Toolkit
     if($this->getPlugin() == 'PipelineToolkit') {
       $identifierMapperTable = $this->fetchTable(IdentifierMappersTable::class);
+      $identifierMapperEntity = null;
+
       // Edit/View
-      if ($this->viewBuilder()->getVar('vv_obj') && $request->getParam('action') != 'add') {
+      if ($this->viewBuilder()->getVar('vv_obj') && $request->getParam('action') !== 'add') {
         $obj = $this->viewBuilder()->getVar('vv_obj');
         // Load IdentifierMapper if identifier_mapper_id is set
         if (empty($obj->identifier_mapper_id) && $obj->getSource() !== 'PipelineToolkit.IdentifierMappers') {
@@ -159,9 +161,46 @@ class StandardPluginController extends StandardController {
         throw new \RuntimeException('Identifier Mapper Record not found');
       }
       $this->set('vv_identifier_mapper', $identifierMapperEntity);
-      $breadcrumbs = $this->buildPipelineBreadcrumbs($identifierMapperEntity);
+
+      // Always add pipeline/flange breadcrumbs from the mapper entity
+      $pipelineCrumbs = $this->buildPipelineBreadcrumbs($identifierMapperEntity);
+
+      // Conditionally add the two extra crumbs ONLY when the current entity has identifier_mapper_id
+      $extraCrumbs = [];
+      $vvObj = $this->viewBuilder()->getVar('vv_obj');
+      if ($request->getParam('action') === 'edit'
+        && $vvObj instanceof \Cake\Datasource\EntityInterface
+        && (int)($vvObj->get('identifier_mapper_id') ?? 0) > 0) {
+
+        $identifierMapperId = (int)$vvObj->get('identifier_mapper_id');
+
+        // Identifier Mapper edit
+        $extraCrumbs['identifier_mappers:' . $identifierMapperId] = [
+          'label' => __('Identifier Mappers'),
+          'target' => [
+            'plugin' => 'PipelineToolkit',
+            'controller' => 'IdentifierMappers',
+            'action' => 'edit',
+            $identifierMapperId,
+          ],
+        ];
+
+        // Current entity index filtered by identifier_mapper_id
+        $controller = (string)$request->getParam('controller');
+        $plugin = (string)($request->getParam('plugin') ?? '');
+        $extraCrumbs[strtolower($controller) . ':index:' . $identifierMapperId] = [
+          'label' => \App\Lib\Util\StringUtilities::localizeController($controller, $plugin ?: null, true),
+          'target' => [
+            'plugin' => $plugin ?: null,
+            'controller' => $controller,
+            'action' => 'index',
+            '?' => ['identifier_mapper_id' => $identifierMapperId],
+          ],
+        ];
+      }
+
       $vv_bc_parents = (array)$this->viewBuilder()->getVar('vv_bc_parents');
-      $this->set('vv_bc_parents', [...$breadcrumbs, ...$vv_bc_parents]);
+      $this->set('vv_bc_parents', [...$pipelineCrumbs, ...$extraCrumbs, ...$vv_bc_parents]);
     }
 
     return parent::beforeRender($event);

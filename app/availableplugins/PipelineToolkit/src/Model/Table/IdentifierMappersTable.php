@@ -157,7 +157,7 @@ class IdentifierMappersTable extends Table {
    * @return string         Display field
    */
   public function generateDisplayField(\PipelineToolkit\Model\Entity\IdentifierMapper $entity): string {
-    return $entity->flange->description;
+    return $entity->name ?? $entity->description ?? $entity->flange->description;
   }
 
   /**

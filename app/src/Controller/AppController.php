@@ -345,11 +345,8 @@ class AppController extends Controller {
         unset($params['query']);
       }
 
-      // Default request method and extension are not required for match()
-      // Build URL first to ensure consistency (optional)
       Router::url($target, false);
 
-      // Router::match expects a request-style array; provide defaults
       $params += [
         'plugin' => $params['plugin'] ?? null,
         'prefix' => $params['prefix'] ?? null,

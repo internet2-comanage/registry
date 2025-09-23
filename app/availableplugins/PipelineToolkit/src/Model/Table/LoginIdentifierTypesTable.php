@@ -119,6 +119,17 @@ class LoginIdentifierTypesTable extends Table {
   }
 
   /**
+   * Table specific logic to generate a display field.
+   *
+   * @since  COmanage Registry v5.2.0
+   * @param  \PipelineToolkit\Model\Entity\LoginIdentifierType $entity Entity to generate display field for
+   * @return string         Display field
+   */
+  public function generateDisplayField(\PipelineToolkit\Model\Entity\LoginIdentifierType $entity): string {
+    return __d('pipeline_toolkit', 'controller.LoginIdentifierTypes', [1]);
+  }
+
+  /**
    * Application Rule to determine if a specific Type is already configured.
    *
    * @since  COmanage Registry v5.1.0

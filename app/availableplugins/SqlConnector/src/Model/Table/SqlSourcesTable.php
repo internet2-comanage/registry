@@ -249,7 +249,8 @@ class SqlSourcesTable extends Table {
    * @return string         Display field
    */
   public function generateDisplayField(\SqlConnector\Model\Entity\SqlSource $entity): string {
-    return __d('sql_connector', 'display.SqlSource', [$entity->external_identity_source->description]);
+    $value =  $entity->name ?? $entity->description ?? $entity->external_identity_source->description;
+    return __d('sql_connector', 'display.SqlSource', [$value]);
   }
 
 

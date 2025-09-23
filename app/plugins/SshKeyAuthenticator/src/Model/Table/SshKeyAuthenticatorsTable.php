@@ -106,7 +106,7 @@ class SshKeyAuthenticatorsTable extends Table {
    * @return string         Display field
    */
   public function generateDisplayField(\SshKeyAuthenticator\Model\Entity\SshKeyAuthenticator $entity): string {
-    return $entity->authenticator->description;
+    return $entity->name ?? $entity->description ?? $entity->authenticator->description;
   }
 
   /**

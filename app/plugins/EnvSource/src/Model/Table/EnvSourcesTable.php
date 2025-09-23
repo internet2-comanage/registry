@@ -173,7 +173,8 @@ class EnvSourcesTable extends Table {
    * @return string         Display field
    */
   public function generateDisplayField(\EnvSource\Model\Entity\EnvSource $entity): string {
-    return __d('env_source', 'display.EnvSource', [$entity->external_identity_source->description]);
+    $value =  $entity->name ?? $entity->description ?? $entity->external_identity_source->description;
+    return __d('env_source', 'display.EnvSource', [$value]);
   }
 
   /**
