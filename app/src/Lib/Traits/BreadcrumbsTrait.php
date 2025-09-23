@@ -196,13 +196,21 @@ trait BreadcrumbsTrait {
    */
   protected function buildPipelineBreadcrumbs(EntityInterface $entity): array
   {
-    // 1) Get the flange id
-    $flangeId = $entity->get('flange')->id
-      ?? $entity->get('flange_id')
-      ?? null;
+    // 0) If the given entity is itself a Flange, skip flangeId calculations
+    if ($entity instanceof \App\Model\Entity\Flange) {
+      $flangeId = (int)$entity->get('id');
+      if ($flangeId <= 0) {
+        return [];
+      }
+    } else {
+      // 1) Get the flange id
+      $flangeId = $entity->get('flange')->id
+        ?? $entity->get('flange_id')
+        ?? null;
 
-    if (!$flangeId) {
-      return [];
+      if (!$flangeId) {
+        return [];
+      }
     }
     
     $coId = method_exists($this, 'getCOID') ? (int)$this->getCOID() : 0;
@@ -249,6 +257,36 @@ trait BreadcrumbsTrait {
             'controller' => 'Pipelines',
             'action' => 'edit',
             $pipelineId,
+          ],
+        ];
+      }
+
+      // 5) Flanges index for this pipeline
+      $flangesIndexKey = 'flanges:index';
+      if (empty($vv_bc_parents[$flangesIndexKey])) {
+        $parents[$flangesIndexKey] = [
+          'label' => __('Flanges'),
+          'target' => [
+            'plugin' => null,
+            'controller' => 'Flanges',
+            'action' => 'index',
+            '?' => ['pipeline_id' => $pipelineId],
+          ],
+        ];
+      }
+
+      // 6) Current Flange
+      $flangeKey = 'flanges:' . $flangeId;
+      if (empty($vv_bc_parents[$flangeKey])) {
+        $parents[$flangeKey] = [
+          'label' => method_exists($Flanges, 'generateDisplayField')
+            ? $Flanges->generateDisplayField($flange)
+            : ($flange->{$Flanges->getDisplayField()} ?? ('Flange #' . $flangeId)),
+          'target' => [
+            'plugin' => null,
+            'controller' => 'Flanges',
+            'action' => 'edit',
+            $flangeId,
           ],
         ];
       }

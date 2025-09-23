@@ -36,11 +36,11 @@ use App\Lib\Events\RuleBuilderEventListener;
 use App\Lib\Util\StringUtilities;
 use Cake\Controller\Controller;
 use Cake\Datasource\Exception\RecordNotFoundException;
-use Cake\Http\Exception\UnauthorizedException;
 use Cake\Event\EventManager;
+use Cake\Http\Exception\UnauthorizedException;
 use Cake\ORM\TableRegistry;
+use Cake\Routing\Router;
 use Cake\Utility\Hash;
-
 
 /**
  * @property \App\Controller\Component\RegistryAuthComponent $RegistryAuth
@@ -273,16 +273,98 @@ class AppController extends Controller {
    */
   public function getCurrentTable(): \Cake\ORM\Table
   {
-    /** @var string $modelsName */
-    $modelsName = $this->getName();
-
-    $alias = $this->getPlugin() !== null
-      ? $this->getPlugin() . '.' . $modelsName
-      : $modelsName;
-
-    return $this->fetchTable($alias);
+    return $this->fetchTable($this->getQualifiedName());
   }
 
+  /**
+   * Get the fully-qualified controller/model name with plugin prefix when present.
+   *
+   * Examples:
+   * - Core controller "Users" => "Users"
+   * - Plugin controller "MyPlugin.Users" => "MyPlugin.Users"
+   *
+   * @since COmanage Registry v5.2.0
+   * @return string
+   */
+  public function getQualifiedName(): string
+  {
+    $name = $this->getName();
+    $plugin = $this->getPlugin();
+
+    return $plugin !== null && $plugin !== ''
+      ? $plugin . '.' . $name
+      : $name;
+  }
+
+
+  /**
+   * Check if a given route/URL target is valid and can be resolved.
+   *
+   * @param array $target Route parameters to validate
+   * @return  bool             True if route is valid and can be resolved
+   * @since   COmanage Registry v5.2.0
+   */
+  public function isValidRoute(array $target): bool
+  {
+    try {
+      // Normalize plugin nulls and query args
+      $params = $target;
+      if (array_key_exists('plugin', $params) && $params['plugin'] === null) {
+        unset($params['plugin']);
+      }
+      if (isset($params['?'])) {
+        $params['query'] = $params['?'];
+        unset($params['?']);
+      }
+
+      Router::url($params, true); // will throw if unresolvable
+      return true;
+    } catch (\Throwable $e) {
+      return false;
+    }
+  }
+
+  /**
+   * Check if target corresponds to an active application route (is routable).
+   *
+   * @param array $target e.g. ['plugin'=>'PipelineToolkit','controller'=>'IdentifierMappers','action'=>'index','?'=>['flange_id'=>3]]
+   * @return bool
+   * @since   COmanage Registry v5.2.0
+   */
+  public function isActiveRoute(array $target): bool
+  {
+    try {
+      // Normalize params for Router::match
+      $params = $target;
+
+      // Query params should not affect route matching
+      if (isset($params['?'])) {
+        unset($params['?']);
+      }
+      if (isset($params['query'])) {
+        unset($params['query']);
+      }
+
+      // Default request method and extension are not required for match()
+      // Build URL first to ensure consistency (optional)
+      Router::url($target, false);
+
+      // Router::match expects a request-style array; provide defaults
+      $params += [
+        'plugin' => $params['plugin'] ?? null,
+        'prefix' => $params['prefix'] ?? null,
+        'controller' => $params['controller'] ?? null,
+        'action' => $params['action'] ?? null,
+        'pass' => array_values(array_filter($params, 'is_int', ARRAY_FILTER_USE_KEY)) ?: [],
+      ];
+
+      // If a matching route exists, match() returns an array; otherwise it throws
+      Router::getRouteCollection()->match($params, []);
+      return true;
+    } catch (\Throwable $e) {
+      return false;
+    }
+  }
 
   /**
    * @param   string  $potentialPrimaryLink

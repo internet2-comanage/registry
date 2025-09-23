@@ -43,9 +43,10 @@ class FlangesTable extends Table {
   use \App\Lib\Traits\PermissionsTrait;
   use \App\Lib\Traits\PluggableModelTrait;
   use \App\Lib\Traits\PrimaryLinkTrait;
+  use \App\Lib\Traits\QueryModificationTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
-  
+
   /**
    * Perform Cake Model initialization.
    *
@@ -71,6 +72,9 @@ class FlangesTable extends Table {
     
     $this->setPrimaryLink('pipeline_id');
     $this->setRequiresCO(true);
+
+    $this->setEditContains(['Pipelines']);
+    $this->setViewContains(['Pipelines']);
 
     $this->setAutoViewVars([
       'plugins' => [

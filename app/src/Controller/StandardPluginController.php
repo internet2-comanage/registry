@@ -35,9 +35,30 @@ use Cake\ORM\TableRegistry;
 
 use \App\Lib\Util\StringUtilities;
 use \App\Lib\Enum\SuspendableStatusEnum;
+use \PipelineToolkit\Model\Table\IdentifierMappersTable;
+use Symfony\Component\Filesystem\Exception\RuntimeException;
 
 class StandardPluginController extends StandardController {
   use \App\Lib\Traits\BreadcrumbsTrait;
+
+  /**
+   * Perform Controller initialization.
+   *
+   * @since  COmanage Registry v5.2.0
+   */
+
+  public function initialize(): void {
+    parent::initialize();
+
+    // Configure breadcrumb rendering
+    // https://comanage.org/registry-pe/pipeline-toolkit/identifier-mappers?flange_id=3
+    // https://comanage.org/registry-pe/pipeline-toolkit/person-role-mappers?flange_id=3
+    // This is wrong because the view does not exist.
+    $this->Breadcrumb->skipTargetsWithoutView([
+      '#^(.*?)/pipeline-toolkit/identifier-mappers(?:\?.*)?$#',
+      '#^(.*?)/pipeline-toolkit/person-role-mappers(?:\?.*)?$#',
+    ]);
+  }
 
   /**
    * Callback run prior to the request action.
@@ -94,6 +115,7 @@ class StandardPluginController extends StandardController {
 
   public function beforeRender(\Cake\Event\EventInterface $event) {
     $link = $this->getPrimaryLink(true);
+    $request = $this->getRequest();
     
     if(!empty($link->value) && !empty($link->model_name)) {
       // This might be a plugin table in Plugin.Model notation
@@ -114,15 +136,32 @@ class StandardPluginController extends StandardController {
     }
 
     // Check for missing Breadcrumbs
-    if ($this->viewBuilder()->getVar('vv_obj')) {
-      // Check if this is a PipelineToolkit Mapper controller
-      if (str_ends_with($this->getName(), 'Mappers')
-        && $this->getPlugin() == 'PipelineToolkit') {
+    // For the Pipeline Toolkit
+    if($this->getPlugin() == 'PipelineToolkit') {
+      $identifierMapperTable = $this->fetchTable(IdentifierMappersTable::class);
+      // Edit/View
+      if ($this->viewBuilder()->getVar('vv_obj') && $request->getParam('action') != 'add') {
         $obj = $this->viewBuilder()->getVar('vv_obj');
-        $breadcrumbs = $this->buildPipelineBreadcrumbs($obj);
-        $vv_bc_parents = (array)$this->viewBuilder()->getVar('vv_bc_parents');
-        $this->set('vv_bc_parents', [...$breadcrumbs, ...$vv_bc_parents]);
+        // Load IdentifierMapper if identifier_mapper_id is set
+        if (empty($obj->identifier_mapper_id) && $obj->getSource() !== 'PipelineToolkit.IdentifierMappers') {
+          throw new \RuntimeException('Identifier Mapper ID is not set');
+        }
+        $identifierMapperEntity = empty($obj->identifier_mapper_id) ? $obj : $identifierMapperTable->get($obj->identifier_mapper_id);
+      } else if ($this->request->getQuery('identifier_mapper_id')) {
+        $identifierMapperEntity = $identifierMapperTable->get($this->request->getQuery('identifier_mapper_id'));
+      } else if ($this->request->getQuery('flange_id')) {
+        $identifierMapperEntity = $identifierMapperTable->find()
+          ->where(['flange_id' => $this->request->getQuery('flange_id')])
+          ->firstOrFail();
       }
+
+      if(empty($identifierMapperEntity)) {
+        throw new \RuntimeException('Identifier Mapper Record not found');
+      }
+      $this->set('vv_identifier_mapper', $identifierMapperEntity);
+      $breadcrumbs = $this->buildPipelineBreadcrumbs($identifierMapperEntity);
+      $vv_bc_parents = (array)$this->viewBuilder()->getVar('vv_bc_parents');
+      $this->set('vv_bc_parents', [...$breadcrumbs, ...$vv_bc_parents]);
     }
 
     return parent::beforeRender($event);

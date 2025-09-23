@@ -259,13 +259,15 @@ class StringUtilities {
       [$plugin, $modelsName] = explode('.', $modelPath, 2);
     }
 
-    if($entity == null && !empty($plugin)) {
-      $count = $action == 'index' ? 99 : 1;
-      return [__d($domain, "controller.$modelsName", [$count]), '', ''];
-    } elseif($entity === null) {
-      $count = $action == 'index' ? 99 : 1;
-      return [__d($domain, "{$modelPath}.{$action}", [$count]), '', ''];
+    // 3) Index view → use the controller plural form (token 99 convention)
+    if($action === 'index') {
+      if(!empty($plugin)) {
+        $domain = StringUtilities::pluginToTextDomain($plugin);
+        return [__d($domain, "controller.$modelsName", [99]), '', ''];
+      }
+      return [__d('controller', $modelsName, [99]), '', ''];
     }
+
      // Base table and default message IDs for translation
     $linkTable      = TableRegistry::getTableLocator()->get($modelPath);
     $msgId          = "{$action}.a";               // eg: "edit.a"
@@ -291,14 +293,6 @@ class StringUtilities {
     // 2) No action → default to the controller label for the model (singular)
     if($action === null) {
       return [__d('controller', $modelsName), '', ''];
-    }
-
-    // 3) Index view → use the controller plural form (token 99 convention)
-    if($action === 'index') {
-      if(!empty($plugin)) {
-        return [__d($domain, "controller.$modelsName", [99]), '', ''];
-      }
-      return [__d('controller', $modelsName, [99]), '', ''];
     }
 
     // Add/Edit/View

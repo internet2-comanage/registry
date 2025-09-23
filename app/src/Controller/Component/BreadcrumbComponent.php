@@ -31,8 +31,7 @@ namespace App\Controller\Component;
 
 use \Cake\Controller\Component;
 use \Cake\Event\EventInterface;
-use \Cake\ORM\TableRegistry;
-use \Cake\Utility\Inflector;
+use \Cake\Routing\Router;
 use \App\Lib\Util\StringUtilities;
 
 class BreadcrumbComponent extends Component {
@@ -57,6 +56,9 @@ class BreadcrumbComponent extends Component {
   protected $skipConfigPaths = [];
   // Don't render the parent links
   protected $skipParentPaths = [];
+  // Skip target index/entity links for paths where the target has no view
+  protected $skipNoViewPaths = [];
+
   // Inject parent links (these render before the index link, if set)
   // The parent links are constructed as part of the injectPrimaryLink function, as well as in the StandardController and
   // in the StandardPluginController, MVEAController, ProvisioningHistoryRecordController, etc. These controllers are
@@ -250,21 +252,41 @@ class BreadcrumbComponent extends Component {
       if ($index && method_exists($linkTable, 'findPrimaryLink')) {
         $parentLink = $linkTable->findPrimaryLink($linkedEntity->id);
 
-        $this->injectParents[strtolower($linkModelFqn) . ':index'] = [
-          'target' => [
-            'plugin'      => $parentLink->plugin ?? StringUtilities::blankToNull(StringUtilities::pluginPlugin($linkModelFqn)) ?? null,
-            'controller'  => StringUtilities::pluginModel($linkModelFqn),
-            'action'      => 'index',
-            '?'           => [
-              $parentLink->attr => $parentLink->value
-            ]
-          ],
-          'label' => StringUtilities::localizeController(
-            controllerName: $linkModelFqn,
-            pluginName:     $link->plugin ?? null,
-            plural:         true
-          )
+        $targetIndexRoute = [
+          'plugin'      => $parentLink->plugin ?? StringUtilities::blankToNull(StringUtilities::pluginPlugin($linkModelFqn)) ?? null,
+          'controller'  => StringUtilities::pluginModel($linkModelFqn),
+          'action'      => 'index',
+          '?'           => [
+            $parentLink->attr => $parentLink->value
+          ]
         ];
+
+        // Build absolute URL string for regex matching against injected route
+        $targetIndexUrl = Router::url($targetIndexRoute, false);
+
+        // If the injected route matches any configured "no view" patterns, skip injecting it
+        $skipInjectedIndex = false;
+        foreach ($this->skipNoViewPaths as $pattern) {
+          if (preg_match($pattern, $targetIndexUrl)) {
+            $skipInjectedIndex = true;
+            break;
+          }
+        }
+
+        if($controller->isValidRoute($targetIndexRoute) && $controller->isActiveRoute($targetIndexRoute)) {
+          if(!$skipInjectedIndex) {
+            $this->injectParents[strtolower($linkModelFqn) . ':index'] = [
+              'target' => $targetIndexRoute,
+              'label' => StringUtilities::localizeController(
+                controllerName: $linkModelFqn,
+                pluginName:     $link->plugin ?? null,
+                plural:         true
+              )
+            ];
+          }
+        } else {
+          $this->llog('debug', "Breadcrumbs: invalid route for $linkModelFqn {$parentLink->attr}={$parentLink->value}");
+        }
       }
 
       // Determine target action for entity link
@@ -279,16 +301,34 @@ class BreadcrumbComponent extends Component {
 
       $title = StringUtilities::stripActionPrefix($title);
 
-      // Inject the entity breadcrumb (unique per table:id)
-      $this->injectParents[$this->composeEntityKey($linkTable->getTable(), (int)$linkedEntity->id)] = [
-        'target' => [
-          'plugin'      => $parentLink->plugin ?? StringUtilities::blankToNull(StringUtilities::pluginPlugin($linkModelFqn)) ?? null,
-          'controller'  => StringUtilities::pluginModel($linkModelFqn),
-          'action'      => $breadcrumbAction,
-          (int)$linkedEntity->id
-        ],
-        'label'  => $linkLabel ?? $title,
+      $targetRoute = [
+        'plugin'      => $parentLink->plugin ?? StringUtilities::blankToNull(StringUtilities::pluginPlugin($linkModelFqn)) ?? null,
+        'controller'  => StringUtilities::pluginModel($linkModelFqn),
+        'action'      => $breadcrumbAction,
+        (int)$linkedEntity->id
       ];
+
+      // Build absolute URL for entity link and check skip
+      $entityUrl = Router::url($targetRoute, false);
+      $skipInjectedEntity = false;
+      foreach ($this->skipNoViewPaths as $pattern) {
+        if (preg_match($pattern, $entityUrl)) {
+          $skipInjectedEntity = true;
+          break;
+        }
+      }
+
+      if($controller->isValidRoute($targetIndexRoute) && $controller->isActiveRoute($targetIndexRoute)) {
+        if(!$skipInjectedEntity) {
+          // Inject the entity breadcrumb (unique per table:id)
+          $this->injectParents[$this->composeEntityKey($linkTable->getTable(), (int)$linkedEntity->id)] = [
+            'target' => $targetRoute,
+            'label'  => $linkLabel ?? $title,
+          ];
+        }
+      } else {
+        $this->llog('debug', "Breadcrumbs: invalid route for $linkModelFqn {$parentLink->attr}={$parentLink->value}");
+      }
     }
     catch (\Cake\Datasource\Exception\RecordNotFoundException $e) {
       $this->llog('error', "Breadcrumbs: linked entity not found for $linkModelFqn {$link->attr}={$link->value}");
@@ -367,6 +407,18 @@ class BreadcrumbComponent extends Component {
   public function skipParents(array $skipPaths): void
   {
     $this->skipParentPaths = $skipPaths;
+  }
+
+  /**
+   * Set the set of paths where the target entity has no dedicated view.
+   * For these paths, skip generating index/entity breadcrumb links to non-existent views.
+   *
+   * @since  COmanage Registry v5.2.0
+   * @param  array $skipPaths Array of regular expressions describing paths
+   */
+  public function skipTargetsWithoutView(array $skipPaths): void
+  {
+    $this->skipNoViewPaths = $skipPaths;
   }
 
   /**
