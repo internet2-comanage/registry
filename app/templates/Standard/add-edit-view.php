@@ -240,15 +240,13 @@ if(!empty($vv_alternate_template)) {
   if($this->Field->includesFileField($fields)) {
     // A file upload field is in the fields.inc configuration.
     // We will change the form encoding type to multipart/form-data.
-    // XXX Note: given that we need this in *exactly* one plugin, we might opt to
-    //     test for the controller rather than scan the $fields[] array since that would always be faster.  
     print $this->Form->create($vv_obj, ['type' => 'file']);
   } else {
     // We are using the standard form.
     print $this->Form->create($vv_obj);
   }
   
-  // Output the form fields (or values, in the case of view):
+  // Output the visible form fields (or values, in the case of view):
   if(!empty($fields)) {
     print $this->element('form/unorderedList', ['vv_fields' => $fields]);
   }

@@ -45,18 +45,8 @@ $fields = [
   ]
 ];
 
-
-// Textbox for "Other"
-$otherField = $this->Form->control('verification_code_charset', [
-  'type' => 'text',
-  'label' => false,
-  'id' => 'verification-code-charset',
-  'style' => !empty($vv_obj?->verification_code_charset) ? '' : 'display: none;',
-  'required' => false,
-]);
-
 $checked = !empty($vv_obj?->verification_code_charset) ? 'checked' : '';
-$otherLabel = __d('field','other.value');
+$otherLabel = __d('core_enroller','field.EmailVerifiers.verification_code_charset.other_value');
 $beforeField = <<<OTHER
 <div class="field-suppliment">
   <div class="form-check">
@@ -64,7 +54,6 @@ $beforeField = <<<OTHER
     <label class="form-check-label" for="other-toggle">$otherLabel</label>
   </div>
 </div>
-$otherField
 OTHER;
 
 $afterField = <<<'JS'
@@ -104,16 +93,30 @@ JS;
 $regexDisplayFirstTime = empty($vv_obj?->verification_code_charset) && empty($vv_obj?->verification_code_regex);
 $fields['verification_code_regex'] = [
   'fieldLabel' => __d('core_enroller','field.EmailVerifiers.verification_code_charset'),
-  'fieldOptions' => [
-    'id' => 'verification-code-regex',
-    'required' => false,
-    'empty' => true,
-    'style' => $regexDisplayFirstTime || !empty($vv_obj?->verification_code_regex) ? '' : 'display: none;',
+  'groupedControls' =>  [
+    'verification_code_regex' => [
+      'fieldOptions' => [
+        'id' => 'verification-code-regex',
+        'required' => false,
+        'empty' => true,
+        'style' => $regexDisplayFirstTime || !empty($vv_obj?->verification_code_regex) ? '' : 'display: none;',
+      ],
+      'fieldType' => 'select',
+      'fieldSelectOptions' => $permittedCharacters,
+    ],
+    'verification_code_charset' => [
+      'fieldOptions' => [
+        'type' => 'text',
+        'label' => false,
+        'id' => 'verification-code-charset',
+        'style' => !empty($vv_obj?->verification_code_charset) ? '' : 'display: none;',
+        'required' => false,
+        'checked' => !empty($vv_obj?->verification_code_charset) ? 'checked' : ''
+      ]
+    ]
   ],
-  'fieldType' => 'select',
-  'fieldSelectOptions' => $permittedCharacters,
   'beforeField' => $beforeField,
-  'afterField' => $afterField,
+  'afterField' => $afterField
 ];
 
 $fields['verification_code_length'] = [

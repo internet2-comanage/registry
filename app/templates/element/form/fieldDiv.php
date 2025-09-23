@@ -46,6 +46,8 @@ declare(strict_types = 1);
   // beforeField and afterField are not used in FieldHelper so strip them from the arguments list:
   unset($vv_field_arguments['beforeField']); 
   unset($vv_field_arguments['afterField']);
+  
+  // XXX Before we reset the vv_field_arguments, we should construct the fieldOptions array (post-flattening)
   $this->set('vv_field_arguments', $vv_field_arguments);
 
   // Info Div
