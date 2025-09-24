@@ -27,10 +27,7 @@
 
 $fields = [
   'attribute' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => [
-      'readonly' => $vv_action == 'edit'
-    ]
+    'readonly' => $vv_action == 'edit'
   ],
   'display_name',
   'value',

@@ -44,11 +44,9 @@ if($vv_action == 'add') {
   } else {
     // Produce the autocomplete people selector on 'add'
     $fields['person_id'] = [
-      'fieldOptions' => [
-        'class' => 'form-control people-autocomplete',
-        'placeholder' => __d('operation','autocomplete.people.placeholder'),
-        'id' => 'person_id',
-      ],
+      'class' => 'form-control people-autocomplete',
+      'placeholder' => __d('operation','autocomplete.people.placeholder'),
+      'id' => 'person_id',
       'autocomplete' => [
         'configuration' => [
           'for' => 'GroupMembers',

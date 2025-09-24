@@ -101,8 +101,6 @@ foreach([
   'env_title'
 ] as $field) {
   $fields[$field] = [
-    'fieldOptions' => [
-      'default' => $defaultNames[$field]
-    ]
+    'default' => $defaultNames[$field]
   ];
 }

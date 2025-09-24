@@ -28,16 +28,10 @@
 $fields = [
   'description',
   'status' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => [
-      'default'  => \App\Lib\Enum\ProvisionerModeEnum::QueueOnError
-    ]
+    'default'  => \App\Lib\Enum\ProvisionerModeEnum::QueueOnError
   ],
   'retry_interval' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => [
-      'default' => 900
-    ]
+    'default' => 900
   ],
   'plugin',
   // todo: Not yet implemented (CFM-26)

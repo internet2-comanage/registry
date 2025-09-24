@@ -35,6 +35,9 @@ $classes = '';
 
 <?php foreach ($vv_field_arguments['groupedControls'] as $fieldName => $fieldArguments): ?>
   <?php
+  // Restructure the field to include the fieldOptions array used by CakePHP.
+  $fieldArguments = $this->Field->restructureFieldArguments($fieldArguments);
+
   if(isset($fieldArguments['singleRowItem']) && $fieldArguments['singleRowItem']) {
     $classes .= 'd-block ';
     // This configuration is not needed for the control construction

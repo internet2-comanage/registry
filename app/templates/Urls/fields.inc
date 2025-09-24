@@ -28,10 +28,7 @@
 $fields = [
   'url',
   'type_id' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => [
-      'default' => $vv_default_type
-    ]
+    'default' => $vv_default_type
   ],
   'description',
   'frozen'

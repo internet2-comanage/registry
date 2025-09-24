@@ -43,9 +43,7 @@ if($vv_action == 'add') {
   // As of v3.2.0, we only allow uploading of SSH Keys, not manually adding or editing
   $fields = [
     'keyFile' => [
-      'fieldOptions' => [
-        'type' => 'file'
-      ]
+      'type' => 'file'
     ]
   ];
 } elseif($vv_action == 'view') {

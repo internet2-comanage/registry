@@ -68,10 +68,7 @@ $fields = [
   'status',
   'ordr',
   'required' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => [
-      'default' => true
-    ]
+    'default' => true
   ]
 ]; 
 
@@ -91,9 +88,7 @@ if (
   && count($vv_supported_attributes[$attribute_type]['mveaParents']) > 0
 ) {
   $fields['attribute_mvea_parent'] = [
-    'fieldOptions' => [
-      'empty' => false
-    ],
+    'empty' => false,
     'fieldType' => 'select',
     'fieldSelectOptions' => array_combine(
       $vv_supported_attributes[$attribute_type]['mveaParents'],
@@ -110,9 +105,7 @@ if (
   if ($this->get($mveaAutoPopulatedVariable) !== null) {
     $fields['attribute_type'] = [
       'fieldLabel' => $attributes[$attribute_type] . ' Type',
-      'fieldOptions' => [
-        'empty' => false
-      ],
+      'empty' => false,
       'fieldType' => 'select',
       'fieldSelectOptions' => $this->get($mveaAutoPopulatedVariable)
     ];
@@ -129,9 +122,7 @@ if(str_ends_with($attribute_type, '_id')) {
   $defaultValuesPopulated = 'defaultValue' . $suffix;
   if ($this->get($defaultValuesPopulated) !== null) {
     $fields['default_value'] = [
-      'fieldOptions'       => [
-        'empty' => true
-      ],
+      'empty' => true,
       'fieldType'          => 'select',
       'fieldSelectOptions' => $this->get($defaultValuesPopulated)
     ];
@@ -145,9 +136,7 @@ if(str_ends_with($attribute_type, '_id')) {
  */
 if (\in_array($attribute_type, ['adHocAttribute'], true)) {
   $fields['attribute_tag'] = [
-    'fieldOptions' => [
-      'required' => true
-    ]
+    'required' => true
   ];
 }
 
@@ -195,9 +184,7 @@ if($attribute_type === 'valid_from') {
 if($attribute_type === 'valid_through') {
   $fields['default_value'] = [
     'fieldDescription' => __d('core_enroller', 'field.AttributeCollectors.valid_through.default.after.desc'),
-    'fieldOptions' => [
-      'type' => 'number'
-    ]
+    'type' => 'number'
   ];
 }
 
@@ -210,9 +197,7 @@ if (
   && \in_array($vv_supported_attributes[$attribute_type]['model'], ['PersonRole', 'Person', 'Group'], true)
 ) {
   $fields['modifiable'] = [
-    'fieldOptions' => [
-      'default' => true
-    ]
+    'default' => true
   ];
 
   $fields[] = 'hidden';

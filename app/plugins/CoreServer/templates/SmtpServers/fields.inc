@@ -33,16 +33,12 @@ if($vv_action !== 'edit') {
 $fields = [
   'hostname',
   'port' => [
-    'fieldOptions' => [
-      'default' => 587
-    ]
+    'default' => 587
   ],
   'username',
   'password',
   'use_tls' => [
-    'fieldOptions' => [
-      'default' => true
-    ]
+    'default' => true
   ],
   'default_from',
   'default_reply_to',

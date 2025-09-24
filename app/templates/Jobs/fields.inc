@@ -40,10 +40,7 @@ if($vv_action == 'add') {
   $fields = [
     'plugin' => [
       'fieldLabel' => __d('controller', 'Jobs', [1]),
-      // XXX flatten fieldOptions
-      'fieldOptions' => [
-        'type' => 'text'
-      ]
+      'type' => 'text'
     ]
   ];
 
@@ -59,7 +56,7 @@ if($vv_action == 'add') {
     'parameters' => [
       // Establish the supplemental field wrappers for the parameters field
       'beforeField' => 
-        '<div class="field-suppliment">
+        '<div class="field-supplement">
            <div class="form-check">
              <input class="form-check-input" type="checkbox" value="" id="format-toggle">
              <label class="form-check-label" for="format-toggle">' . __d('field','format') . '</label>

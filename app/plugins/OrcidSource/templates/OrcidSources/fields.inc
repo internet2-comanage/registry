@@ -40,40 +40,29 @@ if (filter_var($vv_obj->scope_inherit, FILTER_VALIDATE_BOOLEAN)) {
 $fields = [
   // Render the Redirect URI
   'redirect_uri' => [
-      'fieldOptions' => [
-          'readOnly' => true,
-          'default' => $vv_redirect_uri
-      ]
+    'readonly' => true,
+    'default' => $vv_redirect_uri
   ],
   'server_id' => [
-    'fieldOptions' => [
-      'empty' => false,
-      'required' => true,
-    ]
+    'empty' => false,
+    'required' => true
   ],
   'api_type' => [
     'fieldSelectOptions' => $api_types,
     'fieldType' => 'select',
-    'fieldOptions' => [
-      'empty' => false,
-      'required' => true,
-    ]
+    'empty' => false,
+    'required' => true
   ],
   'api_tier' => [
     'fieldSelectOptions' => $api_tiers,
     'fieldType' => 'select',
-    'fieldOptions' => [
-      'empty' => false,
-      'required' => true,
-    ]
+    'empty' => false,
+    'required' => true
   ],
   'scope_inherit',
   // Render active scopes
   'Scope' => [
-    'fieldOptions' => [
-      'readOnly' => true,
-      'default' => $vv_inherited_scopes
-    ]
+    'readonly' => true,
   ],
   'SUBTITLE' => [
     'subtitle' =>  __d('orcid_source', 'information.OrcidSources.default.types')

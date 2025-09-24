@@ -52,9 +52,7 @@ foreach(['sponsor', 'manager'] as $f) {
   ];
   
   if(!empty($vv_obj->$fp->names[0])) {
-    $vv_autocomplete_arguments['fieldOptions'] = [
-      'default' => $vv_obj->$fp->id
-    ];
+    $vv_autocomplete_arguments['default'] =  $vv_obj->$fp->id;
   }
 
   $fields[$f.'_person_id'] = $vv_autocomplete_arguments;

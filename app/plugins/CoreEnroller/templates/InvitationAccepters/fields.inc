@@ -32,9 +32,7 @@ if($vv_action !== 'edit') {
 
 $fields = [
   'invitation_validity' => [
-    'fieldOptions' => [
-      'default'   => 1440
-    ]
+    'default'   => 1440
   ],
   'welcome_message'
 ];

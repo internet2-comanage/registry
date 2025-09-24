@@ -43,9 +43,7 @@ foreach([
     'url_type_id'
   ] as $field) {
   $fields[$field] = [
-    'fieldOptions' => [
-      'required' => false
-    ]
+    'required' => false
   ];
 }
 

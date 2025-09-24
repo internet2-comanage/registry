@@ -35,10 +35,7 @@ $fields = [
   'postal_code',
   'country',
   'type_id' => [
-    // XXX fix fieldOptions - just make this flat
-    'fieldOptions' => [
-      'default' => $vv_default_type
-    ]
+    'default' => $vv_default_type
   ],
   'language',
   'description',

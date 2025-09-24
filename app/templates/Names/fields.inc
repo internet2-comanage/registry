@@ -37,10 +37,7 @@ foreach(['honorific', 'given', 'middle', 'family', 'suffix'] as $f) {
 
 $fields = array_merge($fields, [
   'type_id' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => [
-      'default' => $vv_default_type
-    ]
+    'default' => $vv_default_type
   ],
   'language',
   'display_name',
@@ -48,11 +45,7 @@ $fields = array_merge($fields, [
     // We don't allow unsetting of primary_name here because we need to know what
     // the new primary_name is, but we do allow this name to become primary
     // because afterSave will unset the old one.
-    
-    // XXX flatten fieldOptions
-    'fieldOptions' => [
-      'readonly' => $vv_obj->primary_name
-    ]
+    'readonly' => $vv_obj->primary_name
   ],
   'frozen'
 ]);

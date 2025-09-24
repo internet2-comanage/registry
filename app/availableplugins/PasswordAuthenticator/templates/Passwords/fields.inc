@@ -39,9 +39,7 @@ if(!$vv_status->locked) {
   $fields = [
     'password',
     'password2' => [
-      'fieldOptions' => [
-        'type' => 'password'
-      ]
+      'type' => 'password'
     ]
   ];
 }

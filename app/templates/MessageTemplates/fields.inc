@@ -32,10 +32,7 @@ $fields = [
   'format',
   'subject',
   'body_text' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => [
-      'class' => 'big-textarea'
-    ]
+    'class' => 'big-textarea'
   ],
   'body_html' => [
     'afterField' => 
@@ -43,10 +40,7 @@ $fields = [
       '  <em class="material-symbols-outlined" aria-hidden="true">info</em>' .  
       '  <span class="alert-text">' . __d('information','html.sanitization') . '</span>' .
       '</div>',
-    // XXX flatten fieldOptions
-    'fieldOptions' => [
-      'class' => 'big-textarea'
-    ]
+    'class' => 'big-textarea'
   ],
   'cc',
   'bcc',

@@ -37,10 +37,7 @@ foreach(['country_code', 'area_code', 'number', 'extension'] as $f) {
 
 $fields = array_merge($fields, [
   'type_id' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => [
-      'default' => $vv_default_type
-    ]
+    'default' => $vv_default_type
   ],
   'description',
   'frozen'

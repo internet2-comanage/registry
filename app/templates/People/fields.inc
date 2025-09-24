@@ -35,20 +35,15 @@ if($vv_action == 'add') {
   foreach(['honorific', 'given', 'middle', 'family', 'suffix'] as $f) {
     if(in_array($f, $vv_permitted_name_fields)) {
       $fields['names.0.'.$f] = [
-        // XXX flatten fieldOptions
-        'fieldOptions' => [
-          'required' => in_array($f, $vv_required_name_fields)
-        ],
+        'required' => in_array($f, $vv_required_name_fields),
         'fieldType' => 'string'
       ];
     }
   }
   
   $fields['names.0.type_id'] = [
-    'fieldOptions' => [
-      'default' => $vv_default_name_type,
-      'required' => true
-    ],
+    'default' => $vv_default_name_type,
+    'required' => true,
     'fieldType' => 'string'
   ];
   
@@ -62,10 +57,10 @@ if($vv_action == 'add') {
   $a = $vv_obj->extract(['person_role_id', 'person_id']);
 }
 
-if($vv_action == 'add' || $vv_action == 'edit') {
-  $fields[] = 'status';
-  $fields[] = 'date_of_birth';
-}
+$fields = array_merge($fields, [
+  'status',
+  'date_of_birth'
+]);
 
 // List the MVEAs that may be shown on the mveaCanvas
 // When this array exists, the mveaCanvas.php element will render  

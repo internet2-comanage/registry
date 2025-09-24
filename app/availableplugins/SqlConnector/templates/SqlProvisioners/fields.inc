@@ -28,9 +28,7 @@
 $fields = [
   'server_id',
   'table_prefix' => [
-    'fieldOptions' => [
-      'default' => 'sp_'
-    ]
+    'default' => 'sp_'
   ]
 ];
 

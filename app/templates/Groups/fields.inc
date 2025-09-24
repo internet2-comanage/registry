@@ -33,43 +33,22 @@ if($vv_obj->isOwners()) {
 }
 
 $fields = [
-  'name' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => $options
-  ],
-  'description' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => $options
-  ],
-  'status' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => $options
-  ],
-  'open' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => $options
-  ],
-  'nesting_mode_all' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => $options
-  ]
+  'name' => $options,
+  'description' => $options,
+  'status' => $options,
+  'open' => $options,
+  'nesting_mode_all' => $options
 ];
 
 if(!empty($parents)) {
-  print $this->element('form/listItem', [
-    'arguments' => [
-      'fieldName' => 'parent_id',
-      'fieldLabel' => __d('field', 'parent_id'),
-    ]
-  ]);
+  $fields['parent_id'] = [
+    'fieldLabel' => __d('field', 'parent_id'),
+  ];
 }
 
 if($vv_action != 'add') {
   $fields['group_type'] = [
-    // XXX flatten fieldOptions
-    'fieldOptions' => [
-      'readonly' => true
-    ]
+    'readonly' => true
   ];
 
   if($vv_obj->isOwners()) {
@@ -115,6 +94,7 @@ $topLinks = [
       'action' => 'index',
       '?' => [
         'group_id' => $vv_obj->id
+      ]
     ],
     'class' => ''
   ],
@@ -218,3 +198,4 @@ if(!$vv_obj->isOwners()) {
       'icon' => 'fingerprint'
     ]
   ];
+}

@@ -28,10 +28,7 @@
 $fields = [
   'description',
   'status' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => [
-      'default'  => \App\Lib\Enum\SyncModeEnum::Disabled
-    ]
+    'default'  => \App\Lib\Enum\SyncModeEnum::Disabled
   ],
   'plugin',
   'pipeline_id',

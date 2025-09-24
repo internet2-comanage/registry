@@ -30,20 +30,14 @@ use \App\Lib\Enum\VerificationMethodEnum;
 $fields = [
   'mail',
   'type_id' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => [
-      'default' => $vv_default_type
-    ]
+    'default' => $vv_default_type
   ],
   'description'
 ];
 
 if($vv_obj->verified && !empty($vv_obj->verification)) {
   $fields['verified'] = [
-    // XXX flatten fieldOptions
-    'fieldOptions' => [
-      'readonly' => true
-    ],
+    'readonly' => true,
     'status' => __d('result', 'Verifications.status', [ 
       VerificationMethodEnum::getLocalization($vv_obj->verification->method),
       $this->Time->nice($vv_obj->verification->verification_time, $vv_tz)
@@ -51,10 +45,7 @@ if($vv_obj->verified && !empty($vv_obj->verification)) {
   ];
 } else {
   $fields['verified'] = [
-    // XXX flatten fieldOptions
-    'fieldOptions' => [
-      'readonly' => true
-    ],
+    'readonly' => true,
     'status' => __d('enumeration', 'YesBooleanEnum.0')
   ];
 }

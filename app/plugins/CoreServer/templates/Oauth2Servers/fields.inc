@@ -33,25 +33,19 @@ if($vv_action !== 'edit') {
 // Render the Redirect URI
 $fields = [
   'redirect_uri' => [
-    'fieldOptions' => [
-      'readOnly' => true,
-      'default' => $vv_redirect_uri
-    ]
+    'readonly' => true,
+    'default' => $vv_redirect_uri
   ],
   'url',
   'access_grant_type' => [
     'fieldSelectOptions' => $types,
     'fieldType' => 'select',
-    'fieldOptions' => [
-      'empty' => false,
-    ]
+    'empty' => false
   ],
   'clientid',
   'client_secret',
   'scope' => [
-    'fieldOptions' => [
-      'placeholder' => '/authenticate',
-    ]
+    'placeholder' => '/authenticate',
   ]
 ];
 

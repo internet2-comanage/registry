@@ -29,19 +29,13 @@ $fields = [
   'title',
   'name',
   'pageUrl' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => [
-      'readOnly' => true
-    ]
+    'readonly' => true
   ],
   'description',
   'status',
   'context',
   'body' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => [
-      'class' => 'big-textarea'
-    ],
+    'class' => 'big-textarea',
     'afterField' => 
       '<div class="alert alert-info small p-2 d-flex gap-1" role="alert">' .
       '  <em class="material-symbols-outlined" aria-hidden="true">info</em>' .

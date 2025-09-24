@@ -27,26 +27,22 @@
 
 $fields = [
   'required_fields_address' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => ['empty' => false]
+    'empty' => false
   ],
   'default_address_type_id',
   'default_email_address_type_id',
   'default_identifier_type_id',
   'default_name_type_id',
   'permitted_fields_name' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => ['empty' => false]
+    'empty' => false
   ],
   'required_fields_name' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => ['empty' => false]
+    'empty' => false
   ],
   'default_pronoun_type_id',
   'default_telephone_number_type_id',
   'permitted_fields_telephone_number' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => ['empty' => false]
+    'empty' => false
   ],
   'default_url_type_id',
   'search_global_limit',
@@ -54,20 +50,15 @@ $fields = [
   'person_picker_display_fields' => [
     'labelIsTextOnly' => true,
     'groupedControls' =>  [
-      // each key is the fieldName of the control we are going to create
       'person_picker_email_address_type_id' => [
-        'fieldOptions' => [
-          'label' => __d('field', 'mail'),
-          'empty' => '(' . __d('operation', 'all') . ')',
-//            'all' => '(' . __d('operation', 'all') . ')'
-        ],
+        'label' => __d('field', 'mail'),
+        'empty' => '(' . __d('operation', 'all') . ')',
+//      'all' => '(' . __d('operation', 'all') . ')'
       ],
       'person_picker_identifier_type_id' => [
-        'fieldOptions' => [
-          'label' => __d('field', 'identifier'),
-          'empty' => '(' . __d('operation', 'all') . ')',
-//            'all' => '(' . __d('operation', 'all') . ')',
-        ],
+        'label' => __d('field', 'identifier'),
+        'empty' => '(' . __d('operation', 'all') . ')',
+//      'all' => '(' . __d('operation', 'all') . ')',
       ],
       'person_picker_display_types' => [
         'singleRowItem' => true,

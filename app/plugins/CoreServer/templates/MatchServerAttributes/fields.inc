@@ -28,9 +28,7 @@
 $fields = [
   'attribute',
   'type_id' => [  // type_id is a hidden field used to persist the type
-    'fieldOptions' => [
-      'type' => 'integer'
-    ]
+    'type' => 'integer'
   ]
 ];
 

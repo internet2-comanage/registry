@@ -43,11 +43,14 @@ declare(strict_types = 1);
   // Extract the before and after field supplements:
   $beforeField = $vv_field_arguments['beforeField'] ?? '';
   $afterField = $vv_field_arguments['afterField'] ?? '';
-  // beforeField and afterField are not used in FieldHelper so strip them from the arguments list:
+  // and remove them from the array (they are not used by FieldHelper):
   unset($vv_field_arguments['beforeField']); 
   unset($vv_field_arguments['afterField']);
+
+  // Restructure the field arguments to include the options array used by CakePHP.
+  $vv_field_arguments = $this->Field->restructureFieldArguments($vv_field_arguments);
   
-  // XXX Before we reset the vv_field_arguments, we should construct the fieldOptions array (post-flattening)
+  // Reset the $vv_field_arguments with the restructured version
   $this->set('vv_field_arguments', $vv_field_arguments);
 
   // Info Div

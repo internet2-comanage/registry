@@ -28,10 +28,7 @@
 $fields = [
   'pronouns',
   'type_id' => [
-    // XXX flatten fieldOptions
-    'fieldOptions' => [
-      'default' => $vv_default_type
-    ]
+    'default' => $vv_default_type
   ],
   'language',
   'frozen'
