@@ -25,11 +25,6 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-// This view does currently not support read-only, and add is not used
-if($vv_action !== 'edit') {
-  return;
-}
-
 if(!empty($vv_api_endpoint)) {
   // XXX https://todos.internet2.edu/browse/CFM-465 send type - this should be 'information' (not a warning)
   $banners = [

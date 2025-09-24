@@ -27,11 +27,6 @@
 
 use OrcidSource\Lib\Enum\OrcidSourceScopeEnum;
 
-// This view does not currently support read-only
-if($vv_action !== 'edit') {
-  return;
-}
-
 $vv_inherited_scopes = OrcidSourceScopeEnum::DEFAULT_SCOPE;
 if (filter_var($vv_obj->scope_inherit, FILTER_VALIDATE_BOOLEAN)) {
   $vv_inherited_scopes = $vv_obj->server?->oauth2_server?->scope ?? OrcidSourceScopeEnum::DEFAULT_SCOPE;

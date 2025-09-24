@@ -25,11 +25,6 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-// This view only supports edit
-if($vv_action !== 'edit') {
-  return;
-}  
-  
 $fields = [
   'name_type_id',
   'email_address_type_id',

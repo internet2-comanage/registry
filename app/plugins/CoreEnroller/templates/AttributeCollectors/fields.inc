@@ -27,11 +27,6 @@
 
 declare(strict_types = 1);
 
-// This view only supports edit
-if($vv_action !== 'edit') {
-  return;
-}
-
 $fields = [
   'enable_person_find',
 ];
