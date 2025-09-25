@@ -70,10 +70,6 @@ if($vv_action == 'edit') {
     document.getElementById('pageurl').value = fullurl;
   }
 
-  function jsLocalOnLoad() {
-    setPageUrl();
-  }
-
   $(function() {
     // run on first load
     setPageUrl();
