@@ -259,7 +259,7 @@ class StringUtilities {
       [$plugin, $modelsName] = explode('.', $modelPath, 2);
     }
 
-    // 3) Index view → use the controller plural form (token 99 convention)
+    // Index view → use the controller plural form (token 99 convention)
     if($action === 'index') {
       if(!empty($plugin)) {
         $domain = StringUtilities::pluginToTextDomain($plugin);
@@ -284,13 +284,16 @@ class StringUtilities {
     // If the entity actually belongs to a different model than the provided $modelsName,
     // switch to that table and adjust the default message id pattern accordingly.
     // This is necessary for TAB oriented views
-    if(Inflector::singularize(self::entityToClassName($entity)) !== Inflector::singularize($modelsName)) {
+    if(
+      $entity !== null
+      && Inflector::singularize(self::entityToClassName($entity)) !== Inflector::singularize($modelsName)
+    ) {
       $linkTable  = TableRegistry::getTableLocator()->get(self::entityToClassName($entity));
       // If modelPath and action are equal, don’t concatenate (preserve legacy behavior)
       $msgId = $modelPath === $action ? $modelPath : "{$modelPath}.{$action}";
     }
 
-    // 2) No action → default to the controller label for the model (singular)
+    // No action → default to the controller label for the model (singular)
     if($action === null) {
       return [__d('controller', $modelsName), '', ''];
     }
@@ -306,7 +309,7 @@ class StringUtilities {
       $display = $entity->$field ?? null;
     }
 
-    // 6) Edit/View-like case for an existing entity with a usable display
+    // Edit/View-like case for an existing entity with a usable display
     // Title: translate with override key first; if not found, fall back to default key.
     // Super/Sub titles: set to the display (needed for External IDs in UI).
     if (
@@ -322,7 +325,7 @@ class StringUtilities {
       return [$title, $supertitle, $subtitle];
     }
 
-    // 7) Fallbacks:
+    // Fallbacks:
     // - New entities (no id),
     // - Add/Delete actions,
     // - Or we simply lack a display.
@@ -340,7 +343,7 @@ class StringUtilities {
    * @param string $domain Translation domain to use
    * @param string $overrideKey Primary translation key to try first
    * @param string $fallbackKey Fallback translation key if override not found
-   * @param string $value Value to substitute in translation
+   * @param string|int $value Value to substitute in translation
    * @return string            Translated string using either override or fallback key
    * @since  COmanage Registry v5.2.0
    */

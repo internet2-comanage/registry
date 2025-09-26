@@ -412,6 +412,9 @@ msgstr "Type {0} is in use as a default (via CO Settings)"
 msgid "unknown"
 msgstr "Unknown value \"{0}\""
 
+msgid "unresolved.association"
+msgstr "Unable to resolve association"
+
 msgid "unknown.identifier"
 msgstr "Unknown Identifier \"{0}\""
 

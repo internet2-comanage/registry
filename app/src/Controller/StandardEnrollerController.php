@@ -74,11 +74,27 @@ class StandardEnrollerController extends StandardPluginController {
 
     if(!empty($link->value)) {
       $currentTable = $this->getCurrentTable();
-      $efsTable = $currentTable->getAssociation('EnrollmentFlowSteps')->getTarget();
+      $plugin = $link->plugin ?? '';
+      $fk = $link->attr ?? '';
+      // eg: attribute_collector_id -> AttributeCollectors
+      $parentTableName = StringUtilities::foreignKeyToClassName($fk);
+      $qualifiedTable = ($plugin ? ($plugin . '.') : '') . $parentTableName;
 
-      $this->set('vv_bc_parent_obj', $efsTable->get($link->value));
-      $this->set('vv_bc_parent_displayfield', $efsTable->getDisplayField());
-      $this->set('vv_bc_parent_primarykey', $efsTable->getPrimaryKey());
+      // Try to use the association on the current table first
+      $assoc = $currentTable->getAssociation($parentTableName);
+      if ($assoc === null) {
+        $assoc = $currentTable->getAssociation($qualifiedTable);
+      }
+
+      if ($assoc === null) {
+        throw new \RuntimeException(__d('error', 'unresolved.association'));
+      }
+
+      $parentTable = $assoc->getTarget();
+
+      $this->set('vv_bc_parent_obj', $parentTable->get($link->value));
+      $this->set('vv_bc_parent_displayfield', $parentTable->getDisplayField());
+      $this->set('vv_bc_parent_primarykey', $parentTable->getPrimaryKey());
     }
 
     return parent::beforeRender($event);

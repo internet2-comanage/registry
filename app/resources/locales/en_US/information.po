@@ -46,10 +46,10 @@ msgid "cos.select"
 msgstr "Please select the collaboration (CO) you wish to manage."
 
 msgid "cmp.config.notice"
-msgstr "<a href="{0}">Platform-wide configurations</a> are available in the <a href="{1}">COmanage CO</a>."
+msgstr "<a href=\"{0}\">Platform-wide configurations</a> are available in the <a href=\"{1}\">COmanage CO</a>."
 
 msgid "cmp.co.notice"
-msgstr "This is the COmanage CO, which is used for platform wide <a href="{0}">configurations</a>."
+msgstr "This is the COmanage CO, which is used for platform wide <a href=\"{0}\">configurations</a>."
 
 msgid "entity.id"
 msgstr "ID: {0}"
@@ -88,7 +88,7 @@ msgid "ExternalIdentitySourceRecords.metadata"
 msgstr "Metadata"
 
 msgid "ExternalIdentitySourceRecords.view"
-msgstr "This is the latest record from the source as cached by Registry. <a href="{0}" target="_top">Retrieve the current record directly from the source</a>."
+msgstr "This is the latest record from the source as cached by Registry. <a href=\"{0}\" target=\"_top\">Retrieve the current record directly from the source</a>."
 
 msgid "ExternalIdentitySources.search.attrs.none"
 msgstr "The External Identity Source cannot be searched."
