@@ -79,6 +79,7 @@ class ServersTable extends Table {
     $this->setDisplayField('description');
     
     $this->setPrimaryLink('co_id');
+    $this->setAllowLookupPrimaryLink(['testconnection']);
     $this->setRequiresCO(true);
 
     $this->setAutoViewVars([
@@ -96,6 +97,7 @@ class ServersTable extends Table {
       // Actions that operate over an entity (ie: require an $id)
       'entity' => [
         'configure' =>  ['platformAdmin', 'coAdmin'],
+        'testconnection' =>  ['platformAdmin', 'coAdmin'],
         'delete' =>     ['platformAdmin', 'coAdmin'],
         'edit' =>       ['platformAdmin', 'coAdmin'],
         'view' =>       ['platformAdmin', 'coAdmin']

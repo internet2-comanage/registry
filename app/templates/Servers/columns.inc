@@ -47,6 +47,11 @@ $rowActions = [
     'action'  => 'configure',
     'label'   => __d('operation', 'configure.plugin'),
     'icon'    => 'electrical_services'
+  ],
+  [
+    'action'  => 'testconnection',
+    'label'   => __d('operation', 'connection.test'),
+    'icon'    => 'fork_right'
   ]
 ];
 

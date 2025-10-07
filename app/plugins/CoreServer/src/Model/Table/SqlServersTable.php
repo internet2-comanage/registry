@@ -44,6 +44,7 @@ class SqlServersTable extends Table {
   use \App\Lib\Traits\PrimaryLinkTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
+  use \App\Lib\Traits\LabeledLogTrait;
 
   /**
    * Perform Cake Model initialization.
@@ -162,9 +163,11 @@ class SqlServersTable extends Table {
         // We don't test that the plugin is available here, an error should be thrown
         // when we try to connect.
 
-        $dbconfig['className'] = 'CakeDC\OracleDriver\Database\OracleConnection';
-        $dbconfig['driver'] = 'CakeDC\OracleDriver\Database\Driver\OracleOCI'; // For OCI8
+        $dbconfig['className'] = 'Portal89\OracleDriver\Database\OracleConnection';
+        $dbconfig['driver'] = 'Portal89\OracleDriver\Database\Driver\OracleOCI'; // For OCI8
         $dbconfig['quoteIdentifiers'] = true;
+        $dbconfig['init'] = [];
+        $dbconfig['flags'] = [];
 
         // Use 'CakeDC\\OracleDriver\\Database\\Driver\\OraclePDO' for PDO_OCI, but CakeDC
         // recommends OCI8
@@ -188,6 +191,44 @@ class SqlServersTable extends Table {
     ConnectionManager::setConfig($name, $dbconfig);
 
     return true;
+  }
+
+  /**
+   * Try to connect to the configured connection and run a minimal probe.
+   *
+   * @param string $name ConnectionManager name (eg: 'server42')
+   * @return bool True if the probe succeeds, false otherwise
+   */
+  public function pingDb(string $name = 'my_temp_connection'): bool
+  {
+    try {
+      $conn = ConnectionManager::get($name);
+      // Force immediate connection attempt
+      $conn->connect();
+
+      // Use an engine-appropriate lightweight query
+      $sql = ($conn->getDriver() instanceof \Portal89\OracleDriver\Database\Driver\OracleOCI)
+        ? 'SELECT 1 FROM DUAL'
+        : 'SELECT 1';
+
+      $val = $conn->execute($sql)->fetchColumn(0);
+      $ok = ((int)$val === 1);
+
+      if (!$ok) {
+        $this->llog(
+          'debug',
+          sprintf("DB ping for connection '%s' returned unexpected value: %s", $name, var_export($val, true))
+        );
+      }
+
+      return $ok;
+    } catch (\Throwable $e) {
+      $this->llog(
+        'error',
+        sprintf("DB ping failed for connection '%s': %s", $name, $e->getMessage())
+      );
+      return false;
+    }
   }
 
   /**

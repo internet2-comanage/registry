@@ -153,6 +153,9 @@ msgstr "Configure {0}"
 msgid "configure.plugin"
 msgstr "Configure Plugin"
 
+msgid "connection.test"
+msgstr "Test Connection"
+
 msgid "continue"
 msgstr "Continue"
 
@@ -326,6 +329,15 @@ msgstr "Resend"
 
 msgid "resume"
 msgstr "Resume"
+
+msgid "rs.test.ok"
+msgstr "Connection OK"
+
+msgid "rs.test.error"
+msgstr "Connection Error"
+
+msgid "rs.test.na"
+msgstr "Connection N/A"
 
 msgid "save"
 msgstr "Save"
