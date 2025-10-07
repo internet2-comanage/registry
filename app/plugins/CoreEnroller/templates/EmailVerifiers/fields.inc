@@ -94,8 +94,8 @@ $fields = [
         'required' => false,
         'empty' => true,
         'style' => $regexDisplayFirstTime || !empty($vv_obj?->verification_code_regex) ? '' : 'display: none;',
-        'fieldType' => 'select',
-        'fieldSelectOptions' => $permittedCharacters
+        'type' => 'select',
+        'options' => $permittedCharacters
       ],
       'verification_code_charset' => [
         'type' => 'text',

@@ -28,7 +28,7 @@
 $fields = [
   'server_id',
   'table_mode' => [
-    'fieldType' => 'select'
+    'type' => 'select'
   ]
 ];
     

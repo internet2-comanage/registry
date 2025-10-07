@@ -43,14 +43,14 @@ $fields = [
     'required' => true
   ],
   'api_type' => [
-    'fieldSelectOptions' => $api_types,
-    'fieldType' => 'select',
+    'options' => $api_types,
+    'type' => 'select',
     'empty' => false,
     'required' => true
   ],
   'api_tier' => [
-    'fieldSelectOptions' => $api_tiers,
-    'fieldType' => 'select',
+    'options' => $api_tiers,
+    'type' => 'select',
     'empty' => false,
     'required' => true
   ],

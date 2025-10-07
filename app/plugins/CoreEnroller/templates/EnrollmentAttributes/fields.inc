@@ -89,8 +89,8 @@ if (
 ) {
   $fields['attribute_mvea_parent'] = [
     'empty' => false,
-    'fieldType' => 'select',
-    'fieldSelectOptions' => array_combine(
+    'type' => 'select',
+    'options' => array_combine(
       $vv_supported_attributes[$attribute_type]['mveaParents'],
       $vv_supported_attributes[$attribute_type]['mveaParents']
     )
@@ -106,8 +106,8 @@ if (
     $fields['attribute_type'] = [
       'fieldLabel' => $attributes[$attribute_type] . ' Type',
       'empty' => false,
-      'fieldType' => 'select',
-      'fieldSelectOptions' => $this->get($mveaAutoPopulatedVariable)
+      'type' => 'select',
+      'options' => $this->get($mveaAutoPopulatedVariable)
     ];
   }
 }
@@ -123,8 +123,8 @@ if(str_ends_with($attribute_type, '_id')) {
   if ($this->get($defaultValuesPopulated) !== null) {
     $fields['default_value'] = [
       'empty' => true,
-      'fieldType'          => 'select',
-      'fieldSelectOptions' => $this->get($defaultValuesPopulated)
+      'type'          => 'select',
+      'options' => $this->get($defaultValuesPopulated)
     ];
   }
 }
@@ -174,7 +174,7 @@ if (
  */
 if($attribute_type === 'valid_from') {
   $fields['default_value_datetime'] = [
-    'fieldType' => 'datetime'
+    'type' => 'datetime'
   ];
 }
 

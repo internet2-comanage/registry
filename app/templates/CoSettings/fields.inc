@@ -62,7 +62,7 @@ $fields = [
       ],
       'person_picker_display_types' => [
         'singleRowItem' => true,
-        'fieldLabel' => __d('field', 'CoSettings.person_picker_display_types')
+        'label' => __d('field', 'CoSettings.person_picker_display_types')
       ]
     ],
   ],

@@ -27,7 +27,7 @@
 
 $fields = [
   'attribute' => [
-    'fieldType' => 'select'
+    'type' => 'select'
   ],
   'ad_hoc_tag',
   'affiliation_type_id',

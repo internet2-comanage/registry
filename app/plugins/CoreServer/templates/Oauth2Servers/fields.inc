@@ -33,8 +33,8 @@ $fields = [
   ],
   'url',
   'access_grant_type' => [
-    'fieldSelectOptions' => $types,
-    'fieldType' => 'select',
+    'options' => $types,
+    'type' => 'select',
     'empty' => false
   ],
   'clientid',

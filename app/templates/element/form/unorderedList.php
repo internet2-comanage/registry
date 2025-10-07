@@ -38,15 +38,22 @@ declare(strict_types = 1);
 // $vv_submit_button_label
 
 ?>
-<ul id="<?= $vv_action . '_' . $this->name ?>" class="fields form-list">
+<ul id="<?= $vv_action . '_' . $this->name ?>" class="<?= $vv_action . '_' . $this->name ?> fields form-list">
   <?php
   if(!empty($vv_fields)) {
     // Output the visible fields from the fields.inc configuration
     foreach($vv_fields as $key => $field) {
-      if($key === 'SUBTITLE') {
-        // We have a subtitle.
-        $subtitle = $field['subtitle'];
-        print $this->element('form/h3Inject', compact('subtitle'));
+      if($key === 'SUBTITLE' || $key === 'HTML') {
+        if($key === 'SUBTITLE') {
+          // We have a subtitle 
+          $content = $field['subtitle'];
+          $type = 'subtitle';
+        } else {
+          // We have HTML to insert.
+          $content = $field['html'];
+          $type = 'html';  
+        }
+        print $this->element('form/htmlInject', compact('content', 'type'));
       } else {
         // We have a normal field. Parse the configuration for strings or associative arrays.
         if (is_int($key)) {

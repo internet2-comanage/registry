@@ -30,20 +30,20 @@
 declare(strict_types=1);
 
 // View vars
-// $subtitle
+// $content - the text or markup to be rendered
+// $type    - accepts "subtitle" or "html"
 // $vv_action
 
-if (empty($subtitle)) {
-    return;
+if (empty($content)) {
+  return;
 }
-
-$unique = md5($subtitle);
 
 ?>
 
-<!-- Close the previous one-->
-</ul>
-<!-- Add the header -->
-<h3><?= $subtitle ?></h3>
-<!-- Start a the new one -->
-<ul id="<?= $vv_action . '_' . $this->name . '_' . $unique?>" class="fields form-list">
+<li class="fields-subsection fields-subsection-<?= $type ?>">
+  <?php if($type === 'subtitle'): ?>
+    <h3><?= $content ?></h3>
+  <?php else: // we have arbitrary HTML ?>
+    <?= $content ?>
+  <?php endif; ?>
+</li>

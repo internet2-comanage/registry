@@ -1529,6 +1529,10 @@ ul.form-list li fieldset:hover {
 ul.form-list li .field.field-with-toggle:hover {
   background-color: unset;
 }
+ul.form-list li.fields-subsection {
+  border-left: none;
+  border-right: none;
+}
 ul.form-list li.fields-submit {
   background-color: unset;
   border: none;
