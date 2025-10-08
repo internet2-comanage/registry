@@ -173,7 +173,7 @@ class EnvSourcesTable extends Table {
    * @return string|null         Display field
    */
   public function generateDisplayField(\EnvSource\Model\Entity\EnvSource $entity): ?string {
-    // Fail gracefully if the External Identity Source association is not set/loaded
+    // Fail gracefully if the External Identity Source association is not set
     if (empty($entity->external_identity_source) || empty($entity->external_identity_source->description)) {
       return null;
     }
