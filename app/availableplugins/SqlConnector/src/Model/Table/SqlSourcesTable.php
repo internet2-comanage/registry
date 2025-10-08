@@ -248,8 +248,13 @@ class SqlSourcesTable extends Table {
    * @param  \SqlConnector\Model\Entity\SqlSource $entity Entity to generate display field for
    * @return string         Display field
    */
-  public function generateDisplayField(\SqlConnector\Model\Entity\SqlSource $entity): string {
-    $value =  $entity->name ?? $entity->description ?? $entity->external_identity_source->description;
+  public function generateDisplayField(\SqlConnector\Model\Entity\SqlSource $entity): ?string {
+    // Fail gracefully if the External Identity Source association is not set/loaded
+    if (empty($entity->external_identity_source) || empty($entity->external_identity_source->description)) {
+      return null;
+    }
+
+    $value =  $entity->external_identity_source->description;
     return __d('sql_connector', 'display.SqlSource', [$value]);
   }
 

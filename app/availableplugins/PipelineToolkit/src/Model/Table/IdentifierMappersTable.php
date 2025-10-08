@@ -29,6 +29,7 @@ declare(strict_types = 1);
 
 namespace PipelineToolkit\Model\Table;
 
+use App\Model\Entity\Flange;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
@@ -154,10 +155,15 @@ class IdentifierMappersTable extends Table {
    *
    * @since  COmanage Registry v5.2.0
    * @param  \PipelineToolkit\Model\Entity\IdentifierMapper $entity Entity to generate display field for
-   * @return string         Display field
+   * @return string|null         Display field
    */
-  public function generateDisplayField(\PipelineToolkit\Model\Entity\IdentifierMapper $entity): string {
-    return $entity->name ?? $entity->description ?? $entity->flange->description;
+  public function generateDisplayField(\PipelineToolkit\Model\Entity\IdentifierMapper $entity): ?string {
+    // Fail gracefully if the Flange association is not set/loaded
+    if (empty($entity->flange) || empty($entity->flange->description)) {
+      return null;
+    }
+
+    return $entity->flange->description;
   }
 
   /**
