@@ -29,10 +29,11 @@ declare(strict_types = 1);
 
 namespace App\Controller\Component;
 
+use \App\Lib\Util\StringUtilities;
+use \App\Lib\Util\RouteUtilities;
 use \Cake\Controller\Component;
 use \Cake\Event\EventInterface;
 use \Cake\Routing\Router;
-use \App\Lib\Util\StringUtilities;
 
 class BreadcrumbComponent extends Component {
   use \App\Lib\Traits\LabeledLogTrait;
@@ -273,7 +274,7 @@ class BreadcrumbComponent extends Component {
           }
         }
 
-        if($controller->isValidRoute($targetIndexRoute) && $controller->isActiveRoute($targetIndexRoute)) {
+        if(isValidRoute::isValidRoute($targetIndexRoute) && RouteUtilities::isActiveRoute($targetIndexRoute)) {
           if(!$skipInjectedIndex) {
             $this->injectParents[strtolower($linkModelFqn) . ':index'] = [
               'target' => $targetIndexRoute,
@@ -318,7 +319,7 @@ class BreadcrumbComponent extends Component {
         }
       }
 
-      if($controller->isValidRoute($targetIndexRoute) && $controller->isActiveRoute($targetIndexRoute)) {
+      if(RouteUtilities::isValidRoute($targetIndexRoute) && RouteUtilities::isActiveRoute($targetIndexRoute)) {
         if(!$skipInjectedEntity) {
           // Inject the entity breadcrumb (unique per table:id)
           $this->injectParents[$this->composeEntityKey($linkTable->getTable(), (int)$linkedEntity->id)] = [

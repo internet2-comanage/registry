@@ -39,7 +39,6 @@ use Cake\Datasource\Exception\RecordNotFoundException;
 use Cake\Event\EventManager;
 use Cake\Http\Exception\UnauthorizedException;
 use Cake\ORM\TableRegistry;
-use Cake\Routing\Router;
 use Cake\Utility\Hash;
 
 /**
@@ -294,73 +293,6 @@ class AppController extends Controller {
     return $plugin !== null && $plugin !== ''
       ? $plugin . '.' . $name
       : $name;
-  }
-
-
-  /**
-   * Check if a given route/URL target is valid and can be resolved.
-   *
-   * @param array $target Route parameters to validate
-   * @return  bool             True if route is valid and can be resolved
-   * @since   COmanage Registry v5.2.0
-   */
-  public function isValidRoute(array $target): bool
-  {
-    try {
-      // Normalize plugin nulls and query args
-      $params = $target;
-      if (array_key_exists('plugin', $params) && $params['plugin'] === null) {
-        unset($params['plugin']);
-      }
-      if (isset($params['?'])) {
-        $params['query'] = $params['?'];
-        unset($params['?']);
-      }
-
-      Router::url($params, true); // will throw if unresolvable
-      return true;
-    } catch (\Throwable $e) {
-      return false;
-    }
-  }
-
-  /**
-   * Check if target corresponds to an active application route (is routable).
-   *
-   * @param array $target e.g. ['plugin'=>'PipelineToolkit','controller'=>'IdentifierMappers','action'=>'index','?'=>['flange_id'=>3]]
-   * @return bool
-   * @since   COmanage Registry v5.2.0
-   */
-  public function isActiveRoute(array $target): bool
-  {
-    try {
-      // Normalize params for Router::match
-      $params = $target;
-
-      // Query params should not affect route matching
-      if (isset($params['?'])) {
-        unset($params['?']);
-      }
-      if (isset($params['query'])) {
-        unset($params['query']);
-      }
-
-      Router::url($target, false);
-
-      $params += [
-        'plugin' => $params['plugin'] ?? null,
-        'prefix' => $params['prefix'] ?? null,
-        'controller' => $params['controller'] ?? null,
-        'action' => $params['action'] ?? null,
-        'pass' => array_values(array_filter($params, 'is_int', ARRAY_FILTER_USE_KEY)) ?: [],
-      ];
-
-      // If a matching route exists, match() returns an array; otherwise it throws
-      Router::getRouteCollection()->match($params, []);
-      return true;
-    } catch (\Throwable $e) {
-      return false;
-    }
   }
 
   /**
