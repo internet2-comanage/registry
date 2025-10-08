@@ -656,12 +656,12 @@ ul.form-list li.alert-banner .co-alert {
 }
 #main-menu ul.menu-panel-submenu {
   padding: 0;
-  margin: 0 0 0 4.5em;
+  margin: 0 0 0 4.65em;
 }
 #main-menu ul.menu-panel-links ul.menu-panel-submenu li a {
   gap: 0.25em;
   padding: 0.5em;
-  width: max-content;
+  width: fit-content;
 }
 #main-menu .menu-panel-submenu .material-symbols,
 #main-menu .menu-panel-submenu .material-symbols-outlined {

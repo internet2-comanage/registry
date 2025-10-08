@@ -261,7 +261,6 @@
                 );
               ?>
               <a href="<?= $menuUrl ?>">
-                <div class="material-symbols-outlined" aria-hidden="true">assignment</div>
                 <div class="menu-panel-link-text"><?= __d('controller','ExtIdentitySourceRecords', [99]) ?></div>
               </a>
             </li>
