@@ -33,7 +33,6 @@ use Cake\ORM\TableRegistry;
 
 use \App\Lib\Util\StringUtilities;
 use \App\Lib\Enum\SuspendableStatusEnum;
-use \PipelineToolkit\Model\Table\IdentifierMappersTable;
 
 class StandardPluginController extends StandardController {
   use \App\Lib\Traits\BreadcrumbsTrait;
