@@ -290,9 +290,7 @@ class AppController extends Controller {
     $name = $this->getName();
     $plugin = $this->getPlugin();
 
-    return $plugin !== null && $plugin !== ''
-      ? $plugin . '.' . $name
-      : $name;
+    return StringUtilities::getQualifiedName($plugin, $name);
   }
 
   /**

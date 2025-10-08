@@ -78,7 +78,7 @@ class StandardEnrollerController extends StandardPluginController {
       $fk = $link->attr ?? '';
       // eg: attribute_collector_id -> AttributeCollectors
       $parentTableName = StringUtilities::foreignKeyToClassName($fk);
-      $qualifiedTable = ($plugin ? ($plugin . '.') : '') . $parentTableName;
+      $qualifiedTable = StringUtilities::getQualifiedName($plugin, $parentTableName);
 
       // Try to use the association on the current table first
       $assoc = $currentTable->getAssociation($parentTableName);

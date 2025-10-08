@@ -397,6 +397,22 @@ class StringUtilities {
     return Inflector::underscore(Inflector::pluralize(substr($s, 0, strlen($s)-3)));
   }
 
+
+  /**
+   * Get fully qualified name by combining plugin and name with a dot separator.
+   *
+   * @param string|null $plugin Plugin name, or null if no plugin
+   * @param string $name Base name to qualify
+   * @return string Qualified name in format "Plugin.Name" or just "Name" if no plugin
+   * @since COmanage Registry v5.2.0
+   */
+  public function getQualifiedName(?string $plugin, string $name): string
+  {
+    return $plugin !== null && $plugin !== ''
+      ? $plugin . '.' . $name
+      : $name;
+  }
+
   /**
    * Localize a controller name, accounting for plugins.
    *
