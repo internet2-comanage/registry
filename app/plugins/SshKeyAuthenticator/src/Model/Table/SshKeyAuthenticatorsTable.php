@@ -103,10 +103,15 @@ class SshKeyAuthenticatorsTable extends Table {
    *
    * @since  COmanage Registry v5.2.0
    * @param \SshKeyAuthenticator\Model\Entity\SshKeyAuthenticator $entity Entity to generate display field for
-   * @return string         Display field
+   * @return string|null         Display field
    */
-  public function generateDisplayField(\SshKeyAuthenticator\Model\Entity\SshKeyAuthenticator $entity): string {
-    return $entity->name ?? $entity->description ?? $entity->authenticator->description;
+  public function generateDisplayField(\SshKeyAuthenticator\Model\Entity\SshKeyAuthenticator $entity): ?string {
+    // Fail gracefully if the Authenticator is not set
+    if (empty($entity->authenticator) || empty($entity->authenticator->description)) {
+      return null;
+    }
+
+    return $entity->authenticator->description;
   }
 
   /**
