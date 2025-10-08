@@ -204,6 +204,17 @@ class StringUtilities {
     // $classPath will be something like App\Model\Entity\Name, but we want to return "Names"
     $classPath = get_class($entity);
 
+    return self::classPathClassName($classPath);
+  }
+
+  /**
+   * Extracts and pluralizes the class name from a fully qualified class path.
+   *
+   * @param string $classPath Fully qualified class path (eg: App\Model\Entity\Name)
+   * @return string           Pluralized class name (eg: Names)
+   * @since  COmanage Registry v5.2.0
+   */
+  public static function classPathClassName(string $classPath): string {
     return Inflector::pluralize(substr($classPath, strrpos($classPath, '\\')+1));
   }
 

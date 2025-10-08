@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace PipelineToolkit\Controller;
 
 use App\Controller\StandardPluginController;
+use PipelineToolkit\Model\Table\IdentifierMappersTable;
 
 class LoginIdentifierTypesController extends StandardPluginController {
   protected array $paginate = [
@@ -37,4 +38,20 @@ class LoginIdentifierTypesController extends StandardPluginController {
       'LoginIdentifierTypes.id' => 'asc'
     ]
   ];
+  /**
+   * Callback before views are rendered.
+   *
+   * @param \Cake\Event\EventInterface $event
+   * @return void
+   * @since  COmanage Registry v5.2.0
+   */
+
+  public function beforeRender(\Cake\Event\EventInterface $event): void
+  {
+    // Used by the parent controller to construct the breadcrumbs
+    $this->set('vv_pluginClassName', IdentifierMappersTable::class);
+    $this->set('vv_pluginForeignKey', 'identifier_mapper_id');
+
+    parent::beforeRender($event);
+  }
 }
