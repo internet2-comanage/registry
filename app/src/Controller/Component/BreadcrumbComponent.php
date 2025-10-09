@@ -274,7 +274,7 @@ class BreadcrumbComponent extends Component {
           }
         }
 
-        if(isValidRoute::isValidRoute($targetIndexRoute) && RouteUtilities::isActiveRoute($targetIndexRoute)) {
+        if(RouteUtilities::isValidRoute($targetIndexRoute) && RouteUtilities::isActiveRoute($targetIndexRoute)) {
           if(!$skipInjectedIndex) {
             $this->injectParents[strtolower($linkModelFqn) . ':index'] = [
               'target' => $targetIndexRoute,
