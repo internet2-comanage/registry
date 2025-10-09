@@ -231,6 +231,9 @@ msgstr "my canvas"
 msgid "registries"
 msgstr "Available {0} Registries"
 
+msgid "related.artifacts"
+msgstr "Related Artifacts"
+
 msgid "related.configurations"
 msgstr "Related Configurations"
 

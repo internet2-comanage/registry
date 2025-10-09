@@ -356,26 +356,33 @@
             </div>
           </a>
         </li>
-        <?php if($vv_cur_co->isCOmanageCO()): ?>
-          <li>
-            <?php
-              $menuUrl = $this->Url->build([
-                'plugin'       => null,
-                'controller'   => 'authentication_events',
-                'action'       => 'index',
-                'platform'     => true
-              ]);
-            ?>
-            <a href="<?= $menuUrl ?>" class="menu-panel-primary-link">
-              <div class="material-symbols-outlined" aria-hidden="true">lock</div>
-              <div class="menu-panel-primary-link-text">
-                <h3><?= __d('controller', 'AuthenticationEvents', [99]) ?></h3>
-                <div class="menu-panel-link-desc"><?= __d('menu','co.operations.authentication.events.desc') ?></div>
-              </div>
-            </a>
-          </li>
-        <?php endif; ?>
       </ul>
+      <!-- menu-panel-sidepanel for plugins and other links -->
+      <?php if($vv_cur_co->isCOmanageCO()): ?>
+        <div class="menu-panel-sidepanel">
+          <h3>
+            <?= __d('menu','related.artifacts') ?>
+          </h3>
+          <div class="menu-panel-sidepanel-content">
+            <ul class="menu-panel-links menu-panel-links-inner">
+              <li>
+                <?php
+                  $menuUrl = $this->Url->build([
+                    'plugin'       => null,
+                    'controller'   => 'authentication_events',
+                    'action'       => 'index',
+                    'platform'     => true
+                  ]);
+                ?>
+                <a href="<?= $menuUrl ?>">
+                  <div class="material-symbols-outlined" aria-hidden="true">lock</div>
+                  <div class="menu-panel-link-text"><?= __d('controller','AuthenticationEvents', [2]) ?></div>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      <?php endif; ?>
     </div>
   <?php endif; ?>
   <?php if($panel == 'config'): ?>
