@@ -29,6 +29,8 @@ declare(strict_types = 1);
 
 namespace App\Lib\Util;
 
+use Cake\Routing\Router;
+
 class RouteUtilities {
   /**
    * Check if a given route/URL target is valid and can be resolved.

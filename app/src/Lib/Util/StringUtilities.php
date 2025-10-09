@@ -450,7 +450,7 @@ class StringUtilities {
     if (empty($plugin) || str_starts_with($modelPath, $plugin . '.')) {
       return $modelPath;
     }
-    return $plugin . '.' . $modelPath;
+    return self::getQualifiedName($plugin, $modelPath);;
   }
 
   /**
