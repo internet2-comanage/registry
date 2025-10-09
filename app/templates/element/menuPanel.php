@@ -356,7 +356,7 @@
             </div>
           </a>
         </li>
-        <?php if($vv_cur_co->id == 1): ?>
+        <?php if($vv_cur_co->isCOmanageCO()): ?>
           <li>
             <?php
               $menuUrl = $this->Url->build([
@@ -381,7 +381,7 @@
   <?php if($panel == 'config'): ?>
     <h2><?= __d('menu','co.configuration.panel.title') ?></h2>
     <div class="menu-panel-content">
-      <?php if($vv_cur_co->id == 1): ?>
+      <?php if($vv_cur_co->isCOmanageCO()): ?>
         <?php
           $platformMenuItems = [
             __d('controller', 'Cos', [99]) => [
