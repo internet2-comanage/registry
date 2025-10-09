@@ -702,7 +702,7 @@ class FieldHelper extends Helper {
    * @return bool
    * @since  COmanage Registry v5.2.0
    */
-  function includesFileField(array $array): bool {
+  public function includesFileField(array $array): bool {
     foreach ($array as $subarray) {
       if (is_array($subarray)
         && isset($subarray['type'])
@@ -731,7 +731,7 @@ class FieldHelper extends Helper {
    * @return array The reconstructed array of field arguments.
    * @since  COmanage Registry v5.2.0
    */
-  function restructureFieldArguments(array $fieldArgs) {
+  public function restructureFieldArguments(array $fieldArgs) {
     $fieldOptions = [];
     
     // Pull out the top-level field options that are intended for Cake, and
