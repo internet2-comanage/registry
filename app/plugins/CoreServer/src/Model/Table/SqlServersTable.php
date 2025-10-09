@@ -203,8 +203,6 @@ class SqlServersTable extends Table {
   {
     try {
       $conn = ConnectionManager::get($name);
-      // Force immediate connection attempt
-      $conn->connect();
 
       // Use an engine-appropriate lightweight query
       $sql = ($conn->getDriver() instanceof \Portal89\OracleDriver\Database\Driver\OracleOCI)
