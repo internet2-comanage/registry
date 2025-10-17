@@ -33,7 +33,7 @@ class CoreServerPlugin extends BasePlugin
             $oracleEnabled = \Cake\Core\Configure::read('registry.database.oracle.enable');
 
             if($oracleEnabled === true) {
-                $app->addPlugin(\Portal89\OracleDriver\Plugin::class, ['bootstrap' => true]);
+                $app->addPlugin(\Ioigoume\OracleDriver\Plugin::class, ['bootstrap' => true]);
             }
         }
         catch(\Error $e) {

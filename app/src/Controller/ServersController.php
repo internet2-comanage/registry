@@ -40,7 +40,15 @@ class ServersController extends StandardPluggableController {
     ]
   ];
 
-  
+
+  /**
+   * Test the connection to a configured server by attempting to establish a connection
+   * using the server's plugin-specific connection method.
+   *
+   * @param string $id Server identifier
+   * @return \Cake\Http\Response|null Redirects to index view with connection test result
+   * @throws \Cake\Datasource\Exception\RecordNotFoundException If server not found
+   */
   public function testconnection(string $id) {
     // We basically implement a redirect here to facilitate view rendering.
     // (We only need to map into the plugin on actual link click, instead of
@@ -63,9 +71,9 @@ class ServersController extends StandardPluggableController {
         // Set the Connection Manager config
         $connection = $pluginTable->connect((int)$serverId, 'server' . $serverId);
 
-        if (method_exists($pluginTable, 'pingDb')) {
+        if (method_exists($pluginTable, 'pingWithOrmFindAuto')) {
           // This is database. We need to ping the database to be sure
-          $ok = $pluginTable->pingDb('server' . (int)$serverId);
+          $ok = $pluginTable->pingWithOrmFindAuto('server' . (int)$serverId);
           if ($ok) {
             $this->Flash->success(__d('operation', 'rs.test.ok'));
             Log::debug("Successfully connected to database server " . $serverId);

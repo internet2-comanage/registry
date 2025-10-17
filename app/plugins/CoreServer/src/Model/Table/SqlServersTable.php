@@ -36,6 +36,7 @@ use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 use CoreServer\Lib\Enum\RdbmsTypeEnum;
+use \Cake\ORM\TableRegistry;
 
 class SqlServersTable extends Table {
   use \App\Lib\Traits\AutoViewVarsTrait;
@@ -163,8 +164,8 @@ class SqlServersTable extends Table {
         // We don't test that the plugin is available here, an error should be thrown
         // when we try to connect.
 
-        $dbconfig['className'] = 'Portal89\OracleDriver\Database\OracleConnection';
-        $dbconfig['driver'] = 'Portal89\OracleDriver\Database\Driver\OracleOCI'; // For OCI8
+        $dbconfig['className'] = 'Ioigoume\OracleDriver\Database\OracleConnection';
+        $dbconfig['driver'] = 'Ioigoume\OracleDriver\Database\Driver\OracleOCI'; // For OCI8
         $dbconfig['quoteIdentifiers'] = true;
         $dbconfig['init'] = [];
         $dbconfig['flags'] = [];
@@ -193,19 +194,64 @@ class SqlServersTable extends Table {
     return true;
   }
 
+
+  /**
+   * Test database connectivity using ORM query to a known table.
+   *
+   * @param string $connectionName Connection name to test
+   * @return bool   True if connection and query successful, false otherwise
+   * @throws \Cake\Database\Exception\DatabaseException When database connection fails
+   * @since  COmanage Registry v5.0.0
+   */
+  public function pingWithOrmFindAuto(string $connectionName = 'my_temp_connection'): bool
+  {
+    $conn = ConnectionManager::get($connectionName);
+
+    // Pick any table visible to the connection
+    $tables = $conn->getSchemaCollection()->listTables();
+    if (empty($tables)) {
+      // No tables to query, cannot ORM-ping
+      return false;
+    }
+
+    $this->llog('debug', 'pingWithOrmFindAuto tables: ' . var_export($tables, true));
+
+    $tableName = 'cos';
+
+    $alias = 'TmpPing_' . $connectionName . '_' . $tableName;
+    $locator = TableRegistry::getTableLocator();
+    $table = $locator->get($alias, [
+      'table' => $tableName,
+      'connection' => $conn,
+    ]);
+
+    $row = $table->find()
+      ->select(['cnt' => $table->find()->func()->count('*')])
+      ->enableHydration(false)
+      ->first();
+
+    $this->llog('debug', 'pingWithOrmFindAuto row result: ' . var_export($row, true));
+
+
+    return $row !== null;
+  }
+
+
   /**
    * Try to connect to the configured connection and run a minimal probe.
    *
-   * @param string $name ConnectionManager name (eg: 'server42')
+   * @param string $connectionName ConnectionManager name (eg: 'server42')
    * @return bool True if the probe succeeds, false otherwise
    */
-  public function pingDb(string $name = 'my_temp_connection'): bool
+  public function pingDb(string $connectionName = 'my_temp_connection'): bool
   {
     try {
-      $conn = ConnectionManager::get($name);
+      $conn = ConnectionManager::get($connectionName);
+      // Force immediate connection attempt
+//      $conn->connect();
 
       // Use an engine-appropriate lightweight query
-      $sql = ($conn->getDriver() instanceof \Portal89\OracleDriver\Database\Driver\OracleOCI)
+      $sql = ($conn->getDriver() instanceof \Ioigoume\OracleDriver\Database\Driver\OracleOCI)
         ? 'SELECT 1 FROM DUAL'
         : 'SELECT 1';
 
@@ -215,7 +261,7 @@ class SqlServersTable extends Table {
       if (!$ok) {
         $this->llog(
           'debug',
-          sprintf("DB ping for connection '%s' returned unexpected value: %s", $name, var_export($val, true))
+          sprintf("DB ping for connection '%s' returned unexpected value: %s", $connectionName, var_export($val, true))
         );
       }
 
@@ -223,7 +269,7 @@ class SqlServersTable extends Table {
     } catch (\Throwable $e) {
       $this->llog(
         'error',
-        sprintf("DB ping failed for connection '%s': %s", $name, $e->getMessage())
+        sprintf("DB ping failed for connection '%s': %s", $connectionName, $e->getMessage())
       );
       return false;
     }
