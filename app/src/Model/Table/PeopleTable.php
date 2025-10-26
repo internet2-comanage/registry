@@ -29,6 +29,7 @@ declare(strict_types = 1);
 
 namespace App\Model\Table;
 
+use App\Lib\Util\StringUtilities;
 use App\Model\Entity\Person;
 use Cake\ORM\Query;
 use Cake\ORM\RulesChecker;
@@ -777,14 +778,8 @@ class PeopleTable extends Table {
     foreach ($fields as $field) {
       $attribute = $field->enrollment_attribute->attribute;
       $value = $field->value;
-      if($attribute === 'date_of_birth' && is_string($value)) {
-        // While we're here, make sure it's in YYYY-MM-DD format. This should fail
-        // if the inbound attribute is invalid.
-        $dob = \DateTimeImmutable::createFromFormat('Y-m-d', $value);
-
-        if($dob) {
-          $value = $dob->format('Y-m-d');
-        }
+      if($attribute === 'date_of_birth') {
+        $value = StringUtilities::handleInboundDateOfBirth($value);
       }
       $person->$attribute = $value;
     }

@@ -512,12 +512,13 @@ class SqlSourcesTable extends Table {
         'valid_through'       => $result->valid_through
       ];
 
-      if(!empty($result->date_of_birth) && empty($eidata['date_of_birth'])) {
+      if(empty($eidata['date_of_birth'])) {
         // We take the first DoB we see. Multiple rows should have the same
         // DoB, if they don't that's a problem in the data that needs to be fixed.
-
-        // We have to convert the DateTime back to a string
-        $eidata['date_of_birth'] = $result->date_of_birth->format('Y-m-d');
+        $dob = StringUtilities::handleInboundDateOfBirth($result->date_of_birth);
+        if (!empty($dob)) {
+          $eidata['date_of_birth'] = $dob;
+        }
       }
 
       // MVEAs that have a foreign key to EIR get attached to the EIR

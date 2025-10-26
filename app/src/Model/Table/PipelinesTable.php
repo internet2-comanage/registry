@@ -898,15 +898,10 @@ class PipelinesTable extends Table {
       // Make sure source_key is a string
       'source_key' => (string)$eisAttributes['source_key']
     ];
-    
-    if(!empty($eisAttributes['date_of_birth'])) {
-      // While we're here, make sure it's in YYYY-MM-DD format. This should fail
-      // if the inbound attribute is invalid.
-      $dob = \DateTimeImmutable::createFromFormat('Y-m-d', $eisAttributes['date_of_birth']);
 
-      if($dob) {
-        $ret['date_of_birth'] = $dob->format('Y-m-d');
-      }
+    $dob = StringUtilities::handleInboundDateOfBirth($eisAttributes['date_of_birth']);
+    if($dob) {
+      $ret['date_of_birth'] = $dob;
     }
 
     foreach([

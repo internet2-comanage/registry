@@ -416,6 +416,40 @@ class StringUtilities {
   }
 
   /**
+   * Handles date of birth conversion from various input formats.
+   *
+   * @param string|DateTimeImmutable $dateOfBirth Date of birth as string or DateTimeImmutable
+   * @return \string|null Date of birth as string or null if invalid/empty
+   * @since  COmanage Registry v5.2.0
+   */
+  public static function handleInboundDateOfBirth(mixed $dateOfBirth): ?string
+  {
+    if (empty($dateOfBirth)) {
+      return null;
+    }
+
+    if ($dateOfBirth instanceof \DateTimeImmutable) {
+      return $dateOfBirth->format('Y-m-d');
+    }
+
+    if (is_string($dateOfBirth)) {
+      $dob = \DateTimeImmutable::createFromFormat('Y-m-d', $dateOfBirth);
+      if ($dob instanceof \DateTimeImmutable) {
+        return $dob->format('Y-m-d');
+      }
+
+      $dob = \DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $dateOfBirth);
+      if ($dob instanceof \DateTimeImmutable) {
+        return $dob->format('Y-m-d');
+      }
+
+      return null;
+    }
+
+    return null;
+  }
+
+  /**
    * Localize a controller name, accounting for plugins.
    *
    * @param   string       $controllerName  Name of controller to localize
