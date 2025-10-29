@@ -1584,6 +1584,12 @@ ul.form-list .subfield-title {
 ul.form-list .subfield-cols {
   display: inline-flex;
 }
+ul.form-list .subfield-cols.d-block {
+  margin-top: 0.5rem;
+}
+ul.form-list .subfield-cols.d-block:first-child {
+  margin-top: 0;
+}
 ul.form-list .field-col .subfield-title {
   display: block;
   margin-bottom: 0;

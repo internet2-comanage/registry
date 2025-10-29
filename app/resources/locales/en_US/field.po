@@ -68,6 +68,9 @@ msgstr "Revision"
 msgid "children"
 msgstr "Children"
 
+msgid "cloning"
+msgstr "Cloning"
+
 msgid "code"
 msgstr "Code"
 

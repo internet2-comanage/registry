@@ -29,7 +29,6 @@ if($vv_cur_co->isCOmanageCO()) {
   $banners = [
     __d('information', 'api.cmp')
   ];
-  }
 }
 
 // We link to the "Generate" button on edit only
@@ -65,4 +64,4 @@ $fields = [
   'privileged', // boolean
 ];
 
-print $this->element('clonable');
+$fields = array_merge($fields, include(ROOT . DS . 'templates' . DS . 'Standard/clonable.inc'));

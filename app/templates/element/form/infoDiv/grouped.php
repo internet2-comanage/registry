@@ -25,11 +25,9 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-
 declare(strict_types = 1);
 
-$classes = '';
-
+$blockClass = '';
 
 ?>
 
@@ -39,12 +37,12 @@ $classes = '';
   $fieldArguments = $this->Field->restructureFieldArguments($fieldArguments);
 
   if(isset($fieldArguments['singleRowItem']) && $fieldArguments['singleRowItem']) {
-    $classes .= 'd-block ';
+    $blockClass = ' d-block';
     // This configuration is not needed for the control construction
     unset($fieldArguments['singleRowItem']);
   }
   ?>
-  <div class="subfield subfield-cols <?= $classes ?>">
+  <div class="subfield subfield-cols<?= $blockClass ?>">
     <div class="field-col">
     <?= $this->Field->formField($fieldName, ...$fieldArguments) ?>
     </div>

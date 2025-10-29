@@ -33,4 +33,4 @@ $fields = [
   ]
 ];
 
-print $this->element('clonable');
+$fields = array_merge($fields, include(ROOT . DS . 'templates' . DS . 'Standard/clonable.inc'));

@@ -25,12 +25,24 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-foreach(['uuid',
-         'cri',
-         'do_not_clone'] as $field) {
-  print $this->element('form/listItem', [
-    'arguments' => [
-      'fieldName' => $field
+return [
+  'clonable' => [
+    'fieldLabel' => __d('field','cloning'),
+    'labelIsTextOnly' => true, 
+    'groupedControls' =>  [
+      'uuid' => [
+        'singleRowItem' => true,
+        'label' => __d('field','uuid'),
+        'type' => 'text'
+      ],
+      'cri' => [
+        'singleRowItem' => true,
+        'label' => __d('field','cri')
+      ],
+      'do_not_clone' => [
+        'singleRowItem' => true,
+        'label' => __d('field','do_not_clone')
+      ]
     ]
-  ]);
-}
+  ]
+];
