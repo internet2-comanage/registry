@@ -68,9 +68,6 @@ msgstr "Revision"
 msgid "children"
 msgstr "Children"
 
-msgid "cloning"
-msgstr "Cloning"
-
 msgid "code"
 msgstr "Code"
 
@@ -220,6 +217,9 @@ msgstr "Manager"
 
 msgid "manager_identifier"
 msgstr "Manager Identifier"
+
+msgid "metadata"
+msgstr "Metadata"
 
 msgid "middle"
 msgstr "Middle"

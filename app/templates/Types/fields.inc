@@ -36,7 +36,7 @@ $fields = [
   'edupersonaffiliation'
 ];
 
-$fields = array_merge($fields, include(ROOT . DS . 'templates' . DS . 'Standard/clonable.inc'));
+$fields = array_merge($fields, include(ROOT . DS . 'templates' . DS . 'Standard/metadata.inc'));
 ?>
 
 <script>

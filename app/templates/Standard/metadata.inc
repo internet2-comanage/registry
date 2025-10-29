@@ -26,8 +26,8 @@
  */
 
 return [
-  'clonable' => [
-    'fieldLabel' => __d('field','cloning'),
+  'metadata' => [
+    'fieldLabel' => __d('field','metadata'),
     'labelIsTextOnly' => true, 
     'groupedControls' =>  [
       'uuid' => [
