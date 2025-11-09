@@ -244,7 +244,13 @@ class PeopleTable extends Table {
         'model' => 'People',
         'active' => false,
         'order' => 99
-      ]      
+      ],
+      'cou_id' => [
+        'type' => 'select',
+        'model' => 'PersonRoles.Cous',
+        'active' => true,
+        'order' => 7
+      ],
     ]);
 
     $this->setTabsConfig(
