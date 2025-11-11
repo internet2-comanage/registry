@@ -31,14 +31,14 @@
 <?php if(isset($vv_obj?->id)): ?>
   <div id="entity-metadata">
     <div id="cm-entity-id">
-      <?= __d('information', 'entity.id', $vv_obj->id) ?>
+      <?= __d('field', 'id.value', $vv_obj->id) ?>
     </div>
     <div id="cm-entity-created">
-      <?= __d('information', 'entity.created', $vv_obj->created) ?>
+      <?= __d('field', 'created.value', $vv_obj->created) ?>
     </div>
     <?php if($vv_obj->created != $vv_obj->modified): ?>
       <div id="cm-entity-modified">
-        <?= __d('information', 'entity.modified', $vv_obj->modified) ?>
+        <?= __d('field', 'modified.value', $vv_obj->modified) ?>
       </div>
     <?php endif; ?>
   </div>

@@ -31,22 +31,19 @@ msgid "api.key"
 msgstr "This newly generated API Key cannot be recovered. If it is lost a new key must be generated."
 
 msgid "changelog"
-msgstr "Change Log"
+msgstr "Changelog"
 
 msgid "changelog.archived"
 msgstr "This is an archive record"
 
 msgid "changelog.aria.collapsed"
-msgstr "Change Log, collapsed, button, click to expand"
+msgstr "Changelog, collapsed, button, click to expand"
 
 msgid "changelog.aria.expanded"
-msgstr "Change Log, expanded, button, click to collapse"
+msgstr "Changelog, expanded, button, click to collapse"
 
 msgid "changelog.deleted"
 msgstr "This record has been deleted"
-
-msgid "changelog.return"
-msgstr "Return to parent record"
 
 msgid "cos.none"
 msgstr "You are not an active member in any collaboration. If your request for enrollment is still being processed, you will not be able to login until it is approved. Please contact an administrator for assistance."
@@ -59,15 +56,6 @@ msgstr "<a href="{0}">Platform-wide configurations</a> are available in the <a h
 
 msgid "cmp.co.notice"
 msgstr "This is the COmanage CO, which is used for platform wide <a href="{0}">configurations</a>."
-
-msgid "entity.created"
-msgstr "Created: {0}"
-
-msgid "entity.id"
-msgstr "ID: {0}"
-
-msgid "entity.modified"
-msgstr "Modified: {0}"
 
 msgid "noattrs"
 msgstr "No attributes"

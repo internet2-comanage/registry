@@ -31,7 +31,7 @@
     return;
   }
 
-  // If this is an archived record, include a link to the parent (active) record
+  // If this is an archive record, include a link to the parent (active) record
   $clAttr = $vv_obj->changelogAttributeName();
   $parentUrl = null;
 
@@ -41,12 +41,12 @@
     );
   }
 
-  // Get the change log open/closed state
+  // Get the changelog open/closed state
   $changeLogState = $this->ApplicationState->getValue(ApplicationStateEnum::ChangeLogState, '');
   $changeLogStateId = $this->ApplicationState->getId(ApplicationStateEnum::ChangeLogState);
 
-  // We'll render an index of all archived records if we are the current active record,
-  // or just the current metadata if we are an archived record
+  // We'll render an index of all archive records if we are the current active record,
+  // or just the current metadata if we are an archive record
 ?>
 
 <div id="changelog-container" class="accordion">
@@ -126,7 +126,7 @@
                   <a class="changelog-parent-link" href="<?= $parentUrl ?>">
                     <div class="changelog-parent-id"><?= $vv_obj->$clAttr ?></div>
                     <div class="changelog-parent-link-button btn btn-sm btn-primary">
-                      <?= __d('information','changelog.return') ?>
+                      <?= __d('operation','changelog.return') ?>
                     </div>
                   </a>
                 <?php endif; ?>
