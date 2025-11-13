@@ -434,7 +434,7 @@ body.cos.select #top-bar {
 }
 /* ALERT MESSAGES */
 #flash-messages {
-  margin: 0;
+  margin: 0.5em 0 0;
 }
 .co-alert {
   margin: 0 auto 1em;

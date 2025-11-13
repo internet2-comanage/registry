@@ -26,8 +26,8 @@
  */
 
 if($vv_cur_co->isCOmanageCO()) {
-  $banners = [
-    __d('information', 'api.cmp')
+  $alerts = [
+    ['message' => __d('information', 'api.cmp')]
   ];
 }
 

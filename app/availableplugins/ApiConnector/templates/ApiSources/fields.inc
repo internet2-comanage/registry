@@ -25,9 +25,11 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-// XXX https://todos.internet2.edu/browse/CFM-465 send type - this should be 'information' (not a warning)
-$banners = [
-  __d('information', 'plugin.config.none')
+$alerts = [
+  [
+    'type' => 'information',
+    'message' => __d('information', 'plugin.config.none')
+  ]
 ];
 
 // XXX Revisit this - what's the "Push Mode" text attempting to convey here (with no other information)?

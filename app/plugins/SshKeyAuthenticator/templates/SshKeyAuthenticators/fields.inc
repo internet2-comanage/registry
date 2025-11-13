@@ -30,8 +30,9 @@ declare(strict_types = 1);
 $this->Field->disableFormEditMode();
 
 // There are currently no configurable options for the SSH Key Authenticator
-
-// XXX https://todos.internet2.edu/browse/CFM-465 send type - this should be 'information' (not a warning)
-$banners = [
-  __d('information', 'plugin.config.none')
+$alerts = [
+  [
+    'type' => 'information',
+    'message' => __d('information', 'plugin.config.none')
+  ]
 ];

@@ -26,9 +26,11 @@
  */
 
 if(!empty($vv_api_endpoint)) {
-  // XXX https://todos.internet2.edu/browse/CFM-465 send type - this should be 'information' (not a warning)
-  $banners = [
-    __d('core_api', 'information.endpoint.match.callback', [$vv_api_endpoint])
+  $alerts = [
+    [
+      'type' => 'information',
+      'message' => __d('core_api', 'information.endpoint.match.callback', [$vv_api_endpoint])
+    ]
   ];
 }
 

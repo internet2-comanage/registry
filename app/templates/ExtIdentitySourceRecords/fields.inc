@@ -42,9 +42,11 @@ $noticeText = __d(
   ]
 );
 
-// XXX https://todos.internet2.edu/browse/CFM-465 send type - this should be 'information' (not a warning)
-$banners = [
-  $noticeText
+$alerts = [
+  [
+    'type' => 'information',
+    'message' => $noticeText
+  ]
 ];
 
 // This view does not support add or edit

@@ -46,11 +46,32 @@ if(file_exists($templatePath . DS . 'fields-' . $vv_action . '.inc')) {
 }
 include($templatePath . DS . $fieldsFile);
 
-// $flashArgs pass banner messages to the flash element container
+// $flashArgs pass alert messages to the flash element container.
+// $alertMessages will hold the messages to pass to $flashArgs.  
 $flashArgs = [];
-if(!empty($banners)) {
-  // Pass in any configured banners from the fields file
-  $flashArgs['vv_banners'] = $banners;
+$alertMessages = [];
+
+// Check for changelog archive view. These alerts come first.
+$clfield = $vv_obj->changelogAttributeName();
+
+if($vv_obj->deleted) {
+  $alertMessages[] = [
+    'type' => 'information',
+    'message' => __d('information', 'changelog.deleted')
+  ];
+} elseif(!empty($vv_obj->$clfield)) {
+  $alertMessages[] = [
+    'type' => 'information',
+    'message' => __d('information', 'changelog.archived')
+  ];
+}
+
+// Include any configured messages from the $alerts array in the fields file
+$alertMessages = array_merge($alertMessages, $alerts ?? []);
+
+if(!empty($alertMessages)) {
+  // We have alerts. Assign them to $flashArgs for later rendering.
+  $flashArgs['vv_alerts'] = $alertMessages;
 }
 
 // If you're looking to set a custom $vv_title, you might be able to use
@@ -188,26 +209,6 @@ if (
   <?php /* Flash Messages are placed below the main title when there's no subnavigation. */ ?>
   <?= $this->element('flash', $flashArgs) ?>
 <?php endif; ?>
-
-<?php
-// XXX temporary for CFM-24
-// XXX after merge of PR-342 pass these banners in as configuration above    
-  $clfield = $vv_obj->changelogAttributeName();
-
-  if($vv_obj->deleted) {
-    print $this->element('notify/alert',
-      ['type' => 'information',
-       'message' => __d('information', 'changelog.deleted'),
-       'dismissible ' => false]
-    );
-  } elseif(!empty($vv_obj->$clfield)) {
-    print $this->element('notify/alert',
-      ['type' => 'information',
-       'message' => __d('information', 'changelog.archived'),
-       'dismissible ' => false]
-    );
-  }
-?>
 
 <?php
 $linkId = null;

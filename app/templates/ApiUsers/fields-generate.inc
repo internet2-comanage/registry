@@ -25,8 +25,8 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-$banners = [
-  __d('information', 'api.key')
+$alerts = [
+  ['message' => __d('information', 'api.key')]
 ];
 
 $fields = [

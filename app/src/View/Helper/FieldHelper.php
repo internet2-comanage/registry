@@ -736,56 +736,56 @@ class FieldHelper extends Helper {
     
     // Pull out the top-level field options that are intended for Cake, and
     // insert them into the $fieldOptions array.
-    if(isset($fieldArgs['empty'])) {
+    if(array_key_exists('empty', $fieldArgs)) {
       $fieldOptions['empty'] = $fieldArgs['empty'];
       unset($fieldArgs['empty']);
     }
-    if(isset($fieldArgs['required'])) {
+    if(array_key_exists('required', $fieldArgs)) {
       $fieldOptions['required'] = $fieldArgs['required'];
       unset($fieldArgs['required']);
     }
-    if(isset($fieldArgs['default'])) {
+    if(array_key_exists('default', $fieldArgs)) {
       $fieldOptions['default'] = $fieldArgs['default'];
       unset($fieldArgs['default']);
     }
-    if(isset($fieldArgs['readonly'])) {
+    if(array_key_exists('readonly', $fieldArgs)) {
       $fieldOptions['readonly'] = $fieldArgs['readonly'];
       unset($fieldArgs['readonly']);
     }
-    if(isset($fieldArgs['value'])) {
+    if(array_key_exists('value', $fieldArgs)) {
       $fieldOptions['value'] = $fieldArgs['value'];
       unset($fieldArgs['value']);
     }
-    if(isset($fieldArgs['type'])) {
+    if(array_key_exists('type', $fieldArgs)) {
       $fieldOptions['type'] = $fieldArgs['type'];
       unset($fieldArgs['type']);
     }
-    if(isset($fieldArgs['options'])) {
+    if(array_key_exists('options', $fieldArgs)) {
       // select options that are set explicitly
       $fieldOptions['options'] = $fieldArgs['options'];
       unset($fieldArgs['options']);
     }
-    if(isset($fieldArgs['placeholder'])) {
+    if(array_key_exists('placeholder', $fieldArgs)) {
       $fieldOptions['placeholder'] = $fieldArgs['placeholder'];
       unset($fieldArgs['placeholder']);
     }
-    if(isset($fieldArgs['class'])) {
+    if(array_key_exists('class', $fieldArgs)) {
       $fieldOptions['class'] = $fieldArgs['class'];
       unset($fieldArgs['class']);
     }
-    if(isset($fieldArgs['id'])) {
+    if(array_key_exists('id', $fieldArgs)) {
       $fieldOptions['id'] = $fieldArgs['id'];
       unset($fieldArgs['id']);
     }
-    if(isset($fieldArgs['style'])) {
+    if(array_key_exists('style', $fieldArgs)) {
       $fieldOptions['style'] = $fieldArgs['style'];
       unset($fieldArgs['style']);
     }
-    if(isset($fieldArgs['checked'])) {
+    if(array_key_exists('checked', $fieldArgs)) {
       $fieldOptions['checked'] = $fieldArgs['checked'];
       unset($fieldArgs['checked']);
     }
-    if(isset($fieldArgs['label'])) {
+    if(array_key_exists('label', $fieldArgs)) {
       // The label field maps to the CakePHP label field (can be "false" to hide the label)
       $fieldOptions['label'] = $fieldArgs['label'];
       unset($fieldArgs['label']);

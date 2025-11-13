@@ -42,10 +42,12 @@ if(!empty($vv_obj->ext_identity_source_record)) {
     ]
   );
 
-  // XXX https://todos.internet2.edu/browse/CFM-465 send type - this should be 'information' (not a warning)
-  // XXX Also: the placement here is wrong; this should be displaying under the subtitle, not the main title. 
-  $banners = [ 
-    $noticeText 
+  // XXX The placement here is wrong; this should be displaying under the subtitle, not the main title. 
+  $alerts = [
+    [
+      'type' => 'information',
+      'message' => $noticeText
+    ]
   ];
 }
 
