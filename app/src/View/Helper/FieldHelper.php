@@ -43,7 +43,7 @@ class FieldHelper extends Helper {
    * List of predefined editable form actions
    */
   public const EDITABLE_ACTIONS = [
-    'add', 'edit', // CRUD actions
+    'add', 'edit', 'manage' // CRUD actions
   ];
 
   // Is this read-only or read-write?
