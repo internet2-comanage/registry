@@ -83,7 +83,7 @@ $mveas = [
 // Name the MVEAs Entity Type
 $mveasEntityType = "group";
 
-// XXX: if CFM-218 (Make fields.inc configuration only) is accepted, move the contents of this file into fields.inc
+// Top Links
 $topLinks = [
   [
     'icon' => 'history',

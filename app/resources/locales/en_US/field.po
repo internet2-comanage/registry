@@ -621,9 +621,6 @@ msgstr "{0} MFA Exemptions"
 msgid "Groups.group_type"
 msgstr "Group Type"
 
-msgid "Groups.members_group_id"
-msgstr "Members Group"
-
 msgid "Groups.nesting_mode_all"
 msgstr "Nesting Mode: All"
 

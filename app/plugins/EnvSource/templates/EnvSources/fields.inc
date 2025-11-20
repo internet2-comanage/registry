@@ -69,33 +69,8 @@ $defaultNames = [
   'env_title' => 'ENV_TITLE'
 ];
 
-foreach([
-  'env_identifier_sourcekey',
-  'env_address_street',
-  'env_address_locality',
-  'env_address_state',
-  'env_address_postalcode',
-  'env_address_country',
-  'env_affiliation',
-  'env_department',
-  'env_identifier_eppn',
-  'env_identifier_eptid',
-  'env_identifier_epuid',
-  'env_identifier_network',
-  'env_identifier_oidcsub',
-  'env_identifier_samlpairwiseid',
-  'env_identifier_samlsubjectid',
-  'env_mail',
-  'env_name_honorific',
-  'env_name_given',
-  'env_name_middle',
-  'env_name_family',
-  'env_name_suffix',
-  'env_organization',
-  'env_telephone_number',
-  'env_title'
-] as $field) {
+foreach($defaultNames as $field => $envName) {
   $fields[$field] = [
-    'default' => $defaultNames[$field]
+    'default' => $envName
   ];
 }
