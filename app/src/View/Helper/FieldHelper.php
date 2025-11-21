@@ -720,7 +720,7 @@ class FieldHelper extends Helper {
    * specifics.
    * 
    * This function will look for these top-level fields:
-   * 'empty', 'required', 'default', 'readonly', 'value', 'type', 'options', placeholder, 
+   * 'empty', 'required', 'default', 'readonly', 'value', 'type', 'options', 'placeholder', 
    * 'class', 'id', 'style', 'checked', and 'label'
    * 
    * These fields will be restructured into the subarray named "fieldOptions" that
@@ -734,61 +734,30 @@ class FieldHelper extends Helper {
   public function restructureFieldArguments(array $fieldArgs) {
     $fieldOptions = [];
     
-    // Pull out the top-level field options that are intended for Cake, and
+    // The options to restructure
+    $topLevelOptions = [
+      'empty',
+      'required',
+      'default',
+      'readonly',
+      'value',
+      'type',
+      'options',
+      'placeholder',
+      'class',
+      'id',
+      'style',
+      'checked',
+      'label'
+    ];
+    
+    // Remove the top-level field options that are intended for Cake, and
     // insert them into the $fieldOptions array.
-    if(array_key_exists('empty', $fieldArgs)) {
-      $fieldOptions['empty'] = $fieldArgs['empty'];
-      unset($fieldArgs['empty']);
-    }
-    if(array_key_exists('required', $fieldArgs)) {
-      $fieldOptions['required'] = $fieldArgs['required'];
-      unset($fieldArgs['required']);
-    }
-    if(array_key_exists('default', $fieldArgs)) {
-      $fieldOptions['default'] = $fieldArgs['default'];
-      unset($fieldArgs['default']);
-    }
-    if(array_key_exists('readonly', $fieldArgs)) {
-      $fieldOptions['readonly'] = $fieldArgs['readonly'];
-      unset($fieldArgs['readonly']);
-    }
-    if(array_key_exists('value', $fieldArgs)) {
-      $fieldOptions['value'] = $fieldArgs['value'];
-      unset($fieldArgs['value']);
-    }
-    if(array_key_exists('type', $fieldArgs)) {
-      $fieldOptions['type'] = $fieldArgs['type'];
-      unset($fieldArgs['type']);
-    }
-    if(array_key_exists('options', $fieldArgs)) {
-      // select options that are set explicitly
-      $fieldOptions['options'] = $fieldArgs['options'];
-      unset($fieldArgs['options']);
-    }
-    if(array_key_exists('placeholder', $fieldArgs)) {
-      $fieldOptions['placeholder'] = $fieldArgs['placeholder'];
-      unset($fieldArgs['placeholder']);
-    }
-    if(array_key_exists('class', $fieldArgs)) {
-      $fieldOptions['class'] = $fieldArgs['class'];
-      unset($fieldArgs['class']);
-    }
-    if(array_key_exists('id', $fieldArgs)) {
-      $fieldOptions['id'] = $fieldArgs['id'];
-      unset($fieldArgs['id']);
-    }
-    if(array_key_exists('style', $fieldArgs)) {
-      $fieldOptions['style'] = $fieldArgs['style'];
-      unset($fieldArgs['style']);
-    }
-    if(array_key_exists('checked', $fieldArgs)) {
-      $fieldOptions['checked'] = $fieldArgs['checked'];
-      unset($fieldArgs['checked']);
-    }
-    if(array_key_exists('label', $fieldArgs)) {
-      // The label field maps to the CakePHP label field (can be "false" to hide the label)
-      $fieldOptions['label'] = $fieldArgs['label'];
-      unset($fieldArgs['label']);
+    foreach($topLevelOptions as $option) {
+      if(array_key_exists($option, $fieldArgs)) {
+        $fieldOptions[$option] = $fieldArgs[$option];
+        unset($fieldArgs[$option]);
+      }
     }
 
     // Insert the fieldOptions into the arguments array.

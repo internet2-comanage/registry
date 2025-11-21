@@ -36,7 +36,6 @@ $fields = [
   'telephone_number_type_id',
   'redirect_on_duplicate',
   'lookaside_file',
-  // XXX Document the following useful convention
   'SUBTITLE' => [
     'subtitle' => __d('env_source', 'information.header.map')
   ]

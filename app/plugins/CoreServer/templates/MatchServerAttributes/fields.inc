@@ -79,14 +79,14 @@ $fields[] = 'required';
     var attribute = document.getElementById('attribute').value;
 
     hideFields([
-        'type-id',
-        'address-type-id',
-        'email-address-type-id',
-        'identifier-type-id',
-        'name-type-id',
-        'telephone-number-type-id'
-      ],
-      isPageLoad);
+      'type-id',
+      'address-type-id',
+      'email-address-type-id',
+      'identifier-type-id',
+      'name-type-id',
+      'telephone-number-type-id'
+    ],
+    isPageLoad);
 
     switch(attribute) {
       case 'addresses':
