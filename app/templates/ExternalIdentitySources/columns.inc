@@ -36,7 +36,7 @@ $indexColumns = [
   ],
   'status' => [
     'type' => 'enum',
-    'class' => 'SyncModeEnum',
+    'class' => 'SuspendableStatusEnum',
     'sortable' => true
   ]
 ];

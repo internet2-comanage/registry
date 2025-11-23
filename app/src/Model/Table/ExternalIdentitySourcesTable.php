@@ -35,7 +35,7 @@ use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
 use Cake\Utility\Inflector;
 use Cake\Validation\Validator;
-use App\Lib\Enum\SyncModeEnum;
+use App\Lib\Enum\SuspendableStatusEnum;
 use App\Lib\Util\StringUtilities;
 
 class ExternalIdentitySourcesTable extends Table {
@@ -99,7 +99,7 @@ class ExternalIdentitySourcesTable extends Table {
       ],
       'statuses' => [
         'type'  => 'enum',
-        'class' => 'SyncModeEnum'
+        'class' => 'SuspendableStatusEnum'
       ]
     ]);
 
@@ -419,7 +419,7 @@ class ExternalIdentitySourcesTable extends Table {
     $this->registerStringValidation($validator, $schema, 'description', true);
     
     $validator->add('status', [
-      'content' => ['rule' => ['inList', SyncModeEnum::getConstValues()]]
+      'content' => ['rule' => ['inList', SuspendableStatusEnum::getConstValues()]]
     ]);
     $validator->notEmptyString('status');
 

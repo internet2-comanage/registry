@@ -25,10 +25,12 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
+use App\Lib\Enum\SuspendableStatusEnum;
+
 $fields = [
   'description',
   'status' => [
-    'default'  => \App\Lib\Enum\SyncModeEnum::Disabled
+    'default'  => \App\Lib\Enum\SuspendableStatusEnum::Suspended
   ],
   'plugin',
   'pipeline_id',

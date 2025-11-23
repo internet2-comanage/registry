@@ -174,7 +174,7 @@ msgstr "Pending Activation"
 msgid "ExternalIdentityStatusEnum.S"
 msgstr "Suspended"
 
-msgid "ExternalIdentityStatusEnum.DX"
+msgid "ExternalIdentityStatusEnum.X"
 msgstr "Deleted"
 
 msgid "FlangeModeEnum.EI"
