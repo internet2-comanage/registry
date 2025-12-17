@@ -28,6 +28,7 @@
 declare(strict_types = 1);
 
 // Enrollment Flow Start has its own file of fields
+$fields = [];
 $modelsName = $this->getName();
 $templatePath = $vv_template_path ?? ROOT . DS . "templates" . DS . $modelsName;
 include($templatePath . DS . 'start.inc');
