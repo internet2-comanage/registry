@@ -240,22 +240,21 @@ class RegistryAuthComponent extends Component
         throw new ForbiddenException(__d('error', 'perm'));
       }
       catch(RecordNotFoundException $e) {
-        // Requested record does not exist. For platform API users, we can return
-        // a RecordNotFoundException, otherwise we recast to generate permission denied.
+        // The requested record does not exist. Because CO IDs are derived from existing
+        // records (via primary links / CO resolution helpers), we cannot reliably
+        // determine whether a privileged CO-scoped API user is actually related to
+        // a record that failed with RecordNotFoundException. To avoid leaking
+        // cross-CO information, we only allow platform API users to see the original
+        // exception and return a generic API failure for all other API users.
         $this->llog('debug', "User authorization failed: " . $e->getMessage());
-        
+
         $ApiUsers = TableRegistry::getTableLocator()->get('ApiUsers');
 
-        $priv = $ApiUsers->getUserPrivilege($this->authenticatedUser);
-        $apiUserCoId = $this->cache['api_user']['co_id'] ?? null;
-
-        if ($priv === true || ($apiUserCoId !== null && $priv === $apiUserCoId)) {
-          // Platform API user, or privileged API user for this CO:
-          // let the RecordNotFoundException bubble up.
+        if($ApiUsers->getUserPrivilege($this->authenticatedUser) === true) {
           throw $e;
+        } else {
+          throw new UnauthorizedException(__d('error', 'auth.api.failed'));
         }
-
-        throw new UnauthorizedException(__d('error', 'auth.api.failed'));
       }
       catch(\Exception $e) {
         $this->llog('debug', $e->getMessage());
