@@ -2709,7 +2709,7 @@ html.dark-mode .btn-default:active {
 }
 .bg-danger {
   color: var(--cmg-color-txt-inverse);
-  background-color: var(--cmg-color-highlight-014);
+  background-color: var(--cmg-color-highlight-014) !important;
 }
 .bg-warning {
   background-color: var(--cmg-color-highlight-009) !important;
