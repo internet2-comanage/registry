@@ -90,6 +90,29 @@ class PeopleController extends StandardController {
       $this->set('vv_default_name_type', $settings->default_name_type_id);
     }
     
+    if(!$this->request->is('restful') && $this->request->getParam('action') == 'edit') {
+      // Get the external identity sources for this person
+      $externalIdentitySources = $this->fetchTable('ExternalIdentities')
+        ->find()
+        ->where(['ExternalIdentities.person_id' => $this->request->getParam('pass.0')])
+        ->contain([
+          'ExtIdentitySourceRecords' => [
+            'ExternalIdentitySources'
+          ]
+        ])
+        ->all();
+
+      // Create a lookup table for badging EIS descriptions on Person Canvas MVEAS
+      $eisLookupTable = [];
+      foreach ($externalIdentitySources as $extIdentity) {
+        if (!empty($extIdentity->ext_identity_source_record) &&
+          !empty($extIdentity->ext_identity_source_record->external_identity_source)) {
+          $eisLookupTable[$extIdentity->id] = $extIdentity->ext_identity_source_record->external_identity_source->description;
+        }
+      }
+
+      $this->set('vv_external_identity_sources', $eisLookupTable);
+    }
     return parent::beforeRender($event);
   }
 }
