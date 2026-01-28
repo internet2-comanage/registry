@@ -109,7 +109,10 @@ export default {
           <span v-if="this.mvea.primary_name" class="mr-1 badge bg-outline-secondary primary">{{ this.txt['field.primary'] }}</span>
           <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
           <span v-if="this.mvea.language" class="mr-1 badge bg-light">{{ calcLangHR(this.mvea.language) }}</span>
-          <!-- XXX Add EIS lookup here -->
+          <span v-if="getEisDescription(this.mvea?.source_name?.external_identity_id)" 
+            class="mr-1 badge bg-light badge-eis">
+            {{ getEisDescription(this.mvea?.source_name?.external_identity_id) }}
+          </span>
         </div>
         <!-- row actions -->
         <!--   TODO: Should this action be open to the unpriviledged CoMember?     -->
