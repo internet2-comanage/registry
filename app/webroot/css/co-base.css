@@ -2725,6 +2725,9 @@ html.dark-mode .btn-default:active {
 .bg-secondary {
   background-color: var(--cmg-color-btn-bg-003);
 }
+.badge-eis {
+  box-shadow: var(--cmg-color-shadow-01);
+}
 /* Bootstrap bg-outline */
 .bg-outline-primary {
   color: var(--cmg-color-link);
