@@ -64,8 +64,7 @@ $fields['access_token'] = [
   'labelIsTextOnly' => true
 ];
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['Servers', 'CoreServer.Oauth2Servers'],
   'action' => [
     'Servers' => ['edit'],

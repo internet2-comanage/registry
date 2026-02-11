@@ -35,8 +35,7 @@ $fields = [
   'enable_transliteration'
 ];
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['IdentifierAssignments', 'CoreAssigner.FormatAssigners'],
   'action' => [
     'IdentifierAssignments' => ['edit'],

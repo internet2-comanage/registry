@@ -56,8 +56,7 @@ $indexColumns = [
   ]
 ];
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['EnrollmentFlowSteps', 'CoreEnroller.AttributeCollectors', 'EnrollmentFlowSteps.Hierarchy'],
   'action' => [
     'EnrollmentFlowSteps' => ['edit', 'view'],

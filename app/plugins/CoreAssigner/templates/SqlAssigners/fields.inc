@@ -31,8 +31,7 @@ $fields = [
   'type_id'
 ];
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['IdentifierAssignments', 'CoreAssigner.SqlAssigners'],
   'action' => [
     'IdentifierAssignments' => ['edit'],

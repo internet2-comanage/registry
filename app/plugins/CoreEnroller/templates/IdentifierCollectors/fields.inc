@@ -29,8 +29,7 @@ $fields = [
   'type_id'
 ];
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['EnrollmentFlowSteps', 'CoreEnroller.IdentifierCollectors'],
   'action' => [
     'EnrollmentFlowSteps' => ['edit', 'view'],

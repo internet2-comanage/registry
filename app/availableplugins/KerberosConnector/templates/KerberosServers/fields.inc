@@ -33,8 +33,7 @@ $fields = [
   'keytab_path'
 ];
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['Servers', 'KerberosConnector.KerberosServers'],
   'action' => [
     'Servers' => ['edit'],

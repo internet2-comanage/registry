@@ -47,8 +47,7 @@ foreach ([
 
 $fields[] = 'required';
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['Servers', 'CoreServer.MatchServers', 'CoreServer.MatchServerAttributes'],
   'action' => [
     'Servers' => ['edit'],

@@ -31,8 +31,7 @@ $fields = [
   ]
 ];
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['EnrollmentFlowSteps', 'OrcidSource.OrcidSourceCollectors'],
   'action' => [
     'EnrollmentFlowSteps' => ['edit', 'view'],

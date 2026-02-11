@@ -29,8 +29,7 @@ declare(strict_types = 1);
 
 $this->Field->disableFormEditMode();
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['Authenticators', 'SshKeyAuthenticator.SshKeyAuthenticators'],
   'action' => [
     'Authenticators' => ['edit'],

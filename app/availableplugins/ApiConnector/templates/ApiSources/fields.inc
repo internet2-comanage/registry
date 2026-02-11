@@ -39,8 +39,7 @@ $fields = [
   ]
 ];
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['ExternalIdentitySources', 'ApiConnector.ApiSources', 'ExternalIdentitySources@action.search'],
   'action' => [
     'ExternalIdentitySources' => ['edit', 'view', 'search'],

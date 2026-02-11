@@ -68,8 +68,7 @@ $fields = [
   'name_type_id'
 ];
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['ExternalIdentitySources', 'OrcidSource.OrcidSources', 'ExternalIdentitySources@action.search'],
   'action' => [
     'ExternalIdentitySources' => ['edit', 'view', 'search'],

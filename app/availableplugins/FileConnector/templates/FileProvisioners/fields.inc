@@ -29,8 +29,7 @@ $fields = [
   'filename'
 ];
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['ProvisioningTargets', 'FileConnector.FileProvisioners'],
   'action' => [
     'ProvisioningTargets' => ['edit'],

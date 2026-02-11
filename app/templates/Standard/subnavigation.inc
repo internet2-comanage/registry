@@ -33,14 +33,16 @@ $modelsName = $this->getName();
 $tabsConfiguration = [];
 
 /**
- * Subnavigation is established by setting the $subnav array in fields.inc/columns.inc to a string that either
- * matches a named set from the $subnavConfig[] array below (e.g. $subnav = 'people')
- * or by setting $subnav = 'local' and then defining $subnavLocal = [the tab definition array].
- * For plugins, the tab definition will always be local in the plugin fields.inc config.
- *
+ * Subnavigation is established by setting a variable called $subnav in fields.inc/columns.inc  
+ * either to a string that matches a named set from the $subnavConfig[] array below
+ * or by setting $subnav = [a local tab definition array].
+ * 
+ * For core views, the tab definition will typically reference a named set below,
+ * e.g. $subnav = 'people', or $subnav = 'standard'.
+ * 
+ * For plugins, the tab definition will typically be local in the plugin fields.inc config.
  * For example (in app/availableplugins/PasswordAuthenticator/templates/PasswordAuthenticators/fields.inc):
- * $subnav = 'local';
- * $subnavLocal = [
+ * $subnav = [
  *   'tabs' => ['Authenticators', 'PasswordAuthenticator.PasswordAuthenticators'],
  *   'action' => [
  *     'Authenticators' => ['edit'],
@@ -53,11 +55,11 @@ $tabsConfiguration = [];
  */
   
 // Subnavigation configuration definitions for common subnavigation sets.
-// These are here to avoid duplicate configuration.
+// These are here to avoid duplicate configurations when handling core views.
 $subnavConfig = [
   // STANDARD: for any object that has a simple two-tab set of "PROPERTIES" and "PLUGIN CONFIGURATION".
   // Use $subnav = 'standard' for the properties tab; each plugin tab definition will live in the 
-  // plugin fields.inc config as $subnav = 'local' and $subnavLocal = [the tab definition array]
+  // plugin fields.inc config as $subnav = [the tab definition array]
   // as described above.
   'standard' => [
     'tabs' => [$modelsName, $modelsName . '.Plugin'],
@@ -153,11 +155,10 @@ $subnavConfig = [
 ];
 
 // Do not render subnavigation if $subnav is empty or if we have no configuration array. 
-if(!empty($subnav) && (!empty($subnavConfig[$subnav]) || !empty($subnavLocal))) {
-  if(!empty($subnavLocal)) {
-    // We are rendering tabs for a plugin configuration view.
-    // The tabs configuraton is defined as $subnavLocal in the plugin's fields.inc file.
-    $tabsConfiguration = $subnavLocal;
+if(!empty($subnav) && (is_array($subnav) || (is_string($subnav) && !empty($subnavConfig[$subnav])))) {
+  if(is_array($subnav)) {
+    // We are rendering a locally configured tabs configuration set in fields.inc or columns.inc.
+    $tabsConfiguration = $subnav;
   } else {
     // We are rendering a standard set of tabs as defined in $subnavConfig above.
     $tabsConfiguration = $subnavConfig[$subnav];  

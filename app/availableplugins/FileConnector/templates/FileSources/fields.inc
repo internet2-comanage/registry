@@ -33,8 +33,7 @@ $fields = [
   'threshold_override',
 ];
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['ExternalIdentitySources', 'FileConnector.FileSources', 'ExternalIdentitySources@action.search'],
   'action' => [
     'ExternalIdentitySources' => ['edit', 'view', 'search'],

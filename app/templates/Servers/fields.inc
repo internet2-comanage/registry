@@ -37,8 +37,7 @@ $fields = array_merge($fields, include(ROOT . DS . 'templates' . DS . 'Standard/
 
 // Match Servers have special subnavigation treatment (they have an extra tab for Match Server Attributes).
 if($vv_obj['plugin'] == 'CoreServer.MatchServers') {
-  $subnav = 'local';
-  $subnavLocal = [
+  $subnav = [
     'tabs' => ['Servers', 'Servers.Plugin', 'CoreServer.MatchServerAttributes'],
     'action' => [
       'Servers' => ['edit'],

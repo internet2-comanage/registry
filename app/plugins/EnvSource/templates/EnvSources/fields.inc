@@ -74,8 +74,7 @@ foreach($defaultNames as $field => $envName) {
   ];
 }
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['ExternalIdentitySources', 'EnvSource.EnvSources', 'ExternalIdentitySources@action.search'],
   'action' => [
     'ExternalIdentitySources' => ['edit', 'view', 'search'],

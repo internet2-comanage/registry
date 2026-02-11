@@ -118,8 +118,7 @@ $fields = [
   ]
 ];
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['EnrollmentFlowSteps', 'CoreEnroller.EmailVerifiers'],
   'action' => [
     'EnrollmentFlowSteps' => ['edit', 'view'],

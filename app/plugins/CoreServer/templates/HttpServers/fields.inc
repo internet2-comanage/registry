@@ -33,8 +33,7 @@ $fields = [
   'skip_ssl_verification'
 ];
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['Servers', 'CoreServer.HttpServers'],
   'action' => [
     'Servers' => ['edit'],

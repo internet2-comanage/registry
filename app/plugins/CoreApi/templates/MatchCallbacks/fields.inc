@@ -38,8 +38,7 @@ $fields = [
   'server_id'
 ];
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['Apis', 'CoreApi.MatchCallbacks'],
   'action' => [
     'Apis' => ['edit'],

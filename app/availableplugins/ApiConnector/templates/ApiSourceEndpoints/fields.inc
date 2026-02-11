@@ -39,8 +39,7 @@ $fields = [
   'external_identity_source_id'
 ];
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['Apis', 'ApiConnector.ApiSourceEndpoints'],
   'action' => [
     'Apis' => ['edit'],

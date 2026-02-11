@@ -32,8 +32,7 @@ $fields = [
   'cou_id'
 ];
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['EnrollmentFlowSteps', 'CoreEnroller.BasicAttributeCollectors'],
   'action' => [
     'EnrollmentFlowSteps' => ['edit', 'view'],

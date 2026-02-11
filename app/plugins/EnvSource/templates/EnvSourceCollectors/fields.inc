@@ -31,8 +31,7 @@ $fields = [
   ]
 ];
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['EnrollmentFlowSteps', 'EnvSource.EnvSourceCollectors'],
   'action' => [
     'EnrollmentFlowSteps' => ['edit', 'view'],

@@ -34,8 +34,7 @@ $fields = [
   'password'
 ];
 
-$subnav = 'local';
-$subnavLocal = [
+$subnav = [
   'tabs' => ['Servers', 'CoreServer.SqlServers'],
   'action' => [
     'Servers' => ['edit'],
