@@ -31,3 +31,12 @@ $fields = [
   'affiliation_type_id',
   'cou_id'
 ];
+
+$subnav = 'local';
+$subnavLocal = [
+  'tabs' => ['EnrollmentFlowSteps', 'CoreEnroller.BasicAttributeCollectors'],
+  'action' => [
+    'EnrollmentFlowSteps' => ['edit', 'view'],
+    'CoreEnroller.BasicAttributeCollectors' => ['edit']
+  ],
+];

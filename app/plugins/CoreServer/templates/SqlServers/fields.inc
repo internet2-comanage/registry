@@ -33,3 +33,12 @@ $fields = [
   'username',
   'password'
 ];
+
+$subnav = 'local';
+$subnavLocal = [
+  'tabs' => ['Servers', 'CoreServer.SqlServers'],
+  'action' => [
+    'Servers' => ['edit'],
+    'CoreServer.SqlServers' => ['edit']
+  ]
+];

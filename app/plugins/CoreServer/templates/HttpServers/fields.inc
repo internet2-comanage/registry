@@ -32,3 +32,12 @@ $fields = [
   'auth_type',
   'skip_ssl_verification'
 ];
+
+$subnav = 'local';
+$subnavLocal = [
+  'tabs' => ['Servers', 'CoreServer.HttpServers'],
+  'action' => [
+    'Servers' => ['edit'],
+    'CoreServer.HttpServers' => ['edit']
+  ]
+];

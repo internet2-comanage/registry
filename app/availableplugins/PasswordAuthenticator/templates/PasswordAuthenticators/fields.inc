@@ -34,6 +34,15 @@ $fields = [
   'format_plaintext'
 ];
 
+$subnav = 'local';
+$subnavLocal = [
+  'tabs' => ['Authenticators', 'PasswordAuthenticator.PasswordAuthenticators'],
+  'action' => [
+    'Authenticators' => ['edit'],
+    'PasswordAuthenticator.PasswordAuthenticators' => ['edit']
+  ]
+]
+  
 ?>
   
 <script>

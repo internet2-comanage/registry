@@ -202,3 +202,13 @@ if (
 
   $fields[] = 'hidden';
 }
+
+$subnav = 'local';
+$subnavLocal = [
+  'tabs' => ['EnrollmentFlowSteps', 'CoreEnroller.AttributeCollectors', 'EnrollmentFlowSteps.Hierarchy'],
+  'action' => [
+    'EnrollmentFlowSteps' => ['edit', 'view'],
+    'CoreEnroller.AttributeCollectors' => ['edit'],
+    'EnrollmentFlowSteps.Hierarchy' => ['index']
+  ],
+];

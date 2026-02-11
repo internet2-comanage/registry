@@ -40,3 +40,12 @@ $fields = [
   'override_to'
 ];
 
+$subnav = 'local';
+$subnavLocal = [
+  'tabs' => ['Servers', 'CoreServer.SmtpServers'],
+  'action' => [
+    'Servers' => ['edit'],
+    'CoreServer.SmtpServers' => ['edit']
+  ]
+];
+  

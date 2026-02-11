@@ -34,6 +34,16 @@ $fields = [
   'maximum',
   'enable_transliteration'
 ];
+
+$subnav = 'local';
+$subnavLocal = [
+  'tabs' => ['IdentifierAssignments', 'CoreAssigner.FormatAssigners'],
+  'action' => [
+    'IdentifierAssignments' => ['edit'],
+    'CoreAssigner.FormatAssigners' => ['edit']
+  ]
+];
+
 ?>
 
 <script>

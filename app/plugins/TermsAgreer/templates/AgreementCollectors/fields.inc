@@ -28,3 +28,12 @@
 $fields = [
   't_and_c_mode'
 ];
+
+$subnav = 'local';
+$subnavLocal = [
+  'tabs' => ['EnrollmentFlowSteps', 'TermsAgreer.AgreementCollectors'],
+  'action' => [
+    'EnrollmentFlowSteps' => ['edit', 'view'],
+    'TermsAgreer.AgreementCollectors' => ['edit']
+  ],
+];

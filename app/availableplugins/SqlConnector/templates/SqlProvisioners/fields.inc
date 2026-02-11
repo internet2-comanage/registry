@@ -32,6 +32,15 @@ $fields = [
   ]
 ];
 
+$subnav = 'local';
+$subnavLocal = [
+  'tabs' => ['ProvisioningTargets', 'SqlConnector.SqlProvisioners'],
+  'action' => [
+    'ProvisioningTargets' => ['edit'],
+    'SqlConnector.SqlProvisioners' => ['edit']
+  ]
+];
+
 // Top Links
 $topLinks = [
   [

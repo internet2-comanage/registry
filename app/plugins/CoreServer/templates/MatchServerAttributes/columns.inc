@@ -41,3 +41,13 @@ $indexColumns = [
     'class' => 'RequiredEnum'
   ]
 ];
+
+$subnav = 'local';
+$subnavLocal = [
+  'tabs' => ['Servers', 'CoreServer.MatchServers', 'CoreServer.MatchServerAttributes'],
+  'action' => [
+    'Servers' => ['edit'],
+    'CoreServer.MatchServers' => ['edit'],
+    'CoreServer.MatchServerAttributes' => ['index']
+  ]
+];

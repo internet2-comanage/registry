@@ -31,3 +31,12 @@ $fields = [
   ],
   'welcome_message'
 ];
+
+$subnav = 'local';
+$subnavLocal = [
+  'tabs' => ['EnrollmentFlowSteps', 'CoreEnroller.InvitationAccepters'],
+  'action' => [
+    'EnrollmentFlowSteps' => ['edit', 'view'],
+    'CoreEnroller.InvitationAccepters' => ['edit']
+  ],
+];

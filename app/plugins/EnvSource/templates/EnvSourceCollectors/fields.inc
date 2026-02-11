@@ -30,3 +30,12 @@ $fields = [
     'fieldLabel' => __d('env_source', 'controller.EnvSources', [1])
   ]
 ];
+
+$subnav = 'local';
+$subnavLocal = [
+  'tabs' => ['EnrollmentFlowSteps', 'EnvSource.EnvSourceCollectors'],
+  'action' => [
+    'EnrollmentFlowSteps' => ['edit', 'view'],
+    'EnvSource.EnvSourceCollectors' => ['edit']
+  ],
+];

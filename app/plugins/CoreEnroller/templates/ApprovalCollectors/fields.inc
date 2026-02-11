@@ -30,3 +30,12 @@ $fields = [
   'denial_message_template_id',
   'redirect_on_denial'
 ];
+
+$subnav = 'local';
+$subnavLocal = [
+  'tabs' => ['EnrollmentFlowSteps', 'CoreEnroller.ApprovalCollectors'],
+  'action' => [
+    'EnrollmentFlowSteps' => ['edit', 'view'],
+    'CoreEnroller.ApprovalCollectors' => ['edit']
+  ],
+];
