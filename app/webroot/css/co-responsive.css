@@ -608,6 +608,11 @@
     flex-wrap: wrap;
     align-items: center;
   }
+  /* SPECIAL */
+  .fields-mostly_static_page_id .field-info {
+    display: flex;
+    gap: 1em;
+  }
   /* FOOTER */
   #co-footer {
     position: static;

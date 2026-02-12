@@ -1668,6 +1668,12 @@ ul.form-list select {
 ul.form-list .not-set {
   padding: 0;
 }
+ul.form-list .manage-link {
+  display: inline-block;
+  margin: 0.5em 0;
+  font-size: 0.9em;
+  font-style: italic;
+}
 .form-select:disabled {
   background-color: var(--cmg-color-bg-009);
 }

@@ -267,6 +267,9 @@ msgstr "Login"
 msgid "logout"
 msgstr "Logout"
 
+msgid "manage.a"
+msgstr "Manage {0}"
+
 msgid "next"
 msgstr "Next"
 
