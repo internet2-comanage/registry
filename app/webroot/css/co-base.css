@@ -2174,6 +2174,7 @@ body.start .submit {
 }
 /* DIALOG BOX */
 #dialog .modal-header {
+  justify-content: space-between;
   background-color: var(--cmg-color-bg-004);
   border-bottom: none;
   justify-content: space-between;

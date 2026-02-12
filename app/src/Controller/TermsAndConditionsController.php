@@ -148,6 +148,6 @@ class TermsAndConditionsController extends StandardController {
     $this->set('vv_tandc_statuses', $this->TermsAndConditions->status((int)$personId));
     $this->set('vv_person_id', (int)$personId);
     
-    $this->set('vv_title', __d('controller', 'TermsAndConditions'));
+    $this->set('vv_title', __d('controller', 'TermsAndConditions', 99));
   }
 }

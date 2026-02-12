@@ -337,6 +337,9 @@
   #main-menu .menu-panel .config-platform-notice {
     margin: 10em 0 4em;
   }
+  .menu-panel ul.col2 {
+    columns: 2;
+  }
   /* PEOPLE PICKER */
   #cm-people-picker {
     flex-direction: row;
