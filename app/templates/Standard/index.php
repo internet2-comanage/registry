@@ -293,15 +293,10 @@ if(!empty($subnav) && file_exists(ROOT . DS . 'templates' . DS . 'Standard/subna
               if (isset($vv_permission_set[$entity->id][$relTableName][$a['action']])) {
                 $ok = $vv_permission_set[$entity->id][$relTableName][$a['action']];
               }
-            } elseif(!empty($a['url'])) {
-              if(is_callable($a['url'])) {
-                // We are constructing a URL in a callback function.
-                $callbackUrl = $a['url']($entity);
-              } else {
-                // We are setting a static URL override.
-                $callbackUrl = $a['url'];
-              }
-              $ok = true;
+            } elseif(!empty($a['callbackUrl']) && is_callable($a['callbackUrl'])) {
+              // We are constructing a URL in a callback function.
+              $callbackUrl = $a['callbackUrl']($entity);
+              $ok = true; // There is no action to test in this case.
             } else {
               $ok = $vv_permission_set[$entity->id][$a['action']];
             }

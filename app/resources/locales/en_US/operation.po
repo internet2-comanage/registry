@@ -405,6 +405,9 @@ msgstr "Visit Page"
 msgid "visit.link"
 msgstr "Visit link"
 
+msgid "visit.tandc"
+msgstr "Visit Terms and Conditions URL"
+
 msgid "view.PersonRoles.a"
 msgstr "View Role {0}"
 

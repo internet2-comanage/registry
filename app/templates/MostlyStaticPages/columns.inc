@@ -50,7 +50,7 @@ $rowActions = [
   [
     'icon'  => 'arrow_outward',
     'label' => __d('operation', 'visit.msp'),
-    'url' => function($entity) {
+    'callbackUrl' => function($entity) {
       return '/' . $entity->co_id . '/' . $entity->name;
     }
   ]
