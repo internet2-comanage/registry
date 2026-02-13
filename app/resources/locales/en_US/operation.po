@@ -57,6 +57,12 @@ msgstr "Queue Job to Add {0}"
 msgid "adopt"
 msgstr "Adopt"
 
+msgid "agree"
+msgstr "I Agree"
+
+msgid "agreement"
+msgstr "Agreement"
+
 msgid "apply"
 msgstr "Apply"
 
@@ -341,6 +347,9 @@ msgstr "Resend"
 
 msgid "resume"
 msgstr "Resume"
+
+msgid "review"
+msgstr "Review"
 
 msgid "save"
 msgstr "Save"
