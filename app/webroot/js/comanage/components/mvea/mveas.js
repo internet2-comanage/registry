@@ -46,6 +46,10 @@ export default {
   computed: {
     mveaModel: function() {
       return this.mveas?.[camelize(this.core.mveaType)]
+    },
+    hasEis() {
+      return this.core?.externalIdentitySources &&
+        Object.keys(this.core.externalIdentitySources).length > 0;
     }
   },
   methods: {
@@ -54,7 +58,8 @@ export default {
     }
   },
   template: `
-    <ul class="cm-mvea fields data-list">
+    <ul class="cm-mvea fields data-list"
+        :class="{ 'cm-mvea-with-eis': hasEis }">
       <mvea-item 
         :txt="this.txt"
         :core="this.core"

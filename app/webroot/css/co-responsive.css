@@ -117,6 +117,15 @@
     align-items: center;
     min-height: 2.5em;
   }
+  .co-cards .cm-mvea-with-eis .field-data-container {
+    grid-template-columns: 2fr 100px 1fr;
+  }
+  .co-cards .field-data.data-eis {
+    padding: 0.25em 0;
+  }
+  .co-cards .field-data.data-eis .badge {
+    margin: 0;
+  }
   #mvea-canvas-roles .field-data-container {
     grid-template-columns: 1fr 1fr 2fr auto;
   }

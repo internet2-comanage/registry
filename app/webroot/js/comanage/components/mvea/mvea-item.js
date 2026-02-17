@@ -60,6 +60,10 @@ export default {
         this.$parent.$parent.launchModal(this.core.mveaTitle, this.mveaLink, componentReference);
       });
     },
+    hasEis() {
+      return this.core?.externalIdentitySources &&
+        Object.keys(this.core.externalIdentitySources).length > 0;
+    },
     getEisDescription(externalIdentityId) {
       return externalIdentityId ? this.core?.externalIdentitySources[externalIdentityId] : null;
     }
@@ -104,15 +108,17 @@ export default {
           :valueToCopy="this.mvea.honorific + ' ' + this.mvea.given + ' ' + this.mvea.middle + ' ' + this.mvea.family + ' ' + this.mvea.suffix">
         </copy-value-button>                                        
       </div>
+      <div class="field-data data-eis" v-if="hasEis">
+        <span v-if="getEisDescription(this.mvea?.source_name?.external_identity_id)" 
+          class="mr-1 badge bg-light badge-eis">
+          {{ getEisDescription(this.mvea?.source_name?.external_identity_id) }}
+        </span>
+      </div>
       <div class="field-data data-label with-row-actions">
         <div class="mvea-badges">
           <span v-if="this.mvea.primary_name" class="mr-1 badge bg-outline-secondary primary">{{ this.txt['field.primary'] }}</span>
           <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
           <span v-if="this.mvea.language" class="mr-1 badge bg-light">{{ calcLangHR(this.mvea.language) }}</span>
-          <span v-if="getEisDescription(this.mvea?.source_name?.external_identity_id)" 
-            class="mr-1 badge bg-light badge-eis">
-            {{ getEisDescription(this.mvea?.source_name?.external_identity_id) }}
-          </span>
         </div>
         <!-- row actions -->
         <!--   TODO: Should this action be open to the unpriviledged CoMember?     -->
@@ -137,13 +143,15 @@ export default {
           :valueToCopy="this.mvea.mail">
         </copy-value-button>
       </div>
-      <div class="field-data data-label">
-        <span v-if="!(this.mvea.verified)" class="mr-1 badge bg-warning unverified">{{ this.txt['field.unverified'] }}</span>
-        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
+      <div class="field-data data-eis" v-if="hasEis">
         <span v-if="getEisDescription(this.mvea?.source_email_address?.external_identity_id)" 
           class="mr-1 badge bg-light badge-eis">
           {{ getEisDescription(this.mvea?.source_email_address?.external_identity_id) }}
         </span>
+      </div>
+      <div class="field-data data-label">
+        <span v-if="!(this.mvea.verified)" class="mr-1 badge bg-warning unverified">{{ this.txt['field.unverified'] }}</span>
+        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
       </div>
     </li>
     <!-- Identifiers -->
@@ -155,14 +163,16 @@ export default {
           :valueToCopy="this.mvea.identifier">
         </copy-value-button>                                           
       </div>
-      <div class="field-data data-label">
-        <span v-if="this.mvea.status == 'S'" class="mr-1 badge bg-danger">{{ this.txt['enumeration.SuspendableStatusEnum.S'] }}</span>
-        <span v-if="this.mvea.login" class="mr-1 badge bg-outline-secondary login">{{ this.txt['field.login'] }}</span>
-        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
+      <div class="field-data data-eis" v-if="hasEis">
         <span v-if="getEisDescription(mvea?.source_identifier?.external_identity_id)" 
           class="mr-1 badge bg-light badge-eis">
           {{ getEisDescription(mvea?.source_identifier?.external_identity_id) }}
         </span>
+      </div>
+      <div class="field-data data-label">
+        <span v-if="this.mvea.status == 'S'" class="mr-1 badge bg-danger">{{ this.txt['enumeration.SuspendableStatusEnum.S'] }}</span>
+        <span v-if="this.mvea.login" class="mr-1 badge bg-outline-secondary login">{{ this.txt['field.login'] }}</span>
+        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
       </div>
     </li>
     <!-- Ad Hoc Attributes -->
@@ -175,12 +185,14 @@ export default {
           :valueToCopy="this.mvea.value">
         </copy-value-button>   
       </div>
-      <div v-if="this.mvea.tag != ''" class="field-data data-label">
-        <span class="mr-1 badge bg-light ad-hoc">{{ this.mvea.tag }}</span>
+      <div class="field-data data-eis" v-if="hasEis">
         <span v-if="getEisDescription(this.mvea?.source_ad_hoc_attribute?.external_identity_id)" 
           class="mr-1 badge bg-light badge-eis">
           {{ getEisDescription(this.mvea?.source_ad_hoc_attribute?.external_identity_id) }}
         </span>
+      </div>
+      <div v-if="this.mvea.tag != ''" class="field-data data-label">
+        <span class="mr-1 badge bg-light ad-hoc">{{ this.mvea.tag }}</span>
       </div>
     </li>
     <!-- Addresses -->
@@ -202,12 +214,14 @@ export default {
           :valueToCopy="this.mveaAddress">
         </copy-value-button>                                   
       </div>
-      <div class="field-data data-label">
-        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
+      <div class="field-data data-eis" v-if="hasEis">
         <span v-if="getEisDescription(mvea?.source_address?.external_identity_id)" 
           class="mr-1 badge bg-light badge-eis">
           {{ getEisDescription(mvea?.source_address?.external_identity_id) }}
         </span>
+      </div>
+      <div class="field-data data-label">
+        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
       </div>
     </li>
     <!-- Telephone Numbers -->
@@ -219,12 +233,14 @@ export default {
           :valueToCopy="this.mvea.country_code+this.mvea.area_code+this.mvea.number">
         </copy-value-button>                                              
       </div>
-      <div class="field-data data-label">
-        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
+      <div class="field-data data-eis" v-if="hasEis">
         <span v-if="getEisDescription(mvea?.source_telephone_number?.external_identity_id)" 
           class="mr-1 badge bg-light badge-eis">
           {{ getEisDescription(mvea?.source_telephone_number?.external_identity_id) }}
         </span>
+      </div>
+      <div class="field-data data-label">
+        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
       </div>
     </li>
     <!-- Urls -->
@@ -237,12 +253,14 @@ export default {
           :valueToCopy="this.mvea.url">
         </copy-value-button>  
       </div>
-      <div class="field-data data-label">
-        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
+      <div class="field-data data-eis" v-if="hasEis">
         <span v-if="getEisDescription(mvea?.source_url?.external_identity_id)" 
           class="mr-1 badge bg-light badge-eis">
           {{ getEisDescription(mvea?.source_url?.external_identity_id) }}
         </span>
+      </div>
+      <div class="field-data data-label">
+        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
       </div>
     </li>
     <!-- Pronouns -->
@@ -254,12 +272,14 @@ export default {
           :valueToCopy="this.mvea.pronouns">
         </copy-value-button>                                           
       </div>
-      <div class="field-data data-label">
-        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
+      <div class="field-data data-eis" v-if="hasEis">
         <span v-if="getEisDescription(mvea?.source_pronoun?.external_identity_id)" 
           class="mr-1 badge bg-light badge-eis">
           {{ getEisDescription(mvea?.source_pronoun?.external_identity_id) }}
         </span>
+      </div>
+      <div class="field-data data-label">
+        <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
       </div>
     </li>
   `
