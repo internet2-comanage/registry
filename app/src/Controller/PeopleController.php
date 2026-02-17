@@ -91,28 +91,29 @@ class PeopleController extends StandardController {
     }
     
     if(!$this->request->is('restful') && $this->request->getParam('action') == 'edit') {
-      // Get the external identity sources for this person
-      $externalIdentitySources = $this->fetchTable('ExternalIdentities')
-        ->find()
-        ->where(['ExternalIdentities.person_id' => $this->request->getParam('pass.0')])
-        ->contain([
-          'ExtIdentitySourceRecords' => [
-            'ExternalIdentitySources'
-          ]
+      // Create a lookup table for badging External Identity Source descriptions on Person Canvas MVEAS.
+      // This will be passed to the view and made available to the JavaScript components.
+      $extIdentities = TableRegistry::getTableLocator()->get('ExternalIdentities');
+      $personId = $this->request->getParam('pass.0');
+      $eisLookupTable = $extIdentities
+        ->find('list', [
+          'keyField' => 'id',
+          'valueField' => 'description',
         ])
-        ->all();
-
-      // Create a lookup table for badging EIS descriptions on Person Canvas MVEAS
-      $eisLookupTable = [];
-      foreach ($externalIdentitySources as $extIdentity) {
-        if (!empty($extIdentity->ext_identity_source_record) &&
-          !empty($extIdentity->ext_identity_source_record->external_identity_source)) {
-          $eisLookupTable[$extIdentity->id] = $extIdentity->ext_identity_source_record->external_identity_source->description;
-        }
-      }
+        ->select([
+          'id' => 'ExternalIdentities.id',
+          'description' => 'ExternalIdentitySources.description',
+        ])
+        ->innerJoinWith('ExtIdentitySourceRecords.ExternalIdentitySources')
+        ->where([
+          'ExternalIdentities.person_id' => $personId,
+        ])
+        ->enableHydration(false)
+        ->toArray();
 
       $this->set('vv_external_identity_sources', $eisLookupTable);
     }
+    
     return parent::beforeRender($event);
   }
 }
