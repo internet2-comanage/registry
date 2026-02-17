@@ -87,6 +87,7 @@ export default {
             {{ this.mvea.honorific }} {{ this.mvea.given }} {{ this.mvea.middle }} {{ this.mvea.family }} {{ this.mvea.suffix }}
           </span>
         </a>
+        <span v-if="this.mvea.primary_name" class="mr-1 badge bg-outline-secondary primary">{{ this.txt['field.primary'] }}</span>
         <!-- XXX As noted above, replace the following logic when full_name is available. -->
         <copy-value-button 
           v-if="this.mvea.display_name"
@@ -106,7 +107,6 @@ export default {
       </div>
       <div class="field-data data-label with-row-actions">
         <div class="mvea-badges">
-          <span v-if="this.mvea.primary_name" class="mr-1 badge bg-outline-secondary primary">{{ this.txt['field.primary'] }}</span>
           <span class="mr-1 badge bg-light">{{ this.mvea.type.display_name }}</span>
           <span v-if="this.mvea.language" class="mr-1 badge bg-light">{{ calcLangHR(this.mvea.language) }}</span>
           <span v-if="getEisDescription(this.mvea?.source_name?.external_identity_id)" 
