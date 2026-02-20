@@ -1374,6 +1374,12 @@ h2.card-title a {
 #main h2.card-title a:hover {
   text-decoration: none;
 }
+table.cm-mvea td {
+  width: 25%;
+}
+table.cm-mvea td:first-child {
+  width: 50%;
+}
 .field-data-container .id-col {
   text-align: right;
   padding-right: 1em;

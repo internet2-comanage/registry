@@ -58,7 +58,7 @@ export default {
     }
   },
   template: `
-    <ul class="cm-mvea fields data-list"
+    <table class="cm-mvea fields data-list"
         :class="{ 'cm-mvea-with-eis': hasEis }">
       <mvea-item 
         :txt="this.txt"
@@ -66,9 +66,18 @@ export default {
         v-for='mvea in mveaModel'
         :mvea="mvea">
       </mvea-item>
-      <li v-show="this.mveaModel?.length < 1" class="field-data-container cm-mvea-no-attributes-msg">
-        <div class="field-data">{{ this.txt['information.global.attributes.none'] }}</div>
-      </li>
-    </ul>
+<!--      <thead>-->
+<!--        <tr>-->
+<!--          <th>Value</th>-->
+<!--          <th v-if="hasEis">Source</th>-->
+<!--          <th>{{ this.core.mveaType == 'ad_hoc_attributes' ? 'Key' : 'Type' }}</th>-->
+<!--        </tr>-->
+<!--      </thead>-->
+      <tbody>
+        <tr v-show="this.mveaModel?.length < 1" class="field-data-container cm-mvea-no-attributes-msg">
+          <td class="field-data">{{ this.txt['information.global.attributes.none'] }}</td>
+        </tr>
+      </tbody>
+    </table>
   `
 }
