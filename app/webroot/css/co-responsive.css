@@ -113,26 +113,16 @@
   /* PERSON CANVAS / CARDS */
   .co-cards .field-data-container {
     vertical-align: center;
-    /*display: grid;*/
-    /*grid-template-columns: 1fr 1fr;*/
-    /*align-items: center;*/
-    /*min-height: 2.5em;*/
   }
   .co-cards th {
     font-size: 0.8rem;
     padding: 0.25rem 0.75rem;
   }
-  .co-cards .cm-mvea-with-eis .field-data-container {
-    /*grid-template-columns: 2fr 100px 1fr;*/
-  }
-  .co-cards .field-data.data-eis {
-    /*padding: 0.25em 0;*/
-  }
   .co-cards .field-data.data-eis .badge {
     margin: 0;
   }
-  #mvea-canvas-roles .field-data-container {
-    /*grid-template-columns: 1fr 1fr 2fr auto;*/
+  button.cm-copy-value-button {
+    display: flex;
   }
   /* PAGINATION */
   #pagination {

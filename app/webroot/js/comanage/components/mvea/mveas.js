@@ -66,13 +66,13 @@ export default {
         v-for='mvea in mveaModel'
         :mvea="mvea">
       </mvea-item>
-<!--      <thead>-->
-<!--        <tr>-->
-<!--          <th>Value</th>-->
-<!--          <th v-if="hasEis">Source</th>-->
-<!--          <th>{{ this.core.mveaType == 'ad_hoc_attributes' ? 'Key' : 'Type' }}</th>-->
-<!--        </tr>-->
-<!--      </thead>-->
+      <thead>
+        <tr>
+          <th>{{ this.txt['field.value'] }}</th>
+          <th>{{ this.core.mveaType == 'ad_hoc_attributes' ? this.txt['field.key'] : this.txt['field.type'] }}</th>
+          <th v-if="hasEis">{{ this.txt['field.source'] }}</th>
+        </tr>
+      </thead>
       <tbody>
         <tr v-show="this.mveaModel?.length < 1" class="field-data-container cm-mvea-no-attributes-msg">
           <td class="field-data">{{ this.txt['information.global.attributes.none'] }}</td>

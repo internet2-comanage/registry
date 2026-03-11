@@ -1375,9 +1375,15 @@ h2.card-title a {
   text-decoration: none;
 }
 table.cm-mvea td {
-  width: 25%;
+  width: 30%;
 }
 table.cm-mvea td:first-child {
+  width: 70%;
+}
+table.cm-mvea.cm-mvea-with-eis td {
+  width: 25%;
+}
+table.cm-mvea.cm-mvea-with-eis td:first-child {
   width: 50%;
 }
 .field-data-container .id-col {
@@ -2429,7 +2435,7 @@ code.source-record {
   align-items: center;
 }
 button.cm-copy-value-button {
-  display: flex;
+  display: none; /* turn on at 576px */
   align-items: center;
   gap: 0.1em;
   padding: 0 0.5em 0.2em;
