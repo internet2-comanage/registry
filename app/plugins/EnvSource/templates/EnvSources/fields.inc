@@ -43,7 +43,7 @@ foreach ($spModes as $key => $label) {
     }
   } elseif ($key === EnvSourceSpModeEnum::Other) {
     $phpDelimiterMap[$key] = '';
-    if ($vv_obj?->mva_delimiter != '') {
+    if (!in_array($vv_obj?->mva_delimiter, ['', ',', ';'])) {
       $phpDelimiterMap[$key] = $vv_obj?->mva_delimiter;
       $selectedValue = EnvSourceSpModeEnum::Other;
     }
