@@ -1,0 +1,134 @@
+# COmanage Registry Localizations (sql_connector domain)
+#
+# Portions licensed to the University Corporation for Advanced Internet
+# Development, Inc. ("UCAID") under one or more contributor license agreements.
+# See the NOTICE file distributed with this work for additional information
+# regarding copyright ownership.
+#
+# UCAID licenses this file to you under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with the
+# License. You may obtain a copy of the License at:
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# @link          https://www.internet2.edu/comanage COmanage Project
+# @package       registry
+# @since         COmanage Registry v5.3.0
+# @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
+
+msgid "controller.LdapProvisioners"
+msgstr "{0,plural,=1{LDAP Provisioner} other{LDAP Provisioners}}"
+
+msgid "controller.LdapSchemas"
+msgstr "{0,plural,=1{LDAP Schema} other{LDAP Schemas}}"
+
+msgid "operation.resync"
+msgstr "Resync Data"
+
+msgid "result.prov.added"
+msgstr "New record published"
+
+msgid "result.prov.deleted"
+msgstr "Record deleted"
+
+msgid "result.prov.ineligible"
+msgstr "Record is not eligible for provisioning"
+
+msgid "result.prov.updated"
+msgstr "Record updated"
+
+msgid "result.resync.ok"
+msgstr "Data Synced"
+
+msgid "schema.attributes"
+msgstr "Schema Attributes"
+
+msgid "types.all"
+msgstr "All Types"
+
+msgid "field.LdapConnector.address_type_id"
+msgstr "Address Type"
+
+msgid "field.LdapConnector.telephoneNumber_type_id"
+msgstr "Telephone Number Type"
+
+msgid "field.LdapConnector.facsimileTelephoneNumber_type_id"
+msgstr "Facsimile Telephone Number Type"
+
+msgid "field.LdapConnector.person.cn"
+msgstr "Canonical Name"
+
+msgid "field.LdapConnector.person.sn"
+msgstr "Surname"
+
+msgid "field.LdapConnector.organizationalPerson.title"
+msgstr "Title"
+
+msgid "field.LdapConnector.organizationalPerson.ou"
+msgstr "Organizational Unit"
+
+msgid "field.LdapConnector.organizationalPerson.telephoneNumber"
+msgstr "Telephone Number"
+
+msgid "field.LdapConnector.organizationalPerson.facsimileTelephoneNumber"
+msgstr "Facsimile Telephone Number"
+
+msgid "field.LdapConnector.organizationalPerson.street"
+msgstr "Street"
+
+msgid "field.LdapConnector.organizationalPerson.l"
+msgstr "Locality"
+
+msgid "field.LdapConnector.organizationalPerson.st"
+msgstr "State"
+
+msgid "field.LdapConnector.organizationalPerson.postalCode"
+msgstr "Postal Code"
+
+msgid "field.LdapConnector.eduMember.isMemberOf"
+msgstr "Applies to Person"
+
+msgid "field.LdapConnector.eduMember.hasMember"
+msgstr "Applies to Group"
+
+msgid "field.LdapConnector.eduPerson.use_org_value"
+msgstr "Use value from External Identity Source"
+
+msgid "field.LdapConnector.eduPerson.use_org_value.desc"
+msgstr "When enabled, the exported value is taken from the person’s External Identity Source record."
+
+msgid "field.LdapConnector.inetOrgPerson.use_org_value"
+msgstr "Use value from External Identity Source"
+
+msgid "field.LdapConnector.inetOrgPerson.use_org_value.desc"
+msgstr "When enabled, the exported value is taken from the person’s External Identity Source record."
+
+msgid "field.LdapProvisioners.dn_identifier_type_id"
+msgstr "People DN Identifier Type"
+
+msgid "field.LdapProvisioners.dn_identifier_type_id.desc"
+msgstr "When constructing People DNs, use the value associated with this identifier type as the value for the unique component (If multiple values are available for the attribute, the value selected is non-deterministic)"
+
+msgid "field.LdapProvisioners.dn_attribute_name"
+msgstr "People DN Attribute Name"
+
+msgid "field.LdapProvisioners.dn_attribute_name.desc"
+msgstr "When constructing People DNs, use this attribute name for the unique component"
+
+msgid "field.LdapProvisioners.scope_suffix"
+msgstr "Attribute Scope"
+
+msgid "field.LdapProvisioners.scope_suffix.desc"
+msgstr "For attributes requiring scope, the scope to append (not including @)"
+
+msgid "field.LdapProvisioners.attr_opts"
+msgstr "Enable LDAP Attribute Options"
+
+msgid "field.LdapProvisioners.attr_opts.desc"
+msgstr "When enabled, the LDAP provisioner may emit attribute option variants (eg ;lang-, ;role-, ;scope-, ;time-, ;type-, ;app-). Your LDAP server must be configured to accept attribute options. Used by schemas such as voPerson where applicable."

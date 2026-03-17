@@ -14,6 +14,7 @@ return [
         'CoreServer' => $baseDir . '/plugins/CoreServer/',
         'DebugKit' => $baseDir . '/vendor/cakephp/debug_kit/',
         'EnvSource' => $baseDir . '/plugins/EnvSource/',
+        'LdapConnector' => $baseDir . '/plugins/LdapConnector/',
         'Migrations' => $baseDir . '/vendor/cakephp/migrations/',
         'OrcidSource' => $baseDir . '/plugins/OrcidSource/',
         'SshKeyAuthenticator' => $baseDir . '/plugins/SshKeyAuthenticator/',

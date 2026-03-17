@@ -1,0 +1,121 @@
+<?php
+/**
+ * COmanage Registry LDAP Connector Schema Organizational Person Controller
+ *
+ * Portions licensed to the University Corporation for Advanced Internet
+ * Development, Inc. ("UCAID") under one or more contributor license agreements.
+ * See the NOTICE file distributed with this work for additional information
+ * regarding copyright ownership.
+ *
+ * UCAID licenses this file to you under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with the
+ * License. You may obtain a copy of the License at:
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * @link          https://www.internet2.edu/comanage COmanage Project
+ * @package       registry-plugins
+ * @since         COmanage Registry v5.3.0
+ * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
+ */
+
+declare(strict_types=1);
+
+namespace LdapConnector\Controller;
+
+use App\Controller\StandardPluginController;
+use Cake\Event\EventInterface;
+use Cake\Http\Response;
+
+class OrganizationalPersonSchemasController extends StandardPluginController
+{
+  use \LdapConnector\Lib\Traits\SchemaAttributeExportTrait;
+  use \LdapConnector\Lib\Traits\SchemaPluginCoIdTrait;
+
+  protected array $paginate = [
+    'order' => [
+      'OrganizationalPersonSchemas.id' => 'asc'
+    ]
+  ];
+
+  /**
+   * Edit an Organizational Person Schema.
+   *
+   * Updates schema attributes for the specified Organizational Person Schema ID.
+   *
+   * @param string $id The ID of the Organizational Person Schema to edit.
+   * @return Response|null The response object rendered by the parent class.
+   * @throws \Throwable If an error occurs during persistence of attribute exports.
+   * @since  COmanage Registry v5.3.0
+   */
+  public function edit(string $id)
+  {
+    $response = parent::edit($id);
+
+    if ($this->request->is(['post', 'put'])) {
+      $this->persistSchemaAttributeExports($id, 'LdapSchemaAttributes');
+    }
+
+    return $response;
+  }
+
+  /**
+   * Callback run prior to the request render.
+   *
+   * @param EventInterface $event Cake Event
+   * @return Response|void|null
+   * @throws \Throwable
+   * @since  COmanage Registry v5.3.0
+   */
+  public function beforeRender(EventInterface $event)
+  {
+    $link = $this->getPrimaryLink(true);
+
+    if (!empty($link->value)) {
+      $this->set('vv_bc_parent_obj', $this->OrganizationalPersonSchemas->LdapSchemas->get($link->value));
+      $this->set('vv_bc_parent_displayfield', $this->OrganizationalPersonSchemas->LdapSchemas->getDisplayField());
+      $this->set('vv_bc_parent_primarykey', $this->OrganizationalPersonSchemas->LdapSchemas->getPrimaryKey());
+    }
+
+    // Derive the currently selected Address grouping type from one member attribute (street).
+    // This is only for rendering the grouping dropdown's current value.
+    $addressGroupingTypeId = null;
+
+    $vvObj = $this->viewBuilder()->getVar('vv_obj');
+    if (!empty($vvObj)
+      && !empty($vvObj->ldap_schema)
+      && !empty($vvObj->ldap_schema->ldap_schema_attributes)) {
+      foreach ($vvObj->ldap_schema->ldap_schema_attributes as $a) {
+        if (!empty($a->attribute) && $a->attribute === 'street') {
+          $addressGroupingTypeId = $a->type_id ?? null;
+          break;
+        }
+      }
+    }
+
+    $this->set('vv_address_grouping_type_id', $addressGroupingTypeId);
+
+    return parent::beforeRender($event);
+  }
+
+  /**
+   * Calculate the CO ID for the current request context.
+   *
+   * For /ldap-connector/organizational-person-schemas/edit/:id, derive CO via:
+   * OrganizationalPersonSchemas(id) -> LdapSchemas -> LdapProvisioners -> ProvisioningTargets -> co_id
+   *
+   * @return int|null CO ID if it can be determined, else null
+   * @throws \Throwable
+   * @since COmanage Registry v5.3.0
+   */
+  public function calculateRequestedCOID(): ?int
+  {
+    return $this->calculateRequestedCOIDForSchemaPluginEdit();
+  }
+}

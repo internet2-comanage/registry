@@ -259,6 +259,7 @@ class TableUtilities {
           && $col !== $primaryLinkKey
           && str_ends_with($col, '_id')
         ) {
+
           // qualify the FK using the requester table we're currently traversing
           // but compare against the physical table name in the database.
           $fkQualifiedModel = StringUtilities::foreignKeyToQualifiedModelName($col, $primaryLinkModelName);

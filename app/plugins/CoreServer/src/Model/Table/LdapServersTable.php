@@ -396,7 +396,7 @@ class LdapServersTable extends Table {
    * @param \LDAP\Connection $cxn Active LDAP connection (already connected and bound).
    * @param string $oldDn Current (full) DN of the entry.
    * @param string $newRdn New RDN (relative distinguished name) for the entry.
-   * @param string|null $newParentDn New parent DN, or null to keep the same parent.
+   * @param string $newParentDn New parent DN, or an empty string to keep the same parent.
    * @param bool $deleteOldRdn Whether to delete the old RDN value from the entry.
    * @return void
    * @throws \RuntimeException On LDAP rename failure.
@@ -406,7 +406,7 @@ class LdapServersTable extends Table {
     \LDAP\Connection $cxn,
     string $oldDn,
     string $newRdn,
-    ?string $newParentDn = null,
+    string $newParentDn = '',
     bool $deleteOldRdn = true
   ): void {
     $currentErrorReporting = error_reporting(0);
