@@ -128,7 +128,7 @@ $pickerDateMax = ''; // If empty, the date picker will default to +10 years.
   // Validate on blur for handling keyboard input.
   $('#<?= $pickerTarget ?>').blur(function() {
     const regExPattern = $(this).attr('pattern');
-    $(this).val(validateDate($(this).val(), '<?= $pickerType ?>', regExPattern, '<?= $pickerTarget ?>'));
+    $(this).val(validateDateFormat($(this).val(), '<?= $pickerType ?>', regExPattern, '<?= $pickerTarget ?>'));
   });
   // Hide warning messages on focus.
   $('#<?= $pickerTarget ?>').on('focus', function() {

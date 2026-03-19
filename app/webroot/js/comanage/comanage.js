@@ -428,51 +428,53 @@ function setApplicationState(value, elem, reload= false) {
 // Validate a date and attempt autocompletion by type. This is used primarily with keyboard input.
 // dateVal      - (string) date value from date input field
 // dateType     - (string) type as defined in DateTypeEnum: standard, dateonly, fromtime, throughtime
-// regExPattern - (string) the regular expression pattern held in the field's pattern attribute 
+// regExPattern - (string) the regular expression pattern held in the field's pattern attribute
 // messageContainerId - (string) the ID of the field message container (for warnings to the user)
-function validateDate(dateVal,dateType,regExPattern,fieldId) {
+function validateDateFormat(dateVal,dateType,regExPattern,fieldId) {
   const dateValTrimmed = dateVal.trim();
   const regexDateField = new RegExp(regExPattern);
   const regexDateOnly = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
   const regexDateOnlyCompact = /^\d{4}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])$/;
-  
-  // If the field is empty or the value matches the pattern attribute, it's good. Just return the value.
-  if(dateValTrimmed === '' || regexDateField.test(dateValTrimmed)) {
-    return dateValTrimmed;
-  }
-  
-  // Otherwise, let's do some validation and autocompletion.
-  if(dateType === 'dateonly') {
-    // If the date has been entered as yyyymmdd, we'll try and correct it.
-    if(regexDateOnlyCompact.test(dateValTrimmed)) {
-      return dateValTrimmed.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3');
-    }
-    // Otherwise, they've entered an invalid value. 
-    // Let's tell them, and leave the field alone. It will get stopped on submit.
+
+  const showInvalid = () => {
     $('#' + fieldId + '-msg').show();
     $('#' + fieldId).addClass('invalid');
+  };
+
+  const expandCompactYmd = (compactYmd) =>
+    compactYmd.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3');
+
+  // empty is always OK
+  if(dateValTrimmed === '') {
     return dateValTrimmed;
-  } else {
-    // We're validating a datetime field.
-    let endTime = ' 00:00:00'; // default end time for fromtime and standard
-    if(dateType === 'throughtime') {
-      endTime = ' 23:59:59'; // default end time for throughtime 
-    }
-    // Determine if they've entered a valid date.
-    if(regexDateOnly.test(dateValTrimmed)) {
-      // They've entered just the date as yyyy-mm-dd. Add the time value.
-      return dateValTrimmed + endTime;
-    } else if(regexDateOnlyCompact.test(dateValTrimmed)) {
-      // This looks like a compact date in the form of yyyymmdd.
-      // Convert it to the correct format and add the time value.
-      let dateValExpanded = dateValTrimmed.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3');
-      return dateValExpanded + endTime;
-    } else {
-      // They've entered an invalid value. 
-      // Tell them, and leave the field alone. It will get stopped on submit. 
-      $('#' + fieldId + '-msg').show();
-      $('#' + fieldId).addClass('invalid');
-      return dateValTrimmed;
-    }
   }
+
+  // already matches the field pattern, accept as-is
+  if(regexDateField.test(dateValTrimmed)) {
+    return dateValTrimmed;
+  }
+
+  const isDateOnly = (dateType === 'dateonly');
+
+  // compact date (yyyymmdd) can be auto-corrected
+  if(regexDateOnlyCompact.test(dateValTrimmed)) {
+    const expanded = expandCompactYmd(dateValTrimmed);
+
+    if(isDateOnly) {
+      return expanded;
+    }
+
+    const endTime = (dateType === 'throughtime') ? ' 23:59:59' : ' 00:00:00';
+    return expanded + endTime;
+  }
+
+  // yyyy-mm-dd can be accepted for datetime fields (append time)
+  if(!isDateOnly && regexDateOnly.test(dateValTrimmed)) {
+    const endTime = (dateType === 'throughtime') ? ' 23:59:59' : ' 00:00:00';
+    return dateValTrimmed + endTime;
+  }
+
+  // anything else is invalid
+  showInvalid();
+  return dateValTrimmed;
 }
