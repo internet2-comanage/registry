@@ -95,20 +95,21 @@ class PeopleController extends StandardController {
       // This will be passed to the view and made available to the JavaScript components.
       $extIdentities = TableRegistry::getTableLocator()->get('ExternalIdentities');
       $personId = $this->request->getParam('pass.0');
-      $eisLookupTable = $extIdentities
-        ->find('list', [
-          'keyField' => 'id',
-          'valueField' => 'description',
-        ])
-        ->select([
-          'id' => 'ExternalIdentities.id',
-          'description' => 'ExternalIdentitySources.description',
-        ])
-        ->innerJoinWith('ExtIdentitySourceRecords.ExternalIdentitySources')
-        ->where([
-          'ExternalIdentities.person_id' => $personId,
-        ])
-        ->enableHydration(false)
+      
+      // Pull External Identities with External Identity Source information as associated records
+      $records = $extIdentities
+        ->find()
+        ->where(['ExternalIdentities.person_id' => $personId])
+        ->contain(['ExtIdentitySourceRecords' => ['ExternalIdentitySources']])
+        ->all();
+
+      // Combine into a flat record id => EIS description lookup array
+      $eisLookupTable = (new \Cake\Collection\Collection($records))
+        ->filter(function ($record) {
+          // Only include rows that actually have an EIS description
+          return !empty($record->ext_identity_source_record->external_identity_source->description);
+        })
+        ->combine('id', 'ext_identity_source_record.external_identity_source.description')
         ->toArray();
 
       $this->set('vv_external_identity_sources', $eisLookupTable);
