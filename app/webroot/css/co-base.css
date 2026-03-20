@@ -1630,8 +1630,20 @@ ul.form-list input[type="number"]:focus,
 ul.form-list input[type="password"]:focus {
   background-color: var(--cmg-color-highlight-002);
 }
-ul.form-list input[readonly="readonly"] {
-  color: var(--cmg-color-txt-soft);
+ul.form-list input[type="text"][readonly="readonly"],
+ul.form-list input[type="number"][readonly="readonly"] {
+  border: none;
+  background-color: transparent;
+  appearance: textfield;
+  padding: 0;
+}
+ul.form-list select[readonly="readonly"] {
+  appearance: none;
+  --bs-form-select-bg-img: none;
+  background-color: transparent !important;
+  padding: 0;
+  border: none;
+  font-size: 1em;
 }
 ul.form-list select {
   width: auto; /* select boxes should fit to their content, typically */
@@ -1641,7 +1653,7 @@ ul.form-list select {
   border-color: var(--cmg-color-bg-007);
 }
 ul.form-list .not-set {
-  padding: 4px 6px;
+  padding: 0;
 }
 .form-select:disabled {
   background-color: var(--cmg-color-bg-009);
@@ -2127,6 +2139,7 @@ body.start .submit {
 #dialog .modal-header {
   background-color: var(--cmg-color-bg-004);
   border-bottom: none;
+  justify-content: space-between;
 }
 #dialog .modal-footer {
   border-top: none;
