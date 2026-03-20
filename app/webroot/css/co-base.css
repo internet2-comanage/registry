@@ -628,7 +628,9 @@ ul.form-list li.alert-banner .co-alert {
   line-height: 1.4em;
 }
 #main-menu .menu-panel-links .material-symbols,
-#main-menu .menu-panel-links .material-symbols-outlined {
+#main-menu .menu-panel-links .material-symbols-outlined,
+#navigation-drawer.closed #main-menu .menu-panel-links .material-symbols,
+#navigation-drawer.closed #main-menu .menu-panel-links .material-symbols-outlined {
   font-size: 2.5rem;
   margin-right: 0.75rem;
   display: inline;
@@ -638,7 +640,9 @@ ul.form-list li.alert-banner .co-alert {
   margin-bottom: 1em;
 }
 #main-menu .menu-panel-links-inner .material-symbols,
-#main-menu .menu-panel-links-inner .material-symbols-outlined {
+#main-menu .menu-panel-links-inner .material-symbols-outlined,
+#navigation-drawer.closed #main-menu .menu-panel-links-inner .material-symbols,
+#navigation-drawer.closed #main-menu .menu-panel-links-inner .material-symbols-outlined {
   font-size: 1.2em;
 }
 #main-menu .menu-panel-links .menu-panel-links-inner li {
