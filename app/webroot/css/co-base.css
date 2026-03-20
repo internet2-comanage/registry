@@ -1865,6 +1865,11 @@ ul.form-list .cm-time-picker-vals li {
 .cm-time-picker-colon {
   padding: 0 1em;
 }
+.cm-tz {
+  font-size: 0.9em;
+  margin-left: 0.5em;
+  color: var(--cmg-color-txt-soft);
+}
 /* Autocomplete */
 .cm-autocomplete-panel {
   overflow-y: auto;

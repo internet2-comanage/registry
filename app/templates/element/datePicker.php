@@ -106,6 +106,10 @@ $pickerDateMax = ''; // If empty, the date picker will default to +10 years.
 </script>
 <div id="<?= $pickerId ?>-container" class="datepicker-container"></div>
 
+<?php if($pickerType != "dateonly"): ?>
+  <div class="cm-tz"><?= $vv_tz->getName() ?></div>
+<?php endif; ?>
+
 <?php
   /** DATE-TIME KEYBOARD HANDLING
    * Registry's date and time pickers will automatically set the correct format for date and time.
