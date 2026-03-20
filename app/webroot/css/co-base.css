@@ -1665,6 +1665,10 @@ ul.form-list li.fields-submit .field-info {
   display: flex;
   gap: 1em;
 }
+ul.form-list .btn.inline-form-button {
+  padding: 0.25rem 0.75rem;
+  margin-left: 1rem;
+}
 ul.field-children {
   margin: 0.5em;
   padding: 0;
