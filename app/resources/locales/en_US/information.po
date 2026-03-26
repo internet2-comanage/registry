@@ -192,6 +192,9 @@ msgstr "Executing pre-database tasks for version {0}"
 msgid "ug.tasks.cacheEnvSourcespMode"
 msgstr "Caching EnvSource SP modes"
 
+msgid "ug.tasks.assignEnvSourceMvaDelimiter"
+msgstr "Mapping EnvSource SP modes to multi-value delimiters"
+
 msgid "ug.schema.reload"
 msgstr "Force a global schema reload so that post-upgrade tasks are aware of the new schema"
 
