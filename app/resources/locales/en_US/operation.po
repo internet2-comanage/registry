@@ -285,6 +285,9 @@ msgstr "Rerun"
 msgid "Petitions.terminate.confirm"
 msgstr "Are you sure you want to terminate Petition {0}? This action cannot be undone."
 
+msgid "Petitions.terminate.confirm.this"
+msgstr "Are you sure you want to terminate this Petition? This action cannot be undone."
+
 msgid "pick"
 msgstr "Pick"
 

@@ -96,5 +96,15 @@ $rowActions = [
     'icon'        => 'resume',
     'label'       => __d('operation', 'resume'),
     'if'          => 'isResumable'
-  ]
+  ],
+  [
+    'controller'  => 'petitions',
+    'action' => 'terminate',
+    'icon'  => 'cancel',
+    'label' => __d('operation', 'terminate'),
+    'confirm' => [
+      'dg_body_txt' => __d('operation', 'Petitions.terminate.confirm.this'),
+      'dg_confirm_btn' => __d('operation', 'terminate')
+    ]
+  ],
 ];
