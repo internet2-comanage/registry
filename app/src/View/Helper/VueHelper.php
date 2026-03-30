@@ -62,6 +62,7 @@ class VueHelper extends Helper {
       'unverified',
     ],
     'information' => [
+      'aria.label.lightbox',
       'global.attributes.none',
       'global.value.none',
       'global.visit.link',
