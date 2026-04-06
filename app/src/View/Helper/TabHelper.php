@@ -119,7 +119,8 @@ class TabHelper extends Helper
       }
 
       // I will get the id from the associated ids table
-      $url[] = $vv_associated_ids[$controller];
+      $modelPath = StringUtilities::qualifyModelPath($controller, $plugin);
+      $url[] = $vv_associated_ids[$modelPath];
     } else {
       $url[] = $curId;
     }
@@ -145,7 +146,12 @@ class TabHelper extends Helper
     // Generate the ModelName and instantiate the linked Table
     $modelName = StringUtilities::foreignKeyToClassName($linkFilterForeignKey);
     $table = TableRegistry::getTableLocator()->get($modelName);
-    $linkFilterId = $vv_associated_ids[Inflector::pluralize($modelName)] ?? null;
+
+    $pluralModelName = Inflector::pluralize($modelName);
+    $linkFilterId = $vv_associated_ids[$pluralModelName]
+      ?? current(array_filter($vv_associated_ids, fn($k) => str_ends_with($k, '.' . $pluralModelName), ARRAY_FILTER_USE_KEY))
+      ?: null;
+
     if($linkFilterId !== null) {
       return (int)$linkFilterId;
     }
@@ -253,7 +259,7 @@ class TabHelper extends Helper
     $vv_primary_link = $this->getView()->get('vv_primary_link');
     $vv_bc_title_links = $this->getView()->get('vv_bc_title_links');
     $request = $this->getView()->getRequest();
-    $curController = $request->getParam('controller');
+    $curController = StringUtilities::getQualifiedName($request->getParam('plugin'), $request->getParam('controller'));
     $vv_sub_nav_attributes = $this->getView()->get('vv_sub_nav_attributes');
     $tab_actions = !$isNested ? $vv_sub_nav_attributes['action'] :  $vv_sub_nav_attributes['nested']['action'];
     $tabs = !$isNested ? $vv_sub_nav_attributes['tabs'] :  $vv_sub_nav_attributes['nested']['tabs'];
@@ -265,7 +271,7 @@ class TabHelper extends Helper
     // Get the ids of all the associated Model records
     $results = [];
     if ($request->getQuery($vv_primary_link) !== null) {
-      TableUtilities::treeTraversalFromPrimaryLink($vv_primary_link, (int)$tid, $results, );
+      TableUtilities::treeTraversalFromPrimaryLink($vv_primary_link, (int)$tid, $results);
     } else {
       TableUtilities::treeTraversalFromId($curController, (int)$tid, $results);
     }
