@@ -264,7 +264,7 @@ class UpgradeCommand extends BaseCommand
         // Clear all loaded table instances so they are re-instantiated with the new schema
         TableRegistry::getTableLocator()->clear();
 
-        // Clear the CakePHP file/redis cache for models (this holds the schema arrays)
+        // Clear the CakePHP cache for models (this holds the schema arrays)
         Cache::clear('_cake_model_');
 
         // Disable schema caching for this specific process going forward
