@@ -101,7 +101,7 @@ class StringUtilities {
    */
 
   public static function columnKey(
-    string $modelsName, 
+    string $modelsName,
     string $c,
     ?\DateTimeZone $tz=null,
     bool $useCustomClMdlLabel=false
@@ -506,7 +506,7 @@ class StringUtilities {
    */
   public static function foreignKeyToQualifiedModelName(string $foreignKey): string {
     $primaryLinkModelName = StringUtilities::foreignKeyToClassName($foreignKey);
-    
+
     return self::modelNameToQualifiedModelName($primaryLinkModelName);
   }
 
@@ -628,8 +628,8 @@ class StringUtilities {
                                        array("+", "/", "="),
                                        $s))
            : "";
-  } 
-  
+  }
+
   /**
    * base64 encode a string.
    *

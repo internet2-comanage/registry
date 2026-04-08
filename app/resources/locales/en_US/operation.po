@@ -408,3 +408,5 @@ msgstr "View Petition {0}"
 msgid "view.ExternalIdentityRoles.a"
 msgstr "View Role {0}"
 
+msgid "person.memberships"
+msgstr "My Memberships"
