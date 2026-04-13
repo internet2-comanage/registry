@@ -31,7 +31,6 @@ namespace App\Controller;
 
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
-use \App\Lib\Util\StringUtilities;
 use Cake\ORM\TableRegistry;
 
 // Use extend MVEAController for breadcrumb rendering. ExternalIdentities is
