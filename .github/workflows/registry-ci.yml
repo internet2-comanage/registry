@@ -7,7 +7,8 @@ on:
 
 jobs:
   setup-and-test:
-    runs-on: ubuntu-latest
+    runs-on:
+      - codebuild-comanage-pipeline-${{ github.run_id }}-${{ github.run_attempt }}
 
     strategy:
       fail-fast: false
