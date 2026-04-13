@@ -398,22 +398,6 @@ class StringUtilities {
   }
 
   /**
-   * Extract and return the Person ID from a People Picker string
-   *
-   * @since  COmanage Registry v5.2.0
-   * @param  string $s Person string from the People Picker widget, e.g. "Jane+Doe+(ID:+2125)"
-   * @return int       extracted Person ID (converted to int from the extracted string)
-   */
-
-  public static function extractPeoplePickerPersonId(string $s): int {
-    // Regular expression for handling People Picker input
-    $re = '/^.*\(ID: (\d+)\)$/m';
-    // Extract the People Picker Person ID
-    preg_match_all($re, $s, $matchesTarget, PREG_SET_ORDER, 0);
-    return (int)$matchesTarget[0][1];
-  }
-  
-  /**
    * Determine the class name from a foreign key (eg: report_id -> Reports).
    *
    * @since  COmanage Registry v5.0.0

@@ -46,10 +46,9 @@ declare(strict_types = 1);
 ?>
   <ul id="edit_ei-relink" class="fields form-list">
 <?php
-  $this->Form->unlockField('target_person_id');
   $vv_autocomplete_arguments = [
     'fieldName' => 'target_person_id',
-    'fieldLabel' => __d('field', 'ExternalIdentitySources.target_person_id'),
+    'fieldLabel' => __d('field', 'ExternalIdentities.target_person_id'),
     'autocomplete' => [
       'configuration' => [
         'action' => 'GET',
