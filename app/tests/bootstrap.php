@@ -1,21 +1,9 @@
 <?php
 declare(strict_types=1);
 
-/**
- * CakePHP(tm) : Rapid Development Framework (https://cakephp.org)
- * Copyright (c) Cake Software Foundation, Inc. (https://cakefoundation.org)
- *
- * Licensed under The MIT License
- * For full copyright and license information, please see the LICENSE.txt
- * Redistributions of files must retain the above copyright notice.
- *
- * @copyright Copyright (c) Cake Software Foundation, Inc. (https://cakefoundation.org)
- * @link      https://cakephp.org CakePHP(tm) Project
- * @since     3.0.0
- * @license   https://opensource.org/licenses/mit-license.php MIT License
- */
-
+use App\Application;
 use Cake\Chronos\Chronos;
+use Cake\Console\CommandRunner;
 use Cake\Core\Configure;
 use Cake\Database\Connection;
 use Cake\Database\Driver\Mysql;
@@ -23,20 +11,19 @@ use Cake\Database\Driver\Postgres;
 use Cake\Datasource\ConnectionManager;
 use Cake\TestSuite\ConnectionHelper;
 use Cake\Utility\Security;
-use Migrations\TestSuite\Migrator;
 
 /**
  * Test runner bootstrap.
  *
- * Add additional configuration/setup your application needs when running
- * unit tests in this file.
+ * This file must ensure the application is runnable in the same way as CI/ops:
+ * - configure datasources (default + test) against the test DB
+ * - clear caches
+ * - apply Registry schema via `bin/cake database`
  */
 require dirname(__DIR__) . '/vendor/autoload.php';
-
 require dirname(__DIR__) . '/config/bootstrap.php';
 
 // Ensure Security salt is set for tests (needed by CSRF middleware, hashes, etc).
-// Security::getSalt() throws when not set, so don't call it to check.
 $salt = getenv('COMANAGE_REGISTRY_SECURITY_SALT') ?: 'phpunit-security-salt';
 Security::setSalt($salt);
 
@@ -47,9 +34,7 @@ if (empty($_SERVER['HTTP_HOST']) && !Configure::read('App.fullBaseUrl')) {
 // Fixate now to avoid one-second-leap-issues
 Chronos::setTestNow(Chronos::now());
 
-// Fixate sessionid early on, as php7.2+
-// does not allow the sessionid to be set after stdout
-// has been written to.
+// Fixate sessionid early on (CLI)
 session_id('cli');
 
 /**
@@ -63,7 +48,6 @@ $setEnv = static function (string $key, string $value): void {
 
 // -----------------------------------------------------
 // Database configuration via environment variables
-// (GitHub Actions services or any externally-provided DB; no Testcontainers)
 // -----------------------------------------------------
 $dbEngine = getenv('DB_ENGINE') ?: 'mysql';
 
@@ -120,14 +104,36 @@ if ($dbEngine === 'postgres') {
   ];
 }
 
+// Make both datasources point at the same test database.
+// Most application code uses the `default` datasource.
 ConnectionManager::setConfig('test', $config);
 ConnectionManager::setConfig('default', $config);
 
-// -----------------------------------------------------
-
-// Connection aliasing needs to happen before migrations are run.
-// Otherwise, table objects inside migrations would use the default datasource
+// Connection aliasing needs to happen before schema is built.
+// Otherwise, objects created during CLI commands might use the wrong datasource.
 ConnectionHelper::addTestAliases();
 
-// Use migrations to build test database schema.
-(new Migrator())->run();
+/**
+ * Run a Cake CLI command in-process (no shelling out).
+ *
+ * @param list<string> $argv
+ * @return int exit code
+ */
+$runCake = static function (array $argv): int {
+    $app = new Application(dirname(__DIR__) . '/config');
+    $runner = new CommandRunner($app);
+
+    return $runner->run($argv);
+};
+
+// 1) Clear caches (matches: ./bin/cake cache clear_all)
+$exit = $runCake(['bin/cake', 'cache', 'clear_all']);
+if ($exit !== 0) {
+    throw new \RuntimeException('Failed running: bin/cake cache clear_all (exit=' . $exit . ')');
+}
+
+// 2) Apply database schema (matches: ./bin/cake database)
+$exit = $runCake(['bin/cake', 'database']);
+if ($exit !== 0) {
+    throw new \RuntimeException('Failed running: bin/cake database (exit=' . $exit . ')');
+}

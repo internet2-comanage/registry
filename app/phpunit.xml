@@ -8,8 +8,6 @@
          xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/12.3/phpunit.xsd">
     <php>
         <ini name="memory_limit" value="-1"/>
-        <ini name="apc.enable_cli" value="1"/>
-
 
         <!-- Registry setup inputs -->
         <env name="COMANAGE_REGISTRY_ADMIN_GIVEN_NAME" value="Admin"/>
