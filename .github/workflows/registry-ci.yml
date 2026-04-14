@@ -48,10 +48,25 @@ jobs:
             docker-latest-logrotate \
             docker-logrotate \
             docker-engine || true
-          # AL2 VERSION_ID=2 confuses the CentOS repo — pin to centos/7 explicitly
+
+          # Install missing dependencies from AL2 extras
+          sudo amazon-linux-extras install -y selinux-ng || true
+          sudo yum install -y \
+            container-selinux \
+            fuse-overlayfs \
+            slirp4netns || true
+
+          # Add Docker CE repo pinned to CentOS 7
           sudo yum-config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
           sudo sed -i 's|\$releasever|7|g' /etc/yum.repos.d/docker-ce.repo
-          sudo yum install -y docker-ce docker-ce-cli containerd.io
+
+          # Install Docker CE, skip rootless extras to avoid optional dep issues
+          sudo yum install -y \
+            docker-ce \
+            docker-ce-cli \
+            containerd.io \
+            --exclude=docker-ce-rootless-extras
+
           sudo systemctl start docker || true
           docker --version
 
