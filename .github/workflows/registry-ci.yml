@@ -43,7 +43,7 @@ jobs:
         run: |
           set -euxo pipefail
           sudo apt-get update
-          sudo apt-get upgade -y
+          sudo apt-get upgrade -y
 
       - name: Checkout (only for workflow files)
         shell: bash
