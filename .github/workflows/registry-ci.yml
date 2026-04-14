@@ -247,4 +247,5 @@ jobs:
           echo "DB_ENGINE=${DB_ENGINE}"
           echo "COMANAGE_REGISTRY_DATABASE_HOST=${COMANAGE_REGISTRY_DATABASE_HOST}"
           echo "COMANAGE_REGISTRY_DATABASE_PORT=${COMANAGE_REGISTRY_DATABASE_PORT}"
-          vendor/bin/phpunit --testsuite app
+          vendor/bin/phpunit --group registry-setup
+          vendor/bin/phpunit --exclude-group registry-setup
