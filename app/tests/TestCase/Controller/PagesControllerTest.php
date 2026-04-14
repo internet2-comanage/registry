@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /**
@@ -20,10 +21,9 @@ use Cake\Core\Configure;
 use Cake\TestSuite\Constraint\Response\StatusCode;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * PagesControllerTest class
- */
+#[CoversClass('PagesController')]
 class PagesControllerTest extends TestCase
 {
     use IntegrationTestTrait;

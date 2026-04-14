@@ -7,9 +7,11 @@ namespace App\Test\TestCase\Command;
 use Cake\Console\TestSuite\ConsoleIntegrationTestTrait;
 use Cake\Datasource\ConnectionManager;
 use Cake\TestSuite\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group('registry-setup')]
+#[CoversClass('SetupCommand')]
 final class RegistrySetupTest extends TestCase
 {
     use ConsoleIntegrationTestTrait;

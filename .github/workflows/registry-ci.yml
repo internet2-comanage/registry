@@ -239,9 +239,16 @@ jobs:
           set -euxo pipefail
           tree -L 3 "${COMANAGE_REGISTRY_DIR}"
 
+      - name: Composer update (dev)
+        shell: bash
+        working-directory: ${{ env.COMANAGE_REGISTRY_DIR }}/app
+        run: |
+          set -euxo pipefail
+          composer update --no-interaction --no-progress --dev
+
       - name: Run PHPUnit (DB_ENGINE=${{ matrix.db.engine }})
         shell: bash
-        working-directory: /srv/comanage-registry/app
+        working-directory: ${{ env.COMANAGE_REGISTRY_DIR }}/app
         run: |
           set -euxo pipefail
           echo "DB_ENGINE=${DB_ENGINE}"
