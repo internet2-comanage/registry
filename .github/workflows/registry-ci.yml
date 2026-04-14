@@ -32,6 +32,12 @@ jobs:
       COMANAGE_REGISTRY_DATABASE_PERSISTENT: "false"
 
     steps:
+      - name: Show OS info
+        shell: bash
+        run: |
+          cat /etc/os-release
+          uname -a
+
       - name: Checkout (only for workflow files)
         shell: bash
         run: |
