@@ -7,7 +7,9 @@ namespace App\Test\TestCase\Command;
 use Cake\Console\TestSuite\ConsoleIntegrationTestTrait;
 use Cake\Datasource\ConnectionManager;
 use Cake\TestSuite\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
+#[Group('registry-setup')]
 final class RegistrySetupTest extends TestCase
 {
     use ConsoleIntegrationTestTrait;
@@ -30,7 +32,7 @@ final class RegistrySetupTest extends TestCase
         ));
         $this->assertExitCode(0, 'bin/cake setup should exit successfully');
 
-        $connection = ConnectionManager::get('test');
+        $connection = ConnectionManager::get('default');
 
         // Verify we can talk to the DB and it has tables.
         $tables = $connection->getSchemaCollection()->listTables();
