@@ -18,12 +18,15 @@ jobs:
           - engine: postgres
             image: postgres:16-alpine
             port: 5432
+            health_cmd: 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
           - engine: mysql
             image: mysql:8.0
             port: 3306
+            health_cmd: 'mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" --silent'
           - engine: mariadb
             image: mariadb:11
             port: 3306
+            health_cmd: 'mariadb-admin ping -h 127.0.0.1 -uroot -p"$MARIADB_ROOT_PASSWORD" --silent'
 
 
     # Exactly ONE service container per matrix run (the image changes)
