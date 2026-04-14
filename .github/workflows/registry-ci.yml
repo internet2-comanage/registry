@@ -97,11 +97,6 @@ jobs:
           composer --version
           docker --version
 
-      - name: Show working directory
-        shell: bash
-        run: |
-          tree -L 2 "${COMANAGE_REGISTRY_DIR}"
-
       - name: Create local/config/database.php placeholder
         shell: bash
         run: |
@@ -113,6 +108,11 @@ jobs:
           return [];
           EOF
 
+      - name: Show working directory
+        shell: bash
+        run: |
+          tree -L 3 "${COMANAGE_REGISTRY_DIR}"
+
       - name: Run PHPUnit (DB_ENGINE=${{ matrix.db_engine }})
         shell: bash
         working-directory: /srv/comanage-registry/app
@@ -120,4 +120,5 @@ jobs:
           DB_ENGINE: ${{ matrix.db_engine }}
         run: |
           set -euxo pipefail
+          cd "${COMANAGE_REGISTRY_DIR}"
           DB_ENGINE="${DB_ENGINE}" vendor/bin/phpunit --testsuite app
