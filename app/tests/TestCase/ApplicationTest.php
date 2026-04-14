@@ -78,11 +78,11 @@ class ApplicationTest extends TestCase
         $middleware = $app->middleware($middleware);
 
         $this->assertInstanceOf(ErrorHandlerMiddleware::class, $middleware->current());
+
         $middleware->seek(1);
-        $this->assertInstanceOf(HostHeaderMiddleware::class, $middleware->current());
-        $middleware->seek(2);
         $this->assertInstanceOf(AssetMiddleware::class, $middleware->current());
-        $middleware->seek(3);
+
+        $middleware->seek(2);
         $this->assertInstanceOf(RoutingMiddleware::class, $middleware->current());
     }
 }
