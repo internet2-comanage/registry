@@ -839,7 +839,7 @@ class Validation
     }
 
     /**
-     * Checks that the value is a valid backed enum instance or value.
+     * Checks that the value is backed enum instance or value of one of the provided enum cases.
      *
      * @param mixed $check Value to check
      * @param array<\BackedEnum> $cases Array of enum cases that are valid.
@@ -862,7 +862,7 @@ class Validation
     }
 
     /**
-     * Checks that the value is a valid backed enum instance or value.
+     * Checks that the value is a valid backed enum instance or value except the cases provided.
      *
      * @param mixed $check Value to check
      * @param array<\BackedEnum> $cases Array of enum cases that are not valid.
@@ -1442,7 +1442,7 @@ class Validation
      *
      * @param mixed $check Value to check.
      * @param string $operator See `Validation::comparison()`.
-     * @param string|int $size Size in bytes or human readable string like '5MB'.
+     * @param string|int $size Size in bytes or human-readable string like '5MB'.
      * @return bool Success
      */
     public static function fileSize(mixed $check, string $operator, string|int $size): bool

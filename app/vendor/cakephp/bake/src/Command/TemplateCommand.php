@@ -100,7 +100,17 @@ class TemplateCommand extends BakeCommand
      */
     public function initialize(): void
     {
-        $this->path = current(App::path('templates'));
+        parent::initialize();
+
+        $templatePaths = App::path('templates');
+        if ($templatePaths === []) {
+            throw new RuntimeException(
+                'Could not read template paths. ' .
+                'Ensure `App.paths.templates` is defined in your application configuration.',
+            );
+        }
+
+        $this->path = current($templatePaths);
     }
 
     /**
@@ -130,8 +140,7 @@ class TemplateCommand extends BakeCommand
         $template = $args->getArgument('template');
         $action = $args->getArgument('action');
 
-        $controller = $args->getOption('controller');
-        $this->controller($args, $name, $controller);
+        $this->controller($args, $name, (string)$args->getOption('controller'));
         $this->model($name);
 
         if ($template && $action === null) {
@@ -316,6 +325,12 @@ class TemplateCommand extends BakeCommand
         $pluralVar = Inflector::variable($this->controllerName);
         $pluralHumanName = $this->_pluralHumanName($this->controllerName);
 
+        // Handle cases where singular and plural are identical (e.g., "news", "sheep")
+        // to avoid generating invalid code like `foreach ($news as $news)`
+        if ($singularVar === $pluralVar) {
+            $singularVar .= 'Entity';
+        }
+
         return compact(
             'modelObject',
             'modelClass',
@@ -360,14 +375,14 @@ class TemplateCommand extends BakeCommand
         }
         if (empty($content)) {
             // phpcs:ignore Generic.Files.LineLength
-            $io->err("<warning>No generated content for '{$template}.{$this->ext}', not generating template.</warning>");
+            $io->warning("No generated content for '{$template}.{$this->ext}', not generating template.");
 
             return;
         }
         $path = $this->getTemplatePath($args);
         $filename = $path . Inflector::underscore($outputFile) . '.' . $this->ext;
 
-        $io->out("\n" . sprintf('Baking `%s` view template file...', $outputFile), 1, ConsoleIo::NORMAL);
+        $io->out("\n" . sprintf('Baking `%s` view template file...', $outputFile));
         $io->createFile($filename, $content, $this->force);
     }
 

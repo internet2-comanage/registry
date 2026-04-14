@@ -1,0 +1,26 @@
+diff --git a/src/Normalizer/NetworkSettingsNormalizer.php b/src/Normalizer/NetworkSettingsNormalizer.php
+index 22cfce8..392058c 100644
+--- a/src/Normalizer/NetworkSettingsNormalizer.php
++++ b/src/Normalizer/NetworkSettingsNormalizer.php
+@@ -78,6 +78,10 @@ class NetworkSettingsNormalizer implements DenormalizerInterface, NormalizerInte
+         if (\array_key_exists('Ports', $data) && $data['Ports'] !== null) {
+             $values = new \ArrayObject([], \ArrayObject::ARRAY_AS_PROPS);
+             foreach ($data['Ports'] as $key => $value) {
++                if (null === $value) {
++                    $values[$key] = null;
++                    continue;
++                }
+                 $values_1 = [];
+                 foreach ($value as $value_1) {
+                     $values_1[] = $this->denormalizer->denormalize($value_1, \Docker\API\Model\PortBinding::class, 'json', $context);
+@@ -214,6 +218,10 @@ class NetworkSettingsNormalizer implements DenormalizerInterface, NormalizerInte
+         if ($data->isInitialized('ports') && null !== $data->getPorts()) {
+             $values = [];
+             foreach ($data->getPorts() as $key => $value) {
++                if (null === $value) {
++                    $values[$key] = null;
++                    continue;
++                }
+                 $values_1 = [];
+                 foreach ($value as $value_1) {
+                     $values_1[] = $this->normalizer->normalize($value_1, 'json', $context);

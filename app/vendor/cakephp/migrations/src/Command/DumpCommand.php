@@ -112,6 +112,12 @@ class DumpCommand extends Command
         ]);
         $config = $factory->createConfig();
         $path = $config->getMigrationPath();
+
+        if (!is_dir($path)) {
+            $io->verbose('<info>No migrations directory found, skipping dump.</info>');
+
+            return self::CODE_SUCCESS;
+        }
         $connectionName = (string)$config->getConnection();
         $connection = ConnectionManager::get($connectionName);
         assert($connection instanceof Connection);
@@ -141,7 +147,7 @@ class DumpCommand extends Command
 
             return self::CODE_SUCCESS;
         }
-        $io->error("An error occurred while writing dump file `{$filePath}`");
+        $io->err("<error>An error occurred while writing dump file `{$filePath}`</error>");
 
         return self::CODE_ERROR;
     }

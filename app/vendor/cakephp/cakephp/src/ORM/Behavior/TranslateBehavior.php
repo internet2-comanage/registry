@@ -166,11 +166,7 @@ class TranslateBehavior extends Behavior implements PropertyMarshalInterface
      */
     public function getStrategy(): TranslateStrategyInterface
     {
-        if ($this->strategy !== null) {
-            return $this->strategy;
-        }
-
-        return $this->strategy = $this->createStrategy();
+        return $this->strategy ??= $this->createStrategy();
     }
 
     /**
@@ -258,9 +254,9 @@ class TranslateBehavior extends Behavior implements PropertyMarshalInterface
      * provided to `Table::newEntity()` or `Table::patchEntity()`.
      *
      * @param \Cake\ORM\Marshaller $marshaller The marshaler of the table the behavior is attached to.
-     * @param array $map The property map being built.
+     * @param array<string, callable> $map The property map being built.
      * @param array<string, mixed> $options The options array used in the marshaling call.
-     * @return array A map of `[property => callable]` of additional properties to marshal.
+     * @return array<string, callable> A map of `[property => callable]` of additional properties to marshal.
      */
     public function buildMarshalMap(Marshaller $marshaller, array $map, array $options): array
     {
@@ -370,7 +366,7 @@ class TranslateBehavior extends Behavior implements PropertyMarshalInterface
      */
     public function __call(string $method, array $args): mixed
     {
-        return $this->strategy->{$method}(...$args);
+        return $this->getStrategy()->{$method}(...$args);
     }
 
     /**
@@ -387,7 +383,7 @@ class TranslateBehavior extends Behavior implements PropertyMarshalInterface
     protected function referenceName(Table $table): string
     {
         $name = namespaceSplit($table::class);
-        $name = substr((string)end($name), 0, -5);
+        $name = substr(end($name), 0, -5);
         if (!$name) {
             $name = $table->getTable() ?: $table->getAlias();
             $name = Inflector::camelize($name);

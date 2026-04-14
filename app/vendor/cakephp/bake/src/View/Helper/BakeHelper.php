@@ -21,6 +21,8 @@ use function Cake\Core\pluginSplit;
 
 /**
  * Bake helper
+ *
+ * @extends \Cake\View\Helper<\Cake\View\View>
  */
 class BakeHelper extends Helper
 {
@@ -304,7 +306,7 @@ class BakeHelper extends Helper
     public function enumSupportsLabel(string $field, TableSchema $schema): bool
     {
         $typeName = $schema->getColumnType($field);
-        if (!str_starts_with($typeName, 'enum-')) {
+        if (!$typeName || !str_starts_with($typeName, 'enum-')) {
             return false;
         }
         $type = TypeFactory::build($typeName);

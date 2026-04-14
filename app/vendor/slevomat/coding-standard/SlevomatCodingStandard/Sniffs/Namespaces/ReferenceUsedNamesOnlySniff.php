@@ -121,11 +121,7 @@ class ReferenceUsedNamesOnlySniff implements Sniff
 		];
 	}
 
-	/**
-	 * @phpcsSuppress SlevomatCodingStandard.TypeHints.ParameterTypeHint.MissingNativeTypeHint
-	 * @param int $openTagPointer
-	 */
-	public function process(File $phpcsFile, $openTagPointer): void
+	public function process(File $phpcsFile, int $openTagPointer): void
 	{
 		if (TokenHelper::findPrevious($phpcsFile, T_OPEN_TAG, $openTagPointer - 1) !== null) {
 			return;
@@ -433,21 +429,25 @@ class ReferenceUsedNamesOnlySniff implements Sniff
 				$canBeFixed = false;
 			}
 
+			$hasExistingUseForCanonicalName = false;
+			$hasCollision = false;
 			foreach ($useStatements as $useStatement) {
 				if ($useStatement->getType() !== $reference->type) {
 					continue;
 				}
 
 				if ($useStatement->getFullyQualifiedTypeName() === $canonicalName) {
-					continue;
+					$hasExistingUseForCanonicalName = true;
+					break;
 				}
 
-				if ($useStatement->getCanonicalNameAsReferencedInFile() !== $canonicalNameToReference) {
-					continue;
+				if ($useStatement->getCanonicalNameAsReferencedInFile() === $canonicalNameToReference) {
+					$hasCollision = true;
 				}
+			}
 
+			if ($hasCollision && !$hasExistingUseForCanonicalName) {
 				$canBeFixed = false;
-				break;
 			}
 
 			$label = sprintf(
@@ -625,7 +625,7 @@ class ReferenceUsedNamesOnlySniff implements Sniff
 		}
 
 		$nonWhitespacePointerAfterOpenTag = TokenHelper::findNextNonWhitespace($phpcsFile, $openTagPointer + 1);
-		if (in_array($tokens[$nonWhitespacePointerAfterOpenTag]['code'], Tokens::$commentTokens, true)) {
+		if (in_array($tokens[$nonWhitespacePointerAfterOpenTag]['code'], Tokens::COMMENT_TOKENS, true)) {
 			$commentEndPointer = CommentHelper::getCommentEndPointer($phpcsFile, $nonWhitespacePointerAfterOpenTag);
 
 			if (StringHelper::endsWith($tokens[$commentEndPointer]['content'], $phpcsFile->eolChar)) {

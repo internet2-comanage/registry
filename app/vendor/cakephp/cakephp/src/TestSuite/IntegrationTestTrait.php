@@ -742,7 +742,13 @@ trait IntegrationTestTrait
             $tokenData = $formProtector->buildTokenData($url, 'cli');
 
             $data['_Token'] = $tokenData;
-            $data['_Token']['debug'] = 'FormProtector debug data would be added here';
+
+            /** @see \Cake\Form\FormProtector::extractToken() */
+            if (Configure::read('debug')) {
+                $data['_Token']['debug'] = 'FormProtector debug data would be added here';
+            } elseif (isset($data['_Token']['debug'])) {
+                unset($data['_Token']['debug']);
+            }
         }
 
         if ($this->_csrfToken === true) {
@@ -907,7 +913,11 @@ trait IntegrationTestTrait
     }
 
     /**
-     * Asserts that the Location header is correct. Comparison is made against a full URL.
+     * Asserts that the Location header is correct.
+     *
+     * This method normalizes both the expected URL and Location header value to absolute URLs
+     * for comparison. This accommodates differences between authentication plugins and core
+     * framework behavior, where some parts return relative URLs and others return absolute URLs.
      *
      * @param array|string|null $url The URL you expected the client to go to. This
      *   can either be a string URL or an array compatible with Router::url(). Use null to
@@ -925,16 +935,27 @@ trait IntegrationTestTrait
         $this->assertThat(null, new HeaderSet($this->_response, 'Location'), $verboseMessage);
 
         if ($url) {
+            // Normalize both URLs to absolute for comparison
+            $expectedUrl = Router::url($url, true);
+            $actualUrl = Router::url($this->_response->getHeaderLine('Location'), true);
+
+            // Create a response with the normalized URL for proper error messages
+            $tempResponse = $this->_response->withHeader('Location', $actualUrl);
+
             $this->assertThat(
-                Router::url($url, true),
-                new HeaderEquals($this->_response, 'Location'),
+                $expectedUrl,
+                new HeaderEquals($tempResponse, 'Location'),
                 $verboseMessage,
             );
         }
     }
 
     /**
-     * Asserts that the Location header is correct. Comparison is made against exactly the URL provided.
+     * Asserts that the Location header is correct.
+     *
+     * This method normalizes both the expected URL and Location header value to absolute URLs
+     * for comparison. This accommodates differences between authentication plugins and core
+     * framework behavior, where some parts return relative URLs and others return absolute URLs.
      *
      * @param array|string|null $url The URL you expected the client to go to. This
      *   can either be a string URL or an array compatible with Router::url(). Use null to
@@ -952,7 +973,18 @@ trait IntegrationTestTrait
         $this->assertThat(null, new HeaderSet($this->_response, 'Location'), $verboseMessage);
 
         if ($url) {
-            $this->assertThat(Router::url($url), new HeaderEquals($this->_response, 'Location'), $verboseMessage);
+            // Normalize both URLs to absolute for comparison
+            $expectedUrl = Router::url($url, true);
+            $actualUrl = Router::url($this->_response->getHeaderLine('Location'), true);
+
+            // Create a response with the normalized URL for proper error messages
+            $tempResponse = $this->_response->withHeader('Location', $actualUrl);
+
+            $this->assertThat(
+                $expectedUrl,
+                new HeaderEquals($tempResponse, 'Location'),
+                $verboseMessage,
+            );
         }
     }
 

@@ -33,7 +33,7 @@ class SubsetSchemaCollection implements CollectionInterface
     protected CollectionInterface $collection;
 
     /**
-     * @var list<string>
+     * @var array<string>
      */
     protected array $tables = [];
 
@@ -60,7 +60,7 @@ class SubsetSchemaCollection implements CollectionInterface
     /**
      * Get the list of tables in this schema collection.
      *
-     * @return list<string>
+     * @return array<string>
      */
     public function listTables(): array
     {

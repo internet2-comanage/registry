@@ -91,8 +91,9 @@ class RulesChecker extends BaseRulesChecker
      * Set 'allowNullableNulls' to true to accept composite foreign keys where one or more nullable columns are null.
      *
      * @param array<string>|string $field The field or list of fields to check for existence by
-     * primary key lookup in the other table.
-     * @param \Cake\ORM\Table|\Cake\ORM\Association|string $table The table name where the fields existence will be checked.
+     *   primary key lookup in the other table.
+     * @param \Cake\ORM\Table|\Cake\ORM\Association|string $table The table object or association name for the table
+     *   where the fields existence will be checked.
      * @param array<string, mixed>|string|null $message The error message to show in case the rule does not pass. Can
      *   also be an array of options. When an array, the 'message' key can be used to provide a message.
      * @return \Cake\Datasource\RuleInvoker
@@ -195,7 +196,7 @@ class RulesChecker extends BaseRulesChecker
      * @param string|null $errorField The name of the property to use for setting possible errors. When absent,
      *   the name is inferred from `$association`.
      * @param string|null $message The error message to show in case the rule does not pass.
-     * @param string $linkStatus The ink status required for the check to pass.
+     * @param string $linkStatus The link status required for the check to pass.
      * @param string $ruleName The alias/name of the rule.
      * @return \Cake\Datasource\RuleInvoker
      * @throws \InvalidArgumentException In case the `$association` argument is of an invalid type.
