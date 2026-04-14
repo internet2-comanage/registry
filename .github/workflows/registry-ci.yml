@@ -112,6 +112,7 @@ jobs:
           composer --version
           docker --version
           docker version
+          echo "DOCKER_API_VERSION=${DOCKER_API_VERSION-}"
           echo "${DOCKER_HOST-}"
           docker context show
 
@@ -140,5 +141,7 @@ jobs:
           DB_ENGINE: ${{ matrix.db_engine }}
         run: |
           set -euxo pipefail
+          echo "DOCKER_API_VERSION=${DOCKER_API_VERSION}"
+          export DOCKER_API_VERSION
           cd "${COMANAGE_REGISTRY_DIR}"/app
           DB_ENGINE="${DB_ENGINE}" vendor/bin/phpunit --testsuite app
