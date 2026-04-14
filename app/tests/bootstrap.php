@@ -23,9 +23,6 @@ use Cake\Database\Driver\Postgres;
 use Cake\Datasource\ConnectionManager;
 use Cake\TestSuite\ConnectionHelper;
 use Migrations\TestSuite\Migrator;
-use Testcontainers\Modules\MariaDBContainer;
-use Testcontainers\Modules\MySQLContainer;
-use Testcontainers\Modules\PostgresContainer;
 
 /**
  * Test runner bootstrap.
@@ -38,7 +35,7 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 require dirname(__DIR__) . '/config/bootstrap.php';
 
 if (empty($_SERVER['HTTP_HOST']) && !Configure::read('App.fullBaseUrl')) {
-    Configure::write('App.fullBaseUrl', 'http://localhost');
+  Configure::write('App.fullBaseUrl', 'http://localhost');
 }
 
 // Fixate now to avoid one-second-leap-issues
@@ -53,139 +50,68 @@ session_id('cli');
  * Helper to set env vars so getenv(), $_ENV, and $_SERVER all see them.
  */
 $setEnv = static function (string $key, string $value): void {
-    putenv($key . '=' . $value);
-    $_ENV[$key] = $value;
-    $_SERVER[$key] = $value;
+  putenv($key . '=' . $value);
+  $_ENV[$key] = $value;
+  $_SERVER[$key] = $value;
 };
 
 // -----------------------------------------------------
-// Testcontainers Dynamic Database Configuration (mysql/mariadb/postgres)
+// Database configuration via environment variables
+// (GitHub Actions services or any externally-provided DB; no Testcontainers)
 // -----------------------------------------------------
 $dbEngine = getenv('DB_ENGINE') ?: 'mysql';
 
-/**
- * These are expected to be provided via phpunit.xml (or CI env).
- * Host/port will be overridden dynamically after the container starts.
- */
 $testDbName = getenv('COMANAGE_REGISTRY_DATABASE') ?: 'registry_test';
 $testDbUser = getenv('COMANAGE_REGISTRY_DATABASE_USER') ?: 'test_user';
 $testDbPass = getenv('COMANAGE_REGISTRY_DATABASE_USER_PASSWORD') ?: 'test_password';
 
-$container = null;
+$host = getenv('COMANAGE_REGISTRY_DATABASE_HOST') ?: '127.0.0.1';
 
-if ($dbEngine === 'postgres') {
-    if (!class_exists(PostgresContainer::class)) {
-        throw new RuntimeException('Testcontainers PostgresContainer class not found. Is testcontainers/testcontainers installed?');
-    }
-
-    $container = (new PostgresContainer('16-alpine'))
-        ->withPostgresDatabase($testDbName)
-        ->withPostgresUser($testDbUser)
-        ->withPostgresPassword($testDbPass)
-        ->start();
-
-    $host = $container->getHost();
-    $port = (int)$container->getFirstMappedPort();
-
-    // Export dynamic DB values for any code that reads COMANAGE_REGISTRY_* env vars (eg setup tests)
-    $setEnv('COMANAGE_REGISTRY_DATABASE', $testDbName);
-    $setEnv('COMANAGE_REGISTRY_DATABASE_HOST', $host);
-    $setEnv('COMANAGE_REGISTRY_DATABASE_PORT', (string)$port);
-    $setEnv('COMANAGE_REGISTRY_DATABASE_USER', $testDbUser);
-    $setEnv('COMANAGE_REGISTRY_DATABASE_USER_PASSWORD', $testDbPass);
-    $setEnv('COMANAGE_REGISTRY_DATABASE_PERSISTENT', 'false');
-
-    ConnectionManager::drop('test');
-    ConnectionManager::setConfig('test', [
-        'className' => Connection::class,
-        'driver' => Postgres::class,
-        'persistent' => false,
-        'host' => $host,
-        'port' => $port,
-        'username' => $testDbUser,
-        'password' => $testDbPass,
-        'database' => $testDbName,
-        'quoteIdentifiers' => false,
-    ]);
-} elseif ($dbEngine === 'mariadb') {
-    if (!class_exists(MariaDBContainer::class)) {
-        throw new RuntimeException('Testcontainers MariaDBContainer class not found. Is testcontainers/testcontainers installed?');
-    }
-
-    $container = (new MariaDBContainer())
-        ->withMariaDBDatabase($testDbName)
-        ->withMariaDBUser($testDbUser, $testDbPass)
-        ->start();
-
-    $host = $container->getHost();
-    $port = (int)$container->getFirstMappedPort();
-
-    $setEnv('COMANAGE_REGISTRY_DATABASE', $testDbName);
-    $setEnv('COMANAGE_REGISTRY_DATABASE_HOST', $host);
-    $setEnv('COMANAGE_REGISTRY_DATABASE_PORT', (string)$port);
-    $setEnv('COMANAGE_REGISTRY_DATABASE_USER', $testDbUser);
-    $setEnv('COMANAGE_REGISTRY_DATABASE_USER_PASSWORD', $testDbPass);
-    $setEnv('COMANAGE_REGISTRY_DATABASE_PERSISTENT', 'false');
-
-    ConnectionManager::drop('test');
-    ConnectionManager::setConfig('test', [
-        'className' => Connection::class,
-        'driver' => Mysql::class, // MariaDB uses MySQL driver in CakePHP
-        'persistent' => false,
-        'host' => $host,
-        'port' => $port,
-        'username' => $testDbUser,
-        'password' => $testDbPass,
-        'database' => $testDbName,
-        'encoding' => 'utf8mb4',
-        'timezone' => 'UTC',
-        'quoteIdentifiers' => false,
-    ]);
+$portEnv = getenv('COMANAGE_REGISTRY_DATABASE_PORT') ?: '';
+if ($portEnv !== '') {
+  $port = (int)$portEnv;
 } else {
-    // Default to MySQL
-    if (!class_exists(MySQLContainer::class)) {
-        throw new RuntimeException('Testcontainers MySQLContainer class not found. Is testcontainers/testcontainers installed?');
-    }
-
-    $mysqlVersion = getenv('MYSQL_VERSION') ?: '8.0';
-
-    $container = (new MySQLContainer($mysqlVersion))
-        ->withMySQLDatabase($testDbName)
-        ->withMySQLUser($testDbUser, $testDbPass)
-        ->start();
-
-    $host = $container->getHost();
-    $port = (int)$container->getFirstMappedPort();
-
-    $setEnv('COMANAGE_REGISTRY_DATABASE', $testDbName);
-    $setEnv('COMANAGE_REGISTRY_DATABASE_HOST', $host);
-    $setEnv('COMANAGE_REGISTRY_DATABASE_PORT', (string)$port);
-    $setEnv('COMANAGE_REGISTRY_DATABASE_USER', $testDbUser);
-    $setEnv('COMANAGE_REGISTRY_DATABASE_USER_PASSWORD', $testDbPass);
-    $setEnv('COMANAGE_REGISTRY_DATABASE_PERSISTENT', 'false');
-
-    ConnectionManager::drop('test');
-    ConnectionManager::setConfig('test', [
-        'className' => Connection::class,
-        'driver' => Mysql::class,
-        'persistent' => false,
-        'host' => $host,
-        'port' => $port,
-        'username' => $testDbUser,
-        'password' => $testDbPass,
-        'database' => $testDbName,
-        'encoding' => 'utf8mb4',
-        'timezone' => 'UTC',
-        'quoteIdentifiers' => false,
-    ]);
+  $port = $dbEngine === 'postgres' ? 5432 : 3306;
 }
 
-register_shutdown_function(function () use (&$container): void {
-    if ($container !== null) {
-        $container->stop();
-        $container = null;
-    }
-});
+// Ensure all code sees consistent resolved env values
+$setEnv('COMANAGE_REGISTRY_DATABASE', $testDbName);
+$setEnv('COMANAGE_REGISTRY_DATABASE_HOST', $host);
+$setEnv('COMANAGE_REGISTRY_DATABASE_PORT', (string)$port);
+$setEnv('COMANAGE_REGISTRY_DATABASE_USER', $testDbUser);
+$setEnv('COMANAGE_REGISTRY_DATABASE_USER_PASSWORD', $testDbPass);
+$setEnv('COMANAGE_REGISTRY_DATABASE_PERSISTENT', 'false');
+
+ConnectionManager::drop('test');
+
+if ($dbEngine === 'postgres') {
+  ConnectionManager::setConfig('test', [
+    'className' => Connection::class,
+    'driver' => Postgres::class,
+    'persistent' => false,
+    'host' => $host,
+    'port' => $port,
+    'username' => $testDbUser,
+    'password' => $testDbPass,
+    'database' => $testDbName,
+    'quoteIdentifiers' => false,
+  ]);
+} else {
+  // mysql or mariadb (CakePHP uses the MySQL driver for MariaDB)
+  ConnectionManager::setConfig('test', [
+    'className' => Connection::class,
+    'driver' => Mysql::class,
+    'persistent' => false,
+    'host' => $host,
+    'port' => $port,
+    'username' => $testDbUser,
+    'password' => $testDbPass,
+    'database' => $testDbName,
+    'encoding' => 'utf8mb4',
+    'timezone' => 'UTC',
+    'quoteIdentifiers' => false,
+  ]);
+}
 // -----------------------------------------------------
 
 // Connection aliasing needs to happen before migrations are run.

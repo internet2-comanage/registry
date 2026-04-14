@@ -8,12 +8,8 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
-        '320cde22f66dd4f5d3fd621d3e88b98f' => __DIR__ . '/..' . '/symfony/polyfill-ctype/bootstrap.php',
         '0e6d7bf4a5811bfa5cf40c5ccd6fae6a' => __DIR__ . '/..' . '/symfony/polyfill-mbstring/bootstrap.php',
-        '9d2b9fc6db0f153a0a149fefb182415e' => __DIR__ . '/..' . '/symfony/polyfill-php84/bootstrap.php',
-        'a4a119a56e50fbb293281d9a48007e0e' => __DIR__ . '/..' . '/symfony/polyfill-php80/bootstrap.php',
-        '9c67151ae59aff4788964ce8eb2a0f43' => __DIR__ . '/..' . '/clue/stream-filter/src/functions_include.php',
-        '8cff32064859f4559445b89279f3199c' => __DIR__ . '/..' . '/php-http/message/src/filters.php',
+        '320cde22f66dd4f5d3fd621d3e88b98f' => __DIR__ . '/..' . '/symfony/polyfill-ctype/bootstrap.php',
         '89efb1254ef2d1c5d80096acd12c4098' => __DIR__ . '/..' . '/twig/twig/src/Resources/core.php',
         'ffecb95d45175fd40f75be8a23b34f90' => __DIR__ . '/..' . '/twig/twig/src/Resources/debug.php',
         'c7baa00073ee9c61edf148c51917cfb4' => __DIR__ . '/..' . '/twig/twig/src/Resources/escaper.php',
@@ -28,7 +24,6 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
         'b6c2870932b0250c10334a86dcb33c7f' => __DIR__ . '/..' . '/laminas/laminas-diactoros/src/functions/normalize_uploaded_files.php',
         'd02cf21124526632320d6f20b1bbf905' => __DIR__ . '/..' . '/laminas/laminas-diactoros/src/functions/parse_cookie_header.php',
         'b6b991a57620e2fb6b2f66f03fe9ddc2' => __DIR__ . '/..' . '/symfony/string/Resources/functions.php',
-        '662a729f963d39afe703c9d9b7ab4a8c' => __DIR__ . '/..' . '/symfony/polyfill-php83/bootstrap.php',
         'c720f792236cd163ece8049879166850' => __DIR__ . '/..' . '/cakephp/cakephp/src/Core/functions.php',
         '06fc40915d53316d595f94210944bc16' => __DIR__ . '/..' . '/cakephp/cakephp/src/Error/functions.php',
         'ede59e3a405fb689cd1cebb7bb1db3fb' => __DIR__ . '/..' . '/cakephp/cakephp/src/Collection/functions.php',
@@ -38,9 +33,12 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
         'b1fc73705e1bec51cd2b20a32cf1c60a' => __DIR__ . '/..' . '/cakephp/cakephp/src/Utility/bootstrap.php',
         'ad155f8f1cf0d418fe49e248db8c661b' => __DIR__ . '/..' . '/react/promise/src/functions_include.php',
         '0d59ee240a4cd96ddbb4ff164fccea4d' => __DIR__ . '/..' . '/symfony/polyfill-php73/bootstrap.php',
+        'a4a119a56e50fbb293281d9a48007e0e' => __DIR__ . '/..' . '/symfony/polyfill-php80/bootstrap.php',
         '23c18046f52bef3eea034657bafda50f' => __DIR__ . '/..' . '/symfony/polyfill-php81/bootstrap.php',
+        '9d2b9fc6db0f153a0a149fefb182415e' => __DIR__ . '/..' . '/symfony/polyfill-php84/bootstrap.php',
         'f278094c42a52b6bff77f375d59c1278' => __DIR__ . '/..' . '/twig/markdown-extra/Resources/functions.php',
         '6124b4c8570aa390c21fafd04a26c69f' => __DIR__ . '/..' . '/myclabs/deep-copy/src/DeepCopy/deep_copy.php',
+        '662a729f963d39afe703c9d9b7ab4a8c' => __DIR__ . '/..' . '/symfony/polyfill-php83/bootstrap.php',
         '667aeda72477189d0494fecd327c3641' => __DIR__ . '/..' . '/symfony/var-dumper/Resources/functions/dump.php',
         'ec07570ca5a812141189b1fa81503674' => __DIR__ . '/..' . '/phpunit/phpunit/src/Framework/Assert/Functions.php',
         '801c31d8ed748cfa537fa45402288c95' => __DIR__ . '/..' . '/psy/psysh/src/functions.php',
@@ -51,7 +49,6 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
         array (
             'Twig\\Extra\\Markdown\\' => 20,
             'Twig\\' => 5,
-            'Testcontainers\\' => 15,
             'TermsAgreer\\Test\\' => 17,
             'TermsAgreer\\' => 12,
         ),
@@ -66,16 +63,11 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
             'Symfony\\Polyfill\\Intl\\Normalizer\\' => 33,
             'Symfony\\Polyfill\\Intl\\Grapheme\\' => 31,
             'Symfony\\Polyfill\\Ctype\\' => 23,
-            'Symfony\\Contracts\\Translation\\' => 30,
             'Symfony\\Contracts\\Service\\' => 26,
             'Symfony\\Contracts\\HttpClient\\' => 29,
-            'Symfony\\Component\\Yaml\\' => 23,
             'Symfony\\Component\\VarDumper\\' => 28,
-            'Symfony\\Component\\Validator\\' => 28,
             'Symfony\\Component\\String\\' => 25,
-            'Symfony\\Component\\Serializer\\' => 29,
             'Symfony\\Component\\Process\\' => 26,
-            'Symfony\\Component\\OptionsResolver\\' => 34,
             'Symfony\\Component\\HttpClient\\' => 29,
             'Symfony\\Component\\HtmlSanitizer\\' => 32,
             'Symfony\\Component\\Finder\\' => 25,
@@ -120,10 +112,6 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
             'OrcidSource\\Test\\' => 17,
             'OrcidSource\\' => 12,
         ),
-        'N' =>
-        array (
-            'Nyholm\\Psr7\\' => 12,
-        ),
         'M' =>
         array (
             'Migrations\\' => 11,
@@ -147,18 +135,6 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
         array (
             'JsonSchema\\' => 11,
             'Jasny\\Twig\\' => 11,
-            'Jane\\Component\\OpenApiRuntime\\' => 30,
-            'Jane\\Component\\JsonSchemaRuntime\\' => 33,
-        ),
-        'H' =>
-        array (
-            'Http\\Promise\\' => 13,
-            'Http\\Message\\MultipartStream\\' => 29,
-            'Http\\Message\\' => 13,
-            'Http\\Discovery\\' => 15,
-            'Http\\Client\\Socket\\' => 19,
-            'Http\\Client\\Common\\' => 19,
-            'Http\\Client\\' => 12,
         ),
         'F' =>
         array (
@@ -176,8 +152,6 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
             'Doctrine\\Deprecations\\' => 22,
             'Doctrine\\DBAL\\' => 14,
             'Doctrine\\Common\\' => 16,
-            'Docker\\API\\' => 11,
-            'Docker\\' => 7,
             'Detection\\' => 10,
             'DeepCopy\\' => 9,
             'DebugKit\\' => 9,
@@ -202,7 +176,6 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
             'Composer\\ClassMapGenerator\\' => 27,
             'Composer\\CaBundle\\' => 18,
             'Composer\\' => 9,
-            'Clue\\StreamFilter\\' => 18,
             'Cake\\TwigView\\' => 14,
             'Cake\\Test\\' => 10,
             'Cake\\Composer\\' => 14,
@@ -233,10 +206,6 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
         'Twig\\' =>
         array (
             0 => __DIR__ . '/..' . '/twig/twig/src',
-        ),
-        'Testcontainers\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/testcontainers/testcontainers/src',
         ),
         'TermsAgreer\\Test\\' =>
         array (
@@ -282,10 +251,6 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-ctype',
         ),
-        'Symfony\\Contracts\\Translation\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/symfony/translation-contracts',
-        ),
         'Symfony\\Contracts\\Service\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/service-contracts',
@@ -294,33 +259,17 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
         array (
             0 => __DIR__ . '/..' . '/symfony/http-client-contracts',
         ),
-        'Symfony\\Component\\Yaml\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/symfony/yaml',
-        ),
         'Symfony\\Component\\VarDumper\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/var-dumper',
-        ),
-        'Symfony\\Component\\Validator\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/symfony/validator',
         ),
         'Symfony\\Component\\String\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/string',
         ),
-        'Symfony\\Component\\Serializer\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/symfony/serializer',
-        ),
         'Symfony\\Component\\Process\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/process',
-        ),
-        'Symfony\\Component\\OptionsResolver\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/symfony/options-resolver',
         ),
         'Symfony\\Component\\HttpClient\\' =>
         array (
@@ -460,10 +409,6 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
         array (
             0 => __DIR__ . '/../..' . '/plugins/OrcidSource/src',
         ),
-        'Nyholm\\Psr7\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/nyholm/psr7/src',
-        ),
         'Migrations\\' =>
         array (
             0 => __DIR__ . '/..' . '/cakephp/migrations/src',
@@ -513,42 +458,6 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
         array (
             0 => __DIR__ . '/..' . '/jasny/twig-extensions/src',
         ),
-        'Jane\\Component\\OpenApiRuntime\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/jane-php/open-api-runtime',
-        ),
-        'Jane\\Component\\JsonSchemaRuntime\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/jane-php/json-schema-runtime',
-        ),
-        'Http\\Promise\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/php-http/promise/src',
-        ),
-        'Http\\Message\\MultipartStream\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/php-http/multipart-stream-builder/src',
-        ),
-        'Http\\Message\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/php-http/message/src',
-        ),
-        'Http\\Discovery\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/php-http/discovery/src',
-        ),
-        'Http\\Client\\Socket\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/php-http/socket-client/src',
-        ),
-        'Http\\Client\\Common\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/php-http/client-common/src',
-        ),
-        'Http\\Client\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/php-http/httplug/src',
-        ),
         'FileConnector\\Test\\' =>
         array (
             0 => __DIR__ . '/../..' . '/availableplugins/FileConnector/tests',
@@ -580,14 +489,6 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
         'Doctrine\\Common\\' =>
         array (
             0 => __DIR__ . '/..' . '/doctrine/event-manager/src',
-        ),
-        'Docker\\API\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/beluga-php/docker-php-api/src',
-        ),
-        'Docker\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/beluga-php/docker-php/src',
         ),
         'Detection\\' =>
         array (
@@ -673,10 +574,6 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
         array (
             0 => __DIR__ . '/..' . '/composer/composer/src/Composer',
         ),
-        'Clue\\StreamFilter\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/clue/stream-filter/src',
-        ),
         'Cake\\TwigView\\' =>
         array (
             0 => __DIR__ . '/..' . '/cakephp/twig-view/src',
@@ -738,13 +635,6 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
             array (
                 0 => __DIR__ . '/..' . '/josegonzalez/dotenv/src',
                 1 => __DIR__ . '/..' . '/josegonzalez/dotenv/tests',
-            ),
-        ),
-        'R' =>
-        array (
-            'Rs\\Json' =>
-            array (
-                0 => __DIR__ . '/..' . '/php-jsonpointer/php-jsonpointer/src',
             ),
         ),
     );
@@ -2067,7 +1957,7 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
         'SebastianBergmann\\Type\\UnknownType' => __DIR__ . '/..' . '/sebastian/type/src/type/UnknownType.php',
         'SebastianBergmann\\Type\\VoidType' => __DIR__ . '/..' . '/sebastian/type/src/type/VoidType.php',
         'SebastianBergmann\\Version' => __DIR__ . '/..' . '/sebastian/version/src/Version.php',
-        'Stringable' => __DIR__ . '/..' . '/marc-mabe/php-enum/stubs/Stringable.php',
+        'Stringable' => __DIR__ . '/..' . '/symfony/polyfill-php80/Resources/stubs/Stringable.php',
         'TheSeer\\Tokenizer\\Exception' => __DIR__ . '/..' . '/theseer/tokenizer/src/Exception.php',
         'TheSeer\\Tokenizer\\NamespaceUri' => __DIR__ . '/..' . '/theseer/tokenizer/src/NamespaceUri.php',
         'TheSeer\\Tokenizer\\NamespaceUriException' => __DIR__ . '/..' . '/theseer/tokenizer/src/NamespaceUriException.php',
