@@ -129,22 +129,6 @@ class ExternalIdentitiesController extends MVEAController {
       }
     }
 
-    // The people picker expects a valid $vv_obj, so set it.
-    // (This is usually set in StandardController by the standard actions.)
-    $table = $this->getCurrentTable();
-    $query = $table->findById($id);
-    
-    try {
-      $obj = $query->firstOrFail();
-    }
-    catch(\Exception $e) {
-      // findById throws Cake\Datasource\Exception\RecordNotFoundException
-      $this->Flash->error($e->getMessage());
-      return $this->generateRedirect(null);
-    }
-
-    $this->set('vv_obj', $obj);
-
     // Fall through to the view to render a People Picker
 
     $this->set('vv_title', __d('operation', 'relink.a', [__d('controller', 'ExternalIdentities', [1])]));
