@@ -66,8 +66,14 @@ jobs:
             php${PHP_VER}-xsl \
             php${PHP_VER}-memcached \
             php${PHP_VER}-curl
+          # Force the correct version via update-alternatives
+          sudo update-alternatives --set php /usr/bin/php${PHP_VER}
+          # Also override via /usr/local/bin which is earlier in PATH
           sudo ln -sf /usr/bin/php${PHP_VER} /usr/local/bin/php
+          # Persist for subsequent steps
           echo "PHP_VER=${PHP_VER}" >> "$GITHUB_ENV"
+          # Prepend /usr/local/bin to PATH for all subsequent steps
+          echo "/usr/local/bin" >> "$GITHUB_PATH"
 
       - name: Install OS packages needed for setup
         shell: bash
@@ -101,8 +107,10 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          sudo mkdir -p "${COMANAGE_REGISTRY_DIR}/../local/config"
-          sudo tee "${COMANAGE_REGISTRY_DIR}/../local/config/database.php" > /dev/null <<'EOF'
+          cd "${COMANAGE_REGISTRY_DIR}"/local/config
+          sudo touch database.php
+          sudo chown www-data:www-data database.php
+          sudo tee "database.php" > /dev/null <<'EOF'
           <?php
           // Placeholder: actual connection is configured dynamically by tests/bootstrap.php via Testcontainers
           return [];
@@ -120,5 +128,5 @@ jobs:
           DB_ENGINE: ${{ matrix.db_engine }}
         run: |
           set -euxo pipefail
-          cd "${COMANAGE_REGISTRY_DIR}"
+          cd "${COMANAGE_REGISTRY_DIR}"/app
           DB_ENGINE="${DB_ENGINE}" vendor/bin/phpunit --testsuite app
