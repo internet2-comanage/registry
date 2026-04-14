@@ -95,7 +95,7 @@
   }
 ?>
 
-<?php if(!$vv_obj['frozen']): ?>
+<?php if(!isset($vv_obj) || !$vv_obj['frozen']): // skip for frozen fields ?>
   
   <script type="module">
     <?php if(Cake\Core\Configure::read('debug')): ?>
