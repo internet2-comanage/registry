@@ -85,7 +85,7 @@ if ($dbEngine === 'postgres') {
     'username' => $testDbUser,
     'password' => $testDbPass,
     'database' => $testDbName,
-    'quoteIdentifiers' => false,
+    'quoteIdentifiers' => true,
   ];
 } else {
   // mysql or mariadb (CakePHP uses the MySQL driver for MariaDB)
@@ -100,7 +100,7 @@ if ($dbEngine === 'postgres') {
     'database' => $testDbName,
     'encoding' => 'utf8mb4',
     'timezone' => 'UTC',
-    'quoteIdentifiers' => false,
+    'quoteIdentifiers' => true,
   ];
 }
 
