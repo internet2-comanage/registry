@@ -25,12 +25,11 @@ jobs:
             image: mariadb:11
             port: 3306
 
+
     # Exactly ONE service container per matrix run (the image changes)
     services:
       db:
         image: ${{ matrix.db.image }}
-        ports:
-          - ${{ matrix.db.port }}:${{ matrix.db.port }}
         env:
           # Postgres vars (used only by postgres image)
           POSTGRES_DB: registry_test
@@ -56,7 +55,7 @@ jobs:
       DB_ENGINE: ${{ matrix.db.engine }}
 
       # DB service connection info (because you publish ports)
-      COMANAGE_REGISTRY_DATABASE_HOST: 127.0.0.1
+      COMANAGE_REGISTRY_DATABASE_HOST: db
       COMANAGE_REGISTRY_DATABASE_PORT: ${{ matrix.db.port }}
 
       # Values used by your PHPUnit setup test
@@ -196,6 +195,13 @@ jobs:
         shell: bash
         run: |
           tree -L 3 "${COMANAGE_REGISTRY_DIR}"
+
+      - name: Debug DB connectivity
+        shell: bash
+        run: |
+          set -euxo pipefail
+          echo "Host=$COMANAGE_REGISTRY_DATABASE_HOST Port=$COMANAGE_REGISTRY_DATABASE_PORT Engine=$DB_ENGINE"
+          getent hosts "$COMANAGE_REGISTRY_DATABASE_HOST" || true
 
       - name: Run PHPUnit (DB_ENGINE=${{ matrix.db_engine }})
         shell: bash
