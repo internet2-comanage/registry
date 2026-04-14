@@ -10,11 +10,23 @@ use Cake\ORM\TableRegistry;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass('MostlyStaticPagesController')]
 final class MostlyStaticPagesControllerTest extends TestCase
 {
   use IntegrationTestTrait;
+
+  public static function defaultPagesProvider(): array
+  {
+    return [
+      ['duplicate-landing', PageContextEnum::EnrollmentHandoff],
+      ['default-handoff', PageContextEnum::EnrollmentHandoff],
+      ['error-landing', PageContextEnum::ErrorLanding],
+      ['mfa-required', PageContextEnum::ErrorLanding],
+      ['petition-complete', PageContextEnum::EnrollmentHandoff],
+    ];
+  }
 
   public static function defaultPageSlugsProvider(): array
   {
@@ -35,33 +47,26 @@ final class MostlyStaticPagesControllerTest extends TestCase
     return (int)$co->id;
   }
 
-  public function testDefaultPagesRenderOverHttp(string $slug): void
+  private function assertDefaultPageRendersOverHttp(string $slug): void
   {
     $coId = $this->getComanageCoId();
 
-    // Optional: fetch expected title from DB so the assertion is stable
     $MostlyStaticPages = TableRegistry::getTableLocator()->get('MostlyStaticPages');
     $page = $MostlyStaticPages->find()
       ->where(['co_id' => $coId, 'name' => $slug])
       ->firstOrFail();
 
-    // Use the *actual URL* your app routes to the “show static page” endpoint.
-    // Common patterns are one of these — pick the correct one for your routes:
-    // $this->get("/{$coId}/pages/show/{$slug}");
-    // $this->get("/{$coId}/{$slug}");
-
-    $this->get("/{$coId}/pages/show/{$slug}");
+    // Correct route is /{coid}/{name}
+    $this->get("/{$coId}/{$slug}");
 
     $this->assertResponseOk();
     $this->assertResponseContains((string)$page->title);
   }
 
-  /**
-   * @dataProvider defaultPageSlugsProvider
-   */
-  public function testDefaultPagesRenderOverHttp_withProvider(string $slug): void
+  #[DataProvider('defaultPageSlugsProvider')]
+  public function testDefaultPagesRenderOverHttp(string $slug): void
   {
-    $this->testDefaultPagesRenderOverHttp($slug);
+    $this->assertDefaultPageRendersOverHttp($slug);
   }
 
   private function assertDefaultPageExists(string $name, string $expectedContext): void
@@ -85,28 +90,9 @@ final class MostlyStaticPagesControllerTest extends TestCase
     );
   }
 
-  public function testDuplicateLandingExists(): void
+  #[DataProvider('defaultPagesProvider')]
+  public function testDefaultPagesExist(string $name, string $expectedContext): void
   {
-    $this->assertDefaultPageExists('duplicate-landing', PageContextEnum::EnrollmentHandoff);
-  }
-
-  public function testDefaultHandoffExists(): void
-  {
-    $this->assertDefaultPageExists('default-handoff', PageContextEnum::EnrollmentHandoff);
-  }
-
-  public function testErrorLandingExists(): void
-  {
-    $this->assertDefaultPageExists('error-landing', PageContextEnum::ErrorLanding);
-  }
-
-  public function testMfaRequiredExists(): void
-  {
-    $this->assertDefaultPageExists('mfa-required', PageContextEnum::ErrorLanding);
-  }
-
-  public function testPetitionCompleteExists(): void
-  {
-    $this->assertDefaultPageExists('petition-complete', PageContextEnum::EnrollmentHandoff);
+    $this->assertDefaultPageExists($name, $expectedContext);
   }
 }
