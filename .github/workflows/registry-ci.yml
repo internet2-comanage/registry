@@ -108,6 +108,9 @@ jobs:
           php -v
           composer --version
           docker --version
+          docker version
+          echo "$DOCKER_HOST"
+          docker context show
 
       - name: Create local/config/database.php placeholder
         shell: bash
