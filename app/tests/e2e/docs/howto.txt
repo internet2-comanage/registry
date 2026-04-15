@@ -1,0 +1,14 @@
+# 1. Bootstrap all infrastructure, services, and database seed data
+bash app/tests/e2e/enrollmentflows/scripts/bootstrap-all.sh
+
+# 2. Install Node.js dependencies & Playwright browsers (if not already installed)
+cd app/tests/e2e
+npm install
+npx playwright install --with-deps chromium
+
+# 3. Execute the browser E2E test suite
+npx playwright test
+
+# 4. (Optional) Run the PHPUnit database validation suite
+cd ../../
+vendor/bin/phpunit --group e2e-saml --testdox

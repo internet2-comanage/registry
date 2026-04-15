@@ -65,6 +65,8 @@ class PagesController extends AppController
         // with PrimaryLink lookups. We render here rather than redirecting into the MSRController to
         // reduce URL bar thrashing.
         
+        $coId = (int)$coid;
+
         // MSRs are only enabled if file uploads are enabled
         $CoSettings = TableRegistry::getTableLocator()->get("CoSettings");
 
@@ -199,6 +201,8 @@ class PagesController extends AppController
         // used by Controller, and rather than display() so we don't confuse things by
         // redefining it. We render here rather than redirecting into the MSPController to
         // reduce URL bar thrashing.
+
+        $coId = (int)$coid;
 
         $MSPTable = TableRegistry::getTableLocator()->get("MostlyStaticPages");
 

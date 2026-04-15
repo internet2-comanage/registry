@@ -470,9 +470,6 @@ class PeopleTable extends Table {
   public function localAfterSave(\Cake\Event\EventInterface $event, \Cake\Datasource\EntityInterface $entity, \ArrayObject $options): bool {
     $this->recordHistory($entity);
     
-    // XXX implement this eventually?
-    //$provision = (isset($options['provision']) ? $options['provision'] : true);
-    
     if(!$entity->deleted) {
       // If the entity was deleted we handled this in beforeDelete, above.
       // We need to explicitly disable provisioning here since PE does not use

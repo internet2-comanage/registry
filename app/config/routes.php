@@ -22,6 +22,7 @@
  */
 
 use Cake\Http\Middleware\BodyParserMiddleware;
+use App\Middleware\ForceJsonIfAcceptedMiddleware;
 use Cake\Http\Middleware\CsrfProtectionMiddleware;
 use Cake\Routing\Route\DashedRoute;
 use Cake\Routing\RouteBuilder;
@@ -66,6 +67,7 @@ $routes->registerMiddleware('bodyparser', new BodyParserMiddleware());
 // postMaxSizeCheck is used with the /mostly-static-resources route.
 $routes->registerMiddleware('postMaxSizeCheck', new \App\Middleware\PostMaxSizeCheckMiddleware());
 
+$routes->registerMiddleware('forceJsonIfAccepted', new ForceJsonIfAcceptedMiddleware());
 /*
  * Registry routes
  */
@@ -80,6 +82,7 @@ $routes->scope('/api/v2', function (RouteBuilder $builder) {
   //  $builder->applyMiddleware('csrf');
   $builder->setExtensions(['json']);
   $builder->applyMiddleware('bodyparser');
+  $builder->applyMiddleware('forceJsonIfAccepted');
   // Use setPass to make parameter show up as function parameter
   // Model specific actions, which will usually have more specific URLs:
   // Note that while the UI uses dashes in URL paths, because we use {model} for the generic

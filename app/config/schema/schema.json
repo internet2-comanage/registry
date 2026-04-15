@@ -1034,7 +1034,10 @@
       "indexes": {
         "ext_identity_sources_records_i1": { "columns": [ "external_identity_source_id" ] },
         "ext_identity_sources_records_i2": { "columns": [ "external_identity_id" ] },
-        "ext_identity_sources_records_i3": { "columns": [ "external_identity_source_id", "source_key" ] },
+        "ext_identity_sources_records_i3": {
+          "comment": "This index is not supported on MySQL or MariaDB due to index key length limitations under utf8mb4 (1024 chars * 4 bytes = 4096 bytes, which exceeds the InnoDB 3072-byte max index key length limit). If MySQL/MariaDB support is reintroduced, suggest reducing the source_key column length (e.g. to 255 or 191), using prefix indexing, or maintaining a separate hashed key column for lookups.",
+          "columns": [ "external_identity_source_id", "source_key" ]
+        },
         "ext_identity_sources_records_i4": { "needed": false, "columns": [ "adopted_person_id" ] }
       }
     },
@@ -1064,7 +1067,10 @@
       "indexes": {
         "organization_sources_records_i1": { "columns": [ "organization_source_id" ] },
         "organization_sources_records_i2": { "columns": [ "organization_id" ] },
-        "organization_sources_records_i3": { "columns": [ "organization_id", "source_key" ] }
+        "organization_sources_records_i3": {
+          "comment": "This index is not supported on MySQL or MariaDB due to index key length limitations under utf8mb4 (1024 chars * 4 bytes = 4096 bytes, which exceeds the InnoDB 3072-byte max index key length limit). If MySQL/MariaDB support is reintroduced, suggest reducing the source_key column length (e.g. to 255 or 191), using prefix indexing, or maintaining a separate hashed key column for lookups.",
+          "columns": [ "organization_id", "source_key" ]
+        }
       }
     },
 

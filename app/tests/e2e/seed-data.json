@@ -1,0 +1,39 @@
+{
+    "co_id": 2,
+    "cou_id": 1,
+    "pipeline_id": 4,
+    "eis_id": 4,
+    "env_source_id": 1,
+    "message_template_id": 1,
+    "enrollment_flow_id": 2,
+    "start_url": "/registry/enrollment-flows/start/2",
+    "full_start_url": "https://localhost/registry/enrollment-flows/start/2",
+    "base_url": "https://localhost",
+    "idp_login_url": "http://localhost:8080/simplesaml/module.php/core/loginuserpass.php",
+    "test_user": {
+        "username": "testuser@mailinator.com",
+        "password": "password",
+        "given_name": "Test",
+        "family_name": "User",
+        "email": "testuser@mailinator.com",
+        "eppn": "testuser@example.org"
+    },
+    "steps": {
+        "identifier_collector": {
+            "step_id": 4,
+            "collector_id": 2
+        },
+        "attribute_collector": {
+            "step_id": 5,
+            "collector_id": 2
+        },
+        "email_verifier": {
+            "step_id": 6,
+            "verifier_id": 1
+        },
+        "env_source_collector": {
+            "step_id": 7,
+            "collector_id": 1
+        }
+    }
+}

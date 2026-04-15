@@ -56,7 +56,12 @@
         "cs-check": "phpcs --colors -p  src/ tests/",
         "cs-fix": "phpcbf --colors -p src/ tests/",
         "stan": "phpstan analyse",
-        "test": "phpunit --colors=always"
+        "test": "phpunit --colors=always",
+        "pre-commit": [
+            "vendor/bin/phpunit --group registry-setup --testdox",
+            "vendor/bin/phpunit --group registry-available-plugins --testdox",
+            "vendor/bin/phpunit --exclude-group registry-setup --exclude-group registry-available-plugins --testdox"
+        ]
     },
     "prefer-stable": true,
     "config": {

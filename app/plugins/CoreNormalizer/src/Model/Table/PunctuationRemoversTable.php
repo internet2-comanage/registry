@@ -112,7 +112,7 @@ class PunctuationRemoversTable extends Table {
     \ArrayObject $data) {
 
     // What fields will we maybe remove punctuation from?
-    $supportedFields = $Table->getNormalizableFields('CoreNormalizer.PunctuationRemovers');
+    $supportedFields = $Table->getBehavior('Normalization')->getNormalizableFields('CoreNormalizer.PunctuationRemovers');
 
     if(!empty($supportedFields)) {
       foreach($supportedFields as $field) {
