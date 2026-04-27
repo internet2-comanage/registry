@@ -48,7 +48,7 @@ declare(strict_types = 1);
 <?php
   $vv_autocomplete_arguments = [
     'fieldName' => 'target_person_id',
-    'fieldLabel' => __d('field', 'ExternalIdentities.target_person_id'),
+    'fieldLabel' => __d('field', 'target_person_id'),
     'autocomplete' => [
       'configuration' => [
         'action' => 'GET',

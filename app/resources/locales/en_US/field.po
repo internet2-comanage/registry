@@ -677,7 +677,6 @@ msgstr "Next Flow on Finalize"
 msgid "EnrollmentFlows.rof_enrollment_flow_id.desc"
 msgstr "If configured, when a Petition is finalized the specified Enrollment Flow will be started for the same Enrollee. This setting overrides Redirect on Finalize."
 
-
 msgid "ExternalIdentitySources.hash_source_record"
 msgstr "Hash Source Records"
 
@@ -1126,6 +1125,9 @@ msgstr "Last Status"
 
 msgid "ProvisioningTargets.status.live"
 msgstr "Live Status"
+
+msgid "target_person_id"
+msgstr "Target Person"
 
 msgid "TelephoneNumbers.formatted_number"
 msgstr "Telephone Number"
