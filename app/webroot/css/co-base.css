@@ -2324,10 +2324,10 @@ ul.form-list li.petition-status-title-finalized {
 ul.form-list li.petition-status-title-finalized h2 {
   color: var(--cmg-color-highlight-007);
 }
-ul.form-list li.petition-enrollee-items,
-ul.form-list li.petition-enrollee-items .field:hover {
+ul.form-list li.petition-enrollee-items {
   background-color: var(--cmg-color-highlight-004);
   color: var(--cmg-color-highlight-005);
+  border-bottom: 1px solid var(--cmg-color-highlight-019);
 }
 ul.form-list li.petition-enrollee-items .field-info {
   display: flex;
