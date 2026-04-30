@@ -2279,33 +2279,53 @@ ul.form-list li.petition-enrollee-items .petition-inline-value a {
 .env-source-value {
   word-break: break-all;
 }
+ul#view_Petitions.form-list .field:hover {
+  background-color: unset;
+}
 ul#view_Petitions.form-list li.env-source-key-value-newgroup {
   border-top: 1px solid var(--cmg-color-bg-005);
+}
+ul#view_Petitions.form-list .field.petition-step.field-with-toggle {
+  display: flex;
+  justify-content: space-between;
+  background-color: var(--cmg-color-bg-003);
+  border-bottom: 1px solid var(--cmg-color-bg-006);
+  border-left: 1px solid var(--cmg-color-bg-006);
+  border-right: 1px solid var(--cmg-color-bg-006);
 }
 .petition-step-modified {
   margin-right: 1em;
 }
-.petition-attrs {
-  padding: 0;
-  box-shadow: inset 0 0 0.5rem 0 rgba(0,0,0,0.1);
+h3.petition-step-description {
+  font-size: 1.1rem;
+  margin: 0;
+  line-height: unset;
 }
-.petition-attrs h3 {
+.petition-step-plugin-title {
   padding: 1rem 1rem 0;
   margin: 0;
-  font-size: 1.2em;
-  font-weight: 600;
-  border-top: 1px solid var(--cmg-color-bg-006);
+  font-size: 0.9rem;
+  font-weight: 300;
+  font-style: italic;
+}
+ul.petiton-step-plugin-meta {
+  padding-left: 0;
+}
+.petition-attrs {
+  padding: 0;
+  border: 1px solid var(--cmg-color-bg-005);
+  font-style: italic;
 }
 .petition-attrs h4 {
   font-size: 0.9em;
   margin: 0 0 0.25em;
 }
 .petition-attrs > ul {
-  padding: 0 0 1rem;
+  padding: 0;
   border-top: none;
 }
 .petition-attrs > ul > li {
-  padding: 0.5rem 1rem;
+  padding: 0.5em 1em;
   border: none;
   background-color: unset;
 }
@@ -2314,6 +2334,7 @@ ul#view_Petitions.form-list li.env-source-key-value-newgroup {
 }
 ul.petition-attrs-subset {
   padding: 0;
+  margin-bottom: 0.5rem;
   border: 1px solid var(--cmg-color-bg-005);
   border-top: none;
 }

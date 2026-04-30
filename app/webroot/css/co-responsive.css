@@ -109,6 +109,7 @@
   }
   .petition-attrs > ul > li {
     break-inside: avoid;
+    padding: 0.75em 1.5em;
   }
   /* PERSON CANVAS / CARDS */
   .co-cards .field-data-container {
@@ -670,11 +671,6 @@
     padding: 0 2em;
     border: 1px solid var(--cmg-color-bg-006);
     border-radius: 1em;
-  }
-  /* PETITIONS */
-  .petition-key-value {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
   }
 }
 

@@ -52,167 +52,7 @@ $statusCssClass = 'petition-status-title petition-status-title-' . Inflector::da
     <?= __d('information', 'petition.information') ?>
   </h2>
 </li>
-<?php if(!empty($vv_obj?->enrollee_person?->id)): ?>
-  <li class="petition-enrollee-items">
-    <div class="field">
-      <div class="field-name ">
-        <div class="field-title">
-          <div class="petition-inline-item">
-            <span class="petition-inline-title">
-              <?= __d('enumeration','EnrollmentActorEnum.E') ?>:
-            </span>
-            <span class="petition-inline-value">
-              <?=
-                $this->Html->link(
-                  $vv_obj->enrollee_person->primary_name->full_name ?? __d('field', 'Petitions.enrollee.new'),
-                  [
-                    'controller' => 'people',
-                    'action' => 'edit',
-                    $vv_obj->enrollee_person_id
-                  ]
-                );
-              ?>
-            </span>
-          </div>
-        </div>
-      </div>
-      <div class="field-info">
-        <?php if(!empty($vv_obj->enrollee_email)): ?>
-          <div class="petition-inline-item">
-            <span class="petition-inline-title">
-              <?= __d('field','email') ?>:
-            </span>
-            <span class="petition-inline-value">
-              <?=
-                $this->Html->link(
-                  $vv_obj->enrollee_email,
-                  'mailto:' . $vv_obj->enrollee_email,
-                  ['class' => 'nospin']
-                );
-              ?>
-            </span>
-          </div>
-        <?php endif; ?>
-        <?php if(!empty($vv_obj->enrollee_identifier)): ?>
-          <div class="petition-inline-item">
-            <span class="petition-inline-title">
-              <?= __d('field','identifier') ?>:
-            </span>
-            <span class="petition-inline-value">
-              <?= $vv_obj->enrollee_identifier ?>
-            </span>
-          </div>
-        <?php endif; ?>
-      </div>
-    </div>
-  </li> 
-  <?php /*
-  // XXX The following is an example of placing all enrollee information on a separate line. These rows are still 
-  // rendered with a different background color. Keep this for now so we can do A/B testing. Note: if identifiers are 
-  // very long, the following may be the better choice, even if less compact. 
-  <li class="petition-enrollee-items">
-    <div class="field">
-      <div class="field-name ">
-        <div class="field-title">
-          <?= __d('enumeration','EnrollmentActorEnum.E') ?>
-        </div>
-      </div>
-      <div class="field-info">
-        <?=
-          $this->Html->link(
-            $vv_obj->enrollee_person->primary_name->full_name ?? __d('field', 'Petitions.enrollee.new'),
-            [
-              'controller' => 'people',
-              'action' => 'edit',
-              $vv_obj->enrollee_person_id
-            ]
-          );
-        ?>
-      </div>
-    </div>
-  </li>
-  <?php if(!empty($vv_obj->enrollee_email)): ?>
-    <li class="petition-enrollee-items">
-      <div class="field">
-        <div class="field-name ">
-          <div class="field-title">
-            <?= __d('field','enrollee_email') ?>
-          </div>
-        </div>
-        <div class="field-info">
-          <?=
-            $this->Html->link(
-              $vv_obj->enrollee_email,
-              'mailto:' . $vv_obj->enrollee_email,
-              ['class' => 'nospin']
-            );
-          ?>
-        </div>
-      </div>
-    </li>
-  <?php endif; ?>
-  <?php if(!empty($vv_obj->enrollee_identifier)): ?>
-    <li class="petition-enrollee-items">
-      <div class="field">
-        <div class="field-name ">
-          <div class="field-title">
-            <?= __d('field','enrollee_identifier') ?>
-          </div>
-        </div>
-        <div class="field-info">
-          <?= $vv_obj->enrollee_identifier ?>
-        </div>
-      </div>
-    </li>
-  <?php endif; ?>
- */ ?>
-<?php endif; ?>
-
-<?php
-// Petitioner
-if (!empty($vv_obj?->petitioner_person?->id)) {
-  $petitionerStatus = $vv_obj?->petitioner_person?->primary_name?->full_name ?? '';
-  $petitionerLink = [
-    'url' => [
-      'controller' => 'people',
-      'action' => 'edit',
-      $vv_obj->petitioner_person->id
-    ]
-  ];
-  print $this->element('form/listItem', [
-    'arguments' => [
-      'fieldName' => 'petitioner_person_id',
-      'status' => $petitionerStatus,
-      'link' => !empty($vv_obj->petitioner_person->id) ? $petitionerLink : []
-    ]
-  ]);
-}
-?>
-
-<li>
-  <?php // Enrollment Flow name ?>
-  <div class="field">
-    <div class="field-name ">
-      <div class="field-title">
-        <?= __d('controller','EnrollmentFlows', [1]) ?>
-      </div>
-    </div>
-    <div class="field-info">
-      <?= 
-        $this->Html->link(
-          $vv_obj->enrollment_flow->name,
-          [
-            'controller' => 'enrollment_flows',
-            'action' => 'edit',
-            $vv_obj->enrollment_flow->id
-          ]
-        ) 
-      ?>
-    </div>
-  </div>
-</li>
-<li>
-  <?php // Email Address provided at Petition creation, might be empty but the field should render anyway ?>
+<li class="petition-enrollee-items">
   <div class="field">
     <div class="field-name ">
       <div class="field-title">
@@ -224,7 +64,7 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
     </div>
   </div>
 </li>
-<li>
+<li class="petition-enrollee-items">
   <?php // Email Address provided at Petition creation, might be empty but the field should render anyway ?>
   <div class="field">
     <div class="field-name ">
@@ -233,12 +73,19 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
       </div>
     </div>
     <div class="field-info">
-      <?= $vv_obj->enrollee_email ?>
+      <?php if(!empty($vv_obj->enrollee_email)): ?>
+      <?=
+        $this->Html->link(
+          $vv_obj->enrollee_email,
+          'mailto:' . $vv_obj->enrollee_email,
+          ['class' => 'nospin']
+        );
+      ?>
+      <?php endif; ?>
     </div>
   </div>
 </li>
-<li>
-  <?php // Email Address provided at Petition creation, might be empty but the field should render anyway ?>
+<li class="petition-enrollee-items">
   <div class="field">
     <div class="field-name ">
       <div class="field-title">
@@ -250,16 +97,70 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
     </div>
   </div>
 </li>
+<?php
+  // Petitioner
+  if (!empty($vv_obj?->petitioner_person?->id)) {
+    $petitionerStatus = $vv_obj?->petitioner_person?->primary_name?->full_name ?? '';
+    $petitionerLink = [
+      'url' => [
+        'controller' => 'people',
+        'action' => 'edit',
+        $vv_obj->petitioner_person->id
+      ]
+    ];
+    print $this->element('form/listItem', [
+      'arguments' => [
+        'fieldName' => 'petitioner_person_id',
+        'status' => $petitionerStatus,
+        'link' => !empty($vv_obj->petitioner_person->id) ? $petitionerLink : []
+      ]
+    ]);
+  }
+?>
 <li>
-  <?php // Petition dates. XXX The DOM structure is being overloaded here, which is probably ok. But revisit if needed ?> 
+  <?php // Enrollment Flow name ?>
   <div class="field">
     <div class="field-name ">
       <div class="field-title">
-        <?= __d('field','created') ?>: <?= $this->Time->nice($vv_obj->created, $vv_tz) ?> 
+        <?= __d('controller','EnrollmentFlows', [1]) ?>
       </div>
     </div>
     <div class="field-info">
-      <?= __d('field','modified') ?>: <?= $this->Time->nice($vv_obj->modified, $vv_tz) ?> 
+      <?=
+        $this->Html->link(
+          $vv_obj->enrollment_flow->name,
+          [
+            'controller' => 'enrollment_flows',
+            'action' => 'edit',
+            $vv_obj->enrollment_flow->id
+          ]
+        )
+      ?>
+    </div>
+  </div>
+</li>
+<?php // Petition dates. ?>
+<li> 
+  <div class="field">
+    <div class="field-name ">
+      <div class="field-title">
+        <?= __d('field','created') ?>
+      </div>
+    </div>
+    <div class="field-info">
+      <?= $this->Time->nice($vv_obj->created, $vv_tz) ?>
+    </div>
+  </div>
+</li>
+<li>
+  <div class="field">
+    <div class="field-name ">
+      <div class="field-title">
+        <?= __d('field','modified') ?>
+      </div>
+    </div>
+    <div class="field-info">
+      <?= $this->Time->nice($vv_obj->modified, $vv_tz) ?>
     </div>
   </div>
 </li>
@@ -275,7 +176,7 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
         $stepIds .= 'collapse-box-' . $step->id . ' ';
       }
     ?>
-    <button class="btn btn-sm enrollment-steps-toggle-all-button" 
+    <button class="btn btn-sm enrollment-steps-toggle-all-button all-open" 
             type="button"
             data-bs-toggle="collapse"
             aria-expanded="false"
@@ -289,42 +190,83 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
     </button>
   </div>
 </li>
-
-
+  
 <?php foreach($vv_obj->enrollment_flow->enrollment_flow_steps as $step): ?>
   <?php $result = Hash::extract($vv_obj->petition_step_results, "{n}[enrollment_flow_step_id=$step->id]"); ?>
-  <li>
-    <div class="field field-with-toggle" data-bs-toggle="collapse" data-bs-target="#collapse-box-<?= $step->id ?>">
-      <div class="field-name">
-        <div class="field-title">
-          <?= $step->description ?>
-        </div>
-      </div>
-      <div class="field-info">
-        <div class="petition-step-info">
-          <?= !empty($result) ? $result[0]->comment : '' ?>
-        </div>
-        <div class="petition-step-meta">
-          <span class="petition-step-modified">
-            <?= !empty($result) ? $this->Time->nice($result[0]->modified, $vv_tz) : '' ?>
-          </span>
-          <button class="cm-toggle nospin petition-step-toggle collapsed"
-                  type="button"
-                  data-bs-toggle="collapse"
-                  aria-label="<?= __d('information','petition.step.toggle.details') ?>"      
-                  aria-expanded="false"
-                  aria-controls="collapse-box-<?= $step->id ?>"
-                  data-bs-target="#collapse-box-<?= $step->id ?>">
-            <em class="material-symbols-outlined petition-step-collapse-icon" aria-hidden="true">
-              arrow_drop_down
-            </em>
-          </button>
-        </div>
+  
+  <li class="petition-ef-step">
+    <div class="petition-step field field-with-toggle" 
+      data-bs-toggle="collapse"
+      data-bs-target="#collapse-box-<?= $step->id ?>"
+      aria-expanded="true">
+      <h3 class="petition-step-description"><?= $step->description ?></h3>
+      <div class="petition-step-meta">
+        <button class="cm-toggle nospin petition-step-toggle"
+                type="button"
+                data-bs-toggle="collapse"
+                aria-label="<?= __d('information','petition.step.toggle.details') ?>"      
+                aria-expanded="true"
+                aria-controls="collapse-box-<?= $step->id ?>"
+                data-bs-target="#collapse-box-<?= $step->id ?>">
+          <em class="material-symbols-outlined petition-step-collapse-icon" aria-hidden="true">
+            arrow_drop_up
+          </em>
+        </button>
       </div>
     </div>
-    <div id="collapse-box-<?= $step->id ?>" class="petition-attrs collapse">
-      <h3><?= $step->plugin ?></h3>
-      <?= $this->cell($step->plugin, [$vv_obj->id], ['vv_obj' => $vv_obj, 'vv_step' => $step, 'viewVars' => $this->viewVars]) ?>
+    <div id="collapse-box-<?= $step->id ?>" class="collapse show">
+      <ul class="petiton-step-plugin-meta">
+        <li>
+          <div class="field">
+            <div class="field-name ">
+              <div class="field-title">
+                <?= __d('field','plugin') ?>
+              </div>
+            </div>
+            <div class="field-info">
+              <?= $step->plugin ?>
+            </div>
+          </div>
+        </li>
+        <?php if(!empty($result[0]->modified)): ?>
+          <li>
+            <div class="field">
+              <div class="field-name ">
+                <div class="field-title">
+                  <?= __d('field','modified') ?>
+                </div>
+              </div>
+              <div class="field-info">
+                <?= $this->Time->nice($result[0]->modified, $vv_tz) ?>
+              </div>
+            </div>
+          </li>
+        <?php endif; ?>
+        <?php if(!empty($result[0]->comment)): ?>
+          <li>
+            <div class="field">
+              <div class="field-name ">
+                <div class="field-title">
+                  <?= __d('field','comment') ?>
+                </div>
+              </div>
+              <div class="field-info">
+                <?= !empty($result) ? $result[0]->comment : '' ?>
+              </div>
+            </div>
+          </li>
+        <?php endif; ?>
+      </ul>
+      <?php
+        // Store the cell output so we can test for emptiness
+        $cellOutput = trim((string) $this->cell($step->plugin, [$vv_obj->id], ['vv_obj' => $vv_obj, 'vv_step' => $step, 'viewVars' => $this->viewVars])); 
+      ?>
+      <?php if(!empty($cellOutput)): ?>
+        <div class="petition-attrs">
+          <?= $cellOutput ?>
+        </div>
+      <?php endif; ?>
+
     </div>
   </li>
 <?php endforeach; ?>
@@ -387,3 +329,27 @@ if (!empty($vv_obj?->petitioner_person?->id)) {
 <?php endif; ?>
 
 </ul>
+
+<script>
+  // Toggle All button for Enrollment Flow Steps
+  // We click all the fields that have an associated accordion just to set the arrow state. 
+  $('button.enrollment-steps-toggle-all-button').click(function() {
+    if($(this).hasClass('all-open')) {
+      $(this).removeClass('all-open').addClass('all-closed');
+      $('#view_Petitions').find('.petition-step-toggle').each(function() {
+        if($(this).attr('aria-expanded') === 'true') {
+          $(this).trigger('click');
+          $(this).find('em').text("arrow_drop_down");
+        }
+      });
+    } else {
+      $(this).removeClass('all-closed').addClass('all-open');
+      $('#view_Petitions').find('.petition-step-toggle').each(function() {
+        if($(this).attr('aria-expanded') === 'false') {
+          $(this).trigger('click');
+          $(this).find('em').text("arrow_drop_up");
+        }
+      });
+    }
+  });
+</script>
