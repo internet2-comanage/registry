@@ -31,12 +31,20 @@ use \Cake\Utility\Hash;
 use Cake\Utility\Inflector;
 
 // Petitions are read-only, though they can link to other actions
-if ($vv_action !== 'view') {
+if($vv_action !== 'view' && $vv_action !== 'dispatch') {
   return;
 }
 
+$petitionObj = null;
+if($vv_action == 'view') {
+  $petitionObj = $vv_obj;
+} else {
+  // we are calling this file from approver dispatch
+  $petitionObj = $vv_approval_petition;
+}
+
 // Start with the petition metadata
-$statusTitle = __d('enumeration','PetitionStatusEnum.' . $vv_obj->status);
+$statusTitle = __d('enumeration','PetitionStatusEnum.' . $petitionObj->status);
 $statusCssClass = 'petition-status-title petition-status-title-' . Inflector::dasherize($statusTitle);
 ?>
 
@@ -47,7 +55,7 @@ $statusCssClass = 'petition-status-title petition-status-title-' . Inflector::da
     <?= $statusTitle ?>
   </h2>
 </li>
-<li class="form-list-header">
+<li id="petition-information-title" class="form-list-header">
   <h2>
     <?= __d('information', 'petition.information') ?>
   </h2>
@@ -73,11 +81,11 @@ $statusCssClass = 'petition-status-title petition-status-title-' . Inflector::da
       </div>
     </div>
     <div class="field-info">
-      <?php if(!empty($vv_obj->enrollee_email)): ?>
+      <?php if(!empty($petitionObj->enrollee_email)): ?>
       <?=
         $this->Html->link(
-          $vv_obj->enrollee_email,
-          'mailto:' . $vv_obj->enrollee_email,
+          $petitionObj->enrollee_email,
+          'mailto:' . $petitionObj->enrollee_email,
           ['class' => 'nospin']
         );
       ?>
@@ -93,32 +101,37 @@ $statusCssClass = 'petition-status-title petition-status-title-' . Inflector::da
       </div>
     </div>
     <div class="field-info">
-      <?= $vv_obj->enrollee_identifier ?>
+      <?= $petitionObj->enrollee_identifier ?>
     </div>
   </div>
 </li>
 <?php
   // Petitioner
-  if (!empty($vv_obj?->petitioner_person?->id)) {
-    $petitionerStatus = $vv_obj?->petitioner_person?->primary_name?->full_name ?? '';
+  if (!empty($petitionObj?->petitioner_person?->id)) {
+    $petitionerStatus = $petitionObj?->petitioner_person?->primary_name?->full_name ?? '';
     $petitionerLink = [
       'url' => [
         'controller' => 'people',
         'action' => 'edit',
-        $vv_obj->petitioner_person->id
+        $petitionObj->petitioner_person->id
       ]
     ];
     print $this->element('form/listItem', [
       'arguments' => [
+        'fieldLabel' => __d('field','Petitions.petitioner_person_id'),
         'fieldName' => 'petitioner_person_id',
         'status' => $petitionerStatus,
-        'link' => !empty($vv_obj->petitioner_person->id) ? $petitionerLink : []
+        'link' => !empty($petitionObj->petitioner_person->id) ? $petitionerLink : []
       ]
     ]);
   }
 ?>
+  
+<?php // Enrollment Flow name ?>
+<?php if($vv_action != 'dispatch' || $vv_user_roles['platform'] || $vv_user_roles['co']): 
+  // Show the enrollment flow name and link in petition view mode. In dispatch mode, only show this to admins:
+  // it's the dispatch title, and regular approvers don't need the link back to the enrollment flow. ?>
 <li>
-  <?php // Enrollment Flow name ?>
   <div class="field">
     <div class="field-name ">
       <div class="field-title">
@@ -128,17 +141,19 @@ $statusCssClass = 'petition-status-title petition-status-title-' . Inflector::da
     <div class="field-info">
       <?=
         $this->Html->link(
-          $vv_obj->enrollment_flow->name,
+          $petitionObj->enrollment_flow->name,
           [
             'controller' => 'enrollment_flows',
             'action' => 'edit',
-            $vv_obj->enrollment_flow->id
+            $petitionObj->enrollment_flow->id
           ]
         )
       ?>
     </div>
   </div>
 </li>
+<?php endif; ?>
+
 <?php // Petition dates. ?>
 <li> 
   <div class="field">
@@ -148,7 +163,7 @@ $statusCssClass = 'petition-status-title petition-status-title-' . Inflector::da
       </div>
     </div>
     <div class="field-info">
-      <?= $this->Time->nice($vv_obj->created, $vv_tz) ?>
+      <?= $this->Time->nice($petitionObj->created, $vv_tz) ?>
     </div>
   </div>
 </li>
@@ -160,7 +175,7 @@ $statusCssClass = 'petition-status-title petition-status-title-' . Inflector::da
       </div>
     </div>
     <div class="field-info">
-      <?= $this->Time->nice($vv_obj->modified, $vv_tz) ?>
+      <?= $this->Time->nice($petitionObj->modified, $vv_tz) ?>
     </div>
   </div>
 </li>
@@ -172,7 +187,7 @@ $statusCssClass = 'petition-status-title petition-status-title-' . Inflector::da
   <div class="enrollment-steps-toggle-all">
     <?php
       $stepIds = ''; 
-      foreach($vv_obj->enrollment_flow->enrollment_flow_steps as $step) {
+      foreach($petitionObj->enrollment_flow->enrollment_flow_steps as $step) {
         $stepIds .= 'collapse-box-' . $step->id . ' ';
       }
     ?>
@@ -191,143 +206,148 @@ $statusCssClass = 'petition-status-title petition-status-title-' . Inflector::da
   </div>
 </li>
   
-<?php foreach($vv_obj->enrollment_flow->enrollment_flow_steps as $step): ?>
-  <?php $result = Hash::extract($vv_obj->petition_step_results, "{n}[enrollment_flow_step_id=$step->id]"); ?>
-  
-  <li class="petition-ef-step">
-    <div class="petition-step field field-with-toggle" 
-      data-bs-toggle="collapse"
-      data-bs-target="#collapse-box-<?= $step->id ?>"
-      aria-expanded="true">
-      <h3 class="petition-step-description"><?= $step->description ?></h3>
-      <div class="petition-step-meta">
-        <button class="cm-toggle nospin petition-step-toggle"
-                type="button"
-                data-bs-toggle="collapse"
-                aria-label="<?= __d('information','petition.step.toggle.details') ?>"      
-                aria-expanded="true"
-                aria-controls="collapse-box-<?= $step->id ?>"
-                data-bs-target="#collapse-box-<?= $step->id ?>">
-          <em class="material-symbols-outlined petition-step-collapse-icon" aria-hidden="true">
-            arrow_drop_up
-          </em>
-        </button>
-      </div>
-    </div>
-    <div id="collapse-box-<?= $step->id ?>" class="collapse show">
-      <ul class="petiton-step-plugin-meta">
-        <li>
-          <div class="field">
-            <div class="field-name ">
-              <div class="field-title">
-                <?= __d('field','plugin') ?>
-              </div>
-            </div>
-            <div class="field-info">
-              <?= $step->plugin ?>
-            </div>
-          </div>
-        </li>
-        <?php if(!empty($result[0]->modified)): ?>
-          <li>
-            <div class="field">
-              <div class="field-name ">
-                <div class="field-title">
-                  <?= __d('field','modified') ?>
-                </div>
-              </div>
-              <div class="field-info">
-                <?= $this->Time->nice($result[0]->modified, $vv_tz) ?>
-              </div>
-            </div>
-          </li>
-        <?php endif; ?>
-        <?php if(!empty($result[0]->comment)): ?>
-          <li>
-            <div class="field">
-              <div class="field-name ">
-                <div class="field-title">
-                  <?= __d('field','comment') ?>
-                </div>
-              </div>
-              <div class="field-info">
-                <?= !empty($result) ? $result[0]->comment : '' ?>
-              </div>
-            </div>
-          </li>
-        <?php endif; ?>
-      </ul>
-      <?php
-        // Store the cell output so we can test for emptiness
-        $cellOutput = trim((string) $this->cell($step->plugin, [$vv_obj->id], ['vv_obj' => $vv_obj, 'vv_step' => $step, 'viewVars' => $this->viewVars])); 
-      ?>
-      <?php if(!empty($cellOutput)): ?>
-        <div class="petition-attrs">
-          <?= $cellOutput ?>
+<?php foreach($petitionObj->enrollment_flow->enrollment_flow_steps as $step): ?>
+  <?php // During enrollment flow Approval step, don't show the current or following steps.
+        // For regular petition views, we show all steps (i.e. $vv_step_config will not exist). ?>
+  <?php if(!isset($vv_step_config) || !((int)$step['ordr'] >= (int)$vv_step_config['enrollment_flow_step']['ordr'])): ?>
+    <?php $result = Hash::extract($petitionObj->petition_step_results, "{n}[enrollment_flow_step_id=$step->id]"); ?>
+    
+    <li class="petition-ef-step">
+      <div class="petition-step field field-with-toggle" 
+        data-bs-toggle="collapse"
+        data-bs-target="#collapse-box-<?= $step->id ?>"
+        aria-expanded="true">
+        <h3 class="petition-step-description"><?= $step->description ?></h3>
+        <div class="petition-step-meta">
+          <button class="cm-toggle nospin petition-step-toggle"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  aria-label="<?= __d('information','petition.step.toggle.details') ?>"      
+                  aria-expanded="true"
+                  aria-controls="collapse-box-<?= $step->id ?>"
+                  data-bs-target="#collapse-box-<?= $step->id ?>">
+            <em class="material-symbols-outlined petition-step-collapse-icon" aria-hidden="true">
+              arrow_drop_up
+            </em>
+          </button>
         </div>
-      <?php endif; ?>
-
-    </div>
-  </li>
+      </div>
+      <div id="collapse-box-<?= $step->id ?>" class="collapse show">
+        <ul class="petiton-step-plugin-meta">
+          <li>
+            <div class="field">
+              <div class="field-name ">
+                <div class="field-title">
+                  <?= __d('field','plugin') ?>
+                </div>
+              </div>
+              <div class="field-info">
+                <?= $step->plugin ?>
+              </div>
+            </div>
+          </li>
+          <?php if(!empty($result[0]->modified)): ?>
+            <li>
+              <div class="field">
+                <div class="field-name ">
+                  <div class="field-title">
+                    <?= __d('field','modified') ?>
+                  </div>
+                </div>
+                <div class="field-info">
+                  <?= $this->Time->nice($result[0]->modified, $vv_tz) ?>
+                </div>
+              </div>
+            </li>
+          <?php endif; ?>
+          <?php if(!empty($result[0]->comment)): ?>
+            <li>
+              <div class="field">
+                <div class="field-name ">
+                  <div class="field-title">
+                    <?= __d('field','comment') ?>
+                  </div>
+                </div>
+                <div class="field-info">
+                  <?= !empty($result) ? $result[0]->comment : '' ?>
+                </div>
+              </div>
+            </li>
+          <?php endif; ?>
+        </ul>
+        <?php
+          // Store the cell output so we can test for emptiness
+          $cellOutput = trim((string) $this->cell($step->plugin, [$petitionObj->id], ['vv_obj' => $petitionObj, 'vv_step' => $step, 'viewVars' => $this->viewVars])); 
+        ?>
+        <?php if(!empty($cellOutput)): ?>
+          <div class="petition-attrs">
+            <?= $cellOutput ?>
+          </div>
+        <?php endif; ?>
+  
+      </div>
+    </li>
+  <?php endif; ?>
 <?php endforeach; ?>
 
 
-<?php if(!empty($vv_obj->petition_history_records)): 
-  // XXX Generalize this into an element for all history records if we use this output elsewhere
-?>
-<li class="form-list-header">
-  <h2>
-    <?= __d('information', 'petition.history') ?>
-  </h2>
-</li>
-<li class="petition-history">
-  <div class="table-container">
-    <table id="petition-history-table" class="history-table list-mode">
-      <thead>
-      <tr>
-        <th><?= __d('field', 'action'); ?></th>
-        <th><?= __d('field', 'actor'); ?></th>
-        <th><?= __d('field', 'comment'); ?></th>
-        <th><?= __d('field', 'created'); ?></th>
-      </tr>
-      </thead>
-
-      <tbody>
-      <?php foreach($vv_obj->petition_history_records as $hr): ?>
+<?php if($vv_action != 'dispatch'): ?>  
+  <?php if(!empty($petitionObj->petition_history_records)): 
+    // XXX Generalize this into an element for all history records if we use this output elsewhere
+  ?>
+  <li class="form-list-header">
+    <h2>
+      <?= __d('information', 'petition.history') ?>
+    </h2>
+  </li>
+  <li class="petition-history">
+    <div class="table-container">
+      <table id="petition-history-table" class="history-table list-mode">
+        <thead>
         <tr>
-          <td>
-            <?= 
-              // We only render the code here (not the localization) partly because some
-              // codes may not be localized (especially local plugins) but also because
-              // it's noisy to render the full string when mostly 'comment' has the content
-              // of actual interest
-              $hr->action //__d('enumeration','PetitionActionEnum.' . $hr['action']) 
-            ?>
-          </td>
-          <td>
-            <?= 
-              !empty($hr->actor_person_id) 
-              ? $this->Html->link(
-                  $hr->actor_person->primary_name->full_name,
-                  [
-                    'controller' => 'people',
-                    'action' => 'edit',
-                    $hr->actor_person_id
-                  ]
-                )
-              : ""          
-            ?>
-          </td>
-          <td><?= $hr->comment ?></td>
-          <td><?= $this->Time->nice($hr->created, $vv_tz) ?></td>
+          <th><?= __d('field', 'action'); ?></th>
+          <th><?= __d('field', 'actor'); ?></th>
+          <th><?= __d('field', 'comment'); ?></th>
+          <th><?= __d('field', 'created'); ?></th>
         </tr>
-      <?php endforeach; ?>
-      </tbody>
-    </table>
-  </div>
-</li>
+        </thead>
+  
+        <tbody>
+        <?php foreach($petitionObj->petition_history_records as $hr): ?>
+          <tr>
+            <td>
+              <?= 
+                // We only render the code here (not the localization) partly because some
+                // codes may not be localized (especially local plugins) but also because
+                // it's noisy to render the full string when mostly 'comment' has the content
+                // of actual interest
+                $hr->action //__d('enumeration','PetitionActionEnum.' . $hr['action']) 
+              ?>
+            </td>
+            <td>
+              <?= 
+                !empty($hr->actor_person_id) 
+                ? $this->Html->link(
+                    $hr->actor_person->primary_name->full_name,
+                    [
+                      'controller' => 'people',
+                      'action' => 'edit',
+                      $hr->actor_person_id
+                    ]
+                  )
+                : ""          
+              ?>
+            </td>
+            <td><?= $hr->comment ?></td>
+            <td><?= $this->Time->nice($hr->created, $vv_tz) ?></td>
+          </tr>
+        <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  </li>
+  <?php endif; ?>
 <?php endif; ?>
-
 </ul>
 
 <script>

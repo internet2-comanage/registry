@@ -55,6 +55,20 @@ class ApprovalCollectorsController extends StandardEnrollerController {
 
     $petition = $this->getPetition();
     $coId = $this->getCOID();
+    
+    // We need the petition to have more information in the approval view, so 
+    // build a view variable that holds more than vv_petition.
+    $Petition = TableRegistry::getTableLocator()->get('Petitions');
+    if(!empty($petition->id)) {
+      $query = $Petition->findById($petition->id);
+      $query = $query->contain($Petition->getViewContains());
+      $this->set(
+        'vv_approval_petition',
+        $query->firstOrFail()
+      );
+    } else {
+      $this->set('vv_approval_petition', null);
+    }
 
     if($request->is('post')) {
       $cfg = $this->ApprovalCollectors->get($id);
