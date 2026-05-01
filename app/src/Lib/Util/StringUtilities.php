@@ -18,7 +18,7 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- * 
+ *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry
  * @since         COmanage Registry v5.0.0
@@ -78,7 +78,7 @@ class StringUtilities {
 
   /**
    * Determine the foreign key name to point to a Cake Class Name (eg: foo_id for Foo).
-   * 
+   *
    * @since  COmanage Registry v5.0.0
    * @param  string $className  Class Name
    * @return string             Foreign key name
@@ -194,7 +194,7 @@ class StringUtilities {
 
   /**
    * Determine the class basename of a Cake Entity.
-   * 
+   *
    * @since  COmanage Registry v5.0.0
    * @param  Entity $entity Entity
    * @return string         Entity Class Basename
@@ -221,7 +221,7 @@ class StringUtilities {
 
   /**
    * Determine the foreign key name to point to a Cake Entity (eg: foo_id for a Foo object).
-   * 
+   *
    * @since  COmanage Registry v5.0.0
    * @param  Entity $entity Entity
    * @return string         Foreign key name
@@ -237,7 +237,7 @@ class StringUtilities {
 
   /**
    * Determine the class basename of a Cake Entity.
-   * 
+   *
    * @since  COmanage Registry v5.2.0
    * @param  Entity $entity Entity
    * @return string         Entity Class Basename, potentially in Plugin notation (Plugin.Model)
@@ -399,7 +399,7 @@ class StringUtilities {
 
   /**
    * Determine the class name from a foreign key (eg: report_id -> Reports).
-   * 
+   *
    * @since  COmanage Registry v5.0.0
    * @param  string $s Foreign Key name
    * @return string    Class name
@@ -482,7 +482,7 @@ class StringUtilities {
 
   /**
    * Determine the model component of a Plugin path.
-   * 
+   *
    * @since  COmanage Registry v5.0.0
    * @param  string $s Plugin path, in Plugin.Model format.
    * @return string    Model name
@@ -628,55 +628,149 @@ class StringUtilities {
       return $requesterModel;
     }
 
-    $requesterTable = TableRegistry::getTableLocator()->get($requesterModel);
+    $assocTypes = ['belongsTo', 'hasOne', 'hasMany', 'belongsToMany'];
 
-    $matches = [];
+    // Prefer matching by association *name* first (eg "People" vs "ManagerPeople")
+    // then fall back to target alias/className/registryAlias heuristics.
+    $isMatch = static function ($assoc) use ($modelName): bool {
+      if (method_exists($assoc, 'getName') && $assoc->getName() === $modelName) {
+        return true;
+      }
 
-    // We match across association types because in some contexts the "requester"
-    // may relate via hasOne/hasMany/belongsToMany rather than belongsTo.
-    foreach ($requesterTable->associations()->getByType(['belongsTo', 'hasOne', 'hasMany', 'belongsToMany']) as $assoc) {
       $target = $assoc->getTarget();
 
-      // Direct match on target alias (most common)
       if ($target->getAlias() === $modelName) {
-        $matches[] = $assoc;
-        continue;
+        return true;
       }
 
-      // Try to match the association className (often "Plugin.Model")
       $className = (string)$assoc->getClassName();
       if ($className === $modelName || str_ends_with($className, '.' . $modelName)) {
-        $matches[] = $assoc;
-        continue;
+        return true;
       }
 
-      // Try to match registry alias (if available)
       if (method_exists($target, 'getRegistryAlias')) {
         $ra = (string)$target->getRegistryAlias();
         if ($ra === $modelName || str_ends_with($ra, '.' . $modelName)) {
-          $matches[] = $assoc;
-          continue;
+          return true;
         }
+      }
+
+      return false;
+    };
+
+    // 1) Prefer direct associations
+    $requesterTable = TableRegistry::getTableLocator()->get($requesterModel);
+    $directMatches = [];
+
+    foreach ($requesterTable->associations()->getByType($assocTypes) as $assoc) {
+      if ($isMatch($assoc)) {
+        $directMatches[] = $assoc;
       }
     }
 
-    if (count($matches) === 0) {
+    if (count($directMatches) === 1) {
+      $target = $directMatches[0]->getTarget();
+
+      if (method_exists($target, 'getRegistryAlias')) {
+        $alias = (string)$target->getRegistryAlias();
+        if ($alias !== '') {
+          return $alias;
+        }
+      }
+
+      throw new \RuntimeException(
+        "Unable to determine registry alias for association target '$requesterModel -> $modelName'"
+      );
+    } elseif (count($directMatches) > 1) {
+      // Disambiguation: prefer an association whose *association alias/name* exactly
+      // matches the requested model name (eg "People" vs "ManagerPeople"/"SponsorPeople").
+      $named = array_values(array_filter(
+        $directMatches,
+        static fn($a) => method_exists($a, 'getName') && $a->getName() === $modelName
+      ));
+
+      if (count($named) === 1) {
+        $target = $named[0]->getTarget();
+
+        if (method_exists($target, 'getRegistryAlias')) {
+          $alias = (string)$target->getRegistryAlias();
+          if ($alias !== '') {
+            return $alias;
+          }
+        }
+
+        throw new \RuntimeException(
+          "Unable to determine registry alias for association target '$requesterModel -> $modelName'"
+        );
+      }
+
+      throw new \RuntimeException(
+        "Ambiguous direct associations on '$requesterModel' targeting model '$modelName' (" . count($directMatches) . " matches)"
+      );
+    }
+
+    // 2) Fallback: traverse (depth 2) with path info
+    $candidates = \App\Lib\Util\TableUtilities::findAssociationsByTraversalWithPath(
+      startModel: $requesterModel,
+      isMatch: $isMatch,
+      types: $assocTypes,
+      maxDepth: 2
+    );
+
+    if (count($candidates) === 0) {
       throw new \RuntimeException(
         "No association found on '$requesterModel' that targets model '$modelName'"
       );
     }
 
-    if (count($matches) > 1) {
-      throw new \RuntimeException(
-        "Ambiguous associations on '$requesterModel' targeting model '$modelName' (" . count($matches) . " matches)"
-      );
+    if (count($candidates) > 1) {
+      // Prefer smallest depth
+      $minDepth = min(array_map(static fn($c) => $c['depth'], $candidates));
+      $candidates = array_values(array_filter($candidates, static fn($c) => $c['depth'] === $minDepth));
+
+      // If still ambiguous, prefer paths that go through the primary link parent (best effort)
+      if (count($candidates) > 1 && method_exists($requesterTable, 'getPrimaryLinks')) {
+        $primaryLinks = (array)$requesterTable->getPrimaryLinks();
+
+        $parentAliases = [];
+        foreach ($primaryLinks as $pl) {
+          if (is_string($pl) && str_ends_with($pl, '_id')) {
+            $parentAliases[] = self::foreignKeyToClassName($pl);
+          }
+        }
+
+        if (!empty($parentAliases)) {
+          $preferred = array_values(array_filter($candidates, static function ($c) use ($parentAliases): bool {
+            foreach ($parentAliases as $pa) {
+              if (in_array($pa, $c['path'], true)) {
+                return true;
+              }
+            }
+            return false;
+          }));
+
+          if (count($preferred) === 1) {
+            $candidates = $preferred;
+          }
+        }
+      }
+
+      if (count($candidates) > 1) {
+        $paths = array_map(
+          static fn($c) => implode(' -> ', $c['path']) . ' -> ' . $c['assoc']->getTarget()->getAlias(),
+          $candidates
+        );
+
+        throw new \RuntimeException(
+          "Ambiguous associations on '$requesterModel' targeting model '$modelName' (" . count($candidates) . " matches): " . implode(' | ', $paths)
+        );
+      }
     }
 
-    $target = $matches[0]->getTarget();
+    $target = $candidates[0]['assoc']->getTarget();
 
     if (method_exists($target, 'getRegistryAlias')) {
       $alias = (string)$target->getRegistryAlias();
-
       if ($alias !== '') {
         return $alias;
       }
@@ -687,9 +781,10 @@ class StringUtilities {
     );
   }
 
+
   /**
    * Determine the plugin component of a Plugin path.
-   * 
+   *
    * @since  COmanage Registry v5.0.0
    * @param  string $s Plugin path, in Plugin.Model format.
    * @return string    Plugin name
@@ -710,7 +805,7 @@ class StringUtilities {
   /**
    * Convert a plugin name (in Plugin.Model format) to the field name it will be found
    * in as a related model to the Pluggable Entity (ie: $entity->my_plugin).
-   * 
+   *
    * @since  COmanage Registry v5.1.0
    * @param  string $plugin   Plugin path, in Plugin.Model format
    * @return string           Plugin field name, in underscore_format
@@ -734,12 +829,12 @@ class StringUtilities {
 
   /**
    * Determine the Entity name from a Table object.
-   * 
+   *
    * @since  COmanage Registry v5.0.0
    * @param  Table $table Cake Table object
    * @return string       Entity name (eg: Report)
    */
-  
+
   public static function tableToEntityName($table): string {
     $classPath = $table->getEntityClass();
 
@@ -748,7 +843,7 @@ class StringUtilities {
 
   /**
    * Determine the foreign key name to point to a Cake Entity (eg: foo_id for FooTable).
-   * 
+   *
    * @since  COmanage Registry v5.0.0
    * @param  Table  $table  Table
    * @return string         Foreign key name
@@ -768,7 +863,7 @@ class StringUtilities {
   // https://stackoverflow.com/questions/1374753/passing-base64-encoded-strings-in-url
   // The mapping we use is the same as the YUI library. RFC 4648 base64url is
   // another option, but strangely doesn't map the padding character (=).
-  
+
   /**
    * base64 decode a string.
    *
@@ -776,7 +871,7 @@ class StringUtilities {
    * @param  string $s String to decode
    * @return string    Decoded string
    */
-  
+
   public static function urlbase64decode(string $s): string {
     return !empty($s)
            ? base64_decode(str_replace(array(".", "_", "-"),
@@ -792,7 +887,7 @@ class StringUtilities {
    * @param  string $s String to encode
    * @return string    Encoded string
    */
-  
+
   public static function urlbase64encode(string $s): string {
     return !empty($s)
            ? str_replace(array("+", "/", "="),

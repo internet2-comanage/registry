@@ -338,4 +338,69 @@ class TableUtilities {
       }
     }
   }
+
+  /**
+   * Walk an association graph (breadth-first) and return matching associations with their path.
+   *
+   * Each result contains:
+   * - assoc:  the matching Association
+   * - depth:  hop count from start table to assoc source table (1 = direct association)
+   * - path:   array of table aliases visited (start alias included)
+   *
+   * @param string   $startModel Fully qualified table alias (eg 'EnrollmentFlowSteps')
+   * @param callable $isMatch    function(Association $assoc): bool
+   * @param array    $types      Association types
+   * @param int      $maxDepth   Maximum hop count (1 = direct associations)
+   * @return array<int, array{assoc: Association, depth: int, path: array<int,string>}>
+   * @since  COmanage Registry v5.2.0
+   */
+  public static function findAssociationsByTraversalWithPath(
+    string $startModel,
+    callable $isMatch,
+    array $types,
+    int $maxDepth = 1
+  ): array {
+    $startTable = TableRegistry::getTableLocator()->get($startModel);
+
+    $matches = [];
+
+    // Queue entries: [Table $table, int $depth, array<int,string> $path]
+    $queue = [[$startTable, 0, [$startTable->getAlias()]]];
+
+    // Track visited tables by alias to avoid cycles
+    $visited = [];
+    $visited[$startTable->getAlias()] = true;
+
+    while (!empty($queue)) {
+      [$table, $depth, $path] = array_shift($queue);
+
+      if ($depth >= $maxDepth) {
+        continue;
+      }
+
+      foreach ($table->associations()->getByType($types) as $assoc) {
+        if ($isMatch($assoc)) {
+          $matches[] = [
+            'assoc' => $assoc,
+            'depth' => $depth + 1,
+            'path'  => $path,
+          ];
+        }
+
+        $target = $assoc->getTarget();
+        $alias = $target->getAlias();
+
+        if ($alias !== '' && empty($visited[$alias])) {
+          $visited[$alias] = true;
+
+          $nextPath = $path;
+          $nextPath[] = $alias;
+
+          $queue[] = [$target, $depth + 1, $nextPath];
+        }
+      }
+    }
+
+    return $matches;
+  }
 }
