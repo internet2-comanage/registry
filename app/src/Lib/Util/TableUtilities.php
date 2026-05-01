@@ -211,10 +211,11 @@ class TableUtilities {
    * Calculates model name from primary link and traverses backwards through all record
    * associations. Returns list where keys are model names and values are record IDs.
    *
-   * @param string $primaryLinkKey Primary link key name
-   * @param int $primaryLinkValue ID value of the primary link record
-   * @param array $results Reference to array to store results
+   * @param string      $primaryLinkKey       Primary link key name
+   * @param int         $primaryLinkValue     ID value of the primary link record
+   * @param array       $results              Reference to array to store results
    * @param string|null $primaryLinkClassName Optional override for model class name
+   * @param string|null $requesterModel       Requester model path (required for strict FK resolution)
    * @return void Results stored in $results parameter
    * @since COmanage Registry v5.0.0
    */
@@ -222,7 +223,8 @@ class TableUtilities {
     string $primaryLinkKey,
     int $primaryLinkValue,
     array &$results,
-    ?string $primaryLinkClassName = null
+    ?string $primaryLinkClassName = null,
+    ?string $requesterModel = null
   ): void
   {
     $db = ConnectionManager::get('default');
@@ -230,10 +232,7 @@ class TableUtilities {
     $collection = $db->getSchemaCollection();
     $listOfTables = $collection->listTables();
 
-    $primaryLinkModelName = StringUtilities::foreignKeyToQualifiedModelName($primaryLinkKey);
-
-    // Check if the table exists.
-    // We can not handle
+    $primaryLinkModelName = StringUtilities::foreignKeyToQualifiedModelName($primaryLinkKey, $requesterModel);
 
     // We need to save the id by its alias not the containing class
     $results[$primaryLinkModelName] = $primaryLinkValue;
@@ -260,10 +259,15 @@ class TableUtilities {
           && $col !== $primaryLinkKey
           && str_ends_with($col, '_id')
         ) {
-          $fkModel = StringUtilities::foreignKeyToQualifiedModelName(($col));
-          $fk_table = Inflector::underscore($fkModel);
+          // STRICT: qualify the FK using the requester table we're currently traversing
+          // but compare against the physical table name in the database.
+          $fkQualifiedModel = StringUtilities::foreignKeyToQualifiedModelName($col, $primaryLinkModelName);
+          $fkTargetTable = TableRegistry::getTableLocator()->get($fkQualifiedModel);
+
+          $fk_table = $fkTargetTable->getTable();
+
           if (\in_array($fk_table, $listOfTables, true)) {
-            self::treeTraversalFromPrimaryLink($col, $val, $results);
+            self::treeTraversalFromPrimaryLink($col, (int)$val, $results, null, $primaryLinkModelName);
           }
         }
       }
@@ -319,10 +323,16 @@ class TableUtilities {
           && $col !== $modelName
           && str_ends_with($col, '_id')
         ) {
-          $fkModel = StringUtilities::foreignKeyToClassName(($col));
-          $fk_table = Inflector::underscore($fkModel);
+          // STRICT: qualify the FK using the requester table we're currently traversing
+          // but compare against the physical table name in the database.
+          $fkQualifiedModel = StringUtilities::foreignKeyToQualifiedModelName($col, $modelName);
+          $fkTargetTable = TableRegistry::getTableLocator()->get($fkQualifiedModel);
+
+          $fk_table = $fkTargetTable->getTable();
+
           if (\in_array($fk_table, $listOfTables, true)) {
-            self::treeTraversalFromPrimaryLink($col, $val, $results);
+            // Pass requester context so strict resolution can continue recursively
+            self::treeTraversalFromPrimaryLink($col, (int)$val, $results, null, $modelName);
           }
         }
       }

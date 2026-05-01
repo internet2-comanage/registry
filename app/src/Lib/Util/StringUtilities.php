@@ -472,7 +472,7 @@ class StringUtilities {
    * @since  COmanage Registry v5.2.0
    * @return string Fully qualified model path
    */
-  public static function qualifyModelPath(string $modelPath, ?string $plugin): string
+  public static function qualifyModelPath(string $modelPath, ?string $plugin = null): string
   {
     if (empty($plugin) || str_starts_with($modelPath, $plugin . '.')) {
       return $modelPath;
@@ -498,38 +498,193 @@ class StringUtilities {
 
 
   /**
-   * Convert a foreign key into the full qualified (plugin) model name (eg: Reports.Report).
+   * Infer a model name from a foreign key name (eg: report_id -> Reports) and attempt
+   * to qualify it with a plugin by looking for a matching Table class.
    *
-   * @param string $foreignKey     Foreign key name (eg: report_id)
-   * @return string                Pluralized plugin model name.
+   * STRICT MODE:
+   * This method now requires $requesterModel and will resolve via belongsTo association
+   * metadata only. It will throw if the resolution is not possible or is ambiguous.
+   *
+   * @param string      $foreignKey       Foreign key name (eg: report_id)
+   * @param string|null $requesterModel   Requester model path (eg "CoreModel" or "Plugin.CoreModel") (required)
+   * @return string                       Model name, qualified as "Plugin.Model" when applicable
    * @since  COmanage Registry v5.2.0
+   * @throws \InvalidArgumentException    When requester model is not provided or cannot be resolved
+   * @throws \RuntimeException            When the association is missing/ambiguous or the target alias cannot be determined
    */
-  public static function foreignKeyToQualifiedModelName(string $foreignKey): string {
-    $primaryLinkModelName = StringUtilities::foreignKeyToClassName($foreignKey);
+  public static function foreignKeyToQualifiedModelName(string $foreignKey, ?string $requesterModel = null): string
+  {
+    if ($requesterModel === null || trim($requesterModel) === '') {
+      throw new \InvalidArgumentException(
+        "foreignKeyToQualifiedModelName requires a requester model path to resolve '$foreignKey' canonically"
+      );
+    }
 
-    return self::modelNameToQualifiedModelName($primaryLinkModelName);
+    $requesterTable = TableRegistry::getTableLocator()->get($requesterModel);
+
+    $matches = [];
+
+    foreach ($requesterTable->associations()->getByType(['belongsTo']) as $assoc) {
+      if ($assoc->getForeignKey() === $foreignKey) {
+        $matches[] = $assoc;
+      }
+    }
+
+    if (count($matches) === 0) {
+      // Provide a helpful diagnostic: what belongsTo FKs ARE defined on the requester?
+      $defined = [];
+
+      foreach ($requesterTable->associations()->getByType(['belongsTo']) as $assoc) {
+        $target = $assoc->getTarget();
+
+        $registryAlias = null;
+        if (method_exists($target, 'getRegistryAlias')) {
+          $registryAlias = (string)$target->getRegistryAlias();
+        }
+
+        $defined[] = sprintf(
+          "%s(fk=%s,class=%s,registry=%s)",
+          (string)$assoc->getName(),
+          (string)$assoc->getForeignKey(),
+          (string)$assoc->getClassName(),
+          ($registryAlias !== null && $registryAlias !== '' ? $registryAlias : '?')
+        );
+      }
+
+      $definedText = !empty($defined) ? implode('; ', $defined) : '(none)';
+
+      throw new \RuntimeException(
+        "No belongsTo association found on '$requesterModel' for foreign key '$foreignKey'. "
+        . "Defined belongsTo associations: " . $definedText
+      );
+    }
+
+    if (count($matches) > 1) {
+      throw new \RuntimeException(
+        "Ambiguous belongsTo associations on '$requesterModel' for foreign key '$foreignKey' (" . count($matches) . " matches)"
+      );
+    }
+
+    $target = $matches[0]->getTarget();
+
+    if (method_exists($target, 'getRegistryAlias')) {
+      $alias = $target->getRegistryAlias();
+
+      if ($alias !== '') {
+        return $alias;
+      }
+    }
+
+    throw new \RuntimeException(
+      "Unable to determine registry alias for belongsTo target of '$requesterModel.$foreignKey'"
+    );
   }
 
-
   /**
-   * Determine the qualified model name for a given model, taking into account plugins.
+   * Resolve an (unqualified) model name to a canonical registry alias ("Plugin.Model")
+   * by inspecting the requester's association metadata.
    *
-   * @param string $modelName Model name to qualify with plugin if applicable.
-   * @return string           Fully qualified plugin name or base model name if no plugin.
+   * STRICT:
+   * - Requires $requesterModel (no guessing, no plugin scanning).
+   * - Throws if no association matches or if multiple associations match.
+   *
+   * Accepts:
+   * - $modelName = "Plugin.Model" (already qualified): returned as-is after basic validation
+   * - $modelName = "Models" (unqualified): resolved via associations on $requesterModel
+   *
+   * @param string      $modelName       Model name (eg "MatchServers" or "CoreServer.MatchServers")
+   * @param string|null $requesterModel  Requester model path (eg "MatchServerAttributes" or "CoreServer.MatchServerAttributes")
+   * @return string                      Canonical registry alias for the target table (eg "CoreServer.MatchServers")
    * @since  COmanage Registry v5.2.0
+   * @throws \InvalidArgumentException
+   * @throws \RuntimeException
    */
-  public static function modelNameToQualifiedModelName(string $modelName): string {
-    $plugin = null;
-    if (!class_exists('App\\Model\\Table\\' . $modelName . 'Table')) {
-      foreach (Plugin::loaded() as $loadedPlugin) {
-        if (class_exists($loadedPlugin . '\\Model\\Table\\' . $modelName . 'Table')) {
-          $plugin = $loadedPlugin;
-          break;
+  public static function modelNameToQualifiedModelName(string $modelName, ?string $requesterModel = null): string
+  {
+    // Already qualified: validate it can be instantiated, then return it
+    if (str_contains($modelName, '.')) {
+      TableRegistry::getTableLocator()->get($modelName);
+      return $modelName;
+    }
+
+    if ($requesterModel === null || trim($requesterModel) === '') {
+      throw new \InvalidArgumentException(
+        "modelNameToQualifiedModelName requires a requester model path to resolve '$modelName' canonically"
+      );
+    }
+
+    // If the model being resolved is the same as the requester model, resolve to the requester.
+    // This avoids requiring a self-association (which typically doesn't exist).
+    if ($modelName === self::pluginModel($requesterModel)) {
+      $requesterTable = TableRegistry::getTableLocator()->get($requesterModel);
+
+      if (method_exists($requesterTable, 'getRegistryAlias')) {
+        $alias = (string)$requesterTable->getRegistryAlias();
+        if ($alias !== '') {
+          return $alias;
+        }
+      }
+
+      return $requesterModel;
+    }
+
+    $requesterTable = TableRegistry::getTableLocator()->get($requesterModel);
+
+    $matches = [];
+
+    // We match across association types because in some contexts the "requester"
+    // may relate via hasOne/hasMany/belongsToMany rather than belongsTo.
+    foreach ($requesterTable->associations()->getByType(['belongsTo', 'hasOne', 'hasMany', 'belongsToMany']) as $assoc) {
+      $target = $assoc->getTarget();
+
+      // Direct match on target alias (most common)
+      if ($target->getAlias() === $modelName) {
+        $matches[] = $assoc;
+        continue;
+      }
+
+      // Try to match the association className (often "Plugin.Model")
+      $className = (string)$assoc->getClassName();
+      if ($className === $modelName || str_ends_with($className, '.' . $modelName)) {
+        $matches[] = $assoc;
+        continue;
+      }
+
+      // Try to match registry alias (if available)
+      if (method_exists($target, 'getRegistryAlias')) {
+        $ra = (string)$target->getRegistryAlias();
+        if ($ra === $modelName || str_ends_with($ra, '.' . $modelName)) {
+          $matches[] = $assoc;
+          continue;
         }
       }
     }
 
-    return StringUtilities::qualifyModelPath($modelName, $plugin);
+    if (count($matches) === 0) {
+      throw new \RuntimeException(
+        "No association found on '$requesterModel' that targets model '$modelName'"
+      );
+    }
+
+    if (count($matches) > 1) {
+      throw new \RuntimeException(
+        "Ambiguous associations on '$requesterModel' targeting model '$modelName' (" . count($matches) . " matches)"
+      );
+    }
+
+    $target = $matches[0]->getTarget();
+
+    if (method_exists($target, 'getRegistryAlias')) {
+      $alias = (string)$target->getRegistryAlias();
+
+      if ($alias !== '') {
+        return $alias;
+      }
+    }
+
+    throw new \RuntimeException(
+      "Unable to determine registry alias for association target '$requesterModel -> $modelName'"
+    );
   }
 
   /**

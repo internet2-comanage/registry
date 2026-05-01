@@ -54,7 +54,13 @@ $linkFilter = $this->Tab->getLinkFilter($tab, $curId, $tabAction, $isNested);
 // Simple use case
 $tabLanguageKey = in_array('index', $navigation_action[$tab], true) ? $tab : 'Properties';
 $title = !empty($tabLabel) ? $tabLabel : __d('controller', $tabLanguageKey, [99]);
-$tabToTableName = Inflector::tableize(Inflector::singularize($tab));
+$request = $this->getRequest();
+$requesterModel = \App\Lib\Util\StringUtilities::getQualifiedName(
+  $request->getParam('plugin'),
+  $request->getParam('controller')
+);
+
+$tabToTableName = StringUtilities::modelNameToQualifiedModelName($tab, $requesterModel);
 
 // Plugin Configuration Tab
 if (
