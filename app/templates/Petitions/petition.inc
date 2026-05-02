@@ -205,7 +205,6 @@ $statusCssClass = 'petition-status-title petition-status-title-' . Inflector::da
     </button>
   </div>
 </li>
-  
 <?php foreach($petitionObj->enrollment_flow->enrollment_flow_steps as $step): ?>
   <?php // During enrollment flow Approval step, don't show the current or following steps.
         // For regular petition views, we show all steps (i.e. $vv_step_config will not exist). ?>
@@ -217,8 +216,25 @@ $statusCssClass = 'petition-status-title petition-status-title-' . Inflector::da
         data-bs-toggle="collapse"
         data-bs-target="#collapse-box-<?= $step->id ?>"
         aria-expanded="true">
-        <h3 class="petition-step-description"><?= $step->description ?></h3>
+        <h3 class="petition-step-description">
+          <!-- in time, replace with icon representing the plugin -->
+          <span class="material-symbols-outlined">step</span>
+          <?= $step->description ?>
+        </h3>
         <div class="petition-step-meta">
+          <?php if($vv_action == 'view'): ?>
+            <?php if(!empty($result)): ?>
+              <div class="petition-step-state petition-step-state-completed">
+                <span class="material-symbols-outlined">check</span>
+                <?= __d('result','completed') ?>
+              </div>
+            <?php else: ?>
+              <div class="petition-step-state petition-step-state-pending">
+                <span class="material-symbols-outlined">hourglass</span>
+                <?= __d('result','pending.ellipses') ?>
+              </div>
+            <?php endif; ?>
+          <?php endif; ?>
           <button class="cm-toggle nospin petition-step-toggle"
                   type="button"
                   data-bs-toggle="collapse"

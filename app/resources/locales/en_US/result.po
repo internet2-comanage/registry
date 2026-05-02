@@ -57,6 +57,9 @@ msgstr "Authenticator {0} Unlocked"
 msgid "clone.actor"
 msgstr "Cloned from CO {0}"
 
+msgid "completed"
+msgstr "Completed"
+
 msgid "copied"
 msgstr "Copied"
 
@@ -201,6 +204,9 @@ msgstr "Notification {0} delivered to {1}"
 
 msgid "Notifications.resent"
 msgstr "Notification resent"
+
+msgid "pending.ellipses"
+msgstr "Pending..."
 
 msgid "People.added.petition"
 msgstr "Created new Person via Enrollment Flow {0} ({1}), Petition {2}"

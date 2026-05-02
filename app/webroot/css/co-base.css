@@ -2365,9 +2365,34 @@ ul#view_Petitions.form-list .field.petition-step.field-with-toggle,
   margin-right: 1em;
 }
 h3.petition-step-description {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 1.1rem;
   margin: 0;
   line-height: unset;
+}
+#content h3.petition-step-description .material-symbols-outlined {
+  font-size: 1.5rem;
+  color: var(--cmg-color-btn-bg-003);
+}
+.petition-step-meta {
+  display: flex;
+  align-items: center;
+}
+.petition-step-state {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+#content .petition-step-state .material-symbols-outlined {
+  font-size: 1.2rem;
+}
+.petition-step-state-completed {
+  color: var(--cmg-color-btn-bg-005);
+}
+.petition-step-state-pending {
+  color: var(--cmg-color-btn-bg-003);
 }
 .petition-step-plugin-title {
   padding: 1rem 1rem 0;
@@ -2378,6 +2403,10 @@ h3.petition-step-description {
 }
 ul.petiton-step-plugin-meta {
   padding-left: 0;
+  font-size: 0.9em;
+}
+ul.petiton-step-plugin-meta li {
+  background-color: var(--cmg-color-bg-001);
 }
 .petition-attrs {
   padding: 0;
