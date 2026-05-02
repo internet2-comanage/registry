@@ -628,6 +628,36 @@ class StringUtilities {
       return $requesterModel;
     }
 
+    // If the requester model has exactly one primary link, prefer that as the canonical parent
+    // (for breadcrumb "parent hook" resolution), instead of traversing the association graph.
+    $requesterTable = TableRegistry::getTableLocator()->get($requesterModel);
+
+    if (
+      method_exists($requesterTable, 'getPrimaryLinks')
+      && method_exists($requesterTable, 'getPrimaryLinkTableName')
+    ) {
+      $primaryLinks = (array)$requesterTable->getPrimaryLinks();
+
+      if (count($primaryLinks) === 1) {
+        $plField = (string)$primaryLinks[0];
+        $parentModelPath = (string)$requesterTable->getPrimaryLinkTableName($plField);
+
+        // Only short-circuit when the caller is asking for the primary-link parent model.
+        if ($parentModelPath !== '' && $modelName === self::pluginModel($parentModelPath)) {
+          $parentTable = TableRegistry::getTableLocator()->get($parentModelPath);
+
+          if (method_exists($parentTable, 'getRegistryAlias')) {
+            $alias = (string)$parentTable->getRegistryAlias();
+            if ($alias !== '') {
+              return $alias;
+            }
+          }
+
+          return $parentModelPath;
+        }
+      }
+    }
+
     $assocTypes = ['belongsTo', 'hasOne', 'hasMany', 'belongsToMany'];
 
     // Prefer matching by association *name* first (eg "People" vs "ManagerPeople")
