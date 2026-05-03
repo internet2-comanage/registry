@@ -563,9 +563,9 @@ class TabHelper extends Helper
   /**
    * Get the plugin name from the database
    *
-   * @param   string  $tab
-   * @param   int     $curId
-   *
+   * @param string $tab
+   * @param int $curId
+   * @param string|null $requesterModel
    * @return string
    * @since  COmanage Registry v5.0.0
    */
@@ -603,19 +603,7 @@ class TabHelper extends Helper
       return (string)($response?->plugin ?? '');
     }
 
-    // Otherwise, this isn't a pluggable wrapper record (no plugin column).
-    // Fall back to the table's registry alias, which is already in Plugin.Model form
-    // for plugin tables.
-    //
-    // Example:
-    //   Table registry alias: "LdapConnector.PersonSchemas"
-    // This avoids querying a non-existent "plugin" column (eg person_schemas.plugin).
-    if (method_exists($ModelTable, 'getRegistryAlias')) {
-      return (string)$ModelTable->getRegistryAlias();
-    }
-
-    // Last resort: return the qualified name we used to locate the table.
-    return (string)$qualifiedCoreModel;
+    return $ModelTable->getRegistryAlias();
   }
 
   /**
@@ -645,8 +633,8 @@ class TabHelper extends Helper
     $modelsName = Inflector::camelize($modelName);
     $ModelTable = TableRegistry::getTableLocator()->get($modelsName);
     $count = $ModelTable->find()
-      ->where($whereClause)
-      ->count();
+                        ->where($whereClause)
+                        ->count();
 
     return $count;
   }
