@@ -248,13 +248,13 @@ class TabHelper extends Helper
       // Matches the tab to the current controller. It addresses the simple subnavigation
       // The fullModelName can either be a simple Model or a Plugin with the path.
       $tab === $fullModelName && \in_array($curAction, ['index', 'edit', 'view']),
-        // Always mark active the parent Tab
-        !$isNested && $parentModelForNested !== null && $tab === $parentModelForNested && in_array($fullModelName, $nestings),
-        // Match Configuration and Hierarchy tabs
-        isset($plugin) && str_contains($tab, '.Plugin') && $curAction === 'configure',
-        isset($plugin) && str_contains($tab, '.Hierarchy') && $curAction === 'index',
-        // Matches the action tab links, e.g. FileSource/search
-        $tab === "{$curController}@action.{$curAction}" => 'nav-link active',
+      // Always mark active the parent Tab
+      !$isNested && $parentModelForNested !== null && $tab === $parentModelForNested && in_array($fullModelName, $nestings),
+      // Match Configuration and Hierarchy tabs
+      isset($plugin) && str_contains($tab, '.Plugin') && $curAction === 'configure',
+      isset($plugin) && str_contains($tab, '.Hierarchy') && $curAction === 'index',
+      // Matches the action tab links, e.g. FileSource/search
+      $tab === "{$curController}@action.{$curAction}" => 'nav-link active',
       default => 'nav-link'
     };
   }
