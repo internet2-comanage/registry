@@ -566,10 +566,10 @@ class TabHelper extends Helper
    * @param string $tab
    * @param int $curId
    * @param string|null $requesterModel
-   * @return string
+   * @return string|null
    * @since  COmanage Registry v5.0.0
    */
-  public function retrievePluginName(string $tab, int $curId, ?string $requesterModel = null): string
+  public function retrievePluginName(string $tab, int $curId, ?string $requesterModel = null): ?string
   {
     // Get the name of the Core Model
     $coreModel = substr($tab, 0, strrpos($tab, '.'));
@@ -603,7 +603,7 @@ class TabHelper extends Helper
       return (string)($response?->plugin ?? '');
     }
 
-    return $ModelTable->getRegistryAlias();
+    return null;
   }
 
   /**
