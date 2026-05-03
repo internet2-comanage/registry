@@ -158,7 +158,7 @@ class TabHelper extends Helper
     // Use the FK owner model (tab target) for strict FK resolution when provided.
     $fkOwnerModel = $linkFilterModel ?: $requesterModel;
 
-    // STRICT: resolve the FK to a canonical Plugin.Model registry alias using belongsTo metadata
+    // resolve the FK to a canonical Plugin.Model registry alias using belongsTo metadata
     $qualifiedModelName = StringUtilities::foreignKeyToQualifiedModelName($linkFilterForeignKey, $fkOwnerModel);
     $table = TableRegistry::getTableLocator()->get($qualifiedModelName);
 
@@ -186,7 +186,7 @@ class TabHelper extends Helper
         continue;
       }
 
-      // STRICT: resolve nested FK relative to the table we are currently traversing
+      // resolve nested FK relative to the table we are currently traversing
       // (qualifiedModelName is the requester in this nested context)
       $fkQualifiedModelName = StringUtilities::foreignKeyToQualifiedModelName($column, $qualifiedModelName);
 
@@ -574,7 +574,7 @@ class TabHelper extends Helper
     // Get the name of the Core Model
     $coreModel = substr($tab, 0, strrpos($tab, '.'));
 
-    // STRICT: if this is not a real core table class, require requester context to resolve it canonically
+    // if this is not a real core table class, require requester context to resolve it canonically
     if (str_contains($coreModel, '.')) {
       $qualifiedCoreModel = $coreModel;
     } else {
