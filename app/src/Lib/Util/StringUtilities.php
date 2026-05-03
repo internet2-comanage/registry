@@ -536,18 +536,14 @@ class StringUtilities {
 
       foreach ($requesterTable->associations()->getByType(['belongsTo']) as $assoc) {
         $target = $assoc->getTarget();
-
-        $registryAlias = null;
-        if (method_exists($target, 'getRegistryAlias')) {
-          $registryAlias = (string)$target->getRegistryAlias();
-        }
+        $registryAlias = $target->getRegistryAlias();
 
         $defined[] = sprintf(
           "%s(fk=%s,class=%s,registry=%s)",
-          (string)$assoc->getName(),
-          (string)$assoc->getForeignKey(),
-          (string)$assoc->getClassName(),
-          ($registryAlias !== null && $registryAlias !== '' ? $registryAlias : '?')
+          $assoc->getName(),
+          $assoc->getForeignKey(),
+          $assoc->getClassName(),
+          ($registryAlias !== '' ? $registryAlias : '?')
         );
       }
 
@@ -566,13 +562,10 @@ class StringUtilities {
     }
 
     $target = $matches[0]->getTarget();
+    $alias = $target->getRegistryAlias();
 
-    if (method_exists($target, 'getRegistryAlias')) {
-      $alias = $target->getRegistryAlias();
-
-      if ($alias !== '') {
-        return $alias;
-      }
+    if ($alias !== '') {
+      return $alias;
     }
 
     throw new \RuntimeException(
@@ -618,11 +611,9 @@ class StringUtilities {
     if ($modelName === self::pluginModel($requesterModel)) {
       $requesterTable = TableRegistry::getTableLocator()->get($requesterModel);
 
-      if (method_exists($requesterTable, 'getRegistryAlias')) {
-        $alias = (string)$requesterTable->getRegistryAlias();
-        if ($alias !== '') {
-          return $alias;
-        }
+      $alias = $requesterTable->getRegistryAlias();
+      if ($alias !== '') {
+        return $alias;
       }
 
       return $requesterModel;
@@ -646,11 +637,9 @@ class StringUtilities {
         if ($parentModelPath !== '' && $modelName === self::pluginModel($parentModelPath)) {
           $parentTable = TableRegistry::getTableLocator()->get($parentModelPath);
 
-          if (method_exists($parentTable, 'getRegistryAlias')) {
-            $alias = (string)$parentTable->getRegistryAlias();
-            if ($alias !== '') {
-              return $alias;
-            }
+          $alias = $parentTable->getRegistryAlias();
+          if ($alias !== '') {
+            return $alias;
           }
 
           return $parentModelPath;
@@ -663,7 +652,7 @@ class StringUtilities {
     // Prefer matching by association *name* first (eg "People" vs "ManagerPeople")
     // then fall back to target alias/className/registryAlias heuristics.
     $isMatch = static function ($assoc) use ($modelName): bool {
-      if (method_exists($assoc, 'getName') && $assoc->getName() === $modelName) {
+      if ($assoc->getName() === $modelName) {
         return true;
       }
 
@@ -678,11 +667,9 @@ class StringUtilities {
         return true;
       }
 
-      if (method_exists($target, 'getRegistryAlias')) {
-        $ra = (string)$target->getRegistryAlias();
-        if ($ra === $modelName || str_ends_with($ra, '.' . $modelName)) {
-          return true;
-        }
+      $ra = (string)$target->getRegistryAlias();
+      if ($ra === $modelName || str_ends_with($ra, '.' . $modelName)) {
+        return true;
       }
 
       return false;
@@ -700,12 +687,10 @@ class StringUtilities {
 
     if (count($directMatches) === 1) {
       $target = $directMatches[0]->getTarget();
+      $alias = $target->getRegistryAlias();
 
-      if (method_exists($target, 'getRegistryAlias')) {
-        $alias = (string)$target->getRegistryAlias();
-        if ($alias !== '') {
-          return $alias;
-        }
+      if ($alias !== '') {
+        return $alias;
       }
 
       throw new \RuntimeException(
@@ -716,17 +701,15 @@ class StringUtilities {
       // matches the requested model name (eg "People" vs "ManagerPeople"/"SponsorPeople").
       $named = array_values(array_filter(
         $directMatches,
-        static fn($a) => method_exists($a, 'getName') && $a->getName() === $modelName
+        static fn($a) => $a->getName() === $modelName
       ));
 
       if (count($named) === 1) {
         $target = $named[0]->getTarget();
+        $alias = (string)$target->getRegistryAlias();
 
-        if (method_exists($target, 'getRegistryAlias')) {
-          $alias = (string)$target->getRegistryAlias();
-          if ($alias !== '') {
-            return $alias;
-          }
+        if ($alias !== '') {
+          return $alias;
         }
 
         throw new \RuntimeException(
@@ -798,12 +781,10 @@ class StringUtilities {
     }
 
     $target = $candidates[0]['assoc']->getTarget();
+    $alias = (string)$target->getRegistryAlias();
 
-    if (method_exists($target, 'getRegistryAlias')) {
-      $alias = (string)$target->getRegistryAlias();
-      if ($alias !== '') {
-        return $alias;
-      }
+    if ($alias !== '') {
+      return $alias;
     }
 
     throw new \RuntimeException(
