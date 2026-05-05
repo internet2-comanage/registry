@@ -114,7 +114,7 @@ $densityState = $this->ApplicationState->getValue(ApplicationStateEnum::ProfileD
   <body class="<?= $bodyClasses ?>" onload="jsOnLoadCallHooks()">
     <!-- Iframe layout -->
     <div id="comanage-iframe-wrapper">
-      <main id="main" aria-label="<?= __d('information','aria.label.lightbox.main') ?>'">
+      <main id="main" aria-label="<?= __d('menu','aria.label.lightbox.main') ?>'">
         <div id="content">
           <!-- insert the page internal content -->
           <?= $this->fetch('content') ?>

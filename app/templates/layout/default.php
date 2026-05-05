@@ -184,7 +184,7 @@ $densityState = $this->ApplicationState->getValue(ApplicationStateEnum::ProfileD
       </header>
       
       <?php if(!$isActivePetition): ?>
-        <div id="top-bar" role="region" aria-label="<?= __d('information','aria.label.search') ?>">
+        <div id="top-bar" role="region" aria-label="<?= __d('menu','aria.label.search') ?>">
           <?php if(!empty($vv_user) && !empty($vv_cur_co) && !$isCoSelectView): ?>
             <div id="top-controls">
               <div id="co-hamburger"><em class="material-symbols">menu</em></div>

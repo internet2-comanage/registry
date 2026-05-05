@@ -62,7 +62,6 @@ class VueHelper extends Helper {
       'unverified',
     ],
     'information' => [
-      'aria.label.lightbox',
       'global.attributes.none',
       'global.value.none',
       'global.visit.link',
@@ -71,7 +70,8 @@ class VueHelper extends Helper {
       'value.copied',
     ],
     'menu' => [
-      'person.canvas'
+      'aria.label.lightbox',
+      'person.canvas',
     ],
     'operation' => [
       'add',
