@@ -58,7 +58,7 @@ msgid "adopt"
 msgstr "Adopt"
 
 msgid "agree"
-msgstr "I Agree"
+msgstr "Agree"
 
 msgid "agreement"
 msgstr "Agreement"
