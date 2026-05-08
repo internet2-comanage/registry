@@ -33,6 +33,8 @@ use App\Lib\Enum\StandardEnum;
 
 class LdapCommonCodesEnum extends StandardEnum
 {
-  const LDAP_NO_SUCH_OBJECT =                     0x20;   /* 32 */
-  const LDAP_CONNECT_ERROR  =                     0x5b;
+  const int LDAP_NO_SUCH_OBJECT = 0x20; // 32
+  const int LDAP_ENTRY_ALREADY_EXISTS = 0x44; // 68
+  // Application/internal code (not from ldap_errno()):
+  const int LDAP_CONNECT_ERROR = 0x5b; // 91 (internal)
 }

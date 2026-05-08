@@ -29,12 +29,12 @@ declare(strict_types=1);
 
 namespace CoreServer\Model\Table;
 
-use App\Lib\Enum\LdapCommonCodesEnum;
 use App\Lib\Enum\SuspendableStatusEnum;
 use App\Lib\Enum\TableTypeEnum;
 use Cake\Log\Log;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
+use CoreServer\Lib\Enum\LdapCommonCodesEnum;
 use LDAP\Connection;
 
 class LdapServersTable extends Table {
@@ -95,10 +95,13 @@ class LdapServersTable extends Table {
   /**
    * Establish a connection to the specified LDAP server and cache it internally.
    *
-   * @param  int $serverId Server ID
-   * @return bool True if connected and bound successfully
-   * @throws \InvalidArgumentException
-   * @throws \RuntimeException
+   * On failure, this method logs server-side LDAP diagnostics (when available)
+   * and throws a RuntimeException whose message includes those diagnostics.
+   *
+   * @param int $serverId Server ID.
+   * @return bool True if connected and bound successfully.
+   * @throws \InvalidArgumentException If the server is inactive/invalid.
+   * @throws \RuntimeException If the connection or bind fails.
    * @since COmanage Registry v5.3.0
    */
   protected function connect(int $serverId): bool
@@ -112,32 +115,42 @@ class LdapServersTable extends Table {
     $cxn = @ldap_connect($server->ldap_server->serverurl);
 
     if(!$cxn) {
-      $this->logLdapError($cxn, 'ldap_connect', [
-        'serverurl' => $server->ldap_server->serverurl ?? null
-      ]);
-
       throw new \RuntimeException(
         __d('core_server', 'error.LdapServers.connect', [$server->ldap_server->serverurl]),
         LdapCommonCodesEnum::LDAP_CONNECT_ERROR
       );
     }
 
-    // Always use LDAP v3
     ldap_set_option($cxn, LDAP_OPT_PROTOCOL_VERSION, self::LDAP_PROTOCOL_VERSION);
-
-    // Set network timeout
     ldap_set_option($cxn, LDAP_OPT_NETWORK_TIMEOUT, self::NETWORK_TIMEOUT);
 
-    // Bind if credentials are provided
     if(empty($server->ldap_server->binddn) || empty($server->ldap_server->password)) {
-      throw new \RuntimeException(ldap_error($cxn));
+      // Avoid logging secrets; note we also don't have a meaningful ldap_errno() here.
+      $this->logLdapError($cxn, 'ldap_bind', [
+        'serverurl' => $server->ldap_server->serverurl,
+        'binddn' => $server->ldap_server->binddn,
+        'reason' => 'missing bind credentials',
+      ]);
+
+      throw new \RuntimeException($this->formatLdapFailure($cxn, 'ldap_bind', [
+        'serverurl' => $server->ldap_server->serverurl,
+        'binddn' => $server->ldap_server->binddn,
+      ]));
     }
 
     if(!@ldap_bind($cxn, $server->ldap_server->binddn, $server->ldap_server->password)) {
       $this->logLdapError($cxn, 'ldap_bind', [
-        'binddn' => $server->ldap_server?->binddn,
+        'serverurl' => $server->ldap_server->serverurl,
+        'binddn' => $server->ldap_server->binddn,
       ]);
-      throw new \RuntimeException(ldap_error($cxn), ldap_errno($cxn));
+
+      throw new \RuntimeException(
+        $this->formatLdapFailure($cxn, 'ldap_bind', [
+          'serverurl' => $server->ldap_server->serverurl,
+          'binddn' => $server->ldap_server->binddn,
+        ]),
+        ldap_errno($cxn)
+      );
     }
 
     $this->cxnByServerId[$serverId] = $cxn;
@@ -154,12 +167,12 @@ class LdapServersTable extends Table {
    * connect($serverId), which is expected to populate the internal connection cache.
    *
    * @param int $serverId Server ID
-   * @return \LDAP\Connection|bool The LDAP connection object on success, or false if not connected.
+   * @return \LDAP\Connection The LDAP connection object on success, or false if not connected.
    * @throws \InvalidArgumentException If the server is not active or is otherwise invalid.
    * @throws \RuntimeException If the connection or bind fails.
    * @since COmanage Registry v5.3.0
    */
-  public function getLdapConnection(int $serverId): \LDAP\Connection|bool
+  public function getLdapConnection(int $serverId): \LDAP\Connection
   {
     if (empty($this->cxnByServerId[$serverId])) {
       $this->connect($serverId);
@@ -197,11 +210,15 @@ class LdapServersTable extends Table {
    * This method wraps ldap_search() with standardized error handling and logging.
    * The caller is responsible for obtaining a bound connection (eg via getLdapConnection()).
    *
-   * @param Connection $cxn Active LDAP connection (already connected and bound).
+   * On failure, this method logs baseDN/filter/attributes and throws a RuntimeException
+   * whose message includes the LDAP diagnostic message when available.
+   *
+   * @param \LDAP\Connection $cxn Active LDAP connection (already connected and bound).
    * @param string $baseDn Base DN for the search.
    * @param string $filter LDAP search filter.
-   * @param array $attributes Attributes to return.
-   * @return array|bool LDAP search results (ldap_get_entries() format).
+   * @param array<int,string> $attributes Attributes to return.
+   * @return array LDAP search results (ldap_get_entries() format).
+   * @throws \RuntimeException On LDAP search failure.
    * @since COmanage Registry v5.3.0
    */
   public function queryLdap(
@@ -209,7 +226,7 @@ class LdapServersTable extends Table {
     string $baseDn,
     string $filter,
     array $attributes = []
-  ): array|bool {
+  ): array {
     $currentErrorReporting = error_reporting(0);
     $s = @ldap_search($cxn, $baseDn, $filter, $attributes);
     error_reporting($currentErrorReporting);
@@ -218,10 +235,17 @@ class LdapServersTable extends Table {
       $this->logLdapError($cxn, 'ldap_search', [
         'baseDN' => $baseDn,
         'filter' => $filter,
-        'attributes' => $attributes
+        'attributes' => $attributes,
       ]);
 
-      throw new \RuntimeException(ldap_error($cxn) . " (" . $baseDn . ")", ldap_errno($cxn));
+      throw new \RuntimeException(
+        $this->formatLdapFailure($cxn, 'ldap_search', [
+          'baseDN' => $baseDn,
+          'filter' => $filter,
+          'attributes' => $attributes,
+        ]),
+        ldap_errno($cxn)
+      );
     }
 
     return ldap_get_entries($cxn, $s);
@@ -233,14 +257,20 @@ class LdapServersTable extends Table {
    * This method wraps ldap_add() with standardized error handling and logging.
    * The caller is responsible for obtaining a bound connection (eg via getLdapConnection()).
    *
+   * On failure, logs dn + attribute_keys (and full attributes) and throws a RuntimeException
+   * whose message includes the LDAP diagnostic message when available.
+   *
    * @param \LDAP\Connection $cxn Active LDAP connection (already connected and bound).
    * @param string $dn DN of the entry to create.
-   * @param array $attributes LDAP attributes to set on the new entry.
+   * @param array<string,mixed> $attributes LDAP attributes to set on the new entry.
    * @return void
    * @throws \RuntimeException On LDAP add failure.
    * @since COmanage Registry v5.3.0
    */
   public function addEntry(\LDAP\Connection $cxn, string $dn, array $attributes): void {
+    $attributes = $this->sanitizeAttributesForAdd($attributes);
+    $attrKeys = array_keys($attributes);
+
     $currentErrorReporting = error_reporting(0);
     $ok = @ldap_add($cxn, $dn, $attributes);
     error_reporting($currentErrorReporting);
@@ -248,11 +278,38 @@ class LdapServersTable extends Table {
     if (!$ok) {
       $this->logLdapError($cxn, 'ldap_add', [
         'dn' => $dn,
-        'attributes' => $attributes
+        'attribute_keys' => $attrKeys,
+        'attributes' => $attributes,
       ]);
 
-      throw new \RuntimeException(ldap_error($cxn), ldap_errno($cxn));
+      throw new \RuntimeException(
+        $this->formatLdapFailure($cxn, 'ldap_add', [
+          'dn' => $dn,
+          'attribute_keys' => $attrKeys,
+        ]),
+        ldap_errno($cxn)
+      );
     }
+  }
+
+  /**
+   * Sanitize attributes for ldap_add().
+   *
+   * Some LDAP servers reject attributes with empty array values on add (eg ['owner' => []]).
+   * For modify/rename we intentionally allow empty arrays to mean "clear attribute",
+   * but for add we should omit such attributes entirely.
+   *
+   * @param array<string,mixed> $attributes
+   * @return array<string,mixed>
+   */
+  protected function sanitizeAttributesForAdd(array $attributes): array {
+    foreach ($attributes as $attr => $value) {
+      if (is_array($value) && empty($value)) {
+        unset($attributes[$attr]);
+      }
+    }
+
+    return $attributes;
   }
 
   /**
@@ -260,6 +317,9 @@ class LdapServersTable extends Table {
    *
    * This method wraps ldap_delete() with standardized error handling and logging.
    * The caller is responsible for obtaining a bound connection (eg via getLdapConnection()).
+   *
+   * On failure, logs dn and throws a RuntimeException whose message includes the
+   * LDAP diagnostic message when available.
    *
    * @param \LDAP\Connection $cxn Active LDAP connection (already connected and bound).
    * @param string $dn DN of the entry to delete.
@@ -274,10 +334,15 @@ class LdapServersTable extends Table {
 
     if (!$ok) {
       $this->logLdapError($cxn, 'ldap_delete', [
-        'dn' => $dn
+        'dn' => $dn,
       ]);
 
-      throw new \RuntimeException(ldap_error($cxn), ldap_errno($cxn));
+      throw new \RuntimeException(
+        $this->formatLdapFailure($cxn, 'ldap_delete', [
+          'dn' => $dn,
+        ]),
+        ldap_errno($cxn)
+      );
     }
   }
 
@@ -285,11 +350,12 @@ class LdapServersTable extends Table {
    * Modify (replace) LDAP attributes on an entry.
    *
    * This method wraps ldap_mod_replace() with standardized error handling and logging.
-   * The caller is responsible for obtaining a bound connection (eg via getLdapConnection()).
+   * On failure, it logs details via {@see logLdapError()} and throws a RuntimeException
+   * that includes the LDAP diagnostic message when available.
    *
    * @param \LDAP\Connection $cxn Active LDAP connection (already connected and bound).
    * @param string $dn DN of the entry to modify.
-   * @param array $attributes LDAP attributes to replace.
+   * @param array<string,mixed> $attributes LDAP attributes to replace.
    * @return void
    * @throws \RuntimeException On LDAP modify failure.
    * @since COmanage Registry v5.3.0
@@ -300,12 +366,21 @@ class LdapServersTable extends Table {
     error_reporting($currentErrorReporting);
 
     if (!$ok) {
+      $attrKeys = array_keys($attributes);
+
       $this->logLdapError($cxn, 'ldap_mod_replace', [
         'dn' => $dn,
+        'attribute_keys' => $attrKeys,
         'attributes' => $attributes
       ]);
 
-      throw new \RuntimeException(ldap_error($cxn), ldap_errno($cxn));
+      throw new \RuntimeException(
+        $this->formatLdapFailure($cxn, 'ldap_mod_replace', [
+          'dn' => $dn,
+          'attribute_keys' => $attrKeys,
+        ]),
+        ldap_errno($cxn)
+      );
     }
   }
 
@@ -314,6 +389,9 @@ class LdapServersTable extends Table {
    *
    * This method wraps ldap_rename() with standardized error handling and logging.
    * The caller is responsible for obtaining a bound connection (eg via getLdapConnection()).
+   *
+   * On failure, logs oldDn/newRdn/newParentDn/deleteOldRdn and throws a RuntimeException
+   * whose message includes the LDAP diagnostic message when available.
    *
    * @param \LDAP\Connection $cxn Active LDAP connection (already connected and bound).
    * @param string $oldDn Current (full) DN of the entry.
@@ -340,10 +418,18 @@ class LdapServersTable extends Table {
         'oldDn' => $oldDn,
         'newRdn' => $newRdn,
         'newParentDn' => $newParentDn,
-        'deleteOldRdn' => $deleteOldRdn
+        'deleteOldRdn' => $deleteOldRdn,
       ]);
 
-      throw new \RuntimeException(ldap_error($cxn), ldap_errno($cxn));
+      throw new \RuntimeException(
+        $this->formatLdapFailure($cxn, 'ldap_rename', [
+          'oldDn' => $oldDn,
+          'newRdn' => $newRdn,
+          'newParentDn' => $newParentDn,
+          'deleteOldRdn' => $deleteOldRdn,
+        ]),
+        ldap_errno($cxn)
+      );
     }
   }
 
@@ -368,6 +454,180 @@ class LdapServersTable extends Table {
     }
 
     return $results[0] ?? null;
+  }
+
+  /**
+   * Apply a standard LDAP provisioning plan (add/modify/rename/delete).
+   *
+   * Optimistically performs the smallest LDAP operation needed and falls back
+   * based on actual server error codes (no upfront existence reads). Lives on
+   * \CoreServer\Model\Table\LdapServersTable.
+   *
+   * Decision tree:
+   *  - delete:           deleteEntry(oldDn|newDn); ignore noSuchObject.
+   *  - rename requested: renameEntry(oldDn -> newRdn); on noSuchObject -> add at newDn,
+   *                      on entryAlreadyExists -> modReplace at newDn,
+   *                      on success -> modReplace at newDn.
+   *  - modify (default): modReplace(newDn); on noSuchObject -> addEntry(newDn).
+   *  - add:              addEntry(newDn); on entryAlreadyExists -> modReplace(newDn).
+   *
+   * @param \LDAP\Connection $cxn         Bound LDAP connection.
+   * @param string|null      $oldDn       Previously provisioned DN (may be null).
+   * @param string|null      $newDn       Target DN (required for non-delete operations).
+   * @param string           $baseDn      Base DN used to derive RDN on rename (may be empty).
+   * @param array            $attributes  LDAP attributes for add/replace.
+   * @param array            $options {
+   *   @var bool $delete                       If true, delete oldDn (or newDn) and return.
+   *   @var bool $allowRename                  If true, allow rename when oldDn != newDn.
+   *   @var bool $deleteOldRdn                 Passed to ldap_rename (default true).
+   *   @var bool $ignoreNoSuchObjectOnDelete   Default true.
+   *   @var bool $applyAttributesAfterRename   Default true.
+   * }
+   * @return array{action:string,dn:?string}
+   *   action ∈ {'delete','rename','modify','add','noop'}
+   * @throws \InvalidArgumentException If non-delete and $newDn is missing.
+   * @throws \RuntimeException         On LDAP failures not handled by fallback.
+   */
+  public function applyProvisioningPlan(
+    \LDAP\Connection $cxn,
+    ?string $oldDn,
+    ?string $newDn,
+    string $baseDn,
+    array $attributes,
+    array $options = []
+  ): array {
+    $delete = (bool)($options['delete'] ?? false);
+    $allowRename = (bool)($options['allowRename'] ?? true);
+    $deleteOldRdn = (bool)($options['deleteOldRdn'] ?? true);
+    $ignoreNoSuchOnDelete = (bool)($options['ignoreNoSuchObjectOnDelete'] ?? true);
+    $applyAfterRename = (bool)($options['applyAttributesAfterRename'] ?? true);
+
+    $oldDn = ($oldDn !== null && trim($oldDn) !== '') ? trim($oldDn) : null;
+    $newDn = ($newDn !== null && trim($newDn) !== '') ? trim($newDn) : null;
+
+    // ---- DELETE ----
+    if ($delete) {
+      $dnToDelete = $oldDn ?? $newDn;
+
+      if ($dnToDelete === null) {
+        return ['action' => 'noop', 'dn' => null];
+      }
+
+      try {
+        $this->deleteEntry($cxn, $dnToDelete);
+      } catch (\RuntimeException $e) {
+        if (
+          !$ignoreNoSuchOnDelete
+          || (int)$e->getCode() !== LdapCommonCodesEnum::LDAP_NO_SUCH_OBJECT
+        ) {
+          throw $e;
+        }
+      }
+
+      return ['action' => 'delete', 'dn' => $dnToDelete];
+    }
+
+    if ($newDn === null) {
+      throw new \InvalidArgumentException('applyProvisioningPlan requires $newDn for non-delete operations');
+    }
+
+    // Treat DNs as case-insensitive for the rename test
+    $renameRequested = $allowRename
+      && $oldDn !== null
+      && strcasecmp($oldDn, $newDn) !== 0;
+
+    // ---- RENAME ----
+    if ($renameRequested) {
+      $newRdn = $this->computeRelativeRdn($newDn, $baseDn);
+
+      try {
+        $this->renameEntry(
+          $cxn,
+          oldDn: $oldDn,
+          newRdn: $newRdn,
+          newParentDn: null,
+          deleteOldRdn: $deleteOldRdn
+        );
+
+        if ($applyAfterRename && !empty($attributes)) {
+          $this->modReplace($cxn, $newDn, $attributes);
+        }
+
+        return ['action' => 'rename', 'dn' => $newDn];
+      } catch (\RuntimeException $e) {
+        $code = (int)$e->getCode();
+
+        // Source DN doesn't exist anymore (or never did) -> just create it at newDn.
+        if ($code === LdapCommonCodesEnum::LDAP_NO_SUCH_OBJECT) {
+          return $this->addOrModifyAt($cxn, $newDn, $attributes);
+        }
+
+        // Target already exists (someone else got there first or stale state) -> modify in place.
+        if ($code === LdapCommonCodesEnum::LDAP_ENTRY_ALREADY_EXISTS) {
+          $this->modReplace($cxn, $newDn, $attributes);
+          return ['action' => 'modify', 'dn' => $newDn];
+        }
+
+        throw $e;
+      }
+    }
+
+    // ---- MODIFY (default), with add fallback ----
+    return $this->addOrModifyAt($cxn, $newDn, $attributes);
+  }
+
+  /**
+   * Try modify; if the entry doesn't exist, add it.
+   * If add races with another writer, fall back to modify.
+   *
+   * @param \LDAP\Connection $cxn
+   * @param string $dn
+   * @param array $attributes
+   * @return array{action:string,dn:string}
+   */
+  protected function addOrModifyAt(\LDAP\Connection $cxn, string $dn, array $attributes): array {
+    try {
+      $this->modReplace($cxn, $dn, $attributes);
+      return ['action' => 'modify', 'dn' => $dn];
+    } catch (\RuntimeException $e) {
+      if ((int)$e->getCode() !== LdapCommonCodesEnum::LDAP_NO_SUCH_OBJECT) {
+        throw $e;
+      }
+    }
+
+    try {
+      $this->addEntry($cxn, $dn, $attributes);
+      return ['action' => 'add', 'dn' => $dn];
+    } catch (\RuntimeException $e) {
+      if ((int)$e->getCode() !== 68 /* LDAP_ENTRY_ALREADY_EXISTS */) {
+        throw $e;
+      }
+
+      // Race with another writer: entry exists now -> modify in place.
+      $this->modReplace($cxn, $dn, $attributes);
+      return ['action' => 'modify', 'dn' => $dn];
+    }
+  }
+
+  /**
+   * Compute the new RDN portion of $newDn relative to $baseDn.
+   *
+   * Performs a case-insensitive suffix match. If $baseDn is empty or not a suffix
+   * of $newDn, returns $newDn unchanged.
+   */
+  protected function computeRelativeRdn(string $newDn, string $baseDn): string {
+    if ($baseDn === '') {
+      return $newDn;
+    }
+
+    $suffix = ',' . $baseDn;
+
+    if (strlen($newDn) > strlen($suffix)
+      && strcasecmp(substr($newDn, -strlen($suffix)), $suffix) === 0) {
+      return substr($newDn, 0, -strlen($suffix));
+    }
+
+    return $newDn;
   }
 
   /**
@@ -407,21 +667,31 @@ class LdapServersTable extends Table {
   }
 
   /**
-   * Log useful information after a crash
+   * Log useful information after an LDAP operation failure.
    *
-   * @param \LDAP\Connection $cxn                LDAP Server connection object
-   * @param string                    $functionName       LDAP Server method name
-   * @param array                     $functionParameters LDAP Server method list of parameters
+   * This method records:
+   * - the LDAP operation name (eg: ldap_mod_replace)
+   * - the call parameters (as provided by the caller)
+   * - the LDAP numeric error code (ldap_errno)
+   * - the server-provided error string (ldap_error)
+   * - the library error string for the code (ldap_err2str)
+   * - the optional diagnostic message (LDAP_OPT_DIAGNOSTIC_MESSAGE), if available
    *
+   * @param \LDAP\Connection $cxn Active LDAP connection (already connected/bound).
+   * @param string $functionName LDAP function name being executed (eg: 'ldap_mod_replace').
+   * @param array<string,mixed> $functionParameters Parameters relevant to the operation (for debugging).
    * @return void
-   * @since  COmanage Registry v5.3.0
+   * @since COmanage Registry v5.3.0
    */
   public function logLdapError(\LDAP\Connection $cxn, string $functionName, array $functionParameters = []): void {
+    $errno = ldap_errno($cxn);
+
     $context = [
       'method' => $functionName,
       'parameters' => $functionParameters,
-      'error_code' => ldap_errno($cxn),
-      'error_message' => ldap_err2str(ldap_errno($cxn))
+      'error_code' => $errno,
+      'error' => ldap_error($cxn),
+      'error_string' => ldap_err2str($errno),
     ];
 
     ldap_get_option($cxn, LDAP_OPT_DIAGNOSTIC_MESSAGE, $err);
@@ -430,6 +700,47 @@ class LdapServersTable extends Table {
     }
 
     Log::error(__METHOD__ . "::LDAP error during $functionName", $context);
+  }
+
+  /**
+   * Format a detailed LDAP failure message for exception propagation.
+   *
+   * This is intended to improve debuggability when callers catch a RuntimeException
+   * and only have access to $e->getMessage(). It attempts to include:
+   * - ldap_error() (server message)
+   * - ldap_errno() and ldap_err2str() (code + meaning)
+   * - LDAP_OPT_DIAGNOSTIC_MESSAGE (if provided by the server)
+   * - a small JSON-encoded context payload (eg DN, attribute keys)
+   *
+   * @param \LDAP\Connection $cxn Active LDAP connection (already connected/bound).
+   * @param string $operation Operation label (eg: 'ldap_mod_replace').
+   * @param array<string,mixed> $context Optional additional context to embed in the message.
+   * @return string Human-readable, log-friendly error message.
+   * @since COmanage Registry v5.3.0
+   */
+  protected function formatLdapFailure(\LDAP\Connection $cxn, string $operation, array $context = []): string
+  {
+    $errno = ldap_errno($cxn);
+
+    $msg = $operation
+      . ' failed: '
+      . ldap_error($cxn)
+      . ' (code '
+      . $errno
+      . ': '
+      . ldap_err2str($errno)
+      . ')';
+
+    ldap_get_option($cxn, LDAP_OPT_DIAGNOSTIC_MESSAGE, $diag);
+    if (!empty($diag)) {
+      $msg .= '; diagnostic=' . (is_string($diag) ? $diag : json_encode($diag));
+    }
+
+    if (!empty($context)) {
+      $msg .= '; context=' . json_encode($context);
+    }
+
+    return $msg;
   }
 
   /**
