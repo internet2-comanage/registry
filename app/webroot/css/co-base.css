@@ -2389,7 +2389,7 @@ h3.petition-step-description {
   font-size: 1.2rem;
 }
 .petition-step-state-completed {
-  color: var(--cmg-color-btn-bg-005);
+  color: var(--cmg-color-highlight-020);
 }
 .petition-step-state-pending {
   color: var(--cmg-color-btn-bg-003);
