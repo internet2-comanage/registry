@@ -60,12 +60,7 @@ class ApprovalCollectorsController extends StandardEnrollerController {
     // build a view variable that holds more than vv_petition.
     $Petition = TableRegistry::getTableLocator()->get('Petitions');
     if(!empty($petition->id)) {
-      $query = $Petition->findById($petition->id);
-      $query = $query->contain($Petition->getViewContains());
-      $this->set(
-        'vv_approval_petition',
-        $query->firstOrFail()
-      );
+      $this->set('vv_approval_petition', $Petition->get($petition->id, contain: $Petition->getViewContains()));
     } else {
       $this->set('vv_approval_petition', null);
     }

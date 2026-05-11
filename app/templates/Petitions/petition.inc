@@ -231,7 +231,7 @@ $statusCssClass = 'petition-status-title petition-status-title-' . Inflector::da
             <?php else: ?>
               <div class="petition-step-state petition-step-state-pending">
                 <span class="material-symbols-outlined">hourglass</span>
-                <?= __d('result','pending.ellipses') ?>
+                <?= __d('enumeration','StatusEnum.P') ?>
               </div>
             <?php endif; ?>
           <?php endif; ?>

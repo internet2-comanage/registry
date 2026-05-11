@@ -205,9 +205,6 @@ msgstr "Notification {0} delivered to {1}"
 msgid "Notifications.resent"
 msgstr "Notification resent"
 
-msgid "pending.ellipses"
-msgstr "Pending..."
-
 msgid "People.added.petition"
 msgstr "Created new Person via Enrollment Flow {0} ({1}), Petition {2}"
 
