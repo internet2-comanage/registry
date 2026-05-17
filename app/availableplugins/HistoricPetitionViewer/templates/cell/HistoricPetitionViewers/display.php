@@ -50,7 +50,7 @@ $preferredMetaOrder = [
   'approver_comment',
   'return_url',
   'token', 'petitioner_token', 'enrollee_token',
-  'enrollee_org_identity_id', 'archived_org_identity_id', 'enrollee_person_role_id',
+  'enrollee_external_identity_id', 'archived_external_identity_id', 'enrollee_person_role_id',
   'sponsor_person_id', 'approver_person_id',
   'co_invite_id', 'vetting_request_id',
   'enrollment_flow_id', 'historic_petition_viewer_id',
