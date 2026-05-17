@@ -868,8 +868,8 @@
         "fieldMap": {
             "co_enrollment_flow_id": "enrollment_flow_id",
             "historic_petition_viewer_id" :"&mapHistoricPetitionViewerId",
-            "enrollee_org_identity_id": "enrollee_org_identity_id",
-            "archived_org_identity_id": "archived_org_identity_id",
+            "enrollee_org_identity_id": "enrollee_external_identity_id",
+            "archived_org_identity_id": "archived_external_identity_id",
             "enrollee_co_person_role_id": "enrollee_person_role_id",
             "sponsor_co_person_id": "sponsor_person_id",
             "approver_co_person_id": "approver_person_id",

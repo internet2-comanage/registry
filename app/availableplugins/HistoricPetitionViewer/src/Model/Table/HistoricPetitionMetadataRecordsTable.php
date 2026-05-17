@@ -79,51 +79,17 @@ class HistoricPetitionMetadataRecordsTable extends Table {
       ->setForeignKey('approver_person_id')
       ->setProperty('approver_person');
 
+    $this->belongsTo('EnrolleeExternalIdentities')
+      ->setClassName('ExternalIdentities')
+      ->setForeignKey('enrollee_external_identity_id')
+      ->setProperty('enrollee_external_identity');
+
+    $this->belongsTo('ArchivedExternalIdentities')
+      ->setClassName('ExternalIdentities')
+      ->setForeignKey('archived_external_identity_id')
+      ->setProperty('archived_external_identity');
+
     $this->setDisplayField('petition_id');
     $this->setRequiresCO(true);
-  }
-
-  /**
-   * Set validation rules.
-   *
-   * @since  COmanage Registry v5.2.0
-   * @param  Validator $validator Validator
-   * @return Validator            Validator
-   */
-
-  public function validationDefault(Validator $validator): Validator {
-    $schema = $this->getSchema();
-
-    // petition_id (required, integer)
-    $validator->add('petition_id', [
-      'content' => ['rule' => 'isInteger']
-    ]);
-    $validator->notEmptyString('petition_id');
-
-    // Optional integer FKs/refs
-    foreach ([
-               'enrollee_org_identity_id',
-               'archived_org_identity_id',
-               'enrollee_person_role_id',
-               'sponsor_person_id',
-               'approver_person_id',
-               'historic_petition_metadata_id',
-             ] as $intField) {
-      $validator->add($intField, [
-        'content' => ['rule' => 'isInteger']
-      ]);
-      $validator->allowEmptyString($intField);
-    }
-
-    // Strings with size limits (optional)
-    // Use ValidationTrait helpers to enforce schema-driven max length and filtering
-    foreach ([
-               'token',
-               'approver_comment',
-             ] as $strField) {
-      $this->registerStringValidation($validator, $schema, $strField, false);
-    }
-
-    return $validator;
   }
 }

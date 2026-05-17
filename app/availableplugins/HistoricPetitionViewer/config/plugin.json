@@ -34,8 +34,14 @@
                         "foreignkey": { "table": "historic_petition_viewers", "column": "id" }
                     },
 
-                    "enrollee_org_identity_id": { "type": "integer" },
-                    "archived_org_identity_id": { "type": "integer" },
+                    "enrollee_external_identity_id": {
+                        "type": "integer",
+                        "foreignkey": { "table": "external_identities", "column": "id" }
+                    },
+                    "archived_external_identity_id": {
+                        "type": "integer",
+                        "foreignkey": { "table": "external_identities", "column": "id" }
+                    },
                     "enrollee_person_role_id": {
                         "type": "integer",
                         "foreignkey": { "table": "person_roles", "column": "id" }

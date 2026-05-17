@@ -57,6 +57,7 @@ class HistoricPetitionViewersTable extends Table {
     $this->setDisplayField('id');
 
     $this->setPrimaryLink('enrollment_flow_step_id');
+    $this->setRequiresCO(true);
     $this->setAllowLookupPrimaryLink(['display']);
 
     $this->setPermissions([
