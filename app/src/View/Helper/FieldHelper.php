@@ -766,7 +766,8 @@ class FieldHelper extends Helper {
       'id',
       'style',
       'checked',
-      'label'
+      'label',
+      'name'
     ];
     
     // Remove the top-level field options that are intended for Cake, and

@@ -181,9 +181,9 @@ class DeliveryUtilities {
         subject:    $template->getMessagePart('subject'),
         body_text:  $template->getMessagePart('body_text'),
         body_html:  $template->getMessagePart('body_html'),
-        cc:         $template->cc,
-        bcc:        $template->bcc,
-        replyTo:    $template->reply_to
+        cc:         $template->cc ?? '',
+        bcc:        $template->bcc ?? '',
+        replyTo:    $template->reply_to ?? ''
       );
     } else {
       self::sendEmailToAddress(
@@ -192,9 +192,9 @@ class DeliveryUtilities {
         subject:    $template->getMessagePart('subject'),
         body_text:  $template->getMessagePart('body_text'),
         body_html:  $template->getMessagePart('body_html'),
-        cc:         $template->cc,
-        bcc:        $template->bcc,
-        replyTo:    $template->reply_to
+        cc:         $template->cc ?? '',
+        bcc:        $template->bcc ?? '',
+        replyTo:    $template->reply_to ?? ''
       );
 
       return [
