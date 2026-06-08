@@ -192,7 +192,11 @@ class SetupCommand extends BaseCommand
       )
     ];
     
-    $coTable->People->save($person);
+    // Setup should not trigger provisioning side effects. Save with a provisioning-off hint.
+    $coTable->People->save($person, [
+      'checkRules' => false,
+      'provision' => false,
+    ]);
 
     // Write the salt file if not set in environment and file does not exist.
     if(!env('SECURITY_SALT', null)) {
