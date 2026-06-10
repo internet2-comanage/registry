@@ -194,7 +194,6 @@ class SetupCommand extends BaseCommand
     
     // Setup should not trigger provisioning side effects. Save with a provisioning-off hint.
     $coTable->People->save($person, [
-      'checkRules' => false,
       'provision' => false,
     ]);
 
