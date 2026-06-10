@@ -452,7 +452,7 @@ class SyncJob {
       );
 
       if($this->runContext->eis->status == SyncModeEnum::Disabled) {
-        throw new \InvalidArgumentException('core_job', 'Sync.error.disabled');
+        throw new \InvalidArgumentException(__d('core_job', 'Sync.error.disabled'));
       }
 
       if(!empty($parameters['source_keys'])) {
@@ -466,7 +466,7 @@ class SyncJob {
           if(count($keys) == 1) {
             $referenceId = $parameters['reference_id'];
           } else {
-            throw new \InvalidArgumentException('core_job', 'Sync.error.reference_id');
+            throw new \InvalidArgumentException(__d('core_job', 'Sync.error.reference_id'));
           }
         }
 
@@ -578,9 +578,9 @@ class SyncJob {
     if($this->runContext->JobsTable->isCanceled($this->runContext->job->id)) {
       // The Job was already marked Canceled, but we can optionally add a History Record
       $this->runContext->JobHistoryRecordsTable->record(
-        jobId: $job->id,
+        jobId: $this->runContext->job->id,
         recordKey: "",
-        comment:  __d(
+        comment: __d(
           'core_job',
           'Sync.finish_summary.count',
           [$this->runContext->created, $this->runContext->updated, $this->runContext->errors, $this->runContext->count]
