@@ -238,13 +238,14 @@ class SyncJob {
 
   /**
    * Cache the current run context.
-   * 
+   *
+   * @param JobsTable $JobsTable $JobsTable              JobsTable
+   * @param JobHistoryRecordsTable $JobHistoryRecordsTable $JobHistoryRecordsTable JobHistoryRecordsTable
+   * @param Job $job Current Job
+   * @param array $parameters Job Parameters (from the command line)
+   * @param int|null $eisId External Identity Source ID
+   * @return \StdClass
    * @since  COmanage Registry v5.0.0
-   * @param  JobsTable              $JobsTable              JobsTable
-   * @param  JobHistoryRecordsTable $JobHistoryRecordsTable JobHistoryRecordsTable
-   * @param  Job                    $job                    Current Job
-   * @param  array                  $parameters             Job Parameters (from the command line)
-   * @param  int                    $eisId                  External Identity Source ID
    */
 
   protected function getRunContext(
@@ -252,7 +253,7 @@ class SyncJob {
     \App\Model\Table\JobHistoryRecordsTable $JobHistoryRecordsTable,
     \App\Model\Entity\Job                   $job, 
     array                                   $parameters,
-    int                                     $eisId=null
+    ?int                                    $eisId = null
   ): \StdClass {
     // We use $runContext so we don't have to pass a complicated set of parameters around.
 
@@ -516,11 +517,11 @@ class SyncJob {
    * 
    * @since  COmanage Registry v5.0.0
    * @param  string $key          Source Key to process
-   * @param  string $referenceId  Reference ID to link to record, if known
+   * @param  string|null $referenceId  Reference ID to link to record, if known
    * @return bool         True if processing should continue, false otherwise
    */
 
-  protected function syncRecord(string $key, string $referenceId=null): bool {
+  protected function syncRecord(string $key, ?string $referenceId=null): bool {
     // comment and status for HistoryRecords
     $c = "unknown";
     $s = JobStatusEnum::Failed;
