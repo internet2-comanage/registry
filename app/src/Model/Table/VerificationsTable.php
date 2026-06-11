@@ -265,13 +265,12 @@ class VerificationsTable extends Table {
     int     $codeLength,
     ?string  $codeCharset,
     ?string  $codeRegex,
-    int     $verificationId = null
+    ?int     $verificationId = null
   ): int {
     // First generate a new code
     $code = RandomString::generateToken($codeLength, $codeCharset, $codeRegex);
     $expiry = date('Y-m-d H:i:s', time() + ($validity * 60));
 
-    $verification = null;
 
     // If there's already a Verification, pull it, check it, and update it
     if($verificationId) {
