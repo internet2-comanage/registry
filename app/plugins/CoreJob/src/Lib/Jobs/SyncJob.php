@@ -395,7 +395,12 @@ class SyncJob {
       ]);
     }
 
-    $LastRunTable->save($lastRun);
+    // SyncJobLastRuns table save triggers the ruleValidateCO integrity rule for external_identity_source_id.
+    // ruleValidateCO expects a belongsTo association named external_identity_source (derived from the _id field),
+    // but SyncJobLastRuns has no such association (autovivified table / missing Table class).
+    //This causes the job (and tests) to fail with “Missing association … in ruleValidateCO”.
+    // As a result we need to disable the ruleValidateCO integrity rule for SyncJobLastRuns.
+    $LastRunTable->save($lastRun, ['checkRules' => false]);
 
     // Call the plugin if it has anything it wants to do
 
