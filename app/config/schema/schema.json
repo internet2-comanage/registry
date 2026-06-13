@@ -618,7 +618,7 @@
         "notifications_i2": { "columns": [ "subject_group_id" ] },
         "notifications_i3": { "columns": [ "recipient_person_id" ] },
         "notifications_i4": { "columns": [ "recipient_group_id" ] },
-        "notifications_i5": { "columns": [ "source" ] },
+        "notifications_i5": { "columns": [ { "name": "source", "length": 255 } ] },
         "notifications_i6": { "needed": false, "columns": [ "actor_person_id" ] },
         "notifications_i7": { "needed": false, "columns": [ "resolver_person_id" ] }
       }

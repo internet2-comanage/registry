@@ -165,6 +165,13 @@ class SchemaManager {
       $qualifiedTableName = $this->conn->qualifyTableName($tablePrefix.$tName);
       $table = $schema->createTable($qualifiedTableName);
       
+      // Defer index/unique creation until the very end of table definition
+      $pendingIndexes = [];
+      $pendingUniques = [];
+
+      // Counter for auto-generated "_imN" index names (shared across MVEA + sourced)
+      $imIndexCounter = 1;
+
       foreach($tCfg->columns as $cName => $cCfg) {
         // We allow "inherited" definitions from the fieldLibrary, so merge together
         // the configurations (if appropriate)
@@ -258,11 +265,21 @@ class SchemaManager {
         // have UUIDs, and there may be cases where skeletal records are created
         // before an object is fully active.
         $table->addColumn("uuid", "guid", ['notnull' => false]);
-        $table->addIndex(["uuid"], $tablePrefix.$tName."_id1");
+        $pendingIndexes[] = [
+          'columns' => ["uuid"],
+          'name' => $tablePrefix.$tName."_id1",
+          'flags' => [],
+          'options' => []
+        ];
 
         // While cri consists of deployer specific values, we want it searchable
         $table->addColumn("cri", "string", ['notnull' => false]);
-        $table->addIndex(["cri"], $tablePrefix.$tName."_id2");
+        $pendingIndexes[] = [
+          'columns' => ["cri"],
+          'name' => $tablePrefix.$tName."_id2",
+          'flags' => [],
+          'options' => []
+        ];
 
         // Flag indicating 
         $table->addColumn("do_not_clone", "boolean", ['notnull' => false]);
@@ -276,7 +293,12 @@ class SchemaManager {
         // foreign key, since minimally it crosses a CO (which would violate AR-GMR-2)
         // and maybe crosses CMPs (in which case it's a foreign key to another database).
         $table->addColumn("originalid", "integer", ['notnull' => false]);
-        $table->addIndex(["originalid"], $tablePrefix.$tName."_icb", [], []);
+        $pendingIndexes[] = [
+          'columns' => ["originalid"],
+          'name' => $tablePrefix.$tName."_icb",
+          'flags' => [],
+          'options' => []
+        ];
       }
       
       // (For Registry) If MVEA models are specified, emit the appropriate
@@ -284,8 +306,6 @@ class SchemaManager {
       // case the table has composite indexes referencing MVEA columns.
       
       if(!empty($tCfg->mvea)) {
-        $i = 1;
-        
         foreach($tCfg->mvea as $m) {
           $mColumn = $m . "_id";
           $fkTable = \Cake\Utility\Inflector::tableize($m);
@@ -294,7 +314,13 @@ class SchemaManager {
           // Insert a foreign key to this model and index it
           $table->addColumn($mColumn, "integer", ['notnull' => false]);
           $table->addForeignKeyConstraint($foreignTableName, [$mColumn], ['id'], [], $tablePrefix.$tName . "_" . $mColumn . "_fkey");
-          $table->addIndex([$mColumn], $tablePrefix.$tName . "_im" . $i++);
+
+          $pendingIndexes[] = [
+            'columns' => [$mColumn],
+            'name' => $tablePrefix.$tName . "_im" . $imIndexCounter++,
+            'flags' => [],
+            'options' => []
+          ];
         }
 
         // MVEA tables also support frozen flags
@@ -313,10 +339,50 @@ class SchemaManager {
           $flags = [];
           $options = [];
           
+          // Support schema.json formats:
+          // - columns: ["colA", "colB"]
+          // - columns: [{"name":"colA","length":255}, "colB"]
+          $indexColumns = [];
+          $lengths = [];
+          $hasLengths = false;
+
+          foreach($iCfg->columns as $col) {
+            if(is_string($col)) {
+              $indexColumns[] = $col;
+              $lengths[] = null;
+            } elseif(is_object($col) && !empty($col->name) && is_string($col->name)) {
+              $indexColumns[] = $col->name;
+
+              if(isset($col->length)) {
+                $lengths[] = (int)$col->length;
+                $hasLengths = true;
+              } else {
+                $lengths[] = null;
+              }
+            } else {
+              throw new \RuntimeException(__d('error', 'schema.parse', ['Invalid index column definition for ' . $tName . '.' . $iName]));
+            }
+          }
+
+          // Doctrine DBAL uses the 'lengths' option for MySQL prefix indexes
+          if($hasLengths && method_exists($this->conn, 'isMySQL') && $this->conn->isMySQL()) {
+            $options['lengths'] = $lengths;
+          }
+
           if(isset($iCfg->unique) && $iCfg->unique) {
-            $table->addUniqueConstraint($iCfg->columns, $tablePrefix.$iName, $flags, $options);
+            $pendingUniques[] = [
+              'columns' => $indexColumns,
+              'name' => $tablePrefix.$iName,
+              'flags' => $flags,
+              'options' => $options
+            ];
           } else {
-            $table->addIndex($iCfg->columns, $tablePrefix.$iName, $flags, $options);
+            $pendingIndexes[] = [
+              'columns' => $indexColumns,
+              'name' => $tablePrefix.$iName,
+              'flags' => $flags,
+              'options' => $options
+            ];
           }
         }
       }
@@ -332,7 +398,13 @@ class SchemaManager {
         // Insert a foreign key to this model and index it
         $table->addColumn($sColumn, "integer", ['notnull' => false]);
         $table->addForeignKeyConstraint($foreignTableName, [$sColumn], ['id'], [], $tablePrefix.$tName . "_" . $sColumn . "_fkey");
-        $table->addIndex([$sColumn], $tablePrefix.$tName . "_im" . $i++);
+
+        $pendingIndexes[] = [
+          'columns' => [$sColumn],
+          'name' => $tablePrefix.$tName . "_im" . $imIndexCounter++,
+          'flags' => [],
+          'options' => []
+        ];
       }
       
       // If this table uses TreeBehavior, emit the appropriate columnsand indexes.
@@ -347,11 +419,21 @@ class SchemaManager {
         // Insert a foreign key to this model and index it
         $table->addColumn("parent_id", "integer", ['notnull' => false]);
         $table->addForeignKeyConstraint($foreignTableName, ["parent_id"], ['id'], [], $tablePrefix.$tName . "_parent_id_fkey");
-        $table->addIndex(["parent_id"], $tablePrefix.$tName."_it1");
+        $pendingIndexes[] = [
+          'columns' => ["parent_id"],
+          'name' => $tablePrefix.$tName."_it1",
+          'flags' => [],
+          'options' => []
+        ];
 
         // Add the other columns
         $table->addColumn("lft", "integer", ['notnull' => false]);
-        $table->addIndex(["lft"], $tablePrefix.$tName."_it2");
+        $pendingIndexes[] = [
+          'columns' => ["lft"],
+          'name' => $tablePrefix.$tName."_it2",
+          'flags' => [],
+          'options' => []
+        ];
 
         $table->addColumn("rght", "integer", ['notnull' => false]);
       }
@@ -373,7 +455,21 @@ class SchemaManager {
         $table->addColumn("actor_identifier", "string", ['length' => 256, 'notnull' => false]);
         
         $table->addForeignKeyConstraint($table, [$clColumn], ['id'], [], $tName . "_" . $clColumn . "_fkey");
-        $table->addIndex([$clColumn], $tablePrefix.$tName . "_icl", [], []);
+        $pendingIndexes[] = [
+          'columns' => [$clColumn],
+          'name' => $tablePrefix.$tName . "_icl",
+          'flags' => [],
+          'options' => []
+        ];
+      }
+
+      // Create deferred unique constraints and indexes last (so they can refer to any columns)
+      foreach($pendingUniques as $u) {
+        $table->addUniqueConstraint($u['columns'], $u['name'], $u['flags'], $u['options']);
+      }
+
+      foreach($pendingIndexes as $idx) {
+        $table->addIndex($idx['columns'], $idx['name'], $idx['flags'], $idx['options']);
       }
     }
     
@@ -410,7 +506,7 @@ class SchemaManager {
           // Remove the DROP SEQUENCE statements in $fromSql because they're Postgres automagic
           // being misinterpreted. (Note toSaveSql might mask this now.)
           // XXX Maybe debug and file a PR to not emit DROP SEQUENCE on PG for autoincrementesque fields?
-          if($this->io) $io->out("Skipping sequence drop");
+          if($this->io) $this->io->out("Skipping sequence drop");
         } else {
           if(!$diffOnly) {
             $stmt = $this->conn->executeQuery($sql);
