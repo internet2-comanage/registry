@@ -246,13 +246,17 @@ class SchemaManager {
         
         if(isset($colCfg->foreignkey)) {
           $foreignTableName = $this->conn->qualifyTableName($tablePrefix.$colCfg->foreignkey->table);
+
+          $fkName = $tablePrefix.$tName . "_" . $cName . "_fkey";
+          $fkName = $this->normalizeConstraintName($fkName);
+
           $table->addForeignKeyConstraint($foreignTableName,
                                           [$cName],
                                           [$colCfg->foreignkey->column],
                                           [],
                                           // We name our foreign keys the same way they
                                           // were previously named by adodb
-                                          $tablePrefix.$tName . "_" . $cName . "_fkey");
+                                          $fkName);
         }
       }
       
@@ -313,7 +317,11 @@ class SchemaManager {
           
           // Insert a foreign key to this model and index it
           $table->addColumn($mColumn, "integer", ['notnull' => false]);
-          $table->addForeignKeyConstraint($foreignTableName, [$mColumn], ['id'], [], $tablePrefix.$tName . "_" . $mColumn . "_fkey");
+
+          $fkName = $tablePrefix.$tName . "_" . $mColumn . "_fkey";
+          $fkName = $this->normalizeConstraintName($fkName);
+
+          $table->addForeignKeyConstraint($foreignTableName, [$mColumn], ['id'], [], $fkName);
 
           $pendingIndexes[] = [
             'columns' => [$mColumn],
@@ -397,7 +405,11 @@ class SchemaManager {
         
         // Insert a foreign key to this model and index it
         $table->addColumn($sColumn, "integer", ['notnull' => false]);
-        $table->addForeignKeyConstraint($foreignTableName, [$sColumn], ['id'], [], $tablePrefix.$tName . "_" . $sColumn . "_fkey");
+
+        $fkName = $tablePrefix.$tName . "_" . $sColumn . "_fkey";
+        $fkName = $this->normalizeConstraintName($fkName);
+
+        $table->addForeignKeyConstraint($foreignTableName, [$sColumn], ['id'], [], $fkName);
 
         $pendingIndexes[] = [
           'columns' => [$sColumn],
@@ -418,7 +430,12 @@ class SchemaManager {
         
         // Insert a foreign key to this model and index it
         $table->addColumn("parent_id", "integer", ['notnull' => false]);
-        $table->addForeignKeyConstraint($foreignTableName, ["parent_id"], ['id'], [], $tablePrefix.$tName . "_parent_id_fkey");
+
+        $fkName = $tablePrefix.$tName . "_parent_id_fkey";
+        $fkName = $this->normalizeConstraintName($fkName);
+
+        $table->addForeignKeyConstraint($foreignTableName, ["parent_id"], ['id'], [], $fkName);
+
         $pendingIndexes[] = [
           'columns' => ["parent_id"],
           'name' => $tablePrefix.$tName."_it1",
@@ -453,8 +470,12 @@ class SchemaManager {
         $table->addColumn("revision", "integer", ['notnull' => false]);
         $table->addColumn("deleted", "boolean", ['notnull' => false]);
         $table->addColumn("actor_identifier", "string", ['length' => 256, 'notnull' => false]);
-        
-        $table->addForeignKeyConstraint($table, [$clColumn], ['id'], [], $tName . "_" . $clColumn . "_fkey");
+
+        $fkName = $tName . "_" . $clColumn . "_fkey";
+        $fkName = $this->normalizeConstraintName($fkName);
+
+        $table->addForeignKeyConstraint($table, [$clColumn], ['id'], [], $fkName);
+
         $pendingIndexes[] = [
           'columns' => [$clColumn],
           'name' => $tablePrefix.$tName . "_icl",
@@ -525,6 +546,62 @@ class SchemaManager {
     // We might run bin/cake schema_cache clear or
     // bin/cake schema_cache build --connection default
     // but so far we don't have an example indicating it's needed.
+  }
+
+  /**
+   * Shorten a constraint name to satisfy MySQL identifier limits (64 chars).
+   * Postgres is not affected, so callers should use this only for MySQL.
+   *
+   * @param string $constraintName
+   * @param int $maxLength
+   * @return string
+   */
+  protected function shortenConstraintName(string $constraintName, int $maxLength = 64): string {
+    if(strlen($constraintName) <= $maxLength) {
+      return $constraintName;
+    }
+
+    $listOfWords = explode('_', $constraintName);
+
+    foreach($listOfWords as $idx => $word) {
+      if(strlen($word) > 3) {
+        $partialPostfix = substr($word, 3);
+        $partialPostfix = str_ireplace(['a','e','i','o','u',' '], '', $partialPostfix);
+        $listOfWords[$idx] = substr($word, 0, 3) . $partialPostfix;
+      }
+    }
+
+    $newName = implode('_', $listOfWords);
+
+    if(strlen($newName) <= $maxLength) {
+      return $newName;
+    }
+
+    // Final fallback: keep prefix and add a deterministic hash suffix to avoid collisions.
+    $hash = substr(sha1($constraintName), 0, 12);
+    $suffix = '_' . $hash;
+
+    $keep = $maxLength - strlen($suffix);
+    if($keep < 1) {
+      // Defensive: should never happen with maxLength=64, but ensure non-empty.
+      return substr($hash, 0, $maxLength);
+    }
+
+    return substr($newName, 0, $keep) . $suffix;
+  }
+
+  /**
+   * Normalize a constraint name for the active database.
+   *
+   * @param string $constraintName
+   * @return string
+   */
+  protected function normalizeConstraintName(string $constraintName): string {
+    if(method_exists($this->conn, 'isMySQL') && $this->conn->isMySQL()) {
+      return $this->shortenConstraintName($constraintName, 64);
+    }
+
+    return $constraintName;
   }
 
 }
