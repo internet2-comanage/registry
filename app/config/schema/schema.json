@@ -933,7 +933,13 @@
       "indexes": {
         "ext_identity_sources_records_i1": { "columns": [ "external_identity_source_id" ] },
         "ext_identity_sources_records_i2": { "columns": [ "external_identity_id" ] },
-        "ext_identity_sources_records_i3": { "columns": [ "external_identity_source_id", "source_key" ] },
+        "ext_identity_sources_records_i3": {
+          "comment": "MySQL/MariaDB: InnoDB max key length (often 3072 bytes) + utf8mb4 (4 bytes/char) requires prefix indexing. We use source_key(767) here. If you change charset/row_format, re-check SHOW VARIABLES LIKE 'innodb_%'; and verify CREATE INDEX succeeds.",
+          "columns": [
+              "external_identity_source_id",
+              { "name": "source_key", "length": 767 }
+          ]
+        },
         "ext_identity_sources_records_i4": { "needed": false, "columns": [ "adopted_person_id" ] }
       }
     },
