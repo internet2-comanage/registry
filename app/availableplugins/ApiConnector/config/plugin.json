@@ -38,7 +38,13 @@
         },
         "indexes": {
           "api_source_records_i1": { "columns": [ "api_source_id" ] },
-          "api_source_records_i2": { "columns": [ "api_source_id", "source_key" ] }
+          "api_source_records_i2": {
+            "comment": "MySQL/MariaDB compatibility: source_key can be large (utf8mb4 up to 4 bytes/char), so indexing the full 1024 characters can exceed InnoDB’s max index key length (commonly 3072 bytes) in composite indexes. We keep the column at 1024 for storage, but use a prefix index length to ensure CREATE INDEX succeeds across MySQL variants.",
+            "columns": [
+              "api_source_id",
+              { "name": "source_key", "length": 191 }
+            ]
+          }
         },
         "changelog": false,
         "clone_relation": true
