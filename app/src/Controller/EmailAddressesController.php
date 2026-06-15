@@ -55,6 +55,8 @@ class EmailAddressesController extends MVEAController {
       $this->Flash->error($e->getMessage());
     }
     
-    return $this->generateRedirect(null);
+    // return the email entity back to the view
+    $obj = $this->EmailAddresses->get((int)$id);
+    return $this->generateRedirect($obj);
   }
 }
