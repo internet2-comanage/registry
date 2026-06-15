@@ -57,9 +57,9 @@ $htmlSanitizer = new HtmlSanitizer(
         <button type="button" class="btn-close nospin" data-bs-dismiss="modal" aria-label="<?= __d('operation', 'close'); ?>"></button>
       </div>
       <div class="modal-body">
-        <h1 class="tc-agree-dialog-title"><?= $vv_tc->mostly_static_page->title ?></h1>
+        <h1 class="tc-agree-dialog-title"><?= $vv_tc->mostly_static_page->title ?? '' ?></h1>
         <div class="tc-content">
-          <?= $htmlSanitizer->sanitize($vv_tc->mostly_static_page->body) ?>
+          <?= $htmlSanitizer->sanitize($vv_tc->mostly_static_page->body ?? '') ?>
         </div>
       </div>
       <div class="modal-footer">

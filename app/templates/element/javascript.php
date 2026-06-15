@@ -339,8 +339,8 @@
       }
     });
 
-    // Add a .nospin class to all on-page cake error and warning links
-    $(".cake-error a").addClass('nospin');
+    // Add a .nospin class to all on-page cake error and warning links (and debugging accordions)
+    $(".cake-error a, a.cake-debug-collapse").addClass('nospin');
     
     // Add loading animation when a form is submitted, when any item with a "spin" class is clicked,
     // or on any anchor tag lacking the .nospin class. We do not automatically add this to buttons
