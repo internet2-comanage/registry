@@ -2556,6 +2556,18 @@ body.termsandconditions ul.form-list li.fields-url {
 .tc-agree-dialog .modal-body h6 {
   margin-bottom: 0.5em;
 }
+/* Terms and Conditions Review hides most interface elements.
+   XXX If we find there is a general need to hide navigation elements outside of
+       enrollment flows and T&Cs, we'll do this more generically */
+body.termsandconditions.review #top-bar,
+body.termsandconditions.review #breadcrumbs,
+body.termsandconditions.review #navigation-drawer {
+  display: none;
+}
+body.termsandconditions.review #tandc-review-submit {
+  text-align: right;
+  margin: 1.5em 0 0;
+}
 /* MOSTLY STATIC PAGES and RESOURCES */
 body.pages.logged-out #top-bar,
 body.pages.logged-out #breadcrumbs {

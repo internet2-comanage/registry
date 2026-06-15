@@ -88,6 +88,7 @@ class TermsAndConditionsTable extends Table {
     $this->setAllowLookupPrimaryLink(['agree', 'proxy', 'recordTAndC', 'revoke']);
     $this->setAllowLookupRelatedPrimaryLink(['status' => ['person_id']]);
     $this->setAllowUnkeyedPrimaryLink(['review']);
+    $this->setAllowEmptyPrimaryLink(['review']);
 
     $this->setIndexContains([
       'MostlyStaticPages'
@@ -217,25 +218,26 @@ class TermsAndConditionsTable extends Table {
 
     // Pull active T&C for the CO/COU $copersonid is a member of. This will NOT include
     // any outdated T&C, we'll pull those separately, below.
-
+    
     $whereClause = [
-      'co_id' => $person->co_id,
-      'status' => SuspendableStatusEnum::Active
+      'TermsAndConditions.co_id' => $person->co_id,
+      'TermsAndConditions.status' => SuspendableStatusEnum::Active
     ];
 
     if(!empty($couIds)) {
       $whereClause['OR'] = [
-        'cou_id IS NULL',
-        'cou_id IN' => array_values($couIds)
+        'TermsAndConditions.cou_id IS NULL',
+        'TermsAndConditions.cou_id IN' => array_values($couIds)
       ];
     } else {
-      $whereClause[] = 'cou_id IS NULL';
+      $whereClause[] = 'TermsAndConditions.cou_id IS NULL';
     }
 
     $tandc = $this->find()
-                  ->where($whereClause)
-                  ->order('ordr ASC')
-                  ->all();
+      ->contain('MostlyStaticPages')
+      ->where($whereClause)
+      ->orderBy(['TermsAndConditions.ordr' => 'ASC'])
+      ->all();
     
     if(!empty($tandc)) {
       // Pull all the Agreements for $personId at once, we'll walk through them as needed.

@@ -35,6 +35,8 @@ use Cake\ORM\TableRegistry;
 use Cake\Utility\Hash;
 use \App\Lib\Enum\ProvisioningContextEnum;
 use \App\Lib\Enum\TAndCStatusEnum;
+use TermsAgreer\TermsAgreerPlugin;
+use TermsAgreer\Lib\Enum\TAndCEnrollmentModeEnum;
 
 class TermsAndConditionsController extends StandardController {
   public array $paginate = [
@@ -148,8 +150,8 @@ class TermsAndConditionsController extends StandardController {
     // Before we get started, see if a return parameter was requested, and if so if it is permitted.
     // If so, we'll override any current return URL. We check the return URL here rather than when
     // we're done because URLs stored by AppController are not subject to the allow list check.
-
-    $returnUrl = $this->request->getQuery('return');
+    $request = $this->getRequest();
+    $returnUrl = $request->getQuery('return');
 
     if(!empty($returnUrl)) {
       $returnUrl = base64_decode($returnUrl);
@@ -162,7 +164,7 @@ class TermsAndConditionsController extends StandardController {
           if(preg_match($u, $returnUrl)) {
             // The requested URL is permitted, so store it in the session, potentially overriding
             // the original return URL
-            $this->request->getSession()->write('TAndC.return', $returnUrl);
+            $request->getSession()->write('TAndC.return', $returnUrl);
             break;
           }
         }
@@ -183,22 +185,65 @@ class TermsAndConditionsController extends StandardController {
 
     $status = $this->TermsAndConditions->status((int)$personId);
 
-    // If there is nothing left to do, redirect to the original request
-    $done = true;
+    if($request->is('post')) {
+      // Walk the set of $status['tandc']s and look for an agreement in the POST data.
+      $data = $request->getData();
 
-    foreach($status as $s) {
-      if($s['status'] != TAndCStatusEnum::Agreed) {
-        $done = false;
-        break;
+      $ok = true;
+
+      foreach($status as $s) {
+        // The post data is keyed on the string "tc" appended to the T&C id,
+        // and the expected value is "1".
+
+        $key = "tc".$s['tandc']->id;
+
+        if(!isset($data[$key]) || $data[$key] != "1") {
+          $ok = false;
+
+          $this->Flash->error(__d('terms_agreer','error.TAndCAgreement.missing', [$s['tandc']->description, $tc->id]));
+        } 
       }
-    }
 
-    if($done) {
-      return $this->redirect($this->request->getSession()->read('TAndC.return'));
+      if($ok) {
+        foreach($status as $s) {
+          $this->log("TCiD: " . $s['tandc']->id);
+          try {
+            $this->TermsAndConditions->TAndCAgreements->record(
+              termsAndConditionsId: (int)$s['tandc']->id,
+              personId: $personId,
+              actorPersonId: $personId,
+              identifier: $this->getRequest()->getSession()->read('Auth.external.user')
+            );
+
+            // Request provisioning on success
+
+            $this->llog('trace', "Requesting provisioning after T&C Agreement for Person " . $personId);
+
+            $People = TableRegistry::getTableLocator()->get('People');
+
+            $People->requestProvisioning(
+              id: (int)$personId,
+              context: ProvisioningContextEnum::Automatic
+            );
+          } catch(\Exception $e) {
+            $this->Flash->error($e->getMessage());
+            return $this->generateRedirect(null);
+          }
+        }
+        
+        // Set the flash message
+        $this->Flash->success(__d('result', 'TermsAndConditions.recorded'));
+        
+        // redirect to the original request
+        return $this->redirect($request->getSession()->read('TAndC.return'));
+      }
     }
 
     $this->set('vv_tandc_statuses', $status);
     $this->set('vv_person_id', (int)$personId);
+    
+    // The default mode for CO and platform wide T&Cs is "Explicit Consent" 
+    $this->set('vv_tandc_mode', TAndCEnrollmentModeEnum::ExplicitConsent);
     
     $this->set('vv_title', __d('controller', 'TermsAndConditions', 99));
   }
