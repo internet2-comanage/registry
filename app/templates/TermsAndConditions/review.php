@@ -41,12 +41,13 @@
 <?= $this->Form->create(null); // We don't need an object for this form ?>
 <div class="table-container">
   <?php
-    // extract the T&Cs for handoff to the TermsAgreer dispatch template
+    // extract the T&Cs for handoff to the tandcs.inc template
     $vv_tandc = [];
     foreach($vv_tandc_statuses as $t) {
       $vv_tandc[] = $t['tandc'];
     }
-    include ROOT . DS . 'plugins' . DS . 'TermsAgreer' . DS . 'templates' . DS . 'AgreementCollectors' . DS . 'dispatch.inc';
+    // The following template is also used the by the TermsAgreer enrollment flow plugin
+    include ROOT . DS . 'templates' . DS . 'TermsAndConditions' . DS . 'tandcs.inc';
   ?>
 </div>
 

@@ -52,7 +52,7 @@ $htmlSanitizer = new HtmlSanitizer(
     <div class="modal-content">
       <div class="modal-header">
         <h2 class="modal-title" id="tc<?= $vv_tc->id ?>-dialog-title">
-          <?= __d('terms_agreer','information.AgreementCollectors.review.tc') ?>
+          <?= __d('information','tandc.review.dialog.title') ?>
         </h2>
         <button type="button" class="btn-close nospin" data-bs-dismiss="modal" aria-label="<?= __d('operation', 'close'); ?>"></button>
       </div>
