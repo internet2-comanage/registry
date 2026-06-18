@@ -237,6 +237,15 @@ msgstr "{0} List"
 msgid "TermsAndConditions.desc.old"
 msgstr "{0} (Agreement is to an older definition)"
 
+msgid "tandc.review"
+msgstr "You must review and agree to these Terms and Conditions before continuing."
+
+msgid "tandc.review.dialog.title"
+msgstr "Review Terms & Conditions"
+
+msgid "tandc.review.external"
+msgstr "These Terms and Conditions will be loaded in an external browser window. After review, you must return to this window and click \"Agree\" to continue."
+
 msgid "ug.tasks.post"
 msgstr "Executing post-database tasks for version {0}"
 
