@@ -448,16 +448,12 @@ class PeopleTable extends Table {
   public function localAfterSave(\Cake\Event\EventInterface $event, \Cake\Datasource\EntityInterface $entity, \ArrayObject $options): bool {
     $this->recordHistory($entity);
     
-    // SetupCommand and other bootstrapping operations must be able to save People without
-    // triggering provisioning side effects
-    $provision = true;
-    if (isset($options['provision'])) {
-      $provision = (bool)$options['provision'];
-    }
+    // XXX implement this eventually?
+    //$provision = (isset($options['provision']) ? $options['provision'] : true);
     
     if(!$entity->deleted) {
       // If the entity was deleted we handled this in beforeDelete, above
-      $this->reconcileCoMembersGroupMemberships($entity, $provision);
+      $this->reconcileCoMembersGroupMemberships($entity);
     }
     
     return true;
