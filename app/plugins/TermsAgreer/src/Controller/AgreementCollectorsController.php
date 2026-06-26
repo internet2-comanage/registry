@@ -119,7 +119,7 @@ class AgreementCollectorsController extends StandardEnrollerController {
         if(!isset($data[$key]) || $data[$key] != "1") {
           $ok = false;
 
-          $this->Flash->error(__d('terms_agreer','error.TAndCAgreement.missing', [$tc->description, $tc->id]));
+          $this->Flash->error(__d('error','TermsAndConditions.agreement.missing', [$tc->description, $tc->id]));
         }
       }
 
