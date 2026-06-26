@@ -35,8 +35,6 @@ use Cake\ORM\TableRegistry;
 use Cake\Utility\Hash;
 use \App\Lib\Enum\ProvisioningContextEnum;
 use \App\Lib\Enum\TAndCStatusEnum;
-use TermsAgreer\TermsAgreerPlugin;
-use TermsAgreer\Lib\Enum\TAndCEnrollmentModeEnum;
 
 class TermsAndConditionsController extends StandardController {
   public array $paginate = [
@@ -216,13 +214,12 @@ class TermsAndConditionsController extends StandardController {
         if(!isset($data[$key]) || $data[$key] != "1") {
           $ok = false;
 
-          $this->Flash->error(__d('terms_agreer','error.TAndCAgreement.missing', [$s['tandc']->description, $tc->id]));
+          $this->Flash->error(__d('error','TermsAndConditions.agreement.missing', [$s['tandc']->description, $key]));
         } 
       }
 
       if($ok) {
         foreach($status as $s) {
-          $this->log("TCiD: " . $s['tandc']->id);
           try {
             $this->TermsAndConditions->TAndCAgreements->record(
               termsAndConditionsId: (int)$s['tandc']->id,
@@ -258,8 +255,9 @@ class TermsAndConditionsController extends StandardController {
     $this->set('vv_tandc_statuses', $status);
     $this->set('vv_person_id', (int)$personId);
     
-    // The default mode for CO and platform wide T&Cs is "Explicit Consent" 
-    $this->set('vv_tandc_mode', TAndCEnrollmentModeEnum::ExplicitConsent);
+    // The default mode for CO and platform wide T&Cs is "Explicit Consent".
+    // There is no enumeration for this in core, so set the value explicitly to 'EC'.
+    $this->set('vv_tandc_mode', 'EC');
     
     $this->set('vv_title', __d('controller', 'TermsAndConditions', 99));
   }

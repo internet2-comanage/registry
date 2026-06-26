@@ -37,9 +37,6 @@ msgstr "Ignore"
 msgid "enumeration.TAndCEnrollmentModeEnum.IC"
 msgstr "Implied Consent"
 
-msgid "error.TAndCAgreement.missing"
-msgstr "Did not receive agreement for \"{0}\" (T&C {1})"
-
 msgid "field.AgreementCollectors.t_and_c_mode"
 msgstr "Terms and Conditions Mode"
 
