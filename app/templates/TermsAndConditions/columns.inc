@@ -49,6 +49,13 @@ $rowActions = [
   [
     'icon'  => 'arrow_outward',
     'label' => __d('operation', 'visit.tandc'),
-    'callbackUrl' => static fn($entity) => $entity->document_url
+    'callbackUrl' => static function($entity) use ($vv_base_url) {
+      // There should always be either a Mostly Static Page or a URL to reference. 
+      if(!empty($entity->mostly_static_page->name)) {
+        // The T&C is a mostly static page. Provide a link to it.
+        return $vv_base_url . '/pages/' . $entity->mostly_static_page->name;
+      }
+      return $entity->document_url;
+    }
   ]
 ];
