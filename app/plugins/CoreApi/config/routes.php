@@ -25,36 +25,6 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-use Cake\Http\Middleware\BodyParserMiddleware;
-use Cake\Http\Middleware\CsrfProtectionMiddleware;
-use Cake\Routing\Route\DashedRoute;
-use Cake\Routing\RouteBuilder;
-use Cake\Routing\Router;
-
 // CoreApi API routes
-
-// Match Callback Receiver
-// (https://spaces.at.internet2.edu/display/COmanage/Match+Resolution+Endpoint+Notification)
-$routes->scope('/api/match', function (RouteBuilder $builder) {
-  // Register scoped middleware for in scopes.
-// Do not enable CSRF for the REST API, it will break standard (non-AJAX) clients
-//  $builder->registerMiddleware('csrf', new CsrfProtectionMiddleware(['httponly' => true]));
-  // BodyParserMiddleware will automatically parse JSON bodies, but we only
-  // want that for API transactions, so we only apply it to the /api scope.
-  $builder->registerMiddleware('bodyparser', new BodyParserMiddleware());
-  /*
-   * Apply a middleware to the current route scope.
-   * Requires middleware to be registered through `Application::routes()` with `registerMiddleware()`
-   */
-// Do not enable CSRF for the REST API, it will break standard (non-AJAX) clients
-//  $builder->applyMiddleware('csrf');
-  $builder->setExtensions(['json']);
-  $builder->applyMiddleware('bodyparser');
-
-  $builder->post(
-    '/{coid}/v1/resolution',
-    ['plugin' => 'CoreApi', 'controller' => 'MatchCallbackApiV1', 'action' => 'resolveMatch']
-  )
-  ->setPass(['coid'])
-  ->setPatterns(['coid' => '[0-9]+']);
-});
+require __DIR__ . '/match_callbacks_routes.php';
+require __DIR__ . '/person_profiles_routes.php';

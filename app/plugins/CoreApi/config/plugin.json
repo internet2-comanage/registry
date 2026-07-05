@@ -1,7 +1,8 @@
 {
   "types": {
     "api": [
-      "MatchCallbacks"
+      "MatchCallbacks",
+      "PersonProfiles"
     ]
   },
   "schema": {
@@ -18,6 +19,22 @@
         "indexes": {
           "match_callbacks_i1": { "columns": [ "api_id" ]},
           "match_callbacks_i2": { "needed": false, "columns": [ "server_id" ]}
+        }
+      },
+      "person_profiles": {
+        "columns": {
+          "id": {},
+          "api_id": {},
+          "status": { "type": "string", "size": 2 },
+          "api_user_id": { "type": "integer", "foreignkey": { "table": "api_users", "column": "id" } },
+          "identifier_type_id": { "type": "integer", "foreignkey": { "table": "types", "column": "id" }, "notnull": false },
+          "index_response_type":{ "type": "string", "size": 2 },
+          "expunge_on_delete": { "type": "boolean" }
+        },
+        "indexes": {
+          "person_profiles_i1": { "columns": [ "api_id" ] },
+          "person_profiles_i2": { "columns": [ "api_user_id" ] },
+          "person_profiles_i3": { "columns": [ "identifier_type_id" ] }
         }
       }
     }
