@@ -36,3 +36,45 @@ msgstr "Requested SOR Label not found"
 
 msgid "information.endpoint.match.callback"
 msgstr "The Match Resolution Notification (Callback) Endpoint for using this API is {0}"
+
+# Person Profils
+
+msgid "information.endpoint.person.profile"
+msgstr "The Person Profiles Endpoint for using this API is {0}"
+
+msgid "controller.PersonProfiles"
+msgstr "{0,plural,=1{Person Profile} other{Person Profiles}}"
+
+msgid "configuration.PersonProfiles.response.type"
+msgstr "Response Type"
+
+msgid "configuration.PersonProfiles.expunge.on.delete"
+msgstr "Person Expunge on Delete"
+
+msgid "field.PersonProfiles.identifier_type_id"
+msgstr "Identifier Type"
+
+msgid "field.PersonProfiles.index_response_type"
+msgstr "Response Type"
+
+msgid "field.PersonProfiles.expunge_on_delete"
+msgstr "Person Expunge on Delete"
+
+msgid "field.PersonProfiles.api_user_id.desc"
+msgstr "The API User authorized to make requests to this endpoint"
+
+msgid "field.PersonProfiles.identifier_type_id.desc"
+msgstr "The Identifier type used to map API locate identifiers to CO Person records"
+
+msgid "field.PersonProfiles.index_response_type.desc"
+msgstr "Define the response content granularity"
+
+msgid "field.PersonProfiles.expunge_on_delete.desc"
+msgstr "If enabled, a delete request will expunge the person record instead of soft deleting it"
+
+msgid "enumeration.ResponseTypesEnum.FL"
+msgstr "Full"
+
+msgid "enumeration.ResponseTypesEnum.IL"
+msgstr "Identifier List"
+
