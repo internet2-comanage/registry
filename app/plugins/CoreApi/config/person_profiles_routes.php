@@ -37,7 +37,7 @@ $routes->scope('/api/person-profiles', function (RouteBuilder $builder) {
 
   // index (list)
   $builder->get(
-    '/{coid}/v2/person',
+    '/co/{coid}/v2/person',
     ['plugin' => 'CoreApi', 'controller' => 'PersonProfileApiV2', 'action' => 'index']
   )
     ->setPass(['coid'])
@@ -45,7 +45,7 @@ $routes->scope('/api/person-profiles', function (RouteBuilder $builder) {
 
   // create
   $builder->post(
-    '/{coid}/v2/person',
+    '/co/{coid}/v2/person',
     ['plugin' => 'CoreApi', 'controller' => 'PersonProfileApiV2', 'action' => 'create']
   )
     ->setPass(['coid'])
@@ -53,7 +53,7 @@ $routes->scope('/api/person-profiles', function (RouteBuilder $builder) {
 
   // read
   $builder->get(
-    '/{coid}/v2/person/{identifier}',
+    '/co/{coid}/v2/person/{identifier}',
     ['plugin' => 'CoreApi', 'controller' => 'PersonProfileApiV2', 'action' => 'read']
   )
     ->setPass(['coid', 'identifier'])
@@ -64,7 +64,7 @@ $routes->scope('/api/person-profiles', function (RouteBuilder $builder) {
 
   // update
   $builder->put(
-    '/{coid}/v2/person/{identifier}',
+    '/co/{coid}/v2/person/{identifier}',
     ['plugin' => 'CoreApi', 'controller' => 'PersonProfileApiV2', 'action' => 'update']
   )
     ->setPass(['coid', 'identifier'])
@@ -75,7 +75,7 @@ $routes->scope('/api/person-profiles', function (RouteBuilder $builder) {
 
   // delete
   $builder->delete(
-    '/{coid}/v2/person/{identifier}',
+    '/co/{coid}/v2/person/{identifier}',
     ['plugin' => 'CoreApi', 'controller' => 'PersonProfileApiV2', 'action' => 'delete']
   )
     ->setPass(['coid', 'identifier'])

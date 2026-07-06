@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace CoreApi\Model\Table;
 
+use Cake\Datasource\EntityInterface;
 use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
 use Cake\Validation\Validator;
@@ -94,10 +95,6 @@ class PersonProfilesTable extends Table
         'type' => 'type',
         'attribute' => 'Identifiers.type'
       ],
-      'statuses' => [
-        'type' => 'enum',
-        'class' => 'SuspendableStatusEnum'
-      ],
       'indexResponseTypes' => [
         'type' => 'enum',
         'class' => 'CoreApi.ResponseTypesEnum'
@@ -120,6 +117,27 @@ class PersonProfilesTable extends Table
   }
 
   /**
+   * Find a Person record scoped to CO, including all associations required to build a Person Profile message.
+   *
+   * @param int $coId
+   * @param int $personId
+   * @return EntityInterface
+   * @since COmanage Registry v5.3.0
+   */
+  public function findPersonWithProfileContain(int $coId, int $personId): EntityInterface
+  {
+    /** @var \App\Model\Table\PeopleTable $People */
+    $People = TableRegistry::getTableLocator()->get('People');
+
+    $contain = $this->getPersonProfileContain();
+
+    return $People->find()
+      ->where(['People.id' => $personId, 'People.co_id' => $coId])
+      ->contain($contain)
+      ->firstOrFail();
+  }
+
+  /**
    * Build the contain graph for Person Profile reads from PeopleTable associations.
    *
    * This keeps the logic intentionally simple:
@@ -128,6 +146,7 @@ class PersonProfilesTable extends Table
    * - add minimal "glue" contain where needed (eg GroupMembers -> Groups)
    *
    * @return array
+   * @since COmanage Registry v5.3.0
    */
   public function getPersonProfileContain(): array
   {
@@ -247,8 +266,6 @@ class PersonProfilesTable extends Table
       'content' => ['rule' => 'isInteger']
     ]);
     $validator->notEmptyString('api_id');
-
-    $this->registerStringValidation($validator, $this->getSchema(), 'status', true);
 
     $validator->add('identifier_type_id', [
       'content' => ['rule' => 'isInteger']

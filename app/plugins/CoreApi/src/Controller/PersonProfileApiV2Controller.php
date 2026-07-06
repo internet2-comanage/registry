@@ -30,16 +30,24 @@ declare(strict_types=1);
 namespace CoreApi\Controller;
 
 use App\Controller\StandardApiController;
-use Cake\Datasource\EntityInterface;
 use Cake\Event\EventInterface;
 use Cake\Http\Exception\BadRequestException;
 use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
 use Cake\View\View;
+use CoreApi\Lib\Enum\ResponseTypesEnum;
 use CoreApi\Lib\Util\MessageFilter;
 
 class PersonProfileApiV2Controller extends StandardApiController
 {
+  /**
+   * Loaded PersonProfiles configuration for the current API (person_profiles row).
+   *
+   * @var object|null
+   * @since COmanage Registry v5.3.0
+   */
+  protected ?object $person_profile_cfg = null;
+
   /**
    * Map the actions to the Entry Point Model that controls the configuration.
    *
@@ -59,6 +67,40 @@ class PersonProfileApiV2Controller extends StandardApiController
   ];
 
   /**
+   * beforeFilter callback.
+   *
+   * Loads the current plugin configuration (person_profiles) using the cached Apis row.
+   *
+   * @param EventInterface $event Cake Event
+   * @return void
+   * @since COmanage Registry v5.3.0
+   */
+  public function beforeFilter(EventInterface $event): void
+  {
+    parent::beforeFilter($event);
+
+    // StandardApiController::calculatePermission() should have populated cur_api by now.
+    $api = $this->getApi();
+    if (empty($api) || empty($api->id)) {
+      // Should not happen for authenticated requests; treat as bad request to avoid null derefs.
+      throw new BadRequestException(__d('error', 'invalid.request'));
+    }
+
+    $this->person_profile_cfg = $this->getPersonProfilesTable()
+      ->find()
+      ->where(['api_id' => (int)$api->id])
+      ->contain(['IdentifierTypes'])
+      ->first();
+
+    if ($this->person_profile_cfg === null) {
+      // No configuration row exists for this API instance
+      throw new BadRequestException(__d('error', 'invalid.request'));
+    }
+
+    $this->set('vv_person_profile_cfg', $this->person_profile_cfg);
+  }
+
+  /**
    * Callback run prior to the request rendering.
    *
    * @since  COmanage Registry v5.3.0
@@ -67,20 +109,27 @@ class PersonProfileApiV2Controller extends StandardApiController
    */
   public function beforeRender(EventInterface $event): void
   {
-    // If we set 'serialize', JsonView will skip templates entirely.
-    // For index/read we want the person_profile template to run.
     $action = (string)$this->request->getParam('action');
+    $cfg = $this->person_profile_cfg;
 
-    if (in_array($action, ['index', 'read'], true)) {
-      // Template will echo JSON, so do not use JsonView serialization.
-      $this->viewBuilder()->setOption('serialize', null);
-      $this->viewBuilder()->setClassName(View::class);
-      $this->viewBuilder()->setLayout(null);
-      $this->viewBuilder()->disableAutoLayout();
-    } else {
-      // Keep current behavior for non-profile actions
+
+    // If the action is 'index' and the response type is 'Full', use the 'person_profile' template.
+    if ($action === 'index' && $cfg->index_response_type == ResponseTypesEnum::Full) {
+      $this->viewBuilder()->setOption('serialize', null)
+        ->setTemplate('person_profile');
+    } // If the action is 'index' and the response type is 'IdentifierList', use the 'person_profile_slim' template.
+    elseif ($action === 'index' && $cfg->index_response_type == ResponseTypesEnum::IdentifierList) {
+      $this->viewBuilder()->setOption('serialize', null)
+        ->setTemplate('person_profile_slim');
+    } // If the action is 'read', use the 'person_profile' template.
+    elseif ($action === 'read') {
+      $this->viewBuilder()->setOption('serialize', null)
+        ->setTemplate('person_profile');
+    } // For all other non-profile actions, use JSON serialization with 'vv_results'.
+    else {
       $this->viewBuilder()->setOption('serialize', 'vv_results');
     }
+
     parent::beforeRender($event);
   }
 
@@ -114,26 +163,26 @@ class PersonProfileApiV2Controller extends StandardApiController
   public function index(string $coid): void
   {
     $People = $this->getPeopleTable();
+    $Identifiers = $this->getIdentifiersTable();
 
     try {
       $coId = (int)$coid;
 
       $identifier = $this->request->getQuery('identifier');
       if (is_string($identifier) && $identifier !== '') {
-        $personId = $this->resolvePersonId($coId, $identifier);
-        $person = $this->findPersonWithProfileContain($coId, $personId);
-
-        $this->viewBuilder()
-          ->setPlugin('CoreApi')
-          ->setTemplatePath('PersonProfiles/json')
-          ->setTemplate('person_profile');
+        $typeId = $this->getConfiguredIdentifierTypeId();
+        if ($typeId === null) {
+          throw new BadRequestException(__d('error', 'invalid.request'));
+        }
+        $personId = $Identifiers->lookupPerson($typeId, $identifier);
+        $person = $this->getPersonProfilesTable()->findPersonWithProfileContain($coId, $personId);
 
         $this->set('vv_people', [$person]);
         $this->set('vv_page', 1);
         $this->set('vv_limit', 1);
         $this->set('vv_total', 1);
 
-        $this->response = $this->response->withStatus(200);
+        $this->response = $this->response->withStatus(200)->withType('application/json');
         return;
       }
 
@@ -157,7 +206,7 @@ class PersonProfileApiV2Controller extends StandardApiController
       }
 
       $baseQuery = $People->find()->where($conditions);
-      $total = (int)$baseQuery->count();
+      $total = $baseQuery->count();
 
       $contain = $this->getPersonProfilesTable()->getPersonProfileContain();
 
@@ -170,8 +219,6 @@ class PersonProfileApiV2Controller extends StandardApiController
         ->toList();
 
       $this->viewBuilder()
-        ->setPlugin('CoreApi')
-        ->setTemplatePath('PersonProfiles/json')
         ->setTemplate('person_profile');
 
       $this->set('vv_people', $people);
@@ -179,15 +226,15 @@ class PersonProfileApiV2Controller extends StandardApiController
       $this->set('vv_limit', $limit);
       $this->set('vv_total', $total);
 
-      $this->response = $this->response->withStatus(200);
+      $this->response = $this->response->withStatus(200)->withType('application/json');
       return;
     } catch (\Cake\Datasource\Exception\RecordNotFoundException $e) {
-      $this->response = $this->response->withStatus(404);
+      $this->response = $this->response->withStatus(404)->withType('application/json');
       $this->set('vv_results', ['error' => $e->getMessage()]);
       return;
     } catch (\Exception $e) {
       $this->llog('debug', $e->getMessage());
-      $this->response = $this->response->withStatus(500);
+      $this->response = $this->response->withStatus(500)->withType('application/json');
       $this->set('vv_results', ['error' => $e->getMessage()]);
       return;
     }
@@ -219,26 +266,29 @@ class PersonProfileApiV2Controller extends StandardApiController
    */
   public function read(string $coid, string $identifier): void
   {
+    $Identifiers = $this->getIdentifiersTable();
+
     try {
       $coId = (int)$coid;
-      $personId = $this->resolvePersonId($coId, $identifier);
-      $person = $this->findPersonWithProfileContain($coId, $personId);
 
-      $this->viewBuilder()
-        ->setPlugin('CoreApi')
-        ->setTemplatePath('PersonProfiles/json')
-        ->setTemplate('person_profile');
+      $typeId = $this->getConfiguredIdentifierTypeId();
+      if ($typeId === null) {
+        throw new BadRequestException(__d('error', 'invalid.request'));
+      }
+
+      $personId = $Identifiers->lookupPerson($typeId, $identifier);
+      $person = $this->getPersonProfilesTable()->findPersonWithProfileContain($coId, $personId);
 
       $this->set('vv_person', $person);
-      $this->response = $this->response->withStatus(200);
+      $this->response = $this->response->withStatus(200)->withType('application/json');
       return;
     } catch (\Cake\Datasource\Exception\RecordNotFoundException $e) {
-      $this->response = $this->response->withStatus(404);
+      $this->response = $this->response->withStatus(404)->withType('application/json');
       $this->set('vv_results', ['error' => $e->getMessage()]);
       return;
     } catch (\Exception $e) {
       $this->llog('debug', $e->getMessage());
-      $this->response = $this->response->withStatus(500);
+      $this->response = $this->response->withStatus(500)->withType('application/json');
       $this->set('vv_results', ['error' => $e->getMessage()]);
       return;
     }
@@ -299,6 +349,7 @@ class PersonProfileApiV2Controller extends StandardApiController
   public function upsert(string $coid, ?string $identifier = null): void
   {
     $People = $this->getPeopleTable();
+    $Identifiers = $this->getIdentifiersTable();
 
     $payload = $this->request->getData();
     if (empty($payload) || !is_array($payload)) {
@@ -328,7 +379,12 @@ class PersonProfileApiV2Controller extends StandardApiController
         $resultCode = 201;
         $results = ['id' => $entity->id];
       } else {
-        $personId = $this->resolvePersonId((int)$coid, $identifier);
+        $typeId = $this->getConfiguredIdentifierTypeId();
+        if ($typeId === null) {
+          throw new BadRequestException(__d('error', 'invalid.request'));
+        }
+
+        $personId = $Identifiers->lookupPerson($typeId, $identifier);
 
         $entity = $People->findById($personId)->firstOrFail();
         $entity = $People->patchEntity($entity, $personData);
@@ -362,12 +418,18 @@ class PersonProfileApiV2Controller extends StandardApiController
   public function delete(string $coid, string $identifier): void
   {
     $People = $this->getPeopleTable();
+    $Identifiers = $this->getIdentifiersTable();
 
     $results = [];
     $resultCode = 500;
 
     try {
-      $personId = $this->resolvePersonId((int)$coid, $identifier);
+      $typeId = $this->getConfiguredIdentifierTypeId();
+      if ($typeId === null) {
+        throw new BadRequestException(__d('error', 'invalid.request'));
+      }
+
+      $personId = $Identifiers->lookupPerson($typeId, $identifier);
 
       $entity = $People->findById($personId)->firstOrFail();
       $People->deleteOrFail($entity);
@@ -388,24 +450,6 @@ class PersonProfileApiV2Controller extends StandardApiController
   }
 
   /**
-   * Find a Person record scoped to CO, including all associations required to build a Person Profile message.
-   *
-   * @param int $coId
-   * @param int $personId
-   * @return EntityInterface
-   */
-  protected function findPersonWithProfileContain(int $coId, int $personId): EntityInterface
-  {
-    $People = $this->getPeopleTable();
-    $contain = $this->getPersonProfilesTable()->getPersonProfileContain();
-
-    return $People->find()
-      ->where(['People.id' => $personId, 'People.co_id' => $coId])
-      ->contain($contain)
-      ->firstOrFail();
-  }
-
-  /**
    * Obtain the PersonProfiles (configuration) table.
    *
    * @return \CoreApi\Model\Table\PersonProfilesTable
@@ -419,52 +463,6 @@ class PersonProfileApiV2Controller extends StandardApiController
   }
 
   /**
-   * Resolve the requested identifier to a Person ID within the requested CO.
-   *
-   * @since  COmanage Registry v5.3.0
-   * @param  int    $coId       CO ID
-   * @param  string $identifier Identifier as provided in the request URL
-   * @return int                Person ID
-   */
-  protected function resolvePersonId(int $coId, string $identifier): int
-  {
-    $People = $this->getPeopleTable();
-
-    if (ctype_digit($identifier)) {
-      $personId = (int)$identifier;
-
-      // Verify CO scoping (don't allow cross-CO access via numeric IDs)
-      $People->find()
-        ->where(['People.id' => $personId, 'People.co_id' => $coId])
-        ->firstOrFail();
-
-      return $personId;
-    }
-
-    $Identifiers = TableRegistry::getTableLocator()->get('Identifiers');
-
-    // Preferred: login identifier within CO
-    try {
-      return (int)$Identifiers->lookupPersonByLogin($coId, $identifier);
-    } catch (\Exception $e) {
-      // fall through
-    }
-
-    // Fallback: any identifier belonging to a person in this CO
-    $idRec = $Identifiers->find()
-      ->where([
-        'Identifiers.identifier' => $identifier,
-        'Identifiers.person_id IS NOT NULL',
-      ])
-      ->matching('People', function ($q) use ($coId) {
-        return $q->where(['People.co_id' => $coId]);
-      })
-      ->firstOrFail();
-
-    return (int)$idRec->person_id;
-  }
-
-  /**
    * Obtain the People table.
    *
    * @since  COmanage Registry v5.3.0
@@ -473,5 +471,35 @@ class PersonProfileApiV2Controller extends StandardApiController
   protected function getPeopleTable(): Table
   {
     return TableRegistry::getTableLocator()->get('People');
+  }
+
+  /**
+   * Obtain the Identifiers table.
+   *
+   * @since  COmanage Registry v5.3.0
+   * @return Table People table instance
+   */
+  protected function getIdentifiersTable(): Table
+  {
+    return TableRegistry::getTableLocator()->get('Identifiers');
+  }
+
+  /**
+   * Return the configured identifier type id (or null if not configured).
+   *
+   * @return int|null
+   * @since COmanage Registry v5.3.0
+   */
+  protected function getConfiguredIdentifierTypeId(): ?int
+  {
+    $cfg = $this->person_profile_cfg;
+
+    if ($cfg === null) {
+      return null;
+    }
+
+    $typeId = $cfg->identifier_type_id ?? null;
+
+    return ($typeId !== null) ? (int)$typeId : null;
   }
 }

@@ -35,6 +35,14 @@ use App\Lib\Enum\SuspendableStatusEnum;
 
 class StandardApiController extends AppController {
   /**
+   * Cached API configuration for the current request (Apis row).
+   *
+   * @var object|null
+   * @since COmanage Registry v5.3.0
+   */
+  private ?object $cur_api = null;
+
+  /**
    * Perform Cake Controller initialization.
    *
    * @since  COmanage Registry v5.0.0
@@ -103,15 +111,27 @@ class StandardApiController extends AppController {
                           ])
                           ->firstOrFail();
 
-    // We manually check status (as opposed to updating the find) to faciliate logging
+    // We manually check status (as opposed to updating the find to facilitate logging
 
     if($api->status != SuspendableStatusEnum::Active) {
       throw new \InvalidArgumentException("API " . $api->id . " is not active");
     }
+
+    // Cache the API configuration so controllers can access it during this request
+    $this->cur_api = $api;
     
     // If we get here the API User is authorized for the requested plugin configuration
 
     return true;
+  }
+
+  /**
+   * Retrieve the current API instance.
+   *
+   * @return object The current API object.
+   */
+  public function getApi(): object {
+    return $this->cur_api;
   }
 
   /**

@@ -36,7 +36,6 @@ if(!empty($vv_api_endpoint)) {
 
 // Fields for person_profiles table
 $fields = [
-  'status',
   'identifier_type_id',
   'index_response_type',
   'expunge_on_delete'

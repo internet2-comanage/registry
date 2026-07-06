@@ -82,10 +82,10 @@ $formatPersonProfile = function (object $person) use ($formatMeta, $typeLabel): 
     foreach ($person->group_members as $gm) {
       $out['GroupMember'][] = [
         'meta' => $formatMeta($gm),
-        'co_group_id' => (int)($gm->group_id ?? 0),
+        'group_id' => (int)($gm->group_id ?? 0),
         'member' => isset($gm->member) ? (bool)$gm->member : null,
         'owner' => isset($gm->owner) ? (bool)$gm->owner : null,
-        'co_group_nesting_id' => $gm->group_nesting_id ?? null,
+        'group_nesting_id' => $gm->group_nesting_id ?? null,
       ];
     }
   }
@@ -359,7 +359,6 @@ if (!empty($vv_people) && is_iterable($vv_people)) {
   $out['totalResults'] = (string)$total;
 
   $this->set('vv_results', $out);
-  $this->setResponse($this->getResponse()->withType('application/json'));
   echo json_encode($out, JSON_UNESCAPED_SLASHES);
   return;
 }
@@ -373,7 +372,5 @@ if ($person === null) {
 $out = $formatPersonProfile($person);
 
 $this->set('vv_results', $out);
-
-$this->setResponse($this->getResponse()->withType('application/json'));
 echo json_encode($out, JSON_UNESCAPED_SLASHES);
 return;

@@ -25,7 +25,6 @@
         "columns": {
           "id": {},
           "api_id": {},
-          "status": { "type": "string", "size": 2 },
           "identifier_type_id": { "type": "integer", "foreignkey": { "table": "types", "column": "id" }, "notnull": false },
           "index_response_type":{ "type": "string", "size": 2 },
           "expunge_on_delete": { "type": "boolean" }
