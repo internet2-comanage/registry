@@ -1,0 +1,868 @@
+openapi: 3.0.3
+info:
+  title: COmanage Registry Core API (v5) - Person Profiles API v2
+  description: |
+    Transaction-oriented Core API for COmanage Registry v5.
+
+    This specification documents the Person Profiles API v2 endpoints:
+
+      /api/person-profiles/{coid}/v2/person
+      /api/person-profiles/{coid}/v2/person/{identifier}
+
+    Query parameters **identifier**, **direction**, **limit**, and **page** are supported
+    for compatibility with the v4 Core API People endpoint.
+
+    External identities are returned on GET (read-only) but are not supported for editing
+    via POST/PUT.
+  contact:
+    name: COmanage Project
+    url: https://spaces.at.internet2.edu/display/COmanage/About+the+COmanage+Project
+    email: comanage-users@internet2.edu
+  license:
+    name: APACHE LICENSE, VERSION 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+  version: 1.0.0
+servers:
+  - url: https://localhost/registry
+    description: |
+      Most deployments serve Registry using the default path /registry. If your deployment changes the
+      default path you must adjust the relative URIs.
+
+tags:
+  - name: PersonProfiles
+    description: Person Profiles API v2
+
+paths:
+  /api/person-profiles/{coid}/v2/person:
+    get:
+      tags: [PersonProfiles]
+      summary: Retrieve one or more People and related objects
+      description: |
+        Use the **identifier** query parameter to retrieve a single Person Profile (by identifier value).
+        With no query parameters, retrieve all People in the CO.
+
+        Use **direction**, **limit**, and **page** to control ordering and pagination.
+
+        Note: The detailed semantics of identifier resolution are deployment/configuration dependent.
+      operationId: getPersonProfiles
+      parameters:
+        - name: coid
+          in: path
+          description: CO ID
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        - name: identifier
+          in: query
+          description: Person Identifier (configured identifier type for this API)
+          required: false
+          schema:
+            type: string
+        - name: direction
+          in: query
+          description: asc (older records first) or desc (newer records first)
+          required: false
+          schema:
+            type: string
+            enum: [asc, desc]
+        - name: limit
+          in: query
+          description: The maximum number of records to return
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - name: page
+          in: query
+          description: Return this page of the result set
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - name: People.status
+          in: query
+          description: Optional filter by Person status (string value)
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/PagedPersonProfileMessage"
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not Found
+        "500":
+          description: Server Error
+
+    post:
+      tags: [PersonProfiles]
+      summary: Create a Person
+      description: |
+        Create a Person and related objects.
+
+        Note: External identities are not supported for editing and are ignored if provided.
+      operationId: addPersonProfile
+      parameters:
+        - name: coid
+          in: path
+          description: CO ID
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PersonProfileMessageWrite"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedId"
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not Found
+
+  /api/person-profiles/{coid}/v2/person/{identifier}:
+    get:
+      tags: [PersonProfiles]
+      summary: Retrieve a Person
+      description: Retrieve a single Person Profile by identifier.
+      operationId: readPersonProfile
+      parameters:
+        - name: coid
+          in: path
+          description: CO ID
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        - name: identifier
+          in: path
+          description: Person Identifier (configured identifier type for this API)
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Person profile read response object
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonProfileMessageRead"
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not Found
+        "500":
+          description: Server Error
+
+    put:
+      tags: [PersonProfiles]
+      summary: Update a Person
+      description: |
+        Update a Person and related objects by identifier.
+
+        Note: External identities are not supported for editing and are ignored if provided.
+      operationId: updatePersonProfile
+      parameters:
+        - name: coid
+          in: path
+          description: CO ID
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        - name: identifier
+          in: path
+          description: Person Identifier (configured identifier type for this API)
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PersonProfileMessageWrite"
+      responses:
+        "200":
+          description: Updated
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not Found
+
+    delete:
+      tags: [PersonProfiles]
+      summary: Delete a Person
+      description: |
+        Delete a Person and related objects by identifier.
+
+        Whether the delete is soft or hard (expunge) is configurable.
+      operationId: deletePersonProfile
+      parameters:
+        - name: coid
+          in: path
+          description: CO ID
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        - name: identifier
+          in: path
+          description: Person Identifier (configured identifier type for this API)
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not Found
+        "500":
+          description: Server Error
+
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+
+  schemas:
+    Meta:
+      type: object
+      description: |
+        Metadata about objects returned when reading (GET).
+
+        Most metadata is read-only and will be ignored on write operations (POST/PUT).
+      properties:
+        id:
+          description: COmanage identifier for this object
+          type: integer
+          readOnly: true
+        actor_identifier:
+          description: The identifier for the actor who last modified this object
+          type: string
+          readOnly: true
+        created:
+          description: When this object was originally created
+          type: string
+          format: date-time
+          readOnly: true
+        deleted:
+          description: Whether this object has been deleted
+          type: boolean
+          readOnly: true
+        modified:
+          description: When this object was last modified
+          type: string
+          format: date-time
+          readOnly: true
+        revision:
+          description: The revision number for this object
+          type: integer
+          minimum: 0
+          readOnly: true
+      required: [id]
+      additionalProperties: false
+
+    Person:
+      type: object
+      description: Person object (v5 equivalent of v4 CoPerson).
+      properties:
+        meta:
+          $ref: "#/components/schemas/Meta"
+        co_id:
+          description: CO ID for this Person
+          type: integer
+          readOnly: true
+        date_of_birth:
+          description: Person date of birth
+          type: string
+          format: date
+        status:
+          description: Person status
+          type: string
+        timezone:
+          description: Preferred timezone of this Person, for UI purposes
+          type: string
+      required: [co_id, status]
+      additionalProperties: false
+
+    Name:
+      type: array
+      items:
+        type: object
+        description: Name for a Person
+        properties:
+          meta:
+            $ref: "#/components/schemas/Meta"
+          family:
+            description: The family or surname
+            type: string
+          formatted:
+            description: The fully formatted name
+            type: string
+          given:
+            description: The given or first name
+            type: string
+          language:
+            description: The language encoding for this Name
+            type: string
+          middle:
+            description: The middle name
+            type: string
+          prefix:
+            description: The honorific or prefix for the Name
+            type: string
+          primary_name:
+            description: Whether this is the primary Name
+            type: boolean
+          suffix:
+            description: The suffix for this Name
+            type: string
+          type:
+            description: The type of Name
+            type: string
+        required: [given]
+        additionalProperties: false
+
+    EmailAddress:
+      type: array
+      items:
+        type: object
+        description: Email address for a Person
+        properties:
+          meta:
+            $ref: "#/components/schemas/Meta"
+          mail:
+            description: An email address for this person
+            type: string
+            format: email
+          type:
+            description: The type of Email Address
+            type: string
+          verified:
+            description: Whether this Email Address has been verified
+            type: boolean
+        required: [mail]
+        additionalProperties: false
+
+    Identifier:
+      type: array
+      items:
+        type: object
+        description: Identifier for a Person
+        properties:
+          meta:
+            $ref: "#/components/schemas/Meta"
+          identifier:
+            description: An identifier for the person
+            type: string
+          login:
+            description: Whether this Identifier can be used to login to Registry
+            type: boolean
+          status:
+            description: Identifier status
+            type: string
+          type:
+            description: The type of Identifier
+            type: string
+        required: [identifier]
+        additionalProperties: false
+
+    Url:
+      type: array
+      items:
+        type: object
+        description: URL for a Person
+        properties:
+          meta:
+            $ref: "#/components/schemas/Meta"
+          description:
+            description: Description of this URL
+            type: string
+          url:
+            description: A URL
+            type: string
+            format: uri
+          type:
+            description: The type of URL
+            type: string
+        required: [url]
+        additionalProperties: false
+
+    GroupMember:
+      type: array
+      items:
+        type: object
+        description: Membership of Person in a Group
+        properties:
+          meta:
+            $ref: "#/components/schemas/Meta"
+          co_group_id:
+            description: Group ID for this membership
+            type: integer
+            readOnly: true
+          member:
+            description: If this Person is a member of this group
+            type: boolean
+          owner:
+            description: If this Person is an owner of this group
+            type: boolean
+          co_group_nesting_id:
+            description: Group nesting that created this membership, if set
+            type: integer
+            readOnly: true
+        required: [co_group_id]
+        additionalProperties: false
+
+    Address:
+      type: array
+      items:
+        type: object
+        description: Postal address
+        properties:
+          meta:
+            $ref: "#/components/schemas/Meta"
+          country:
+            description: Country for this Address
+            type: string
+          description:
+            description: Description of this Address
+            type: string
+          language:
+            description: Language encoding of this Address
+            type: string
+          locality:
+            description: |
+              Locality (eg: city) of this Address
+            type: string
+          postal_code:
+            description: Postal code of this Address
+            type: string
+          room:
+            description: Room associated with this Address
+            type: string
+          state:
+            description: State of this Address
+            type: string
+          street:
+            description: Street of this Address
+            type: string
+          type:
+            description: Type of this Address
+            type: string
+        required: []
+        additionalProperties: false
+
+    AdHocAttribute:
+      type: array
+      items:
+        type: object
+        description: An ad-hoc attribute
+        properties:
+          meta:
+            $ref: "#/components/schemas/Meta"
+          tag:
+            description: Tag for this Ad Hoc Attribute
+            type: string
+          value:
+            description: Value of this Ad Hoc Attribute
+            type: string
+        required: [tag]
+        additionalProperties: false
+
+    TelephoneNumber:
+      type: array
+      items:
+        type: object
+        description: Telephone number
+        properties:
+          meta:
+            $ref: "#/components/schemas/Meta"
+          country_code:
+            description: Country code for this Telephone Number
+            type: string
+          area_code:
+            description: Area code for this Telephone Number
+            type: string
+          number:
+            description: Number for this Telephone Number
+            type: string
+          extension:
+            description: Extension for this Telephone Number
+            type: string
+          description:
+            description: Description of this Telephone Number
+            type: string
+          type:
+            description: Type of this Telephone Number
+            type: string
+        required: [number]
+        additionalProperties: false
+
+    PersonRole:
+      type: array
+      items:
+        type: object
+        description: Role for a Person (v5 equivalent of v4 CoPersonRole)
+        properties:
+          meta:
+            $ref: "#/components/schemas/Meta"
+          cou_id:
+            description: COU for this Role
+            type: integer
+          title:
+            description: Title for this Role
+            type: string
+          o:
+            description: Organization for this Role
+            type: string
+          ou:
+            description: Department for this Role
+            type: string
+          valid_from:
+            description: Valid from time for this Role
+            type: string
+            format: date-time
+          valid_through:
+            description: Valid through time for this Role
+            type: string
+            format: date-time
+          status:
+            description: Person Role status
+            type: string
+          sponsor_person_id:
+            description: Sponsor Person ID for this Role
+            type: integer
+          affiliation:
+            description: Person Role affiliation
+            type: string
+          ordr:
+            description: Order of this Role, relative to other roles for this person
+            type: integer
+          Address:
+            $ref: "#/components/schemas/Address"
+          AdHocAttribute:
+            $ref: "#/components/schemas/AdHocAttribute"
+          TelephoneNumber:
+            $ref: "#/components/schemas/TelephoneNumber"
+        required: [affiliation, status]
+        additionalProperties: false
+
+    # Read-only external identity (v4 OrgIdentity), returned on GET only.
+    ExternalIdentity:
+      type: array
+      description: |
+        External identities associated with the Person.
+
+        Read-only in this API surface: returned on GET responses, ignored/not supported on POST/PUT.
+      items:
+        type: object
+        properties:
+          meta:
+            $ref: "#/components/schemas/Meta"
+          co_id:
+            description: CO for this External Identity
+            type: integer
+          title:
+            description: Title for this External Identity
+            type: string
+          o:
+            description: Organization for this External Identity
+            type: string
+          ou:
+            description: Department for this External Identity
+            type: string
+          valid_from:
+            description: Valid from time for this External Identity
+            type: string
+            format: date-time
+          valid_through:
+            description: Valid through time for this External Identity
+            type: string
+            format: date-time
+          status:
+            description: External Identity status
+            type: string
+          affiliation:
+            description: External Identity affiliation
+            type: string
+          date_of_birth:
+            description: External Identity date of birth
+            type: string
+            format: date
+          Address:
+            $ref: "#/components/schemas/Address"
+          AdHocAttribute:
+            $ref: "#/components/schemas/AdHocAttribute"
+          EmailAddress:
+            $ref: "#/components/schemas/EmailAddress"
+          Identifier:
+            $ref: "#/components/schemas/Identifier"
+          Name:
+            $ref: "#/components/schemas/Name"
+          TelephoneNumber:
+            $ref: "#/components/schemas/TelephoneNumber"
+          Url:
+            $ref: "#/components/schemas/Url"
+        required: []
+        additionalProperties: false
+
+    SshKey:
+      type: array
+      items:
+        type: object
+        description: Object representing an SSH key
+        properties:
+          meta:
+            $ref: "#/components/schemas/Meta"
+          comment:
+            description: Comment for this SSH Key
+            type: string
+          type:
+            description: SSH Key type
+            type: string
+          skey:
+            description: SSH Key
+            type: string
+          ssh_key_authenticator_id:
+            description: SSH Key Authenticator ID associated with this SSH Key
+            type: integer
+            readOnly: true
+        required: [type, skey]
+        additionalProperties: false
+
+    Certificate:
+      type: array
+      items:
+        type: object
+        description: Certificate
+        properties:
+          meta:
+            $ref: "#/components/schemas/Meta"
+          description:
+            description: Description of this Certificate
+            type: string
+          subject_dn:
+            description: Subject DN of this Certificate
+            type: string
+          issuer_in:
+            description: Issuer DN of this Certificate
+            type: string
+          valid_from:
+            description: Valid from time for this Certificate
+            type: string
+            format: date-time
+          valid_through:
+            description: Valid through time for this Certificate
+            type: string
+            format: date-time
+          certificate_authenticator_id:
+            description: Certificate Authenticator ID associated with this Certificate
+            type: integer
+            readOnly: true
+        required: [subject_dn]
+        additionalProperties: false
+
+    Password:
+      type: array
+      items:
+        type: object
+        description: Password
+        properties:
+          meta:
+            $ref: "#/components/schemas/Meta"
+          password:
+            description: Password
+            type: string
+          password_type:
+            description: Password (hash) type
+            type: string
+          password_authenticator_id:
+            description: Password Authenticator ID associated with this Password
+            type: integer
+            readOnly: true
+        required: [password, password_type]
+        additionalProperties: false
+
+    UnixClusterAccount:
+      type: array
+      items:
+        type: object
+        description: Unix Cluster Account
+        properties:
+          meta:
+            $ref: "#/components/schemas/Meta"
+          sync_mode:
+            description: Sync Mode for this Unix Cluster Account
+            type: string
+          status:
+            description: Status for this Unix Cluster Account
+            type: string
+          username:
+            description: Username for this Unix Cluster Account
+            type: string
+          uid:
+            description: UID for this Unix Cluster Account
+            type: string
+          gecos:
+            description: GECOS for this Unix Cluster Account
+            type: string
+          login_shell:
+            description: Login shell for this Unix Cluster Account
+            type: string
+          home_directory:
+            description: Home directory for this Unix Cluster Account
+            type: string
+          primary_co_group_id:
+            description: Primary group for this Unix Cluster Account
+            type: string
+          valid_from:
+            description: Valid from time for this Unix Cluster Account
+            type: string
+            format: date-time
+          valid_through:
+            description: Valid through time for this Unix Cluster Account
+            type: string
+            format: date-time
+          unix_cluster_id:
+            description: Unix Cluster ID associated with this Unix Cluster Account
+            type: integer
+            readOnly: true
+        required: []
+        additionalProperties: false
+
+    PersonProfileMessageRead:
+      type: object
+      description: Collection of a Person and related objects (read form)
+      properties:
+        Person:
+          $ref: "#/components/schemas/Person"
+        GroupMember:
+          $ref: "#/components/schemas/GroupMember"
+        EmailAddress:
+          $ref: "#/components/schemas/EmailAddress"
+        PersonRole:
+          $ref: "#/components/schemas/PersonRole"
+        Identifier:
+          $ref: "#/components/schemas/Identifier"
+        Name:
+          $ref: "#/components/schemas/Name"
+        SshKey:
+          $ref: "#/components/schemas/SshKey"
+        Url:
+          $ref: "#/components/schemas/Url"
+        Certificate:
+          $ref: "#/components/schemas/Certificate"
+        Password:
+          $ref: "#/components/schemas/Password"
+        UnixClusterAccount:
+          $ref: "#/components/schemas/UnixClusterAccount"
+        ExternalIdentity:
+          $ref: "#/components/schemas/ExternalIdentity"
+      required: [Person]
+      additionalProperties: false
+
+    PersonProfileMessageWrite:
+      type: object
+      description: |
+        Collection of a Person and related objects (write form).
+
+        Note: ExternalIdentity is not supported for editing via this API surface.
+      properties:
+        Person:
+          $ref: "#/components/schemas/Person"
+        GroupMember:
+          $ref: "#/components/schemas/GroupMember"
+        EmailAddress:
+          $ref: "#/components/schemas/EmailAddress"
+        PersonRole:
+          $ref: "#/components/schemas/PersonRole"
+        Identifier:
+          $ref: "#/components/schemas/Identifier"
+        Name:
+          $ref: "#/components/schemas/Name"
+        SshKey:
+          $ref: "#/components/schemas/SshKey"
+        Url:
+          $ref: "#/components/schemas/Url"
+        Certificate:
+          $ref: "#/components/schemas/Certificate"
+        Password:
+          $ref: "#/components/schemas/Password"
+        UnixClusterAccount:
+          $ref: "#/components/schemas/UnixClusterAccount"
+      required: [Person]
+      additionalProperties: false
+
+    CreatedId:
+      type: object
+      properties:
+        id:
+          type: integer
+      required: [id]
+      additionalProperties: false
+
+  responses:
+    PagedPersonProfileMessage:
+      description: Paged collection of PersonProfileMessage objects indexed by integer values
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              0:
+                $ref: "#/components/schemas/PersonProfileMessageRead"
+                description: Person profile read response object
+              currentPage:
+                description: current page
+                type: string
+                readOnly: true
+                example: "1"
+              itemsPerPage:
+                description: items per page
+                type: string
+                readOnly: true
+                example: "1"
+              pageCount:
+                description: page count
+                type: string
+                readOnly: true
+                example: "1"
+              startIndex:
+                description: start index
+                type: string
+                readOnly: true
+                example: "1"
+              totalResults:
+                description: total count of results
+                type: string
+                readOnly: true
+                example: "1"
+            additionalProperties:
+              type: array
+              items:
+                $ref: "#/components/schemas/PersonProfileMessageRead"
+
+security:
+  - basicAuth: []
+
+externalDocs:
+  description: COmanage Registry Core API
+  url: https://spaces.at.internet2.edu/display/COmanage/Core+API
