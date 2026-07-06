@@ -36,9 +36,12 @@ use CoreApi\Lib\Enum\ResponseTypesEnum;
 class PersonProfilesTable extends Table
 {
   use \App\Lib\Traits\AutoViewVarsTrait;
+  use \App\Lib\Traits\ChangelogBehaviorTrait;
   use \App\Lib\Traits\CoLinkTrait;
+  use \App\Lib\Traits\LabeledLogTrait;
   use \App\Lib\Traits\PermissionsTrait;
   use \App\Lib\Traits\PrimaryLinkTrait;
+  use \App\Lib\Traits\QueryModificationTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
 
@@ -73,6 +76,18 @@ class PersonProfilesTable extends Table
     $this->setPrimaryLink('api_id');
     $this->setRequiresCO(true);
     $this->setRedirectGoal('self');
+
+    $this->setEditContains([
+      'Apis',
+      'ApiUsers',
+      'IdentifierTypes'
+    ]);
+
+    $this->setViewContains([
+      'Apis',
+      'ApiUsers',
+      'IdentifierTypes'
+    ]);
 
     // Identifier Type configuration:
     // - The column is identifier_type_id (FK -> types.id)
@@ -109,6 +124,17 @@ class PersonProfilesTable extends Table
         'index' =>    ['platformAdmin', 'coAdmin']
       ]
     ]);
+  }
+
+  /**
+   * Table specific logic to generate a display field.
+   *
+   * @since  COmanage Registry v5.2.0
+   * @param \CoreApi\Model\Entity\PersonProfile $entity Entity to generate display field for
+   * @return string         Display field
+   */
+  public function generateDisplayField(\CoreApi\Model\Entity\PersonProfile $entity): string {
+    return  $entity->api->description;
   }
 
   /**
