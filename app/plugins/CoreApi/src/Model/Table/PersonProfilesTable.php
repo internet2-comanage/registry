@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace CoreApi\Model\Table;
 
 use Cake\ORM\Table;
+use Cake\ORM\TableRegistry;
 use Cake\Validation\Validator;
 use CoreApi\Lib\Enum\ResponseTypesEnum;
 
@@ -51,7 +52,6 @@ class PersonProfilesTable extends Table
    * @since  COmanage Registry v5.3.0
    * @param  array  $config Configuration options passed to constructor
    */
-
   public function initialize(array $config): void
   {
     parent::initialize($config);
@@ -64,13 +64,12 @@ class PersonProfilesTable extends Table
 
     // Define associations
     $this->belongsTo('Apis');
-    $this->belongsTo('ApiUsers');
     $this->belongsTo('IdentifierTypes')
       ->setClassName('Types')
       ->setForeignKey('identifier_type_id')
       ->setProperty('identifier_type');
 
-    $this->setDisplayField('api_user_id');
+    $this->setDisplayField('api_id');
 
     // This is an Entry Point Model under the Api (pluggable) config
     $this->setPrimaryLink('api_id');
@@ -78,14 +77,12 @@ class PersonProfilesTable extends Table
     $this->setRedirectGoal('self');
 
     $this->setEditContains([
-      'Apis',
-      'ApiUsers',
+      'Apis' => ['ApiUsers'],
       'IdentifierTypes'
     ]);
 
     $this->setViewContains([
-      'Apis',
-      'ApiUsers',
+      'Apis' => ['ApiUsers'],
       'IdentifierTypes'
     ]);
 
@@ -93,10 +90,6 @@ class PersonProfilesTable extends Table
     // - The column is identifier_type_id (FK -> types.id)
     // - The type selector should be constrained to the Identifiers.type type family
     $this->setAutoViewVars([
-      'apiUsers' => [
-        'type' => 'select',
-        'model' => 'ApiUsers'
-      ],
       'identifierTypes' => [
         'type' => 'type',
         'attribute' => 'Identifiers.type'
@@ -114,16 +107,119 @@ class PersonProfilesTable extends Table
     $this->setPermissions([
       // Actions that operate over an entity (ie: require an $id)
       'entity' => [
-        'delete' =>   false, // Delete the pluggable object instead
+        'delete' =>   ['platformAdmin', 'coAdmin'],
         'edit' =>     ['platformAdmin', 'coAdmin'],
         'view' =>     ['platformAdmin', 'coAdmin']
       ],
       // Actions that operate over a table (ie: do not require an $id)
       'table' => [
-        'add' =>      false,
+        'add' =>      ['platformAdmin', 'coAdmin'],
         'index' =>    ['platformAdmin', 'coAdmin']
       ]
     ]);
+  }
+
+  /**
+   * Build the contain graph for Person Profile reads from PeopleTable associations.
+   *
+   * This keeps the logic intentionally simple:
+   * - include all People hasOne/hasMany associations
+   * - for a few key associations, include their hasOne/hasMany associations as a second level
+   * - add minimal "glue" contain where needed (eg GroupMembers -> Groups)
+   *
+   * @return array
+   */
+  public function getPersonProfileContain(): array
+  {
+    /** @var \App\Model\Table\PeopleTable $People */
+    $People = TableRegistry::getTableLocator()->get('People');
+
+    $contain = $this->getOwnedAssociationNames($People);
+
+    // Ensure PrimaryName is present (if configured as an association)
+    if (!in_array('PrimaryName', $contain, true) && $People->associations()->has('PrimaryName')) {
+      $contain[] = 'PrimaryName';
+    }
+
+    // GroupMembers is not very useful without the Group record
+    if (in_array('GroupMembers', $contain, true) && $People->associations()->has('GroupMembers')) {
+      $contain = $this->replaceContainEntry($contain, 'GroupMembers', ['Groups']);
+    }
+
+    // Add one level of children for key "container" relations.
+    // IMPORTANT: $People->PersonRoles is an Association object, not a Table,
+    // so always resolve to the target table via associations()->get(...)->getTarget().
+    if ($People->associations()->has('PersonRoles')) {
+      $personRolesTarget = $People->associations()->get('PersonRoles')->getTarget();
+
+      $contain = $this->replaceContainEntry(
+        $contain,
+        'PersonRoles',
+        $this->getOwnedAssociationNames($personRolesTarget)
+      );
+    }
+
+    if ($People->associations()->has('ExternalIdentities')) {
+      $externalIdentitiesTarget = $People->associations()->get('ExternalIdentities')->getTarget();
+
+      $contain = $this->replaceContainEntry(
+        $contain,
+        'ExternalIdentities',
+        $this->getOwnedAssociationNames($externalIdentitiesTarget)
+      );
+    }
+
+    return $contain;
+  }
+
+  /**
+   * Return the names of hasMany/hasOne associations for a table.
+   *
+   * @param Table $table
+   * @return array<int,string>
+   */
+  protected function getOwnedAssociationNames(Table $table): array
+  {
+    $names = [];
+
+    $associations = $table->associations()->getByType(['hasMany', 'hasOne']);
+
+    foreach ($associations as $assoc) {
+      $names[] = $assoc->getName();
+    }
+
+    sort($names);
+
+    return $names;
+  }
+
+  /**
+   * Replace a top-level contain entry (eg "PersonRoles") with a nested contain definition.
+   *
+   * Works whether the entry is a numeric element ("PersonRoles") or already keyed.
+   *
+   * @param array $contain
+   * @param string $name
+   * @param array $nested
+   * @return array
+   */
+  protected function replaceContainEntry(array $contain, string $name, array $nested): array
+  {
+    // remove numeric occurrence(s)
+    $out = [];
+    foreach ($contain as $k => $v) {
+      if (is_int($k) && $v === $name) {
+        continue;
+      }
+      if (is_string($k) && $k === $name) {
+        continue;
+      }
+      $out[$k] = $v;
+    }
+
+    $out[$name] = $nested;
+
+    return $out;
   }
 
   /**
@@ -131,10 +227,11 @@ class PersonProfilesTable extends Table
    *
    * @since  COmanage Registry v5.2.0
    * @param \CoreApi\Model\Entity\PersonProfile $entity Entity to generate display field for
-   * @return string         Display field
+   * @return string Display field
    */
-  public function generateDisplayField(\CoreApi\Model\Entity\PersonProfile $entity): string {
-    return  $entity->api->description;
+  public function generateDisplayField(\CoreApi\Model\Entity\PersonProfile $entity): string
+  {
+    return $entity->api->description;
   }
 
   /**
@@ -142,9 +239,8 @@ class PersonProfilesTable extends Table
    *
    * @since  COmanage Registry v5.3.0
    * @param  Validator $validator Validator
-   * @return Validator            Validator
+   * @return Validator Validator
    */
-
   public function validationDefault(Validator $validator): Validator
   {
     $validator->add('api_id', [
@@ -153,11 +249,6 @@ class PersonProfilesTable extends Table
     $validator->notEmptyString('api_id');
 
     $this->registerStringValidation($validator, $this->getSchema(), 'status', true);
-
-    $validator->add('api_user_id', [
-      'content' => ['rule' => 'isInteger']
-    ]);
-    $validator->notEmptyString('api_user_id');
 
     $validator->add('identifier_type_id', [
       'content' => ['rule' => 'isInteger']
