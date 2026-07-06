@@ -77,4 +77,3 @@ msgstr "Full"
 
 msgid "enumeration.ResponseTypesEnum.IL"
 msgstr "Identifier List"
-
