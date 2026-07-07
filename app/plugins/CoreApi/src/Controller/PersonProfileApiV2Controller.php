@@ -34,14 +34,14 @@ use Cake\Event\EventInterface;
 use Cake\Http\Exception\BadRequestException;
 use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
-use Cake\View\View;
 use CoreApi\Lib\Enum\ResponseTypesEnum;
 use CoreApi\Lib\Traits\ApiPaginationTrait;
-use CoreApi\Lib\Util\MessageFilter;
+use CoreApi\Lib\Traits\PersonProfileUpsertTrait;
 
 class PersonProfileApiV2Controller extends StandardApiController
 {
   use ApiPaginationTrait;
+  use PersonProfileUpsertTrait;
 
   /**
    * Loaded PersonProfiles configuration for the current API (person_profiles row).
@@ -359,9 +359,16 @@ class PersonProfileApiV2Controller extends StandardApiController
   /**
    * Handle a create or update request.
    *
-   * Note: this currently filters metadata only for the primary "Person" record.
-   * Related model write support should be added by extracting and filtering those
-   * blocks separately (using MessageFilter) before marshalling to entities.
+   * Semantics:
+   * - Request payload is the full envelope (Person + top-level related arrays)
+   * - All meta is ignored except meta.id
+   * - ExternalIdentity is ignored entirely (read-only)
+   * - For each related block present in the payload, the posted list becomes the new truth:
+   *   update if id present, insert if not, delete any existing records not present.
+   *
+   * For updates:
+   * - The URL identifier determines which Person is being updated (via configured identifier type)
+   * - If payload.Person.meta.id is present, it must match the resolved Person.id (DB id), else 400.
    *
    * @since  COmanage Registry v5.3.0
    * @param  string      $coid       CO ID
@@ -378,29 +385,34 @@ class PersonProfileApiV2Controller extends StandardApiController
       throw new BadRequestException(__d('error', 'invalid.request'));
     }
 
-    // Accept either { "Person": {...} } (spec), { "person": {...} } (legacy), or a flat payload.
-    $personDataRaw = $payload['Person'] ?? $payload['person'] ?? $payload;
-
-    if (!is_array($personDataRaw)) {
+    if (empty($payload['Person']) || !is_array($payload['Person'])) {
       throw new BadRequestException(__d('error', 'invalid.request'));
     }
 
-    // Filter inbound metadata for the primary record
-    $personData = MessageFilter::filterMetadataInbound($personDataRaw, 'Person');
+    // Ignore ExternalIdentity entirely (read-only), whether present or not.
+    unset($payload['ExternalIdentity']);
 
     $results = [];
     $resultCode = 400;
 
     try {
-      if ($identifier === null) {
-        $entity = $People->newEntity($personData);
-        $entity->co_id = (int)$coid;
+      $coId = (int)$coid;
 
-        $People->saveOrFail($entity);
+      $result = $People->getConnection()->transactional(function () use ($payload, $identifier, $coId, $People, $Identifiers): array {
+        if ($identifier === null) {
+          $personData = $this->normalizePersonInbound($payload['Person'], $coId);
 
-        $resultCode = 201;
-        $results = ['id' => $entity->id];
-      } else {
+          $person = $People->newEntity($personData);
+          $People->saveOrFail($person);
+
+          $this->applyPersonProfileAssociations($person->id, $coId, $payload);
+
+          return [
+            'status' => 201,
+            'body' => ['id' => (int)$person->id],
+          ];
+        }
+
         $typeId = $this->getConfiguredIdentifierTypeId();
         if ($typeId === null) {
           throw new BadRequestException(__d('error', 'invalid.request'));
@@ -408,14 +420,42 @@ class PersonProfileApiV2Controller extends StandardApiController
 
         $personId = $Identifiers->lookupPerson($typeId, $identifier);
 
-        $entity = $People->findById($personId)->firstOrFail();
-        $entity = $People->patchEntity($entity, $personData);
+        // If the payload includes Person.meta.id, it must match the resolved Person.id.
+        $payloadPersonId = $this->extractPersonIdFromPayload($payload['Person']);
+        if ($payloadPersonId !== null && $payloadPersonId !== $personId) {
+          throw new BadRequestException(__d('error', 'invalid.request'));
+        }
 
-        $People->saveOrFail($entity);
+        $person = $People->find()
+          ->where(['People.id' => $personId, 'People.co_id' => $coId])
+          ->contain([
+            'EmailAddresses',
+            'Identifiers',
+            'Names',
+            'Urls',
+            'GroupMembers',
+            'PersonRoles' => [
+              'Addresses',
+              'AdHocAttributes',
+              'TelephoneNumbers',
+            ],
+          ])
+          ->firstOrFail();
 
-        $resultCode = 200;
-        $results = ['id' => $entity->id];
-      }
+        $personData = $this->normalizePersonInbound($payload['Person'], $coId);
+        $person = $People->patchEntity($person, $personData);
+        $People->saveOrFail($person);
+
+        $this->applyPersonProfileAssociations($person->id, $coId, $payload, $person);
+
+        return [
+          'status' => 200,
+          'body' => ['id' => (int)$person->id],
+        ];
+      });
+
+      $resultCode = (int)$result['status'];
+      $results = (array)$result['body'];
     } catch (\Cake\Datasource\Exception\RecordNotFoundException $e) {
       $resultCode = 404;
       $results = ['error' => $e->getMessage()];
@@ -506,6 +546,20 @@ class PersonProfileApiV2Controller extends StandardApiController
   protected function getIdentifiersTable(): Table
   {
     return TableRegistry::getTableLocator()->get('Identifiers');
+  }
+
+  /**
+   * Obtain the Types table.
+   *
+   * @since  COmanage Registry v5.3.0
+   * @return \App\Model\Table\TypesTable
+   */
+  protected function getTypesTable(): \App\Model\Table\TypesTable
+  {
+    /** @var \App\Model\Table\TypesTable $Types */
+    $Types = TableRegistry::getTableLocator()->get('Types');
+
+    return $Types;
   }
 
   /**
