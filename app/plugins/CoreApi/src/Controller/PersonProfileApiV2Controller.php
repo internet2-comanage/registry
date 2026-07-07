@@ -115,7 +115,6 @@ class PersonProfileApiV2Controller extends StandardApiController
     $action = (string)$this->request->getParam('action');
     $cfg = $this->person_profile_cfg;
 
-
     // If the action is 'index' and the response type is 'Full', use the 'person_profile' template.
     if ($action === 'index' && $cfg->index_response_type == ResponseTypesEnum::Full) {
       $this->viewBuilder()->setOption('serialize', null)
@@ -133,6 +132,7 @@ class PersonProfileApiV2Controller extends StandardApiController
       $this->viewBuilder()->setOption('serialize', 'vv_results');
     }
 
+    $this->viewBuilder()->addHelpers(['CoreApi.PersonProfile']);
     parent::beforeRender($event);
   }
 
