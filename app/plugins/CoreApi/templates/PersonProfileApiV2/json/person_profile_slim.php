@@ -22,8 +22,8 @@ if (!empty($vv_people) && is_iterable($vv_people)) {
   $startIndex = ($total === 0) ? 0 : (($page - 1) * $limit) + 1;
 
   $out = [];
-  foreach (array_values($items) as $personId => $identifier) {
-    $out[$personId] = $identifier;
+  foreach (array_values($items) as $id => $identifier) {
+    $out[$id] = $identifier;
   }
 
   $out['currentPage'] = (string)$page;
