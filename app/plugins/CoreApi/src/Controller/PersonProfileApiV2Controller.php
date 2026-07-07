@@ -456,8 +456,10 @@ class PersonProfileApiV2Controller extends StandardApiController
       $entity = $People->findById($personId)->firstOrFail();
       $People->deleteOrFail($entity);
 
-      $resultCode = 200;
-      $results = [];
+      // DELETE succeeded: return 204 No Content (empty body)
+      $this->response = $this->response->withStatus(204);
+      $this->disableAutoRender();
+      return;
     } catch (\Cake\Datasource\Exception\RecordNotFoundException $e) {
       $resultCode = 404;
       $results = ['error' => $e->getMessage()];
