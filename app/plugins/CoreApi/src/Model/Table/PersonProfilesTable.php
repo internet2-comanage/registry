@@ -171,20 +171,44 @@ class PersonProfilesTable extends Table
     if ($People->associations()->has('PersonRoles')) {
       $personRolesTarget = $People->associations()->get('PersonRoles')->getTarget();
 
+      $personRolesContain = $this->getOwnedAssociationNames($personRolesTarget);
+
+      // Also include the affiliation type lookup (belongsTo Types as affiliation_type)
+      if ($personRolesTarget->associations()->has('Types')) {
+        $personRolesContain[] = 'Types';
+      }
+
       $contain = $this->replaceContainEntry(
         $contain,
         'PersonRoles',
-        $this->getOwnedAssociationNames($personRolesTarget)
+        $personRolesContain
       );
     }
 
     if ($People->associations()->has('ExternalIdentities')) {
       $externalIdentitiesTarget = $People->associations()->get('ExternalIdentities')->getTarget();
 
+      $externalIdentitiesContain = $this->getOwnedAssociationNames($externalIdentitiesTarget);
+
+      // ExternalIdentity affiliation/title/etc comes from ExternalIdentityRoles
+      if ($externalIdentitiesTarget->associations()->has('ExternalIdentityRoles')) {
+        $externalIdentityRolesTarget = $externalIdentitiesTarget->associations()->get('ExternalIdentityRoles')->getTarget();
+
+        // Pull all owned children (MVEAs) for ExternalIdentityRoles (Addresses, AdHocAttributes, TelephoneNumbers, etc)
+        $externalIdentityRolesContain = $this->getOwnedAssociationNames($externalIdentityRolesTarget);
+
+        // Also include the affiliation type lookup (belongsTo Types as affiliation_type)
+        if ($externalIdentityRolesTarget->associations()->has('Types')) {
+          $externalIdentityRolesContain[] = 'Types';
+        }
+
+        $externalIdentitiesContain['ExternalIdentityRoles'] = $externalIdentityRolesContain;
+      }
+
       $contain = $this->replaceContainEntry(
         $contain,
         'ExternalIdentities',
-        $this->getOwnedAssociationNames($externalIdentitiesTarget)
+        $externalIdentitiesContain
       );
     }
 

@@ -3,7 +3,6 @@
   "$id": "https://example.invalid/comanage/coreapi/v5/message.json",
   "title": "COmanage Core API Message Format (v5)",
   "description": "COmanage Core API Message Format (v5) for Person Profiles API v2",
-
   "definitions": {
     "meta": {
       "type": "object",
@@ -59,7 +58,6 @@
       "additionalProperties": false
     }
   },
-
   "type": "object",
   "properties": {
     "Person": {
@@ -74,7 +72,7 @@
         },
         "date_of_birth": {
           "description": "Person date of birth",
-          "type": "string",
+          "type": ["string", "null"],
           "format": "date"
         },
         "status": {
@@ -83,13 +81,12 @@
         },
         "timezone": {
           "description": "Preferred timezone of this Person, for UI purposes",
-          "type": "string"
+          "type": ["string", "null"]
         }
       },
       "required": ["co_id", "status"],
       "additionalProperties": false
     },
-
     "GroupMember": {
       "type": "array",
       "description": "Memberships of the Person in Groups.",
@@ -97,30 +94,29 @@
         "type": "object",
         "properties": {
           "meta": { "$ref": "#/definitions/meta" },
-          "co_group_id": {
+          "group_id": {
             "description": "Group ID for this membership",
             "type": "integer",
             "readOnly": true
           },
           "member": {
             "description": "If this Person is a member of this group",
-            "type": "boolean"
+            "type": ["boolean", "null"]
           },
           "owner": {
             "description": "If this Person is an owner of this group",
-            "type": "boolean"
+            "type": ["boolean", "null"]
           },
-          "co_group_nesting_id": {
+          "group_nesting_id": {
             "description": "Group nesting that created this membership, if set",
-            "type": "integer",
+            "type": ["integer", "null"],
             "readOnly": true
           }
         },
-        "required": ["co_group_id"],
+        "required": ["group_id"],
         "additionalProperties": false
       }
     },
-
     "PersonRole": {
       "type": "array",
       "description": "Roles for the Person (v5 equivalent of v4 CoPersonRole).",
@@ -128,89 +124,85 @@
         "type": "object",
         "properties": {
           "meta": { "$ref": "#/definitions/meta" },
-          "cou_id": { "description": "COU for this Role", "type": "integer" },
-          "title": { "description": "Title for this Role", "type": "string" },
-          "o": { "description": "Organization for this Role", "type": "string" },
-          "ou": { "description": "Department for this Role", "type": "string" },
+          "cou_id": { "description": "COU for this Role", "type": ["integer", "null"] },
+          "title": { "description": "Title for this Role", "type": ["string", "null"] },
+          "o": { "description": "Organization for this Role", "type": ["string", "null"] },
+          "ou": { "description": "Department for this Role", "type": ["string", "null"] },
           "valid_from": {
             "description": "Valid from time for this Role",
-            "type": "string",
+            "type": ["string", "null"],
             "format": "date-time"
           },
           "valid_through": {
             "description": "Valid through time for this Role",
-            "type": "string",
+            "type": ["string", "null"],
             "format": "date-time"
           },
-          "status": { "description": "Person Role status", "type": "string" },
+          "status": { "description": "Person Role status", "type": ["string", "null"] },
           "sponsor_person_id": {
             "description": "Sponsor Person ID for this Role",
-            "type": "integer"
+            "type": ["integer", "null"]
           },
-          "affiliation": { "description": "Person Role affiliation", "type": "string" },
+          "affiliation": { "description": "Person Role affiliation", "type": ["string", "null"] },
           "ordr": {
             "description": "Order of this Role, relative to other roles for this person",
-            "type": "integer"
+            "type": ["integer", "null"]
           },
-
           "Address": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "meta": { "$ref": "#/definitions/meta" },
-                "country": { "description": "Country for this Address", "type": "string" },
-                "description": { "description": "Description of this Address", "type": "string" },
-                "language": { "description": "Language encoding of this Address", "type": "string" },
-                "locality": { "description": "Locality (eg: city) of this Address", "type": "string" },
-                "postal_code": { "description": "Postal code of this Address", "type": "string" },
-                "room": { "description": "Room associated with this Address", "type": "string" },
-                "state": { "description": "State of this Address", "type": "string" },
-                "street": { "description": "Street of this Address", "type": "string" },
-                "type": { "description": "Type of this Address", "type": "string" }
+                "country": { "description": "Country for this Address", "type": ["string", "null"] },
+                "description": { "description": "Description of this Address", "type": ["string", "null"] },
+                "language": { "description": "Language encoding of this Address", "type": ["string", "null"] },
+                "locality": { "description": "Locality (eg: city) of this Address", "type": ["string", "null"] },
+                "postal_code": { "description": "Postal code of this Address", "type": ["string", "null"] },
+                "room": { "description": "Room associated with this Address", "type": ["string", "null"] },
+                "state": { "description": "State of this Address", "type": ["string", "null"] },
+                "street": { "description": "Street of this Address", "type": ["string", "null"] },
+                "type": { "description": "Type of this Address", "type": ["string", "null"] }
               },
               "required": [],
               "additionalProperties": false
             }
           },
-
           "AdHocAttribute": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "meta": { "$ref": "#/definitions/meta" },
-                "tag": { "description": "Tag for this Ad Hoc Attribute", "type": "string" },
-                "value": { "description": "Value of this Ad Hoc Attribute", "type": "string" }
+                "tag": { "description": "Tag for this Ad Hoc Attribute", "type": ["string", "null"] },
+                "value": { "description": "Value of this Ad Hoc Attribute", "type": ["string", "null"] }
               },
               "required": ["tag"],
               "additionalProperties": false
             }
           },
-
           "TelephoneNumber": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "meta": { "$ref": "#/definitions/meta" },
-                "country_code": { "description": "Country code for this Telephone Number", "type": "string" },
-                "area_code": { "description": "Area code for this Telephone Number", "type": "string" },
-                "number": { "description": "Number for this Telephone Number", "type": "string" },
-                "extension": { "description": "Extension for this Telephone Number", "type": "string" },
-                "description": { "description": "Description of this Telephone Number", "type": "string" },
-                "type": { "description": "Type of this Telephone Number", "type": "string" }
+                "country_code": { "description": "Country code for this Telephone Number", "type": ["string", "null"] },
+                "area_code": { "description": "Area code for this Telephone Number", "type": ["string", "null"] },
+                "number": { "description": "Number for this Telephone Number", "type": ["string", "null"] },
+                "extension": { "description": "Extension for this Telephone Number", "type": ["string", "null"] },
+                "description": { "description": "Description of this Telephone Number", "type": ["string", "null"] },
+                "type": { "description": "Type of this Telephone Number", "type": ["string", "null"] }
               },
               "required": ["number"],
               "additionalProperties": false
             }
           }
         },
-        "required": ["affiliation", "status"],
+        "required": [],
         "additionalProperties": false
       }
     },
-
     "EmailAddress": {
       "type": "array",
       "description": "Email addresses for the Person.",
@@ -220,20 +212,19 @@
           "meta": { "$ref": "#/definitions/meta" },
           "mail": {
             "description": "An email address for this person",
-            "type": "string",
+            "type": ["string", "null"],
             "format": "email"
           },
-          "type": { "description": "The type of Email Address", "type": "string" },
+          "type": { "description": "The type of Email Address", "type": ["string", "null"] },
           "verified": {
             "description": "Whether this Email Address has been verified",
-            "type": "boolean"
+            "type": ["boolean", "null"]
           }
         },
         "required": ["mail"],
         "additionalProperties": false
       }
     },
-
     "Identifier": {
       "type": "array",
       "description": "Identifiers for the Person.",
@@ -241,19 +232,18 @@
         "type": "object",
         "properties": {
           "meta": { "$ref": "#/definitions/meta" },
-          "identifier": { "description": "An identifier for the person", "type": "string" },
+          "identifier": { "description": "An identifier for the person", "type": ["string", "null"] },
           "login": {
             "description": "Whether this Identifier can be used to login to Registry",
-            "type": "boolean"
+            "type": ["boolean", "null"]
           },
-          "status": { "description": "Identifier status", "type": "string" },
-          "type": { "description": "The type of Identifier", "type": "string" }
+          "status": { "description": "Identifier status", "type": ["string", "null"] },
+          "type": { "description": "The type of Identifier", "type": ["string", "null"] }
         },
         "required": ["identifier"],
         "additionalProperties": false
       }
     },
-
     "Name": {
       "type": "array",
       "description": "Names for the Person.",
@@ -261,21 +251,20 @@
         "type": "object",
         "properties": {
           "meta": { "$ref": "#/definitions/meta" },
-          "family": { "description": "The family or surname", "type": "string" },
-          "formatted": { "description": "The fully formatted name", "type": "string" },
-          "given": { "description": "The given or first name", "type": "string" },
-          "language": { "description": "The language encoding for this Name", "type": "string" },
-          "middle": { "description": "The middle name", "type": "string" },
-          "prefix": { "description": "The honorific or prefix for the Name", "type": "string" },
-          "primary_name": { "description": "Whether this is the primary Name", "type": "boolean" },
-          "suffix": { "description": "The suffix for this Name", "type": "string" },
-          "type": { "description": "The type of Name", "type": "string" }
+          "family": { "description": "The family or surname", "type": ["string", "null"] },
+          "formatted": { "description": "The fully formatted name", "type": ["string", "null"] },
+          "given": { "description": "The given or first name", "type": ["string", "null"] },
+          "language": { "description": "The language encoding for this Name", "type": ["string", "null"] },
+          "middle": { "description": "The middle name", "type": ["string", "null"] },
+          "prefix": { "description": "The honorific or prefix for the Name", "type": ["string", "null"] },
+          "primary_name": { "description": "Whether this is the primary Name", "type": ["boolean", "null"] },
+          "suffix": { "description": "The suffix for this Name", "type": ["string", "null"] },
+          "type": { "description": "The type of Name", "type": ["string", "null"] }
         },
         "required": ["given"],
         "additionalProperties": false
       }
     },
-
     "Url": {
       "type": "array",
       "description": "URLs for the Person.",
@@ -283,15 +272,14 @@
         "type": "object",
         "properties": {
           "meta": { "$ref": "#/definitions/meta" },
-          "description": { "description": "Description of this URL", "type": "string" },
-          "url": { "description": "A URL", "type": "string", "format": "uri" },
-          "type": { "description": "The type of URL", "type": "string" }
+          "description": { "description": "Description of this URL", "type": ["string", "null"] },
+          "url": { "description": "A URL", "type": ["string", "null"], "format": "uri" },
+          "type": { "description": "The type of URL", "type": ["string", "null"] }
         },
         "required": ["url"],
         "additionalProperties": false
       }
     },
-
     "SshKey": {
       "type": "array",
       "description": "SSH keys for the Person.",
@@ -299,83 +287,12 @@
         "type": "object",
         "properties": {
           "meta": { "$ref": "#/definitions/meta" },
-          "comment": { "description": "Comment for this SSH Key", "type": "string" },
-          "type": { "description": "SSH Key type", "type": "string" },
-          "skey": { "description": "SSH Key", "type": "string" },
+          "comment": { "description": "Comment for this SSH Key", "type": ["string", "null"] },
+          "type": { "description": "SSH Key type", "type": ["string", "null"] },
+          "skey": { "description": "SSH Key", "type": ["string", "null"] },
           "ssh_key_authenticator_id": {
             "description": "SSH Key Authenticator ID associated with this SSH Key",
-            "type": "integer",
-            "readOnly": true
-          }
-        },
-        "required": ["type", "skey"],
-        "additionalProperties": false
-      }
-    },
-
-    "Certificate": {
-      "type": "array",
-      "description": "Certificates for the Person.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "meta": { "$ref": "#/definitions/meta" },
-          "description": { "description": "Description of this Certificate", "type": "string" },
-          "subject_dn": { "description": "Subject DN of this Certificate", "type": "string" },
-          "issuer_in": { "description": "Issuer DN of this Certificate", "type": "string" },
-          "valid_from": { "description": "Valid from time for this Certificate", "type": "string", "format": "date-time" },
-          "valid_through": { "description": "Valid through time for this Certificate", "type": "string", "format": "date-time" },
-          "certificate_authenticator_id": {
-            "description": "Certificate Authenticator ID associated with this Certificate",
-            "type": "integer",
-            "readOnly": true
-          }
-        },
-        "required": ["subject_dn"],
-        "additionalProperties": false
-      }
-    },
-
-    "Password": {
-      "type": "array",
-      "description": "Passwords for the Person.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "meta": { "$ref": "#/definitions/meta" },
-          "password": { "description": "Password", "type": "string" },
-          "password_type": { "description": "Password (hash) type", "type": "string" },
-          "password_authenticator_id": {
-            "description": "Password Authenticator ID associated with this Password",
-            "type": "integer",
-            "readOnly": true
-          }
-        },
-        "required": ["password", "password_type"],
-        "additionalProperties": false
-      }
-    },
-
-    "UnixClusterAccount": {
-      "type": "array",
-      "description": "Unix cluster accounts for the Person.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "meta": { "$ref": "#/definitions/meta" },
-          "sync_mode": { "description": "Sync Mode for this Unix Cluster Account", "type": "string" },
-          "status": { "description": "Status for this Unix Cluster Account", "type": "string" },
-          "username": { "description": "Username for this Unix Cluster Account", "type": "string" },
-          "uid": { "description": "UID for this Unix Cluster Account", "type": "string" },
-          "gecos": { "description": "GECOS for this Unix Cluster Account", "type": "string" },
-          "login_shell": { "description": "Login shell for this Unix Cluster Account", "type": "string" },
-          "home_directory": { "description": "Home directory for this Unix Cluster Account", "type": "string" },
-          "primary_co_group_id": { "description": "Primary group for this Unix Cluster Account", "type": "string" },
-          "valid_from": { "description": "Valid from time for this Unix Cluster Account", "type": "string", "format": "date-time" },
-          "valid_through": { "description": "Valid through time for this Unix Cluster Account", "type": "string", "format": "date-time" },
-          "unix_cluster_id": {
-            "description": "Unix Cluster ID associated with this Unix Cluster Account",
-            "type": "integer",
+            "type": ["integer", "null"],
             "readOnly": true
           }
         },
@@ -383,7 +300,74 @@
         "additionalProperties": false
       }
     },
-
+    "Certificate": {
+      "type": "array",
+      "description": "Certificates for the Person.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "meta": { "$ref": "#/definitions/meta" },
+          "description": { "description": "Description of this Certificate", "type": ["string", "null"] },
+          "subject_dn": { "description": "Subject DN of this Certificate", "type": ["string", "null"] },
+          "issuer_in": { "description": "Issuer DN of this Certificate", "type": ["string", "null"] },
+          "valid_from": { "description": "Valid from time for this Certificate", "type": ["string", "null"], "format": "date-time" },
+          "valid_through": { "description": "Valid through time for this Certificate", "type": ["string", "null"], "format": "date-time" },
+          "certificate_authenticator_id": {
+            "description": "Certificate Authenticator ID associated with this Certificate",
+            "type": ["integer", "null"],
+            "readOnly": true
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "Password": {
+      "type": "array",
+      "description": "Passwords for the Person.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "meta": { "$ref": "#/definitions/meta" },
+          "password": { "description": "Password", "type": ["string", "null"] },
+          "password_type": { "description": "Password (hash) type", "type": ["string", "null"] },
+          "password_authenticator_id": {
+            "description": "Password Authenticator ID associated with this Password",
+            "type": ["integer", "null"],
+            "readOnly": true
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "UnixClusterAccount": {
+      "type": "array",
+      "description": "Unix cluster accounts for the Person.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "meta": { "$ref": "#/definitions/meta" },
+          "sync_mode": { "description": "Sync Mode for this Unix Cluster Account", "type": ["string", "null"] },
+          "status": { "description": "Status for this Unix Cluster Account", "type": ["string", "null"] },
+          "username": { "description": "Username for this Unix Cluster Account", "type": ["string", "null"] },
+          "uid": { "description": "UID for this Unix Cluster Account", "type": ["string", "null"] },
+          "gecos": { "description": "GECOS for this Unix Cluster Account", "type": ["string", "null"] },
+          "login_shell": { "description": "Login shell for this Unix Cluster Account", "type": ["string", "null"] },
+          "home_directory": { "description": "Home directory for this Unix Cluster Account", "type": ["string", "null"] },
+          "primary_group_id": { "description": "Primary group for this Unix Cluster Account", "type": ["string", "null"] },
+          "valid_from": { "description": "Valid from time for this Unix Cluster Account", "type": ["string", "null"], "format": "date-time" },
+          "valid_through": { "description": "Valid through time for this Unix Cluster Account", "type": ["string", "null"], "format": "date-time" },
+          "unix_cluster_id": {
+            "description": "Unix Cluster ID associated with this Unix Cluster Account",
+            "type": ["integer", "null"],
+            "readOnly": true
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
     "ExternalIdentity": {
       "type": "array",
       "description": "External identities linked to the Person (read-only in this API surface).",
@@ -392,16 +376,38 @@
         "type": "object",
         "properties": {
           "meta": { "$ref": "#/definitions/meta" },
-          "co_id": { "description": "CO for this External Identity", "type": "integer" },
-          "title": { "description": "Title for this External Identity", "type": "string" },
-          "o": { "description": "Organization for this External Identity", "type": "string" },
-          "ou": { "description": "Department for this External Identity", "type": "string" },
-          "valid_from": { "description": "Valid from time for this External Identity", "type": "string", "format": "date-time" },
-          "valid_through": { "description": "Valid through time for this External Identity", "type": "string", "format": "date-time" },
-          "status": { "description": "External Identity status", "type": "string" },
-          "affiliation": { "description": "External Identity affiliation", "type": "string" },
-          "date_of_birth": { "description": "External Identity date of birth", "type": "string", "format": "date" },
-
+          "co_id": { "description": "CO for this External Identity", "type": ["integer", "null"] },
+          "title": { "description": "Title for this External Identity", "type": ["string", "null"] },
+          "o": { "description": "Organization for this External Identity", "type": ["string", "null"] },
+          "ou": { "description": "Department for this External Identity", "type": ["string", "null"] },
+          "valid_from": { "description": "Valid from time for this External Identity", "type": ["string", "null"], "format": "date-time" },
+          "valid_through": { "description": "Valid through time for this External Identity", "type": ["string", "null"], "format": "date-time" },
+          "status": { "description": "External Identity status", "type": ["string", "null"] },
+          "affiliation": { "description": "External Identity affiliation", "type": ["string", "null"] },
+          "date_of_birth": { "description": "External Identity date of birth", "type": ["string", "null"], "format": "date" },
+          "ExternalIdentityRole": {
+            "type": "array",
+            "description": "Roles associated with this External Identity.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "meta": { "$ref": "#/definitions/meta" },
+                "title": { "description": "Title for this External Identity Role", "type": ["string", "null"] },
+                "o": { "description": "Organization for this External Identity Role", "type": ["string", "null"] },
+                "ou": { "description": "Department for this External Identity Role", "type": ["string", "null"] },
+                "valid_from": { "description": "Valid from time for this External Identity Role", "type": ["string", "null"], "format": "date-time" },
+                "valid_through": { "description": "Valid through time for this External Identity Role", "type": ["string", "null"], "format": "date-time" },
+                "status": { "description": "External Identity Role status", "type": ["string", "null"] },
+                "affiliation": { "description": "External Identity Role affiliation", "type": ["string", "null"] },
+                "ordr": { "description": "Order of this Role, relative to other roles for this external identity", "type": ["integer", "null"] },
+                "Address": { "$ref": "#/properties/PersonRole/items/properties/Address" },
+                "AdHocAttribute": { "$ref": "#/properties/PersonRole/items/properties/AdHocAttribute" },
+                "TelephoneNumber": { "$ref": "#/properties/PersonRole/items/properties/TelephoneNumber" }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
           "Address": { "$ref": "#/properties/PersonRole/items/properties/Address" },
           "AdHocAttribute": { "$ref": "#/properties/PersonRole/items/properties/AdHocAttribute" },
           "EmailAddress": { "$ref": "#/properties/EmailAddress" },
@@ -415,7 +421,6 @@
       }
     }
   },
-
   "required": ["Person"],
   "additionalProperties": false
 }
