@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace CoreApi\Lib\Util;
+namespace CoreApi\Lib\Utils;
 
 use Cake\Utility\Hash;
 use Cake\Utility\Inflector;
