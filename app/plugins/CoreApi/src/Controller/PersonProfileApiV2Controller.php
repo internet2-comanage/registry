@@ -36,10 +36,13 @@ use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
 use Cake\View\View;
 use CoreApi\Lib\Enum\ResponseTypesEnum;
+use CoreApi\Lib\Traits\ApiPaginationTrait;
 use CoreApi\Lib\Util\MessageFilter;
 
 class PersonProfileApiV2Controller extends StandardApiController
 {
+  use ApiPaginationTrait;
+
   /**
    * Loaded PersonProfiles configuration for the current API (person_profiles row).
    *
@@ -156,6 +159,8 @@ class PersonProfileApiV2Controller extends StandardApiController
    * - page: page number (1-based)
    * - People.status: optional filter
    *
+   * Uses CakePHP pagination for the general list case.
+   *
    * @since  COmanage Registry v5.3.0
    * @param  string $coid CO ID
    * @return void
@@ -168,12 +173,14 @@ class PersonProfileApiV2Controller extends StandardApiController
     try {
       $coId = (int)$coid;
 
+      // Special case: if identifier is provided, return exactly one match (enveloped like a page)
       $identifier = $this->request->getQuery('identifier');
       if (is_string($identifier) && $identifier !== '') {
         $typeId = $this->getConfiguredIdentifierTypeId();
         if ($typeId === null) {
           throw new BadRequestException(__d('error', 'invalid.request'));
         }
+
         $personId = $Identifiers->lookupPerson($typeId, $identifier);
         $person = $this->getPersonProfilesTable()->findPersonWithProfileContain($coId, $personId);
 
@@ -186,50 +193,65 @@ class PersonProfileApiV2Controller extends StandardApiController
         return;
       }
 
-      $direction = strtolower((string)$this->request->getQuery('direction', 'asc'));
-      $direction = ($direction === 'desc') ? 'DESC' : 'ASC';
+      $pagination = $this->getPaginationParams(
+        request: $this->request,
+        defaultLimit: 100,
+        defaultPage: 1,
+        defaultDirection: 'ASC'
+      );
 
-      $limit = (int)$this->request->getQuery('limit', 100);
-      if ($limit < 1) {
-        $limit = 100;
-      }
-
-      $page = (int)$this->request->getQuery('page', 1);
-      if ($page < 1) {
-        $page = 1;
-      }
+      // Build base conditions
+      $conditions = ['People.co_id' => $coId];
 
       $statusFilter = $this->request->getQuery('People.status');
-      $conditions = ['People.co_id' => $coId];
       if (is_string($statusFilter) && $statusFilter !== '') {
         $conditions['People.status'] = $statusFilter;
       }
 
-      $baseQuery = $People->find()->where($conditions);
-      $total = $baseQuery->count();
-
+      // Build query + contain graph
       $contain = $this->getPersonProfilesTable()->getPersonProfileContain();
 
-      $people = $baseQuery
-        ->orderBy(['People.id' => $direction])
-        ->limit($limit)
-        ->offset(($page - 1) * $limit)
-        ->contain($contain)
-        ->all()
-        ->toList();
+      $baseQuery = $People->find()
+        ->where($conditions)
+        ->contain($contain);
 
-      $this->viewBuilder()
-        ->setTemplate('person_profile');
+      $paginateConfig = $this->buildPaginateConfig(
+        modelAlias: 'People',
+        orderField: 'id',
+        direction: $pagination['direction'],
+        maxLimit: 1001
+      );
+
+      $paginated = $this->paginate($baseQuery, $paginateConfig);
+
+      $people = $paginated->toList();
+
+      $applied = $this->getAppliedPaging(
+        request: $this->request,
+        modelAlias: 'People',
+        fallbackPage: $pagination['page'],
+        fallbackLimit: $pagination['limit']
+      );
+
+      // Total count comes from Cake's paging metadata (not from a ResultSet method)
+      $paging = $this->request->getAttribute('paging') ?? [];
+      $total = (int)($paging['People']['count'] ?? 0);
+
+      $this->viewBuilder()->setTemplate('person_profile');
 
       $this->set('vv_people', $people);
-      $this->set('vv_page', $page);
-      $this->set('vv_limit', $limit);
+      $this->set('vv_page', $applied['page']);
+      $this->set('vv_limit', $applied['limit']);
       $this->set('vv_total', $total);
 
       $this->response = $this->response->withStatus(200)->withType('application/json');
       return;
     } catch (\Cake\Datasource\Exception\RecordNotFoundException $e) {
       $this->response = $this->response->withStatus(404)->withType('application/json');
+      $this->set('vv_results', ['error' => $e->getMessage()]);
+      return;
+    } catch (\Cake\Http\Exception\BadRequestException $e) {
+      $this->response = $this->response->withStatus(400)->withType('application/json');
       $this->set('vv_results', ['error' => $e->getMessage()]);
       return;
     } catch (\Exception $e) {
