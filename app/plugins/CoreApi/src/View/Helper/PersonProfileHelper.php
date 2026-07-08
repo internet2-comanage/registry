@@ -30,7 +30,9 @@ declare(strict_types=1);
 namespace CoreApi\View\Helper;
 
 use Cake\ORM\TableRegistry;
+use Cake\Utility\Inflector;
 use Cake\View\Helper;
+use CoreApi\Lib\Utils\MessageFilter;
 
 class PersonProfileHelper extends Helper
 {
@@ -42,6 +44,13 @@ class PersonProfileHelper extends Helper
    * @since COmanage v5.3.0
    */
   protected array $typeLabelCache = [];
+
+  /**
+   * Cache for schema columns keyed by model key (eg "EmailAddress") and by table alias.
+   *
+   * @var array<string, array<int, string>>
+   */
+  protected array $schemaColumnsCache = [];
 
   /**
    * Resolve a type_id to a human label using the Types table.
@@ -77,402 +86,11 @@ class PersonProfileHelper extends Helper
   }
 
   /**
-   * Format standard COmanage entity metadata.
-   *
-   * @param object $entity
-   * @return array<string, mixed>
-   *
-   * @since COmanage v5.3.0
-   */
-  public function formatMeta(object $entity): array
-  {
-    $meta = [];
-
-    if (isset($entity->id)) {
-      $meta['id'] = (int)$entity->id;
-    }
-    if (isset($entity->created)) {
-      $meta['created'] = $entity->created;
-    }
-    if (isset($entity->modified)) {
-      $meta['modified'] = $entity->modified;
-    }
-    if (isset($entity->deleted)) {
-      $meta['deleted'] = (bool)$entity->deleted;
-    }
-    if (isset($entity->revision)) {
-      $meta['revision'] = (int)$entity->revision;
-    }
-    if (isset($entity->actor_identifier)) {
-      $meta['actor_identifier'] = (string)$entity->actor_identifier;
-    }
-
-    return $meta;
-  }
-
-  /**
-   * Format an Address list.
-   *
-   * @param iterable $addresses
-   * @return array<int, array<string, mixed>>
-   *
-   * @since COmanage v5.3.0
-   */
-  public function formatAddressList(iterable $addresses): array
-  {
-    $out = [];
-
-    foreach ($addresses as $a) {
-      $out[] = [
-        'meta' => $this->formatMeta($a),
-        'country' => $a->country ?? null,
-        'description' => $a->description ?? null,
-        'language' => $a->language ?? null,
-        'locality' => $a->locality ?? null,
-        'postal_code' => $a->postal_code ?? null,
-        'room' => $a->room ?? null,
-        'state' => $a->state ?? null,
-        'street' => $a->street ?? null,
-        'type' => $this->typeLabel($a->type_id ?? null),
-      ];
-    }
-
-    return $out;
-  }
-
-  /**
-   * Format an AdHocAttribute list.
-   *
-   * @param iterable $attrs
-   * @return array<int, array<string, mixed>>
-   *
-   * @since COmanage v5.3.0
-   */
-  public function formatAdHocAttributeList(iterable $attrs): array
-  {
-    $out = [];
-
-    foreach ($attrs as $aha) {
-      $out[] = [
-        'meta' => $this->formatMeta($aha),
-        'tag' => $aha->tag ?? null,
-        'value' => $aha->value ?? null,
-      ];
-    }
-
-    return $out;
-  }
-
-  /**
-   * Format a TelephoneNumber list.
-   *
-   * @param iterable $tels
-   * @return array<int, array<string, mixed>>
-   *
-   * @since COmanage v5.3.0
-   */
-  public function formatTelephoneNumberList(iterable $tels): array
-  {
-    $out = [];
-
-    foreach ($tels as $tn) {
-      $out[] = [
-        'meta' => $this->formatMeta($tn),
-        'country_code' => $tn->country_code ?? null,
-        'area_code' => $tn->area_code ?? null,
-        'number' => $tn->number ?? null,
-        'extension' => $tn->extension ?? null,
-        'description' => $tn->description ?? null,
-        'type' => $this->typeLabel($tn->type_id ?? null),
-      ];
-    }
-
-    return $out;
-  }
-
-  /**
-   * Format an EmailAddress list.
-   *
-   * @param iterable $emails
-   * @return array<int, array<string, mixed>>
-   *
-   * @since COmanage v5.3.0
-   */
-  public function formatEmailAddressList(iterable $emails): array
-  {
-    $out = [];
-
-    foreach ($emails as $ea) {
-      $out[] = [
-        'meta' => $this->formatMeta($ea),
-        'mail' => $ea->mail ?? null,
-        'type' => $this->typeLabel($ea->type_id ?? null),
-        'verified' => isset($ea->verified) ? (bool)$ea->verified : null,
-      ];
-    }
-
-    return $out;
-  }
-
-  /**
-   * Format an Identifier list.
-   *
-   * @param iterable $identifiers
-   * @return array<int, array<string, mixed>>
-   *
-   * @since COmanage v5.3.0
-   */
-  public function formatIdentifierList(iterable $identifiers): array
-  {
-    $out = [];
-
-    foreach ($identifiers as $id) {
-      $out[] = [
-        'meta' => $this->formatMeta($id),
-        'identifier' => $id->identifier ?? null,
-        'login' => isset($id->login) ? (bool)$id->login : null,
-        'status' => $id->status ?? null,
-        'type' => $this->typeLabel($id->type_id ?? null),
-      ];
-    }
-
-    return $out;
-  }
-
-  /**
-   * Format a Name list.
-   *
-   * @param iterable $names
-   * @return array<int, array<string, mixed>>
-   *
-   * @since COmanage v5.3.0
-   */
-  public function formatNameList(iterable $names): array
-  {
-    $out = [];
-
-    foreach ($names as $n) {
-      $out[] = [
-        'meta' => $this->formatMeta($n),
-        'family' => $n->family ?? null,
-        'formatted' => $n->display_name ?? null,
-        'given' => $n->given ?? null,
-        'language' => $n->language ?? null,
-        'middle' => $n->middle ?? null,
-        'prefix' => $n->honorific ?? null,
-        'primary_name' => isset($n->primary_name) ? (bool)$n->primary_name : null,
-        'suffix' => $n->suffix ?? null,
-        'type' => $this->typeLabel($n->type_id ?? null),
-      ];
-    }
-
-    return $out;
-  }
-
-  /**
-   * Format a Url list.
-   *
-   * @param iterable $urls
-   * @return array<int, array<string, mixed>>
-   *
-   * @since COmanage v5.3.0
-   */
-  public function formatUrlList(iterable $urls): array
-  {
-    $out = [];
-
-    foreach ($urls as $u) {
-      $out[] = [
-        'meta' => $this->formatMeta($u),
-        'description' => $u->description ?? null,
-        'url' => $u->url ?? null,
-        'type' => $this->typeLabel($u->type_id ?? null),
-      ];
-    }
-
-    return $out;
-  }
-
-  /**
-   * Format a PersonRole list, including role-level MVEAs if present.
-   *
-   * @param iterable $personRoles
-   * @return array<int, array<string, mixed>>
-   *
-   * @since COmanage v5.3.0
-   */
-  public function formatPersonRoleList(iterable $personRoles): array
-  {
-    $out = [];
-
-    foreach ($personRoles as $pr) {
-      $role = [
-        'meta' => $this->formatMeta($pr),
-        'cou_id' => $pr->cou_id ?? null,
-        'title' => $pr->title ?? null,
-        'o' => $pr->organization ?? null,
-        'ou' => $pr->department ?? null,
-        'valid_from' => $pr->valid_from ?? null,
-        'valid_through' => $pr->valid_through ?? null,
-        'status' => $pr->status ?? null,
-        'sponsor_person_id' => $pr->sponsor_person_id ?? null,
-        'affiliation' => $pr->affiliation_type->value ?? null,
-        'ordr' => $pr->ordr ?? null,
-      ];
-
-      // Include role-level MVEAs whenever the association is present on the entity
-      if (isset($pr->addresses)) {
-        $role['Address'] = !empty($pr->addresses) ? $this->formatAddressList($pr->addresses) : [];
-      }
-      if (isset($pr->ad_hoc_attributes)) {
-        $role['AdHocAttribute'] = !empty($pr->ad_hoc_attributes) ? $this->formatAdHocAttributeList($pr->ad_hoc_attributes) : [];
-      }
-      if (isset($pr->telephone_numbers)) {
-        $role['TelephoneNumber'] = !empty($pr->telephone_numbers) ? $this->formatTelephoneNumberList($pr->telephone_numbers) : [];
-      }
-
-      $out[] = $role;
-    }
-
-    return $out;
-  }
-
-  /**
-   * Format an ExternalIdentityRole list, including role-level MVEAs if present.
-   *
-   * @param iterable $externalIdentityRoles
-   * @return array<int, array<string, mixed>>
-   *
-   * @since COmanage v5.3.0
-   */
-  public function formatExternalIdentityRoleList(iterable $externalIdentityRoles): array
-  {
-    $out = [];
-
-    foreach ($externalIdentityRoles as $eir) {
-      $role = [
-        'meta' => $this->formatMeta($eir),
-        'title' => $eir->title ?? null,
-        'o' => $eir->organization ?? null,
-        'ou' => $eir->department ?? null,
-        'valid_from' => $eir->valid_from ?? null,
-        'valid_through' => $eir->valid_through ?? null,
-        'status' => $eir->status ?? null,
-        'affiliation' => $eir->affiliation_type->value ?? null,
-        'ordr' => $eir->ordr ?? null,
-      ];
-
-      // Include EIR-level MVEAs whenever the association is present on the entity
-      if (isset($eir->addresses)) {
-        $role['Address'] = !empty($eir->addresses) ? $this->formatAddressList($eir->addresses) : [];
-      }
-      if (isset($eir->ad_hoc_attributes)) {
-        $role['AdHocAttribute'] = !empty($eir->ad_hoc_attributes) ? $this->formatAdHocAttributeList($eir->ad_hoc_attributes) : [];
-      }
-      if (isset($eir->telephone_numbers)) {
-        $role['TelephoneNumber'] = !empty($eir->telephone_numbers) ? $this->formatTelephoneNumberList($eir->telephone_numbers) : [];
-      }
-
-      $out[] = $role;
-    }
-
-    return $out;
-  }
-
-  /**
-   * Format an ExternalIdentity list, including nested associations when present.
-   *
-   * @param iterable $externalIdentities
-   * @return array<int, array<string, mixed>>
-   *
-   * @since COmanage v5.3.0
-   */
-  public function formatExternalIdentityList(iterable $externalIdentities): array
-  {
-    $out = [];
-
-    foreach ($externalIdentities as $ei) {
-      $ext = [
-        'meta' => $this->formatMeta($ei),
-        'co_id' => $ei->co_id ?? null,
-        'title' => $ei->title ?? null,
-        'o' => $ei->organization ?? null,
-        'ou' => $ei->department ?? null,
-        'valid_from' => $ei->valid_from ?? null,
-        'valid_through' => $ei->valid_through ?? null,
-        'status' => $ei->status ?? null,
-        'affiliation' => null,
-        'date_of_birth' => $ei->date_of_birth ?? null,
-      ];
-
-      // Cake hasMany ExternalIdentityRoles => entity field external_identity_roles
-      if (isset($ei->external_identity_roles)) {
-        $ext['ExternalIdentityRole'] = !empty($ei->external_identity_roles)
-          ? $this->formatExternalIdentityRoleList($ei->external_identity_roles)
-          : [];
-      }
-
-      if (!empty($ei->addresses)) {
-        $ext['Address'] = $this->formatAddressList($ei->addresses);
-      }
-
-      if (!empty($ei->ad_hoc_attributes)) {
-        $ext['AdHocAttribute'] = $this->formatAdHocAttributeList($ei->ad_hoc_attributes);
-      }
-
-      if (!empty($ei->email_addresses)) {
-        $ext['EmailAddress'] = $this->formatEmailAddressList($ei->email_addresses);
-      }
-
-      if (!empty($ei->identifiers)) {
-        $ext['Identifier'] = $this->formatIdentifierList($ei->identifiers);
-      }
-
-      if (!empty($ei->names)) {
-        $ext['Name'] = $this->formatNameList($ei->names);
-      }
-
-      if (!empty($ei->telephone_numbers)) {
-        $ext['TelephoneNumber'] = $this->formatTelephoneNumberList($ei->telephone_numbers);
-      }
-
-      if (!empty($ei->urls)) {
-        $ext['Url'] = $this->formatUrlList($ei->urls);
-      }
-
-      $out[] = $ext;
-    }
-
-    return $out;
-  }
-
-  /**
-   * Format a GroupMember list.
-   *
-   * @param iterable $groupMembers
-   * @return array<int, array<string, mixed>>
-   *
-   * @since COmanage v5.3.0
-   */
-  public function formatGroupMemberList(iterable $groupMembers): array
-  {
-    $out = [];
-
-    foreach ($groupMembers as $gm) {
-      $out[] = [
-        'meta' => $this->formatMeta($gm),
-        'group_id' => (int)($gm->group_id ?? 0),
-        'member' => isset($gm->member) ? (bool)$gm->member : null,
-        'owner' => isset($gm->owner) ? (bool)$gm->owner : null,
-        'group_nesting_id' => $gm->group_nesting_id ?? null,
-      ];
-    }
-
-    return $out;
-  }
-
-  /**
-   * Format a full Person profile payload.
+   * Format a full Person profile payload dynamically:
+   * - uses whatever schema columns/associations are present on the entity
+   * - moves metadata/system fields into "meta" (via MessageFilter)
+   * - keeps schema columns as first class keys
+   * - adds "type" label when a "type_id" field exists (keeps type_id too)
    *
    * @param object $person
    * @return array<string, mixed>
@@ -481,44 +99,245 @@ class PersonProfileHelper extends Helper
    */
   public function formatPersonProfile(object $person): array
   {
+    $raw = $this->splitRootRecord($person, 'Person');
+
+    $out = [];
+    foreach ($raw as $modelName => $record) {
+      $filtered = MessageFilter::filterMetadataOutbound([$modelName => $record], $modelName);
+      $out[$modelName] = $filtered[$modelName] ?? [];
+    }
+
+    return $this->addDerivedFieldsRecursive($out);
+  }
+
+  /**
+   * Split the root Person entity into the v2-ish response shape:
+   *   [
+   *     'Person' => [columns...],
+   *     'EmailAddress' => [[...], ...],
+   *     'Identifier' => [[...], ...],
+   *     ...
+   *   ]
+   *
+   * Associations are detected dynamically based on arrays returned by toArray().
+   *
+   * IMPORTANT:
+   * normalizeEntityToArray() already converts association property names
+   * (eg email_addresses) into model keys (eg EmailAddress). Do not inflect again here.
+   *
+   * @param object $entity
+   * @param string $rootModelName
+   * @return array<string, mixed>
+   */
+  protected function splitRootRecord(object $entity, string $rootModelName): array
+  {
+    $arr = $this->normalizeEntityToArray($entity, $rootModelName);
+
+    $root = [];
+    $associations = [];
+
+    foreach ($arr as $k => $v) {
+      if (is_array($v)) {
+        $associations[$k] = $v;
+        continue;
+      }
+
+      $root[$k] = $v;
+    }
+
     $out = [
-      'Person' => [
-        'meta' => $this->formatMeta($person),
-        'co_id' => (int)($person->co_id ?? 0),
-        'date_of_birth' => $person->date_of_birth ?? null,
-        'status' => (string)($person->status ?? ''),
-        'timezone' => $person->timezone ?? null,
-      ],
+      $rootModelName => $root,
     ];
 
-    if (!empty($person->group_members)) {
-      $out['GroupMember'] = $this->formatGroupMemberList($person->group_members);
-    }
-
-    if (!empty($person->email_addresses)) {
-      $out['EmailAddress'] = $this->formatEmailAddressList($person->email_addresses);
-    }
-
-    if (!empty($person->identifiers)) {
-      $out['Identifier'] = $this->formatIdentifierList($person->identifiers);
-    }
-
-    if (!empty($person->names)) {
-      $out['Name'] = $this->formatNameList($person->names);
-    }
-
-    if (!empty($person->urls)) {
-      $out['Url'] = $this->formatUrlList($person->urls);
-    }
-
-    if (!empty($person->person_roles)) {
-      $out['PersonRole'] = $this->formatPersonRoleList($person->person_roles);
-    }
-
-    if (!empty($person->external_identities)) {
-      $out['ExternalIdentity'] = $this->formatExternalIdentityList($person->external_identities);
+    foreach ($associations as $modelKey => $value) {
+      $out[(string)$modelKey] = $value;
     }
 
     return $out;
+  }
+
+  /**
+   * Convert an entity into an array, recursively:
+   * - converts association property names to Model keys (eg email_addresses => EmailAddress)
+   * - normalizes enums to scalars
+   * - restricts scalar keys to schema columns for the resolved table
+   *
+   * @param object $entity
+   * @param string $modelName
+   * @return array<string, mixed>
+   */
+  protected function normalizeEntityToArray(object $entity, string $modelName): array
+  {
+    $arr = method_exists($entity, 'toArray') ? (array)$entity->toArray() : (array)$entity;
+
+    return $this->normalizeRecordArray($arr, $modelName);
+  }
+
+  /**
+   * Normalize a record array recursively, renaming association keys to model keys.
+   * Scalar keys are restricted to the model's schema columns.
+   *
+   * @param array<string, mixed> $record
+   * @param string $modelName
+   * @return array<string, mixed>
+   */
+  protected function normalizeRecordArray(array $record, string $modelName): array
+  {
+    $out = [];
+
+    $schemaColumns = $this->getSchemaColumnsForModelKey($modelName);
+    $schemaColumnSet = $schemaColumns !== null ? array_fill_keys($schemaColumns, true) : null;
+
+    foreach ($record as $k => $v) {
+      $key = (string)$k;
+
+      if ($v instanceof \BackedEnum) {
+        if ($schemaColumnSet === null || isset($schemaColumnSet[$key])) {
+          $out[$key] = $v->value;
+        }
+        continue;
+      }
+
+      if (is_array($v)) {
+        $assocModel = Inflector::classify($key);
+
+        if (array_is_list($v)) {
+          $items = [];
+          foreach ($v as $idx => $item) {
+            if (is_object($item)) {
+              $items[$idx] = $this->normalizeEntityToArray($item, $assocModel);
+            } elseif (is_array($item)) {
+              $items[$idx] = $this->normalizeRecordArray($item, $assocModel);
+            } else {
+              $items[$idx] = $item;
+            }
+          }
+          $out[$assocModel] = $items;
+          continue;
+        }
+
+        $out[$assocModel] = $this->normalizeRecordArray($v, $assocModel);
+        continue;
+      }
+
+      if ($schemaColumnSet === null || isset($schemaColumnSet[$key])) {
+        $out[$key] = $v;
+      }
+    }
+
+    return $out;
+  }
+
+  /**
+   * Get schema columns for a given API model key (eg "PersonRole" or "EmailAddress").
+   *
+   * Returns null if the table cannot be resolved (fallback: do not enforce schema).
+   *
+   * @param string $modelKey
+   * @return array<int,string>|null
+   */
+  protected function getSchemaColumnsForModelKey(string $modelKey): ?array
+  {
+    if (isset($this->schemaColumnsCache[$modelKey])) {
+      return $this->schemaColumnsCache[$modelKey];
+    }
+
+    $tableAlias = $this->modelKeyToTableAlias($modelKey);
+    if ($tableAlias === null) {
+      return null;
+    }
+
+    $cacheKey = 'table:' . $tableAlias;
+    if (isset($this->schemaColumnsCache[$cacheKey])) {
+      $this->schemaColumnsCache[$modelKey] = $this->schemaColumnsCache[$cacheKey];
+      return $this->schemaColumnsCache[$modelKey];
+    }
+
+    try {
+      $table = TableRegistry::getTableLocator()->get($tableAlias);
+      $columns = $table->getSchema()->columns();
+    } catch (\Throwable $e) {
+      return null;
+    }
+
+    $this->schemaColumnsCache[$cacheKey] = $columns;
+    $this->schemaColumnsCache[$modelKey] = $columns;
+
+    return $columns;
+  }
+
+  /**
+   * Map API model keys to Cake table aliases.
+   *
+   * @param string $modelKey
+   * @return string|null
+   */
+  protected function modelKeyToTableAlias(string $modelKey): ?string
+  {
+    if ($modelKey === 'Person') {
+      return 'People';
+    }
+
+    return Inflector::pluralize($modelKey);
+  }
+
+  /**
+   * Add derived fields recursively.
+   * Current behavior:
+   * - if "type_id" is present and no "type" exists, add "type" label (keeps type_id too)
+   *
+   * @param mixed $node
+   * @return mixed
+   */
+  protected function addDerivedFieldsRecursive(mixed $node): mixed
+  {
+    if (!is_array($node)) {
+      return $node;
+    }
+
+    if (!$this->isAssoc($node)) {
+      foreach ($node as $i => $item) {
+        $node[$i] = $this->addDerivedFieldsRecursive($item);
+      }
+      return $node;
+    }
+
+    foreach ($node as $k => $v) {
+      $node[$k] = $this->addDerivedFieldsRecursive($v);
+    }
+
+    if (array_key_exists('type_id', $node) && !array_key_exists('type', $node)) {
+      $typeId = $node['type_id'];
+      $typeId = is_int($typeId) ? $typeId : (is_numeric($typeId) ? (int)$typeId : null);
+
+      $node['type'] = $this->typeLabel($typeId);
+    }
+
+    // PersonRole / ExternalIdentityRole: expose affiliation as the Types.value for affiliation_type_id
+    if (array_key_exists('affiliation_type_id', $node) && !array_key_exists('affiliation', $node)) {
+      $affTypeId = $node['affiliation_type_id'];
+      $affTypeId = is_int($affTypeId) ? $affTypeId : (is_numeric($affTypeId) ? (int)$affTypeId : null);
+
+      $node['affiliation'] = $this->typeLabel($affTypeId);
+
+      // Remove the *_type_id field per desired API shape
+      unset($node['affiliation_type_id']);
+    }
+
+    // If any affiliation object slipped in (eg due to contain), remove it
+    if (array_key_exists('AffiliationType', $node) && is_array($node['AffiliationType'])) {
+      unset($node['AffiliationType']);
+    }
+
+    return $node;
+  }
+
+  /**
+   * @param array<mixed> $arr
+   * @return bool
+   */
+  protected function isAssoc(array $arr): bool
+  {
+    return !array_is_list($arr);
   }
 }

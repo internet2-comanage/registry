@@ -79,6 +79,10 @@ use CoreApi\Lib\Utils\MessageFilter;
  *
  *  For association blocks that are omitted from the payload:
  *  - No reconciliation occurs (the existing DB set is left unchanged).
+ *  - To delete all records for an association, include the association key with an empty list (eg 'EmailAddress': []).
+ *  - To delete some records, include only the records you want to keep; any existing records not referenced by 'meta.id'
+ *    in the inbound list will be deleted.
+ *
  *
  *  ## Nested role MVEAs (PersonRole children)
  *  - 'PersonRole' itself is reconciled using the same replace-set rules above.
@@ -474,6 +478,33 @@ trait PersonProfileUpsertTrait
 
           $seenIds[$id] = true;
         } else {
+          // Special-case: for GroupMembers creates, avoid triggering a failing save
+          // (which may rollback nested transactions) by checking if it already exists.
+          if ($table->getAlias() === 'GroupMembers') {
+            $conditions = [
+              $parentFk => $parentId,
+            ];
+
+            if (array_key_exists('group_id', $data)) {
+              $conditions['group_id'] = (int)$data['group_id'];
+            }
+
+            // For manual memberships, group_nesting_id is typically NULL.
+            if (!array_key_exists('group_nesting_id', $data) || $data['group_nesting_id'] === null || $data['group_nesting_id'] === '') {
+              $conditions[] = function (\Cake\Database\Expression\QueryExpression $exp) {
+                return $exp->isNull('group_nesting_id');
+              };
+            } else {
+              $conditions['group_nesting_id'] = (int)$data['group_nesting_id'];
+            }
+
+            $existingEntity = $table->find()->where($conditions)->first();
+            if (!empty($existingEntity?->id)) {
+              $seenIds[(int)$existingEntity->id] = true;
+              continue;
+            }
+          }
+
           $entity = $table->newEntity($data);
           $table->saveOrFail($entity);
 
