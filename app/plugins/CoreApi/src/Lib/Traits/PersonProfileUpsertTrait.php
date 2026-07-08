@@ -168,21 +168,67 @@ trait PersonProfileUpsertTrait
     $Types = Utilities::getTypesTable();
 
     if ($loadedPerson === null) {
+      $contain = Utilities::getPersonProfilesTable()->getPersonProfileContain();
+
       $loadedPerson = $People->find()
         ->where(['People.id' => $personId, 'People.co_id' => $coId])
-        ->contain([
-          'EmailAddresses',
-          'Identifiers',
-          'Names',
-          'Urls',
-          'GroupMembers',
-          'PersonRoles' => [
-            'Addresses',
-            'AdHocAttributes',
-            'TelephoneNumbers',
-          ],
-        ])
+        ->contain($contain)
         ->firstOrFail();
+    }
+
+    // Address (Person-level)
+    if (array_key_exists('Address', $payload)) {
+      $incoming = is_array($payload['Address']) ? $payload['Address'] : [];
+      $this->reconcileHasMany(
+        table: $People->associations()->get('Addresses')->getTarget(),
+        existing: $loadedPerson->addresses ?? [],
+        incoming: $incoming,
+        parentFk: 'person_id',
+        parentId: $personId,
+        coId: $coId,
+        typeSpec: [
+          'field' => 'type',
+          'attribute' => 'Addresses.type',
+          'targetField' => 'type_id',
+          'typesTable' => $Types,
+        ],
+        fieldMap: []
+      );
+    }
+
+    // AdHocAttribute (Person-level)
+    if (array_key_exists('AdHocAttribute', $payload)) {
+      $incoming = is_array($payload['AdHocAttribute']) ? $payload['AdHocAttribute'] : [];
+      $this->reconcileHasMany(
+        table: $People->associations()->get('AdHocAttributes')->getTarget(),
+        existing: $loadedPerson->ad_hoc_attributes ?? [],
+        incoming: $incoming,
+        parentFk: 'person_id',
+        parentId: $personId,
+        coId: $coId,
+        typeSpec: null,
+        fieldMap: []
+      );
+    }
+
+    // TelephoneNumber (Person-level)
+    if (array_key_exists('TelephoneNumber', $payload)) {
+      $incoming = is_array($payload['TelephoneNumber']) ? $payload['TelephoneNumber'] : [];
+      $this->reconcileHasMany(
+        table: $People->associations()->get('TelephoneNumbers')->getTarget(),
+        existing: $loadedPerson->telephone_numbers ?? [],
+        incoming: $incoming,
+        parentFk: 'person_id',
+        parentId: $personId,
+        coId: $coId,
+        typeSpec: [
+          'field' => 'type',
+          'attribute' => 'TelephoneNumbers.type',
+          'targetField' => 'type_id',
+          'typesTable' => $Types,
+        ],
+        fieldMap: []
+      );
     }
 
     // EmailAddress
