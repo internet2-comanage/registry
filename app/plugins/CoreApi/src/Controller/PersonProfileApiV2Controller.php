@@ -32,7 +32,6 @@ namespace CoreApi\Controller;
 use App\Controller\StandardApiController;
 use Cake\Event\EventInterface;
 use Cake\Http\Exception\BadRequestException;
-use Cake\ORM\TableRegistry;
 use CoreApi\Lib\Enum\ResponseTypesEnum;
 use CoreApi\Lib\Traits\ApiPaginationTrait;
 use CoreApi\Lib\Traits\PersonProfileUpsertTrait;
@@ -444,20 +443,10 @@ class PersonProfileApiV2Controller extends StandardApiController
           throw new BadRequestException(__d('error', 'invalid.request'));
         }
 
+        $contain = Utilities::getPersonProfilesTable()->getPersonProfileContain();
         $person = $People->find()
           ->where(['People.id' => $personId, 'People.co_id' => $coId])
-          ->contain([
-            'EmailAddresses',
-            'Identifiers',
-            'Names',
-            'Urls',
-            'GroupMembers',
-            'PersonRoles' => [
-              'Addresses',
-              'AdHocAttributes',
-              'TelephoneNumbers',
-            ],
-          ])
+          ->contain($contain)
           ->firstOrFail();
 
         $personData = $this->normalizePersonInbound($payload['Person'], $coId);
