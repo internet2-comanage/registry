@@ -32,16 +32,18 @@ namespace CoreApi\Controller;
 use App\Controller\StandardApiController;
 use Cake\Event\EventInterface;
 use Cake\Http\Exception\BadRequestException;
-use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
 use CoreApi\Lib\Enum\ResponseTypesEnum;
 use CoreApi\Lib\Traits\ApiPaginationTrait;
 use CoreApi\Lib\Traits\PersonProfileUpsertTrait;
+use CoreApi\Lib\Traits\ExternalIdentityCreateTrait;
+use CoreApi\Lib\Utils\Utilities;
 
 class PersonProfileApiV2Controller extends StandardApiController
 {
   use ApiPaginationTrait;
   use PersonProfileUpsertTrait;
+  use ExternalIdentityCreateTrait;
 
   /**
    * Loaded PersonProfiles configuration for the current API (person_profiles row).
@@ -89,7 +91,7 @@ class PersonProfileApiV2Controller extends StandardApiController
       throw new BadRequestException(__d('error', 'invalid.request'));
     }
 
-    $this->person_profile_cfg = $this->getPersonProfilesTable()
+    $this->person_profile_cfg = Utilities::getPersonProfilesTable()
       ->find()
       ->where(['api_id' => (int)$api->id])
       ->contain(['IdentifierTypes'])
@@ -167,8 +169,8 @@ class PersonProfileApiV2Controller extends StandardApiController
    */
   public function index(string $coid): void
   {
-    $People = $this->getPeopleTable();
-    $Identifiers = $this->getIdentifiersTable();
+    $People = Utilities::getPeopleTable();
+    $Identifiers = Utilities::getIdentifiersTable();
 
     try {
       $coId = (int)$coid;
@@ -182,7 +184,7 @@ class PersonProfileApiV2Controller extends StandardApiController
         }
 
         $personId = $Identifiers->lookupPerson($typeId, $identifier);
-        $person = $this->getPersonProfilesTable()->findPersonWithProfileContain($coId, $personId);
+        $person = Utilities::getPersonProfilesTable()->findPersonWithProfileContain($coId, $personId);
 
         $this->set('vv_people', [$person]);
         $this->set('vv_page', 1);
@@ -209,7 +211,7 @@ class PersonProfileApiV2Controller extends StandardApiController
       }
 
       // Build query + contain graph
-      $contain = $this->getPersonProfilesTable()->getPersonProfileContain();
+      $contain = Utilities::getPersonProfilesTable()->getPersonProfileContain();
 
       $baseQuery = $People->find()
         ->where($conditions)
@@ -288,7 +290,7 @@ class PersonProfileApiV2Controller extends StandardApiController
    */
   public function read(string $coid, string $identifier): void
   {
-    $Identifiers = $this->getIdentifiersTable();
+    $Identifiers = Utilities::getIdentifiersTable();
 
     try {
       $coId = (int)$coid;
@@ -299,7 +301,7 @@ class PersonProfileApiV2Controller extends StandardApiController
       }
 
       $personId = $Identifiers->lookupPerson($typeId, $identifier);
-      $person = $this->getPersonProfilesTable()->findPersonWithProfileContain($coId, $personId);
+      $person = Utilities::getPersonProfilesTable()->findPersonWithProfileContain($coId, $personId);
 
       $this->set('vv_person', $person);
       $this->response = $this->response->withStatus(200)->withType('application/json');
@@ -377,8 +379,8 @@ class PersonProfileApiV2Controller extends StandardApiController
    */
   public function upsert(string $coid, ?string $identifier = null): void
   {
-    $People = $this->getPeopleTable();
-    $Identifiers = $this->getIdentifiersTable();
+    $People = Utilities::getPeopleTable();
+    $Identifiers = Utilities::getIdentifiersTable();
 
     $payload = $this->request->getData();
     if (empty($payload) || !is_array($payload)) {
@@ -389,8 +391,12 @@ class PersonProfileApiV2Controller extends StandardApiController
       throw new BadRequestException(__d('error', 'invalid.request'));
     }
 
-    // Ignore ExternalIdentity entirely (read-only), whether present or not.
-    unset($payload['ExternalIdentity']);
+    // ExternalIdentity:
+    // - allow on create (POST)
+    // - ignore on update (PUT) for now
+    if ($identifier !== null) {
+      unset($payload['ExternalIdentity']);
+    }
 
     $results = [];
     $resultCode = 400;
@@ -402,10 +408,22 @@ class PersonProfileApiV2Controller extends StandardApiController
         if ($identifier === null) {
           $personData = $this->normalizePersonInbound($payload['Person'], $coId);
 
+          // 1) Create person + person associations (including affiliations / PersonRoles)
           $person = $People->newEntity($personData);
           $People->saveOrFail($person);
 
           $this->applyPersonProfileAssociations($person->id, $coId, $payload);
+
+          // 2) Then create external identities + their associations (create-only)
+          if (array_key_exists('ExternalIdentity', $payload)) {
+            $incomingEis = is_array($payload['ExternalIdentity']) ? $payload['ExternalIdentity'] : [];
+            foreach ($incomingEis as $eiRaw) {
+              if (!is_array($eiRaw)) {
+                continue;
+              }
+              $this->createExternalIdentityWithAssociations((int)$person->id, $coId, $eiRaw);
+            }
+          }
 
           return [
             'status' => 201,
@@ -479,8 +497,8 @@ class PersonProfileApiV2Controller extends StandardApiController
    */
   public function delete(string $coid, string $identifier): void
   {
-    $People = $this->getPeopleTable();
-    $Identifiers = $this->getIdentifiersTable();
+    $People = Utilities::getPeopleTable();
+    $Identifiers = Utilities::getIdentifiersTable();
 
     $results = [];
     $resultCode = 500;
@@ -513,54 +531,7 @@ class PersonProfileApiV2Controller extends StandardApiController
     $this->set('vv_results', $results);
   }
 
-  /**
-   * Obtain the PersonProfiles (configuration) table.
-   *
-   * @return \CoreApi\Model\Table\PersonProfilesTable
-   */
-  protected function getPersonProfilesTable(): \CoreApi\Model\Table\PersonProfilesTable
-  {
-    /** @var \CoreApi\Model\Table\PersonProfilesTable $PersonProfiles */
-    $PersonProfiles = TableRegistry::getTableLocator()->get('CoreApi.PersonProfiles');
 
-    return $PersonProfiles;
-  }
-
-  /**
-   * Obtain the People table.
-   *
-   * @since  COmanage Registry v5.3.0
-   * @return Table People table instance
-   */
-  protected function getPeopleTable(): Table
-  {
-    return TableRegistry::getTableLocator()->get('People');
-  }
-
-  /**
-   * Obtain the Identifiers table.
-   *
-   * @since  COmanage Registry v5.3.0
-   * @return Table People table instance
-   */
-  protected function getIdentifiersTable(): Table
-  {
-    return TableRegistry::getTableLocator()->get('Identifiers');
-  }
-
-  /**
-   * Obtain the Types table.
-   *
-   * @since  COmanage Registry v5.3.0
-   * @return \App\Model\Table\TypesTable
-   */
-  protected function getTypesTable(): \App\Model\Table\TypesTable
-  {
-    /** @var \App\Model\Table\TypesTable $Types */
-    $Types = TableRegistry::getTableLocator()->get('Types');
-
-    return $Types;
-  }
 
   /**
    * Return the configured identifier type id (or null if not configured).

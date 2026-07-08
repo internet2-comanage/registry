@@ -31,9 +31,9 @@ namespace CoreApi\Lib\Traits;
 
 use Cake\Http\Exception\BadRequestException;
 use Cake\ORM\Exception\PersistenceFailedException;
-use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
 use CoreApi\Lib\Utils\MessageFilter;
+use CoreApi\Lib\Utils\Utilities;
 
 /**
  * Trait PersonProfileUpsertTrait
@@ -162,10 +162,10 @@ trait PersonProfileUpsertTrait
   protected function applyPersonProfileAssociations(int $personId, int $coId, array $payload, ?object $loadedPerson = null): void
   {
     /** @var \App\Model\Table\PeopleTable $People */
-    $People = $this->getPeopleTable();
+    $People = Utilities::getPeopleTable();
 
     /** @var \App\Model\Table\TypesTable $Types */
-    $Types = $this->getTypesTable();
+    $Types = Utilities::getTypesTable();
 
     if ($loadedPerson === null) {
       $loadedPerson = $People->find()
@@ -322,7 +322,7 @@ trait PersonProfileUpsertTrait
           continue;
         }
 
-        $incomingRole = $this->extractInboundId($incomingRoleRaw, 'PersonRole');
+        $incomingRole = Utilities::extractInboundId($incomingRoleRaw, 'PersonRole');
         $roleId = $incomingRole['id'] ?? null;
 
         if (empty($roleId) && isset($roleIdMap[$idx])) {
@@ -434,7 +434,7 @@ trait PersonProfileUpsertTrait
         continue;
       }
 
-      $data = $this->extractInboundId($raw, $table->getAlias());
+      $data = Utilities::extractInboundId($raw, $table->getAlias());
       $data = MessageFilter::filterMetadataInbound($data, $table->getAlias());
 
       // Apply field mapping (API field => DB field)
@@ -458,7 +458,7 @@ trait PersonProfileUpsertTrait
         }
       }
 
-      $data = $this->normalizeInboundDateTimes($data);
+      $data = Utilities::normalizeInboundDateTimes($data);
 
       $data[$parentFk] = $parentId;
 
@@ -564,73 +564,4 @@ trait PersonProfileUpsertTrait
 
     return $newIdMap;
   }
-
-  /**
-   * Normalize inbound date and time fields ('valid_from', 'valid_through') to a standard format.
-   * Converts date-time strings to 'Y-m-d H:i:s' format or null if invalid or empty.
-   *
-   * @param array<string,mixed> $data Input array containing potential date-time fields.
-   * @return array<string,mixed> The normalized array with standardized date-time fields.
-   * @since  COmanage Registry v5.3.0
-   */
-  protected function normalizeInboundDateTimes(array $data): array
-  {
-    foreach (['valid_from', 'valid_through'] as $k) {
-      if (!array_key_exists($k, $data)) {
-        continue;
-      }
-
-      $v = $data[$k];
-
-      if ($v === null || $v === '') {
-        $data[$k] = null;
-        continue;
-      }
-
-      if (!is_string($v)) {
-        continue;
-      }
-
-      try {
-        $dt = new \DateTimeImmutable($v);
-        $data[$k] = $dt->format('Y-m-d H:i:s');
-      } catch (\Exception $e) {
-      }
-    }
-
-    return $data;
-  }
-
-  /**
-   * Extracts meta.id into top-level id if present (without keeping other meta fields).
-   *
-   * @param array<string,mixed> $raw
-   * @param string $modelName
-   * @return array<string,mixed>
-   * @since  COmanage Registry v5.3.0
-   */
-  protected function extractInboundId(array $raw, string $modelName): array
-  {
-    if (!empty($raw['meta']) && is_array($raw['meta']) && array_key_exists('id', $raw['meta'])) {
-      $raw['id'] = $raw['meta']['id'];
-    }
-
-    return $raw;
-  }
-
-  /**
-   * Obtain the People table.
-   *
-   * @return Table
-   * @since  COmanage Registry v5.3.0
-   */
-  abstract protected function getPeopleTable(): Table;
-
-  /**
-   * Obtain the Types table.
-   *
-   * @return \App\Model\Table\TypesTable
-   * @since  COmanage Registry v5.3.0
-   */
-  abstract protected function getTypesTable(): \App\Model\Table\TypesTable;
 }
