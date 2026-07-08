@@ -48,6 +48,25 @@ class PersonProfilesTable extends Table
   use \App\Lib\Traits\ValidationTrait;
 
   /**
+   * Associations that must never be included in Person Profile contain graphs.
+   *
+   * @var array<int,string>
+   */
+  protected const PERSON_PROFILE_CONTAIN_BLACKLIST = [
+    'ActorNotifications',
+    'AuthenticatorStatuses',
+    'PrimaryName',
+    'HistoryRecords',
+    'ExtIdentitySourceRecords',
+    'JobHistoryRecords',
+    'ResolverNotifications',
+    'ApplicationStates',
+    'Petitions',
+    'ProvisioningHistoryRecords',
+    'SubjectNotifications',
+  ];
+
+  /**
    * Perform Cake Model initialization.
    *
    * @since  COmanage Registry v5.3.0
@@ -155,11 +174,6 @@ class PersonProfilesTable extends Table
 
     $contain = $this->getOwnedAssociationNames($People);
 
-    // Ensure PrimaryName is present (if configured as an association)
-    if (!in_array('PrimaryName', $contain, true) && $People->associations()->has('PrimaryName')) {
-      $contain[] = 'PrimaryName';
-    }
-
     // GroupMembers is not very useful without the Group record
     if (in_array('GroupMembers', $contain, true) && $People->associations()->has('GroupMembers')) {
       $contain = $this->replaceContainEntry($contain, 'GroupMembers', ['Groups']);
@@ -172,11 +186,6 @@ class PersonProfilesTable extends Table
       $personRolesTarget = $People->associations()->get('PersonRoles')->getTarget();
 
       $personRolesContain = $this->getOwnedAssociationNames($personRolesTarget);
-
-      // Also include the affiliation type lookup (belongsTo Types as affiliation_type)
-      if ($personRolesTarget->associations()->has('Types')) {
-        $personRolesContain[] = 'Types';
-      }
 
       $contain = $this->replaceContainEntry(
         $contain,
@@ -194,13 +203,15 @@ class PersonProfilesTable extends Table
       if ($externalIdentitiesTarget->associations()->has('ExternalIdentityRoles')) {
         $externalIdentityRolesTarget = $externalIdentitiesTarget->associations()->get('ExternalIdentityRoles')->getTarget();
 
-        // Pull all owned children (MVEAs) for ExternalIdentityRoles (Addresses, AdHocAttributes, TelephoneNumbers, etc)
+        // Pull all owned children for ExternalIdentityRoles
         $externalIdentityRolesContain = $this->getOwnedAssociationNames($externalIdentityRolesTarget);
 
-        // Also include the affiliation type lookup (belongsTo Types as affiliation_type)
-        if ($externalIdentityRolesTarget->associations()->has('Types')) {
-          $externalIdentityRolesContain[] = 'Types';
-        }
+        // Do NOT include the PersonRoles hasOne here. In ExternalIdentityRolesTable this is
+        // exposed via property "pipelined_person_role" and becomes "PipelinedPersonRole" in output.
+        $externalIdentityRolesContain = array_values(array_filter(
+          $externalIdentityRolesContain,
+          static fn(string $name): bool => $name !== 'PersonRoles'
+        ));
 
         $externalIdentitiesContain['ExternalIdentityRoles'] = $externalIdentityRolesContain;
       }
@@ -228,7 +239,10 @@ class PersonProfilesTable extends Table
     $associations = $table->associations()->getByType(['hasMany', 'hasOne']);
 
     foreach ($associations as $assoc) {
-      $names[] = $assoc->getName();
+      $asocName = $assoc->getName();
+      if (!in_array($asocName, self::PERSON_PROFILE_CONTAIN_BLACKLIST, true)) {
+        $names[] = $asocName;
+      }
     }
 
     sort($names);

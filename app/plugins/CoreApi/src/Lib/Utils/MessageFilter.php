@@ -29,7 +29,6 @@ declare(strict_types=1);
 
 namespace CoreApi\Lib\Utils;
 
-use Cake\Utility\Hash;
 use Cake\Utility\Inflector;
 
 final class MessageFilter
@@ -41,7 +40,11 @@ final class MessageFilter
    * - skips "meta"
    * - skips related data (array values)
    * - skips known metadata/system fields
+   * - skips changelog foreign key for this model (eg ExternalIdentity => external_identity_id)
    * - copies meta.id to id (if present)
+   *
+   * NOTE: This is about inbound normalization. Parent/ownership FKs are generally implied by route/context
+   * and should not be accepted from the client unless explicitly allowed by the caller via $extraSkipFields.
    *
    * @param array<string,mixed> $record
    * @param string $modelName
@@ -53,12 +56,14 @@ final class MessageFilter
   {
     $ret = [];
 
-    // Map the model to the changelog/foreign key style (eg Person -> person_id)
-    $mfk = Inflector::underscore($modelName) . '_id';
+    // Changelog FK for this model (eg ExternalIdentity => external_identity_id)
+    $changelogFk = Inflector::underscore($modelName) . '_id';
+    $sourceFk = 'source_' . (Inflector::underscore($modelName) . '_id');
+
 
     $skip = array_merge(
       [
-        // Changelog-ish / system metadata
+        // System/changelog metadata
         'actor_identifier',
         'created',
         'deleted',
@@ -66,21 +71,15 @@ final class MessageFilter
         'modified',
         'revision',
 
-        // Common linkage keys in v5
-        'co_id',
-        'person_id',
-        'person_role_id',
-        'external_identity_id',
-        'external_identity_role_id',
-        'group_id',
-
-        // Source-ish / linkage keys present in v5 schema
+        // API-internal linkage/config keys (clients should not set these)
         'source_external_identity_role_id',
         'external_identity_source_id',
         'api_user_id',
         'provisioning_target_id',
 
-        $mfk,
+        // Prevent client control of changelog chain pointer for this model
+        $changelogFk,
+        $sourceFk,
       ],
       $extraSkipFields
     );
@@ -112,8 +111,11 @@ final class MessageFilter
   /**
    * Filter metadata on an outbound record (recursive).
    *
-   * v5 behavior:
-   * - moves known metadata/system fields into meta
+   * Desired behavior:
+   * - moves system/changelog fields into meta
+   * - moves ONLY the changelog FK for the current model into meta
+   *   (eg ExternalIdentity => external_identity_id; PersonRole => person_role_id)
+   * - keeps ownership/containment FKs (eg person_id) as first-class schema fields
    * - recurses into related models
    *
    * @param array<mixed> $record
@@ -138,11 +140,13 @@ final class MessageFilter
 
       $newa = [];
 
-      $mfk = $modelName ? (Inflector::underscore($modelName) . '_id') : null;
+      // Changelog FK for the current model (when provided)
+      $changelogFk = $modelName ? (Inflector::underscore($modelName) . '_id') : null;
+      $sourceFk = $modelName ? 'source_' . (Inflector::underscore($modelName) . '_id') : null;
 
       $metaFields = array_merge(
         [
-          // Changelog-ish / system metadata
+          // System/changelog metadata
           'actor_identifier',
           'created',
           'deleted',
@@ -152,25 +156,20 @@ final class MessageFilter
           'lft',
           'rght',
 
-          // Common linkage keys in v5
-          'co_id',
-          'person_id',
-          'person_role_id',
-          'external_identity_id',
-          'external_identity_role_id',
-          'group_id',
-
           // Additional linkage/config keys that are typically not considered "business fields"
-          'api_user_id',
-          'provisioning_target_id',
-          'external_identity_source_id',
-          'source_external_identity_role_id',
+//          'api_user_id',
+//          'provisioning_target_id',
+//          'external_identity_source_id',
+//          'source_external_identity_role_id',
         ],
         $extraMetaFields
       );
 
-      if ($mfk !== null) {
-        $metaFields[] = $mfk;
+      if ($changelogFk !== null) {
+        $metaFields[] = $changelogFk;
+      }
+      if ($sourceFk !== null) {
+        $metaFields[] = $sourceFk;
       }
 
       foreach ($a as $k => $v) {
@@ -188,17 +187,12 @@ final class MessageFilter
           continue;
         }
 
-        // Special-case: group_id generally treated as meta unless the model is GroupMember.
-        if (($modelName !== 'GroupMember' && $k === 'group_id') || in_array((string)$k, $metaFields, true)) {
+        if (in_array((string)$k, $metaFields, true)) {
           $newa['meta'][(string)$k] = $v;
           continue;
         }
 
-        // Parent keys implied by containment are skipped (MVPA ownership FKs in v5)
-        if (in_array((string)$k, ['person_id', 'person_role_id', 'external_identity_id', 'external_identity_role_id', 'group_id'], true)) {
-          continue;
-        }
-
+        // Everything else (including ownership FKs like person_id) remains first-class
         $newa[(string)$k] = $v;
       }
 
@@ -206,35 +200,5 @@ final class MessageFilter
     }
 
     return $ret;
-  }
-
-  /**
-   * Filter related models from an inbound record using a permitted-path regex whitelist.
-   *
-   * @param array<string,mixed> $record
-   * @param array<int,string> $permittedRegexes Array of regex strings (including delimiters)
-   * @return array<string,mixed>
-   * @since COmanage Registry v5.3.0
-   */
-  public static function filterRelatedInbound(array $record, array $permittedRegexes): array
-  {
-    $flat = Hash::flatten($record);
-
-    foreach (array_keys($flat) as $k) {
-      $ok = false;
-
-      foreach ($permittedRegexes as $p) {
-        if (preg_match($p, (string)$k)) {
-          $ok = true;
-          break;
-        }
-      }
-
-      if (!$ok) {
-        unset($flat[$k]);
-      }
-    }
-
-    return Hash::expand($flat);
   }
 }

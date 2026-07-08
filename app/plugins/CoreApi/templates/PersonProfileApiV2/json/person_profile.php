@@ -47,6 +47,7 @@ if (!empty($vv_people) && is_iterable($vv_people)) {
   $items = [];
   foreach ($vv_people as $p) {
     if ($p !== null) {
+      // Dynamic schema-driven formatting happens inside the helper now
       $items[] = $this->PersonProfile->formatPersonProfile($p);
     }
   }
