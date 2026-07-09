@@ -32,11 +32,20 @@ namespace CoreApi\Lib\Traits;
 use Cake\Datasource\Exception\RecordNotFoundException;
 use Cake\Http\Exception\BadRequestException;
 use Cake\ORM\Exception\PersistenceFailedException;
+use Cake\ORM\Table;
+use Cake\ORM\TableRegistry;
+use Cake\Utility\Inflector;
 use CoreApi\Lib\Utils\MessageFilter;
 use CoreApi\Lib\Utils\Utilities;
 
 trait ExternalIdentityCreateTrait
 {
+  protected const EXTERNAL_IDENTITY_CONTAIN_BLACKLIST = [
+    'ExtIdentitySourceRecords',
+    'HistoryRecords',
+    'JobHistoryRecords',
+  ];
+
   /**
    * Create ExternalIdentity records (and their associations) from a Person Profile API payload.
    *
@@ -92,7 +101,7 @@ trait ExternalIdentityCreateTrait
     $ei = Utilities::normalizeInboundDateTimes($ei);
     $ei['person_id'] = $personId;
 
-    // Required field: status (your error shows it cannot be empty)
+    // Required field: status
     if (!array_key_exists('status', $ei) || $ei['status'] === null || $ei['status'] === '') {
       $ei['status'] = 'A';
     }
@@ -137,196 +146,238 @@ trait ExternalIdentityCreateTrait
 
     $ExternalIdentities = $People->associations()->get('ExternalIdentities')->getTarget();
 
-    // Load existing sets for reconcile*() (empty is fine too)
+    // Load existing sets for reconcile*() using model associations (no hardcoding)
+    $contain = $this->getExternalIdentityContain($ExternalIdentities);
+
     $loadedEi = $ExternalIdentities->find()
       ->where(['ExternalIdentities.id' => $externalIdentityId])
-      ->contain([
-        'Addresses',
-        'AdHocAttributes',
-        'EmailAddresses',
-        'Identifiers',
-        'Names',
-        'Pronouns',
-        'TelephoneNumbers',
-        'Urls',
-        'ExternalIdentityRoles',
-      ])
+      ->contain($contain)
       ->firstOrFail();
 
-    // Address
-    if (array_key_exists('Address', $externalIdentityRaw)) {
-      $incoming = is_array($externalIdentityRaw['Address']) ? $externalIdentityRaw['Address'] : [];
-      $this->reconcileExternalIdentityHasMany(
-        table: $ExternalIdentities->associations()->get('Addresses')->getTarget(),
-        existing: $loadedEi->addresses ?? [],
-        incoming: $incoming,
-        parentFk: 'external_identity_id',
-        parentId: $externalIdentityId,
-        coId: $coId,
-        typeSpec: [
+    foreach ($externalIdentityRaw as $model => $modelPayload) {
+      // Skip metadata/scalars; only nested association blocks are arrays
+      if ($model === 'meta' || !is_array($modelPayload)) {
+        continue;
+      }
+
+      $incoming = $modelPayload;
+      $models = Inflector::pluralize((string)$model);
+
+      // Skip unknown/non-owned blocks
+      if (!$ExternalIdentities->associations()->has($models)) {
+        continue;
+      }
+
+      $modelsAssoc = $ExternalIdentities->associations()->get($models);
+      $modelsTable = $modelsAssoc->getTarget();
+
+      // For EI-level existing sets, entity properties are plural + tableized
+      $modelToProperty = Inflector::tableize($models);
+
+      // Use the schema (works regardless of validators/behaviors)
+      $hasTypeId = $modelsTable->getSchema()->hasColumn('type_id');
+
+      // ExternalIdentityRole is special: affiliation => affiliation_type_id, and supports nested role MVEAs
+      if ($model === 'ExternalIdentityRole') {
+        $roleIdMap = $this->reconcileExternalIdentityHasMany(
+          table: $modelsTable,
+          existing: $loadedEi->{$modelToProperty} ?? [],
+          incoming: $incoming,
+          parentFk: 'external_identity_id',
+          parentId: $externalIdentityId,
+          coId: $coId,
+          typeSpec: [
+            'field' => 'affiliation',
+            // IMPORTANT: types are configured under PersonRoles.affiliation_type, not ExternalIdentityRoles.affiliation_type
+            'attribute' => 'PersonRoles.affiliation_type',
+            'targetField' => 'affiliation_type_id',
+            'typesTable' => $Types,
+          ],
+          fieldMap: [
+            'o' => 'organization',
+            'ou' => 'department',
+          ],
+          returnsNewIdMap: true
+        );
+
+        /** @var \App\Model\Table\ExternalIdentityRolesTable $ExternalIdentityRoles */
+        $ExternalIdentityRoles = TableRegistry::getTableLocator()->get('ExternalIdentityRoles');
+
+        $existingRolesById = [];
+        foreach (($loadedEi->external_identity_roles ?? []) as $er) {
+          if (!empty($er->id)) {
+            $existingRolesById[(int)$er->id] = $er;
+          }
+        }
+
+        foreach ($incoming as $idx => $incomingRoleRaw) {
+          if (!is_array($incomingRoleRaw)) {
+            continue;
+          }
+
+          $incomingRole = Utilities::extractInboundId($incomingRoleRaw, 'ExternalIdentityRole');
+          $roleId = $incomingRole['id'] ?? null;
+
+          if (empty($roleId) && isset($roleIdMap[$idx])) {
+            $roleId = (int)$roleIdMap[$idx];
+          }
+
+          if (empty($roleId)) {
+            continue;
+          }
+
+          $existingRoleEntity = $existingRolesById[(int)$roleId] ?? null;
+
+          // Reconcile role-level children dynamically for any nested association key present in payload
+          foreach ($incomingRoleRaw as $childKey => $childPayload) {
+            if ($childKey === 'meta' || !is_array($childPayload)) {
+              continue;
+            }
+
+            $childAssoc = Inflector::pluralize((string)$childKey);
+
+            if (!$ExternalIdentityRoles->associations()->has($childAssoc)) {
+              continue;
+            }
+
+            $childTable = $ExternalIdentityRoles->associations()->get($childAssoc)->getTarget();
+            $childHasTypeId = $childTable->getSchema()->hasColumn('type_id');
+            $childProp = Inflector::tableize($childAssoc);
+
+            $typeSpec = null;
+            if ($childHasTypeId) {
+              $typeSpec = [
+                'field' => 'type',
+                'attribute' => $childAssoc . '.type',
+                'targetField' => 'type_id',
+                'typesTable' => $Types,
+              ];
+            }
+
+            $this->reconcileExternalIdentityHasMany(
+              table: $childTable,
+              existing: $existingRoleEntity->{$childProp} ?? [],
+              incoming: $childPayload,
+              parentFk: 'external_identity_role_id',
+              parentId: (int)$roleId,
+              coId: $coId,
+              typeSpec: $typeSpec,
+              fieldMap: []
+            );
+          }
+        }
+
+        continue;
+      }
+
+      $typeSpec = null;
+      if ($hasTypeId) {
+        $typeSpec = [
           'field' => 'type',
-          'attribute' => 'Addresses.type',
+          'attribute' => $models . '.type',
           'targetField' => 'type_id',
           'typesTable' => $Types,
-        ],
-        fieldMap: []
-      );
-    }
+        ];
+      }
 
-    // AdHocAttribute
-    if (array_key_exists('AdHocAttribute', $externalIdentityRaw)) {
-      $incoming = is_array($externalIdentityRaw['AdHocAttribute']) ? $externalIdentityRaw['AdHocAttribute'] : [];
       $this->reconcileExternalIdentityHasMany(
-        table: $ExternalIdentities->associations()->get('AdHocAttributes')->getTarget(),
-        existing: $loadedEi->ad_hoc_attributes ?? [],
+        table: $modelsTable,
+        existing: $loadedEi->{$modelToProperty} ?? [],
         incoming: $incoming,
         parentFk: 'external_identity_id',
         parentId: $externalIdentityId,
         coId: $coId,
-        typeSpec: null,
+        typeSpec: $typeSpec,
         fieldMap: []
       );
     }
+  }
 
-    // EmailAddress
-    if (array_key_exists('EmailAddress', $externalIdentityRaw)) {
-      $incoming = is_array($externalIdentityRaw['EmailAddress']) ? $externalIdentityRaw['EmailAddress'] : [];
-      $this->reconcileExternalIdentityHasMany(
-        table: $ExternalIdentities->associations()->get('EmailAddresses')->getTarget(),
-        existing: $loadedEi->email_addresses ?? [],
-        incoming: $incoming,
-        parentFk: 'external_identity_id',
-        parentId: $externalIdentityId,
-        coId: $coId,
-        typeSpec: [
-          'field' => 'type',
-          'attribute' => 'EmailAddresses.type',
-          'targetField' => 'type_id',
-          'typesTable' => $Types,
-        ],
-        fieldMap: []
-      );
+  /**
+   * Build the contain graph for ExternalIdentity loads for reconciliation.
+   *
+   * This keeps the logic intentionally simple:
+   * - include all ExternalIdentities hasOne/hasMany associations
+   * - for ExternalIdentityRoles, include their hasOne/hasMany associations as a second level
+   *
+   * @param Table $externalIdentitiesTable
+   * @return array
+   * @since COmanage Registry v5.3.0
+   */
+  protected function getExternalIdentityContain(Table $externalIdentitiesTable): array
+  {
+    $contain = $this->getOwnedAssociationNames($externalIdentitiesTable);
+
+    if ($externalIdentitiesTable->associations()->has('ExternalIdentityRoles')) {
+      $externalIdentityRolesTarget = $externalIdentitiesTable->associations()->get('ExternalIdentityRoles')->getTarget();
+
+      $externalIdentityRolesContain = $this->getOwnedAssociationNames($externalIdentityRolesTarget);
+
+      // Do NOT include the PersonRoles hasOne here. In ExternalIdentityRolesTable this is
+      // exposed via property "pipelined_person_role" and becomes "PipelinedPersonRole" in output.
+      $externalIdentityRolesContain = array_values(array_filter(
+        $externalIdentityRolesContain,
+        static fn(string $name): bool => $name !== 'PersonRoles'
+      ));
+
+      $contain = $this->replaceContainEntry($contain, 'ExternalIdentityRoles', $externalIdentityRolesContain);
     }
 
-    // Identifier
-    if (array_key_exists('Identifier', $externalIdentityRaw)) {
-      $incoming = is_array($externalIdentityRaw['Identifier']) ? $externalIdentityRaw['Identifier'] : [];
-      $this->reconcileExternalIdentityHasMany(
-        table: $ExternalIdentities->associations()->get('Identifiers')->getTarget(),
-        existing: $loadedEi->identifiers ?? [],
-        incoming: $incoming,
-        parentFk: 'external_identity_id',
-        parentId: $externalIdentityId,
-        coId: $coId,
-        typeSpec: [
-          'field' => 'type',
-          'attribute' => 'Identifiers.type',
-          'targetField' => 'type_id',
-          'typesTable' => $Types,
-        ],
-        fieldMap: []
-      );
+    return $contain;
+  }
+
+  /**
+   * Return the names of hasMany/hasOne associations for a table.
+   *
+   * @param Table $table
+   * @return array<int,string>
+   * @since COmanage Registry v5.3.0
+   */
+  protected function getOwnedAssociationNames(Table $table): array
+  {
+    $names = [];
+
+    $associations = $table->associations()->getByType(['hasMany', 'hasOne']);
+
+    foreach ($associations as $assoc) {
+      $asocName = $assoc->getName();
+      if (!in_array($asocName, self::EXTERNAL_IDENTITY_CONTAIN_BLACKLIST, true)) {
+        $names[] = $asocName;
+      }
     }
 
-    // Name
-    if (array_key_exists('Name', $externalIdentityRaw)) {
-      $incoming = is_array($externalIdentityRaw['Name']) ? $externalIdentityRaw['Name'] : [];
-      $this->reconcileExternalIdentityHasMany(
-        table: $ExternalIdentities->associations()->get('Names')->getTarget(),
-        existing: $loadedEi->names ?? [],
-        incoming: $incoming,
-        parentFk: 'external_identity_id',
-        parentId: $externalIdentityId,
-        coId: $coId,
-        typeSpec: [
-          'field' => 'type',
-          'attribute' => 'Names.type',
-          'targetField' => 'type_id',
-          'typesTable' => $Types,
-        ],
-        fieldMap: []
-      );
+    sort($names);
+
+    return $names;
+  }
+
+  /**
+   * Replace a top-level contain entry (eg "ExternalIdentityRoles") with a nested contain definition.
+   *
+   * Works whether the entry is a numeric element ("ExternalIdentityRoles") or already keyed.
+   *
+   * @param array $contain
+   * @param string $name
+   * @param array $nested
+   * @return array
+   * @since COmanage Registry v5.3.0
+   */
+  protected function replaceContainEntry(array $contain, string $name, array $nested): array
+  {
+    $out = [];
+    foreach ($contain as $k => $v) {
+      if (is_int($k) && $v === $name) {
+        continue;
+      }
+      if (is_string($k) && $k === $name) {
+        continue;
+      }
+      $out[$k] = $v;
     }
 
-    // Pronoun
-    if (array_key_exists('Pronoun', $externalIdentityRaw)) {
-      $incoming = is_array($externalIdentityRaw['Pronoun']) ? $externalIdentityRaw['Pronoun'] : [];
-      $this->reconcileExternalIdentityHasMany(
-        table: $ExternalIdentities->associations()->get('Pronouns')->getTarget(),
-        existing: $loadedEi->pronouns ?? [],
-        incoming: $incoming,
-        parentFk: 'external_identity_id',
-        parentId: $externalIdentityId,
-        coId: $coId,
-        typeSpec: null,
-        fieldMap: []
-      );
-    }
+    $out[$name] = $nested;
 
-    // TelephoneNumber
-    if (array_key_exists('TelephoneNumber', $externalIdentityRaw)) {
-      $incoming = is_array($externalIdentityRaw['TelephoneNumber']) ? $externalIdentityRaw['TelephoneNumber'] : [];
-      $this->reconcileExternalIdentityHasMany(
-        table: $ExternalIdentities->associations()->get('TelephoneNumbers')->getTarget(),
-        existing: $loadedEi->telephone_numbers ?? [],
-        incoming: $incoming,
-        parentFk: 'external_identity_id',
-        parentId: $externalIdentityId,
-        coId: $coId,
-        typeSpec: [
-          'field' => 'type',
-          'attribute' => 'TelephoneNumbers.type',
-          'targetField' => 'type_id',
-          'typesTable' => $Types,
-        ],
-        fieldMap: []
-      );
-    }
-
-    // Url
-    if (array_key_exists('Url', $externalIdentityRaw)) {
-      $incoming = is_array($externalIdentityRaw['Url']) ? $externalIdentityRaw['Url'] : [];
-      $this->reconcileExternalIdentityHasMany(
-        table: $ExternalIdentities->associations()->get('Urls')->getTarget(),
-        existing: $loadedEi->urls ?? [],
-        incoming: $incoming,
-        parentFk: 'external_identity_id',
-        parentId: $externalIdentityId,
-        coId: $coId,
-        typeSpec: [
-          'field' => 'type',
-          'attribute' => 'Urls.type',
-          'targetField' => 'type_id',
-          'typesTable' => $Types,
-        ],
-        fieldMap: []
-      );
-    }
-
-    // ExternalIdentityRole (create-only, no nested role MVEAs yet)
-    if (array_key_exists('ExternalIdentityRole', $externalIdentityRaw)) {
-      $incoming = is_array($externalIdentityRaw['ExternalIdentityRole']) ? $externalIdentityRaw['ExternalIdentityRole'] : [];
-
-      $this->reconcileExternalIdentityHasMany(
-        table: $ExternalIdentities->associations()->get('ExternalIdentityRoles')->getTarget(),
-        existing: $loadedEi->external_identity_roles ?? [],
-        incoming: $incoming,
-        parentFk: 'external_identity_id',
-        parentId: $externalIdentityId,
-        coId: $coId,
-        typeSpec: [
-          'field' => 'affiliation',
-          // IMPORTANT: types are configured under PersonRoles.affiliation_type, not ExternalIdentityRoles.affiliation_type
-          'attribute' => 'PersonRoles.affiliation_type',
-          'targetField' => 'affiliation_type_id',
-          'typesTable' => $Types,
-        ],
-        fieldMap: [
-          'o' => 'organization',
-          'ou' => 'department',
-        ]
-      );
-    }
+    return $out;
   }
 
   /**
