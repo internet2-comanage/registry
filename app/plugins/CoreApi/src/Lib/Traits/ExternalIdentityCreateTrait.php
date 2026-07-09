@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Core API Person Profiles API v2 Controller
+ * COmanage Registry Core API Person Profiles External Identity Create Trait
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -35,17 +35,12 @@ use Cake\ORM\Exception\PersistenceFailedException;
 use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
 use Cake\Utility\Inflector;
+use CoreApi\Lib\Utils\ContainGraphBuilder;
 use CoreApi\Lib\Utils\MessageFilter;
 use CoreApi\Lib\Utils\Utilities;
 
 trait ExternalIdentityCreateTrait
 {
-  protected const EXTERNAL_IDENTITY_CONTAIN_BLACKLIST = [
-    'ExtIdentitySourceRecords',
-    'HistoryRecords',
-    'JobHistoryRecords',
-  ];
-
   /**
    * Create ExternalIdentity records (and their associations) from a Person Profile API payload.
    *
@@ -296,9 +291,8 @@ trait ExternalIdentityCreateTrait
   /**
    * Build the contain graph for ExternalIdentity loads for reconciliation.
    *
-   * This keeps the logic intentionally simple:
-   * - include all ExternalIdentities hasOne/hasMany associations
-   * - for ExternalIdentityRoles, include their hasOne/hasMany associations as a second level
+   * Delegates to a shared contain-graph builder so the ExternalIdentities subtree
+   * stays consistent between Person Profile reads and EI reconciliation loads.
    *
    * @param Table $externalIdentitiesTable
    * @return array
@@ -306,78 +300,7 @@ trait ExternalIdentityCreateTrait
    */
   protected function getExternalIdentityContain(Table $externalIdentitiesTable): array
   {
-    $contain = $this->getOwnedAssociationNames($externalIdentitiesTable);
-
-    if ($externalIdentitiesTable->associations()->has('ExternalIdentityRoles')) {
-      $externalIdentityRolesTarget = $externalIdentitiesTable->associations()->get('ExternalIdentityRoles')->getTarget();
-
-      $externalIdentityRolesContain = $this->getOwnedAssociationNames($externalIdentityRolesTarget);
-
-      // Do NOT include the PersonRoles hasOne here. In ExternalIdentityRolesTable this is
-      // exposed via property "pipelined_person_role" and becomes "PipelinedPersonRole" in output.
-      $externalIdentityRolesContain = array_values(array_filter(
-        $externalIdentityRolesContain,
-        static fn(string $name): bool => $name !== 'PersonRoles'
-      ));
-
-      $contain = $this->replaceContainEntry($contain, 'ExternalIdentityRoles', $externalIdentityRolesContain);
-    }
-
-    return $contain;
-  }
-
-  /**
-   * Return the names of hasMany/hasOne associations for a table.
-   *
-   * @param Table $table
-   * @return array<int,string>
-   * @since COmanage Registry v5.3.0
-   */
-  protected function getOwnedAssociationNames(Table $table): array
-  {
-    $names = [];
-
-    $associations = $table->associations()->getByType(['hasMany', 'hasOne']);
-
-    foreach ($associations as $assoc) {
-      $asocName = $assoc->getName();
-      if (!in_array($asocName, self::EXTERNAL_IDENTITY_CONTAIN_BLACKLIST, true)) {
-        $names[] = $asocName;
-      }
-    }
-
-    sort($names);
-
-    return $names;
-  }
-
-  /**
-   * Replace a top-level contain entry (eg "ExternalIdentityRoles") with a nested contain definition.
-   *
-   * Works whether the entry is a numeric element ("ExternalIdentityRoles") or already keyed.
-   *
-   * @param array $contain
-   * @param string $name
-   * @param array $nested
-   * @return array
-   * @since COmanage Registry v5.3.0
-   */
-  protected function replaceContainEntry(array $contain, string $name, array $nested): array
-  {
-    $out = [];
-    foreach ($contain as $k => $v) {
-      if (is_int($k) && $v === $name) {
-        continue;
-      }
-      if (is_string($k) && $k === $name) {
-        continue;
-      }
-      $out[$k] = $v;
-    }
-
-    $out[$name] = $nested;
-
-    return $out;
+    return ContainGraphBuilder::buildExternalIdentityContain($externalIdentitiesTable);
   }
 
   /**

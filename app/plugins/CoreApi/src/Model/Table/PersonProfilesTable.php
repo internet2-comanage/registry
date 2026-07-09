@@ -34,6 +34,7 @@ use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
 use Cake\Validation\Validator;
 use CoreApi\Lib\Enum\ResponseTypesEnum;
+use CoreApi\Lib\Utils\ContainGraphBuilder;
 
 class PersonProfilesTable extends Table
 {
@@ -50,7 +51,11 @@ class PersonProfilesTable extends Table
   /**
    * Associations that must never be included in Person Profile contain graphs.
    *
+   * This blacklist is applied when dynamically including "owned" associations (hasOne/hasMany)
+   * from People and certain child tables.
+   *
    * @var array<int,string>
+   * @since COmanage Registry v5.3.0
    */
   protected const PERSON_PROFILE_CONTAIN_BLACKLIST = [
     'ActorNotifications',
@@ -69,8 +74,9 @@ class PersonProfilesTable extends Table
   /**
    * Perform Cake Model initialization.
    *
-   * @since  COmanage Registry v5.3.0
-   * @param  array  $config Configuration options passed to constructor
+   * @param array $config Configuration options passed to constructor
+   * @return void
+   * @since COmanage Registry v5.3.0
    */
   public function initialize(array $config): void
   {
@@ -136,11 +142,12 @@ class PersonProfilesTable extends Table
   }
 
   /**
-   * Find a Person record scoped to CO, including all associations required to build a Person Profile message.
+   * Find a Person record scoped to CO, including all associations required to build
+   * a Person Profile message.
    *
-   * @param int $coId
-   * @param int $personId
-   * @return EntityInterface
+   * @param int $coId CO ID (scope constraint)
+   * @param int $personId People.id
+   * @return EntityInterface Person entity (PeopleTable) with contain graph loaded
    * @since COmanage Registry v5.3.0
    */
   public function findPersonWithProfileContain(int $coId, int $personId): EntityInterface
@@ -159,12 +166,12 @@ class PersonProfilesTable extends Table
   /**
    * Build the contain graph for Person Profile reads from PeopleTable associations.
    *
-   * This keeps the logic intentionally simple:
-   * - include all People hasOne/hasMany associations
-   * - for a few key associations, include their hasOne/hasMany associations as a second level
-   * - add minimal "glue" contain where needed (eg GroupMembers -> Groups)
+   * Rules:
+   * - include all People hasOne/hasMany associations except blacklist
+   * - for a few "container" relations (eg PersonRoles), include one additional level
+   * - add minimal glue contain where needed (eg GroupMembers -> Groups)
    *
-   * @return array
+   * @return array CakePHP contain graph suitable for Query::contain()
    * @since COmanage Registry v5.3.0
    */
   public function getPersonProfileContain(): array
@@ -172,11 +179,11 @@ class PersonProfilesTable extends Table
     /** @var \App\Model\Table\PeopleTable $People */
     $People = TableRegistry::getTableLocator()->get('People');
 
-    $contain = $this->getOwnedAssociationNames($People);
+    $contain = ContainGraphBuilder::getOwnedAssociationNames($People, self::PERSON_PROFILE_CONTAIN_BLACKLIST);
 
     // GroupMembers is not very useful without the Group record
     if (in_array('GroupMembers', $contain, true) && $People->associations()->has('GroupMembers')) {
-      $contain = $this->replaceContainEntry($contain, 'GroupMembers', ['Groups']);
+      $contain = ContainGraphBuilder::replaceContainEntry($contain, 'GroupMembers', ['Groups']);
     }
 
     // Add one level of children for key "container" relations.
@@ -185,106 +192,32 @@ class PersonProfilesTable extends Table
     if ($People->associations()->has('PersonRoles')) {
       $personRolesTarget = $People->associations()->get('PersonRoles')->getTarget();
 
-      $personRolesContain = $this->getOwnedAssociationNames($personRolesTarget);
-
-      $contain = $this->replaceContainEntry(
-        $contain,
-        'PersonRoles',
-        $personRolesContain
+      $personRolesContain = ContainGraphBuilder::getOwnedAssociationNames(
+        $personRolesTarget,
+        self::PERSON_PROFILE_CONTAIN_BLACKLIST
       );
+
+      $contain = ContainGraphBuilder::replaceContainEntry($contain, 'PersonRoles', $personRolesContain);
     }
 
+    // ExternalIdentities are included as a nested subtree built by ContainGraphBuilder
     if ($People->associations()->has('ExternalIdentities')) {
       $externalIdentitiesTarget = $People->associations()->get('ExternalIdentities')->getTarget();
 
-      $externalIdentitiesContain = $this->getOwnedAssociationNames($externalIdentitiesTarget);
+      $externalIdentitiesContain = ContainGraphBuilder::buildExternalIdentityContain($externalIdentitiesTarget);
 
-      // ExternalIdentity affiliation/title/etc comes from ExternalIdentityRoles
-      if ($externalIdentitiesTarget->associations()->has('ExternalIdentityRoles')) {
-        $externalIdentityRolesTarget = $externalIdentitiesTarget->associations()->get('ExternalIdentityRoles')->getTarget();
-
-        // Pull all owned children for ExternalIdentityRoles
-        $externalIdentityRolesContain = $this->getOwnedAssociationNames($externalIdentityRolesTarget);
-
-        // Do NOT include the PersonRoles hasOne here. In ExternalIdentityRolesTable this is
-        // exposed via property "pipelined_person_role" and becomes "PipelinedPersonRole" in output.
-        $externalIdentityRolesContain = array_values(array_filter(
-          $externalIdentityRolesContain,
-          static fn(string $name): bool => $name !== 'PersonRoles'
-        ));
-
-        $externalIdentitiesContain['ExternalIdentityRoles'] = $externalIdentityRolesContain;
-      }
-
-      $contain = $this->replaceContainEntry(
-        $contain,
-        'ExternalIdentities',
-        $externalIdentitiesContain
-      );
+      $contain = ContainGraphBuilder::replaceContainEntry($contain, 'ExternalIdentities', $externalIdentitiesContain);
     }
 
     return $contain;
   }
 
   /**
-   * Return the names of hasMany/hasOne associations for a table.
-   *
-   * @param Table $table
-   * @return array<int,string>
-   */
-  protected function getOwnedAssociationNames(Table $table): array
-  {
-    $names = [];
-
-    $associations = $table->associations()->getByType(['hasMany', 'hasOne']);
-
-    foreach ($associations as $assoc) {
-      $asocName = $assoc->getName();
-      if (!in_array($asocName, self::PERSON_PROFILE_CONTAIN_BLACKLIST, true)) {
-        $names[] = $asocName;
-      }
-    }
-
-    sort($names);
-
-    return $names;
-  }
-
-  /**
-   * Replace a top-level contain entry (eg "PersonRoles") with a nested contain definition.
-   *
-   * Works whether the entry is a numeric element ("PersonRoles") or already keyed.
-   *
-   * @param array $contain
-   * @param string $name
-   * @param array $nested
-   * @return array
-   */
-  protected function replaceContainEntry(array $contain, string $name, array $nested): array
-  {
-    // remove numeric occurrence(s)
-    $out = [];
-    foreach ($contain as $k => $v) {
-      if (is_int($k) && $v === $name) {
-        continue;
-      }
-      if (is_string($k) && $k === $name) {
-        continue;
-      }
-      $out[$k] = $v;
-    }
-
-    $out[$name] = $nested;
-
-    return $out;
-  }
-
-  /**
    * Table specific logic to generate a display field.
    *
-   * @since  COmanage Registry v5.2.0
    * @param \CoreApi\Model\Entity\PersonProfile $entity Entity to generate display field for
    * @return string Display field
+   * @since COmanage Registry v5.3.0
    */
   public function generateDisplayField(\CoreApi\Model\Entity\PersonProfile $entity): string
   {
@@ -294,9 +227,9 @@ class PersonProfilesTable extends Table
   /**
    * Set validation rules.
    *
-   * @since  COmanage Registry v5.3.0
-   * @param  Validator $validator Validator
+   * @param Validator $validator Validator
    * @return Validator Validator
+   * @since COmanage Registry v5.3.0
    */
   public function validationDefault(Validator $validator): Validator
   {

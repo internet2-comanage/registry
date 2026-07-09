@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Core API Person Profiles API v2 Controller
+ * COmanage Registry Core API Person Profiles Upsert Trait
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
