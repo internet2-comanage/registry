@@ -36,6 +36,7 @@ use CoreApi\Lib\Enum\ResponseTypesEnum;
 use CoreApi\Lib\Traits\ApiPaginationTrait;
 use CoreApi\Lib\Traits\PersonProfileUpsertTrait;
 use CoreApi\Lib\Traits\ExternalIdentityCreateTrait;
+use CoreApi\Lib\Utils\MessageFilter;
 use CoreApi\Lib\Utils\Utilities;
 
 class PersonProfileApiV2Controller extends StandardApiController
@@ -405,7 +406,8 @@ class PersonProfileApiV2Controller extends StandardApiController
 
       $result = $People->getConnection()->transactional(function () use ($payload, $identifier, $coId, $People, $Identifiers): array {
         if ($identifier === null) {
-          $personData = $this->normalizePersonInbound($payload['Person'], $coId);
+          $personData = MessageFilter::filterMetadataInbound($payload['Person'], 'Person');
+          $personData['co_id'] = $coId;
 
           // 1) Create person + person associations (including affiliations / PersonRoles)
           $person = $People->newEntity($personData);
@@ -438,7 +440,7 @@ class PersonProfileApiV2Controller extends StandardApiController
         $personId = $Identifiers->lookupPerson($typeId, $identifier);
 
         // If the payload includes Person.meta.id, it must match the resolved Person.id.
-        $payloadPersonId = $this->extractPersonIdFromPayload($payload['Person']);
+        $payloadPersonId = Utilities::extractPersonIdFromPayload($payload['Person']);
         if ($payloadPersonId !== null && $payloadPersonId !== $personId) {
           throw new BadRequestException(__d('error', 'invalid.request'));
         }
@@ -449,7 +451,8 @@ class PersonProfileApiV2Controller extends StandardApiController
           ->contain($contain)
           ->firstOrFail();
 
-        $personData = $this->normalizePersonInbound($payload['Person'], $coId);
+        $personData = MessageFilter::filterMetadataInbound($payload['Person'], 'Person');
+        $personData['co_id'] = $coId;
         $person = $People->patchEntity($person, $personData);
         $People->saveOrFail($person);
 

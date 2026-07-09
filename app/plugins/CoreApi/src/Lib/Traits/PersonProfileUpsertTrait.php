@@ -32,6 +32,7 @@ namespace CoreApi\Lib\Traits;
 use Cake\Http\Exception\BadRequestException;
 use Cake\ORM\Exception\PersistenceFailedException;
 use Cake\ORM\TableRegistry;
+use Cake\Utility\Inflector;
 use CoreApi\Lib\Utils\MessageFilter;
 use CoreApi\Lib\Utils\Utilities;
 
@@ -57,7 +58,7 @@ use CoreApi\Lib\Utils\Utilities;
  *
  *  ## ExternalIdentity handling
  *  - 'ExternalIdentity' is read-only for this API.
- *  - If the payload includes 'ExternalIdentity', it is ignored entirely (no create/update/delete).
+ *  - If the payload includes 'ExternalIdentity', it is ignored entirely (no update/delete).
  *
  *  ## Person (People) handling
  *  - 'Person' is required in the payload.
@@ -102,48 +103,6 @@ use CoreApi\Lib\Utils\Utilities;
 trait PersonProfileUpsertTrait
 {
   /**
-   * Normalize inbound Person data:
-   * - ignore all metadata except meta.id (handled by MessageFilter)
-   * - enforce co_id from the route
-   *
-   * @param array<string,mixed> $personRaw
-   * @param int $coId
-   * @return array<string,mixed>
-   * @since  COmanage Registry v5.3.0
-   */
-  protected function normalizePersonInbound(array $personRaw, int $coId): array
-  {
-    $person = MessageFilter::filterMetadataInbound($personRaw, 'Person');
-    $person['co_id'] = $coId;
-
-    return $person;
-  }
-
-  /**
-   * Extract Person.id from payload Person.meta.id, if present and valid.
-   *
-   * @param array<string,mixed> $personRaw
-   * @return int|null
-   * @since  COmanage Registry v5.3.0
-   */
-  protected function extractPersonIdFromPayload(array $personRaw): ?int
-  {
-    if (!empty($personRaw['meta']) && is_array($personRaw['meta']) && array_key_exists('id', $personRaw['meta'])) {
-      $id = $personRaw['meta']['id'];
-
-      if (is_int($id)) {
-        return $id;
-      }
-
-      if (is_string($id) && ctype_digit($id)) {
-        return (int)$id;
-      }
-    }
-
-    return null;
-  }
-
-  /**
    * Apply related objects (hasMany + nested role MVEAs) as "replace these sets":
    * - meta.* ignored except meta.id
    * - if incoming record has id => update that record
@@ -176,265 +135,149 @@ trait PersonProfileUpsertTrait
         ->firstOrFail();
     }
 
-    // Address (Person-level)
-    if (array_key_exists('Address', $payload)) {
-      $incoming = is_array($payload['Address']) ? $payload['Address'] : [];
-      $this->reconcileHasMany(
-        table: $People->associations()->get('Addresses')->getTarget(),
-        existing: $loadedPerson->addresses ?? [],
-        incoming: $incoming,
-        parentFk: 'person_id',
-        parentId: $personId,
-        coId: $coId,
-        typeSpec: [
-          'field' => 'type',
-          'attribute' => 'Addresses.type',
-          'targetField' => 'type_id',
-          'typesTable' => $Types,
-        ],
-        fieldMap: []
-      );
-    }
-
-    // AdHocAttribute (Person-level)
-    if (array_key_exists('AdHocAttribute', $payload)) {
-      $incoming = is_array($payload['AdHocAttribute']) ? $payload['AdHocAttribute'] : [];
-      $this->reconcileHasMany(
-        table: $People->associations()->get('AdHocAttributes')->getTarget(),
-        existing: $loadedPerson->ad_hoc_attributes ?? [],
-        incoming: $incoming,
-        parentFk: 'person_id',
-        parentId: $personId,
-        coId: $coId,
-        typeSpec: null,
-        fieldMap: []
-      );
-    }
-
-    // TelephoneNumber (Person-level)
-    if (array_key_exists('TelephoneNumber', $payload)) {
-      $incoming = is_array($payload['TelephoneNumber']) ? $payload['TelephoneNumber'] : [];
-      $this->reconcileHasMany(
-        table: $People->associations()->get('TelephoneNumbers')->getTarget(),
-        existing: $loadedPerson->telephone_numbers ?? [],
-        incoming: $incoming,
-        parentFk: 'person_id',
-        parentId: $personId,
-        coId: $coId,
-        typeSpec: [
-          'field' => 'type',
-          'attribute' => 'TelephoneNumbers.type',
-          'targetField' => 'type_id',
-          'typesTable' => $Types,
-        ],
-        fieldMap: []
-      );
-    }
-
-    // EmailAddress
-    if (array_key_exists('EmailAddress', $payload)) {
-      $incoming = is_array($payload['EmailAddress']) ? $payload['EmailAddress'] : [];
-      $this->reconcileHasMany(
-        table: $People->associations()->get('EmailAddresses')->getTarget(),
-        existing: $loadedPerson->email_addresses ?? [],
-        incoming: $incoming,
-        parentFk: 'person_id',
-        parentId: $personId,
-        coId: $coId,
-        typeSpec: [
-          'field' => 'type',
-          'attribute' => 'EmailAddresses.type',
-          'targetField' => 'type_id',
-          'typesTable' => $Types,
-        ],
-        fieldMap: []
-      );
-    }
-
-    // Identifier
-    if (array_key_exists('Identifier', $payload)) {
-      $incoming = is_array($payload['Identifier']) ? $payload['Identifier'] : [];
-      $this->reconcileHasMany(
-        table: $People->associations()->get('Identifiers')->getTarget(),
-        existing: $loadedPerson->identifiers ?? [],
-        incoming: $incoming,
-        parentFk: 'person_id',
-        parentId: $personId,
-        coId: $coId,
-        typeSpec: [
-          'field' => 'type',
-          'attribute' => 'Identifiers.type',
-          'targetField' => 'type_id',
-          'typesTable' => $Types,
-        ],
-        fieldMap: []
-      );
-    }
-
-    // Name (payload uses: formatted/prefix ; DB uses: display_name/honorific)
-    if (array_key_exists('Name', $payload)) {
-      $incoming = is_array($payload['Name']) ? $payload['Name'] : [];
-      $this->reconcileHasMany(
-        table: $People->associations()->get('Names')->getTarget(),
-        existing: $loadedPerson->names ?? [],
-        incoming: $incoming,
-        parentFk: 'person_id',
-        parentId: $personId,
-        coId: $coId,
-        typeSpec: [
-          'field' => 'type',
-          'attribute' => 'Names.type',
-          'targetField' => 'type_id',
-          'typesTable' => $Types,
-        ],
-        fieldMap: [
-          'formatted' => 'display_name',
-          'prefix' => 'honorific',
-        ]
-      );
-    }
-
-    // Url
-    if (array_key_exists('Url', $payload)) {
-      $incoming = is_array($payload['Url']) ? $payload['Url'] : [];
-      $this->reconcileHasMany(
-        table: $People->associations()->get('Urls')->getTarget(),
-        existing: $loadedPerson->urls ?? [],
-        incoming: $incoming,
-        parentFk: 'person_id',
-        parentId: $personId,
-        coId: $coId,
-        typeSpec: [
-          'field' => 'type',
-          'attribute' => 'Urls.type',
-          'targetField' => 'type_id',
-          'typesTable' => $Types,
-        ],
-        fieldMap: []
-      );
-    }
-
-    // GroupMember (no type mapping; group_id is treated as a normal inbound field here)
-    if (array_key_exists('GroupMember', $payload)) {
-      $incoming = is_array($payload['GroupMember']) ? $payload['GroupMember'] : [];
-      $this->reconcileHasMany(
-        table: $People->associations()->get('GroupMembers')->getTarget(),
-        existing: $loadedPerson->group_members ?? [],
-        incoming: $incoming,
-        parentFk: 'person_id',
-        parentId: $personId,
-        coId: $coId,
-        typeSpec: null,
-        fieldMap: []
-      );
-    }
-
-    // PersonRole + nested MVEAs
-    if (array_key_exists('PersonRole', $payload)) {
-      $incomingRoles = is_array($payload['PersonRole']) ? $payload['PersonRole'] : [];
-
-      $roleIdMap = $this->reconcileHasMany(
-        table: $People->associations()->get('PersonRoles')->getTarget(),
-        existing: $loadedPerson->person_roles ?? [],
-        incoming: $incomingRoles,
-        parentFk: 'person_id',
-        parentId: $personId,
-        coId: $coId,
-        typeSpec: [
-          'field' => 'affiliation',
-          'attribute' => 'PersonRoles.affiliation_type',
-          'targetField' => 'affiliation_type_id',
-          'typesTable' => $Types,
-        ],
-        fieldMap: [
-          'o' => 'organization',
-          'ou' => 'department',
-        ],
-        returnsNewIdMap: true
-      );
-
-      /** @var \App\Model\Table\PersonRolesTable $PersonRoles */
-      $PersonRoles = TableRegistry::getTableLocator()->get('PersonRoles');
-
-      $existingRolesById = [];
-      foreach (($loadedPerson->person_roles ?? []) as $er) {
-        if (!empty($er->id)) {
-          $existingRolesById[(int)$er->id] = $er;
-        }
+    foreach ($payload as $model => $modelPayload) {
+      if ($model === 'Person' || $model === 'ExternalIdentity') {
+        continue;
       }
 
-      foreach ($incomingRoles as $idx => $incomingRoleRaw) {
-        if (!is_array($incomingRoleRaw)) {
-          continue;
+      $incoming = is_array($modelPayload) ? $modelPayload : [];
+      $models = Inflector::pluralize((string)$model);
+
+      // Skip unknown/non-owned top-level blocks (eg embedded Group in GroupMember payload)
+      if (!$People->associations()->has($models)) {
+        continue;
+      }
+
+      // For People-level existing sets, entity properties are plural + tableized (eg telephone_numbers)
+      $modelToProperty = Inflector::tableize($models);
+
+      $modelsTable = $People->associations()->get($models)->getTarget();
+
+      // Use the schema (works regardless of validators/behaviors)
+      $hasTypeId = $modelsTable->getSchema()->hasColumn('type_id');
+
+      if ($model === 'PersonRole') {
+        $roleIdMap = $this->reconcileHasMany(
+          table: $People->associations()->get($models)->getTarget(),
+          existing: $loadedPerson->{$modelToProperty} ?? [],
+          incoming: $incoming,
+          parentFk: 'person_id',
+          parentId: $personId,
+          coId: $coId,
+          typeSpec: [
+            'field' => 'affiliation',
+            'attribute' => 'PersonRoles.affiliation_type',
+            'targetField' => 'affiliation_type_id',
+            'typesTable' => $Types,
+          ],
+          fieldMap: [
+            'o' => 'organization',
+            'ou' => 'department',
+          ],
+          returnsNewIdMap: true
+        );
+
+        /** @var \App\Model\Table\PersonRolesTable $PersonRoles */
+        $PersonRoles = TableRegistry::getTableLocator()->get('PersonRoles');
+
+        $existingRolesById = [];
+        foreach (($loadedPerson->person_roles ?? []) as $er) {
+          if (!empty($er->id)) {
+            $existingRolesById[(int)$er->id] = $er;
+          }
         }
 
-        $incomingRole = Utilities::extractInboundId($incomingRoleRaw, 'PersonRole');
-        $roleId = $incomingRole['id'] ?? null;
+        foreach ($incoming as $idx => $incomingRoleRaw) {
+          if (!is_array($incomingRoleRaw)) {
+            continue;
+          }
 
-        if (empty($roleId) && isset($roleIdMap[$idx])) {
-          $roleId = (int)$roleIdMap[$idx];
+          $incomingRole = Utilities::extractInboundId($incomingRoleRaw, 'PersonRole');
+          $roleId = $incomingRole['id'] ?? null;
+
+          if (empty($roleId) && isset($roleIdMap[$idx])) {
+            $roleId = (int)$roleIdMap[$idx];
+          }
+
+          if (empty($roleId)) {
+            continue;
+          }
+
+          $existingRoleEntity = $existingRolesById[(int)$roleId] ?? null;
+
+          // Reconcile role-level children dynamically for any nested association key present in payload
+          foreach ($incomingRoleRaw as $childKey => $childPayload) {
+            // Skip metadata/scalars; only nested association blocks are arrays (eg Address, Url, Identifier, etc)
+            if ($childKey === 'meta' || !is_array($childPayload)) {
+              continue;
+            }
+
+            $childAssoc = Inflector::pluralize((string)$childKey);
+
+            if (!$PersonRoles->associations()->has($childAssoc)) {
+              continue;
+            }
+
+            $incomingChildren = $childPayload;
+
+            $childTable = $PersonRoles->associations()->get($childAssoc)->getTarget();
+            $childHasTypeId = $childTable->getSchema()->hasColumn('type_id');
+
+            $childProp = Inflector::tableize($childAssoc);
+
+            $typeSpec = null;
+            if ($childHasTypeId) {
+              $typeSpec = [
+                'field' => 'type',
+                'attribute' => $childAssoc . '.type',
+                'targetField' => 'type_id',
+                'typesTable' => $Types,
+              ];
+            }
+
+            $this->reconcileHasMany(
+              table: $childTable,
+              existing: $existingRoleEntity->{$childProp} ?? [],
+              incoming: $incomingChildren,
+              parentFk: 'person_role_id',
+              parentId: (int)$roleId,
+              coId: $coId,
+              typeSpec: $typeSpec,
+              fieldMap: []
+            );
+          }
         }
 
-        if (empty($roleId)) {
-          continue;
-        }
+        continue;
+      }
 
-        $existingRoleEntity = $existingRolesById[(int)$roleId] ?? null;
-
-        // Address under PersonRole
-        if (array_key_exists('Address', $incomingRoleRaw)) {
-          $incomingAddresses = is_array($incomingRoleRaw['Address']) ? $incomingRoleRaw['Address'] : [];
-          $this->reconcileHasMany(
-            table: $PersonRoles->associations()->get('Addresses')->getTarget(),
-            existing: $existingRoleEntity->addresses ?? [],
-            incoming: $incomingAddresses,
-            parentFk: 'person_role_id',
-            parentId: (int)$roleId,
-            coId: $coId,
-            typeSpec: [
-              'field' => 'type',
-              'attribute' => 'Addresses.type',
-              'targetField' => 'type_id',
-              'typesTable' => $Types,
-            ],
-            fieldMap: []
-          );
-        }
-
-        // AdHocAttribute under PersonRole
-        if (array_key_exists('AdHocAttribute', $incomingRoleRaw)) {
-          $incomingAttrs = is_array($incomingRoleRaw['AdHocAttribute']) ? $incomingRoleRaw['AdHocAttribute'] : [];
-          $this->reconcileHasMany(
-            table: $PersonRoles->associations()->get('AdHocAttributes')->getTarget(),
-            existing: $existingRoleEntity->ad_hoc_attributes ?? [],
-            incoming: $incomingAttrs,
-            parentFk: 'person_role_id',
-            parentId: (int)$roleId,
-            coId: $coId,
-            typeSpec: null,
-            fieldMap: []
-          );
-        }
-
-        // TelephoneNumber under PersonRole
-        if (array_key_exists('TelephoneNumber', $incomingRoleRaw)) {
-          $incomingTels = is_array($incomingRoleRaw['TelephoneNumber']) ? $incomingRoleRaw['TelephoneNumber'] : [];
-          $this->reconcileHasMany(
-            table: $PersonRoles->associations()->get('TelephoneNumbers')->getTarget(),
-            existing: $existingRoleEntity->telephone_numbers ?? [],
-            incoming: $incomingTels,
-            parentFk: 'person_role_id',
-            parentId: (int)$roleId,
-            coId: $coId,
-            typeSpec: [
-              'field' => 'type',
-              'attribute' => 'TelephoneNumbers.type',
-              'targetField' => 'type_id',
-              'typesTable' => $Types,
-            ],
-            fieldMap: []
-          );
-        }
+      if ($hasTypeId) {
+        $this->reconcileHasMany(
+          table: $People->associations()->get($models)->getTarget(),
+          existing: $loadedPerson->{$modelToProperty} ?? [],
+          incoming: $incoming,
+          parentFk: 'person_id',
+          parentId: $personId,
+          coId: $coId,
+          typeSpec: [
+            'field' => 'type',
+            'attribute' => $models . '.type',
+            'targetField' => 'type_id',
+            'typesTable' => $Types,
+          ],
+          fieldMap: []
+        );
+      } else {
+        $this->reconcileHasMany(
+          table: $People->associations()->get($models)->getTarget(),
+          existing: $loadedPerson->{$modelToProperty} ?? [],
+          incoming: $incoming,
+          parentFk: 'person_id',
+          parentId: $personId,
+          coId: $coId,
+          typeSpec: null,
+          fieldMap: []
+        );
       }
     }
   }

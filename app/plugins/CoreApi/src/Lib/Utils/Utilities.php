@@ -86,6 +86,30 @@ final class Utilities {
   }
 
   /**
+   * Extract Person.id from payload Person.meta.id, if present and valid.
+   *
+   * @param array<string,mixed> $personRaw
+   * @return int|null
+   * @since  COmanage Registry v5.3.0
+   */
+  public static function extractPersonIdFromPayload(array $personRaw): ?int
+  {
+    if (!empty($personRaw['meta']) && is_array($personRaw['meta']) && array_key_exists('id', $personRaw['meta'])) {
+      $id = $personRaw['meta']['id'];
+
+      if (is_int($id)) {
+        return $id;
+      }
+
+      if (is_string($id) && ctype_digit($id)) {
+        return (int)$id;
+      }
+    }
+
+    return null;
+  }
+
+  /**
    * Obtain the People table.
    *
    * @since  COmanage Registry v5.3.0
