@@ -1022,6 +1022,9 @@ trait TypeMapperTrait
 
     $coId = $this->findCoId($row);
 
+    // Qualified table names
+    $mostlyStaticPagesTable  = $this->outconn->qualifyTableName('mostly_static_pages');
+
     // For changelog rows, terms_and_conditions_id points at the "current" row.
     // For the current row, we use id.
     $logicalTandcId = $row['terms_and_conditions_id'] ?? $row['id'] ?? null;
@@ -1031,21 +1034,29 @@ trait TypeMapperTrait
       return null;
     }
 
-    // Only create the static page for the current (non-changelog) row, and let
-    // changelog rows reuse it if/when they are processed after.
-    if (!empty($row['terms_and_conditions_id'])) {
-      $cached = $this->cache['tandc_static_pages'][(int)$coId][(int)$logicalTandcId] ?? null;
-      return $cached !== null ? (int)$cached : null;
-    }
-
-    // Reuse if already created for this logical T&C in this CO
+    // Reuse if already created for this logical T&C in this CO (regardless of current vs changelog row)
     $cached = $this->cache['tandc_static_pages'][(int)$coId][(int)$logicalTandcId] ?? null;
     if ($cached !== null) {
-      return (int)$cached;
-    }
+      $cachedId = (int)$cached;
 
-    // Qualified table names
-    $mostlyStaticPagesTable  = $this->outconn->qualifyTableName('mostly_static_pages');
+      // If we later encounter the current (non-changelog) row, refresh the page content
+      // to match the canonical/current record (but keep the original stable 'name').
+      if (empty($row['terms_and_conditions_id'])) {
+        $update = [
+          'title'       => $row['description'] ?? 'Untitled - transmogrified',
+          'description' => $row['description'] ?? '',
+          'body'        => $row['body'],
+          'modified'    => $this->mapNow($row),
+        ];
+
+        $this->populateChangelogDefaults('mostly_static_pages', $update, true);
+        $this->normalizeBooleanFieldsForDb('mostly_static_pages', $update);
+
+        $this->outconn->update($mostlyStaticPagesTable, $update, ['id' => $cachedId]);
+      }
+
+      return $cachedId;
+    }
 
     $title = $row['description'] ?? 'Untitled - transmogrified';
 
@@ -1080,7 +1091,7 @@ trait TypeMapperTrait
 
     $id = (int)$id;
 
-    // Cache so revisions don’t create duplicates
+    // Cache so revisions don’t create duplicates (and so changelog/current rows share the same page)
     $this->cache['tandc_static_pages'][(int)$coId][(int)$logicalTandcId] = $id;
 
     return $id;
