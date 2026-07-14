@@ -944,5 +944,29 @@
         },
         "addChangelog": true,
         "dependencies": ["groups", "people", "provisioning_targets"]
+    },
+    "terms_and_conditions": {
+        "source": "cm_co_terms_and_conditions",
+        "displayField": "description",
+        "plugin": null,
+        "booleans": [
+            "agree_to_updates"
+        ],
+        "cache": ["co_id", "cou_id"],
+        "fieldMap": {
+            "co_terms_and_conditions_id": "terms_and_conditions_id",
+            "mostly_static_page_id": "&mapToStaticPage",
+            "body": null
+        },
+        "dependencies": ["co_id", "cou_id"]
+    },
+    "t_and_c_agreements": {
+        "source": "cm_co_t_and_c_agreements",
+        "displayField": "id",
+        "fieldMap": {
+            "co_terms_and_conditions_id": "terms_and_conditions_id",
+            "co_person_id": "person_id"
+        },
+        "dependencies": ["terms_and_conditions", "people"]
     }
 }
