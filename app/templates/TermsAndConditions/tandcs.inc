@@ -100,7 +100,10 @@
               [
                 'id' => 'tc'.$tc['id'],
                 'class' => 'form-check-input tc-agree-checkbox',
-                'checked' => !empty($vv_tandc_statuses) && $vv_tandc_statuses[$i]['status'] == 'Y' ? true : false,
+                'checked' => !empty($vv_tandc_statuses) && $vv_tandc_statuses[$i]['status'] === 'Y' ? true : false,
+                'data-id' => $tc['id'],
+                'data-status' => !empty($vv_tandc_statuses) && $vv_tandc_statuses[$i]['status'] === 'Y' ? 'Y' : 'N',
+                'data-coid' => !empty($vv_cur_co) ? $vv_cur_co?->id : -1
               ]
             ) .
             $this->Form->label(
@@ -135,9 +138,17 @@
 
     // Enable / disable the "Continue" button.
     if(allAgreed) {
-      $('.submit input[type="submit"]').prop('disabled', false);
+      <?php if(!empty($vv_tandc_statuses)): // we are in CO-level T&C review and need a regular button ?>
+        $('button#co-tc-continue').prop('disabled', false); 
+      <?php else: // enrollment flow uses a submit input ?>
+        $('.submit input[type="submit"]').prop('disabled', false);
+      <?php endif; ?>
     } else {
-      $('.submit input[type="submit"]').prop('disabled', true);
+      <?php if(!empty($vv_tandc_statuses)): // CO-level T&C review ?>
+        $('button#co-tc-continue').prop('disabled', true);
+      <?php else: // enrollment flow ?>
+        $('.submit input[type="submit"]').prop('disabled', true);
+      <?php endif; ?>
     }
   }
 
@@ -155,7 +166,7 @@
       jsConfirmGeneric(
         '<?= __d('information', 'tandc.review.external') ?>',
         '',
-        $(this).attr('data-tc-id')+'-window-launcher',
+        $(this).data('tc-id')+'-window-launcher',
         '<?= __d('operation','continue') ?>',
         '<?= __d('operation','cancel') ?>',
         '<?= __d('information','tandc.review.dialog.title') ?>'
@@ -175,34 +186,34 @@
 
       // Launch the T&C window with the external URL
       let tandcExternalWindow = window.open(
-        $(this).attr('data-tc-url'),
+        $(this).data('tc-url'),
         'tandcExternalWindow',
         'width=' + winWidth + ',height=' + winHeight + ',left=' + left + ',top=' + top +
         ',resizable=yes,scrollbars=yes,toolbar=no,menubar=no,location=no,status=no'
       );
 
       // Enable the T&C checkbox
-      $('#'+$(this).attr('data-tc-id')).prop('disabled', false);
+      $('#'+$(this).data('tc-id')).prop('disabled', false);
     });
 
     // Handle "Review" button for Mostly Static Page-based terms and conditions.
     // Clicking this will reveal the T&C agree dialog.
     $('tr.tc-msp button.tc-review-button').click(function(e) {
       e.preventDefault();
-      $('#'+$(this).attr('data-tc-id')+'-agree-dialog').modal('show');
+      $('#'+$(this).data('tc-id')+'-agree-dialog').modal('show');
     });
 
     // Handle "Agree" button click from MSP Dialog
     $('.tc-agree-button').click(function(e) {
       // Enable and check the T&C checkbox
-      $('#'+$(this).attr('data-tc-id'))
+      $('#'+$(this).data('tc-id'))
         .prop('checked', true)
         .prop('disabled', false)
         .trigger('change');
     });
 
-    // Check agreements when a checkbox is clicked. 
-    // If all are checked, we'll enable "Continue".
+    // Check agreements when a checkbox is clicked.
+    // If all agreements are checked, we'll enable "Continue".
     $('.tc-agree-checkbox').change(function() {
       checkAgreements(tcmode);
     });

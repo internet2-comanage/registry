@@ -540,6 +540,7 @@ class ApiV2Controller extends AppController {
     }
 
     $TAndCAgreements = TableRegistry::getTableLocator()->get('TAndCAgreements');
+    $TAndCs = TableRegistry::getTableLocator()->get('TermsAndConditions');
 
     $agreement = $TAndCAgreements->record(
       termsAndConditionsId: (int)$id,
@@ -554,6 +555,12 @@ class ApiV2Controller extends AppController {
     );
 
     $this->set('vv_results', ['id' => $agreement->id]);
+
+    // Only this action uses a Flash message. If more restful actions need it in the future,
+    // move the loadComponent('Flash') out of the !restful test in AppController.
+    $this->loadComponent('Flash');
+    $tandc = $TAndCs->get($agreement->terms_and_conditions_id);
+    $this->Flash->success(__d('result', 'TermsAndConditions.agreed', [$tandc->description]));
 
     // Let the view render
     $this->viewBuilder()->setLayout('rest');
