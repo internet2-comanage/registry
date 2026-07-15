@@ -45,7 +45,7 @@ class LdapServersController extends StandardPluginController {
    *
    * @param   EventInterface  $event  Cake Event
    * @return  \Cake\Http\Response|null|void
-   * @since         COmanage Registry v5.2.0
+   * @since         COmanage Registry v5.3.0
    */
   public function beforeRender(EventInterface $event) {
     $link = $this->getPrimaryLink(true);

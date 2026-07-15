@@ -40,6 +40,7 @@ use LDAP\Connection;
 class LdapServersTable extends Table {
   use \App\Lib\Traits\AutoViewVarsTrait;
   use \App\Lib\Traits\CoLinkTrait;
+  use \App\Lib\Traits\LabeledLogTrait;
   use \App\Lib\Traits\PermissionsTrait;
   use \App\Lib\Traits\PrimaryLinkTrait;
   use \App\Lib\Traits\TableMetaTrait;
@@ -82,7 +83,7 @@ class LdapServersTable extends Table {
       'entity' => [
         'delete' =>   false, // Delete the pluggable object instead
         'edit' =>     ['platformAdmin', 'coAdmin'],
-        'testconnection' =>     ['platformAdmin', 'coAdmin'],
+        'test' =>     ['platformAdmin', 'coAdmin'],
         'view' =>     ['platformAdmin', 'coAdmin']
       ],
       'table' => [
@@ -198,7 +199,7 @@ class LdapServersTable extends Table {
         return true;
       }
     } catch (\Exception $e) {
-      Log::error(__METHOD__ . "::Connection test '{$name}' failed: " . $e->getMessage());
+      $this->llog('error', __METHOD__ . "::Connection test '{$name}' failed: " . $e->getMessage());
     }
 
     return false;
@@ -457,126 +458,6 @@ class LdapServersTable extends Table {
   }
 
   /**
-   * Apply a standard LDAP provisioning plan (add/modify/rename/delete).
-   *
-   * Optimistically performs the smallest LDAP operation needed and falls back
-   * based on actual server error codes (no upfront existence reads). Lives on
-   * \CoreServer\Model\Table\LdapServersTable.
-   *
-   * Decision tree:
-   *  - delete:           deleteEntry(oldDn|newDn); ignore noSuchObject.
-   *  - rename requested: renameEntry(oldDn -> newRdn); on noSuchObject -> add at newDn,
-   *                      on entryAlreadyExists -> modReplace at newDn,
-   *                      on success -> modReplace at newDn.
-   *  - modify (default): modReplace(newDn); on noSuchObject -> addEntry(newDn).
-   *  - add:              addEntry(newDn); on entryAlreadyExists -> modReplace(newDn).
-   *
-   * @param \LDAP\Connection $cxn         Bound LDAP connection.
-   * @param string|null      $oldDn       Previously provisioned DN (may be null).
-   * @param string|null      $newDn       Target DN (required for non-delete operations).
-   * @param string           $baseDn      Base DN used to derive RDN on rename (may be empty).
-   * @param array            $attributes  LDAP attributes for add/replace.
-   * @param array            $options {
-   *   @var bool $delete                       If true, delete oldDn (or newDn) and return.
-   *   @var bool $allowRename                  If true, allow rename when oldDn != newDn.
-   *   @var bool $deleteOldRdn                 Passed to ldap_rename (default true).
-   *   @var bool $ignoreNoSuchObjectOnDelete   Default true.
-   *   @var bool $applyAttributesAfterRename   Default true.
-   * }
-   * @return array{action:string,dn:?string}
-   *   action ∈ {'delete','rename','modify','add','noop'}
-   * @throws \InvalidArgumentException If non-delete and $newDn is missing.
-   * @throws \RuntimeException         On LDAP failures not handled by fallback.
-   */
-  public function applyProvisioningPlan(
-    \LDAP\Connection $cxn,
-    ?string $oldDn,
-    ?string $newDn,
-    string $baseDn,
-    array $attributes,
-    array $options = []
-  ): array {
-    $delete = (bool)($options['delete'] ?? false);
-    $allowRename = (bool)($options['allowRename'] ?? true);
-    $deleteOldRdn = (bool)($options['deleteOldRdn'] ?? true);
-    $ignoreNoSuchOnDelete = (bool)($options['ignoreNoSuchObjectOnDelete'] ?? true);
-    $applyAfterRename = (bool)($options['applyAttributesAfterRename'] ?? true);
-
-    $oldDn = ($oldDn !== null && trim($oldDn) !== '') ? trim($oldDn) : null;
-    $newDn = ($newDn !== null && trim($newDn) !== '') ? trim($newDn) : null;
-
-    // ---- DELETE ----
-    if ($delete) {
-      $dnToDelete = $oldDn ?? $newDn;
-
-      if ($dnToDelete === null) {
-        return ['action' => 'noop', 'dn' => null];
-      }
-
-      try {
-        $this->deleteEntry($cxn, $dnToDelete);
-      } catch (\RuntimeException $e) {
-        if (
-          !$ignoreNoSuchOnDelete
-          || (int)$e->getCode() !== LdapCommonCodesEnum::LDAP_NO_SUCH_OBJECT
-        ) {
-          throw $e;
-        }
-      }
-
-      return ['action' => 'delete', 'dn' => $dnToDelete];
-    }
-
-    if ($newDn === null) {
-      throw new \InvalidArgumentException('applyProvisioningPlan requires $newDn for non-delete operations');
-    }
-
-    // Treat DNs as case-insensitive for the rename test
-    $renameRequested = $allowRename
-      && $oldDn !== null
-      && strcasecmp($oldDn, $newDn) !== 0;
-
-    // ---- RENAME ----
-    if ($renameRequested) {
-      $newRdn = $this->computeRelativeRdn($newDn, $baseDn);
-
-      try {
-        $this->renameEntry(
-          $cxn,
-          oldDn: $oldDn,
-          newRdn: $newRdn,
-          newParentDn: null,
-          deleteOldRdn: $deleteOldRdn
-        );
-
-        if ($applyAfterRename && !empty($attributes)) {
-          $this->modReplace($cxn, $newDn, $attributes);
-        }
-
-        return ['action' => 'rename', 'dn' => $newDn];
-      } catch (\RuntimeException $e) {
-        $code = (int)$e->getCode();
-
-        // Source DN doesn't exist anymore (or never did) -> just create it at newDn.
-        if ($code === LdapCommonCodesEnum::LDAP_NO_SUCH_OBJECT) {
-          return $this->addOrModifyAt($cxn, $newDn, $attributes);
-        }
-
-        // Target already exists (someone else got there first or stale state) -> modify in place.
-        if ($code === LdapCommonCodesEnum::LDAP_ENTRY_ALREADY_EXISTS) {
-          $this->modReplace($cxn, $newDn, $attributes);
-          return ['action' => 'modify', 'dn' => $newDn];
-        }
-
-        throw $e;
-      }
-    }
-
-    // ---- MODIFY (default), with add fallback ----
-    return $this->addOrModifyAt($cxn, $newDn, $attributes);
-  }
-
-  /**
    * Try modify; if the entry doesn't exist, add it.
    * If add races with another writer, fall back to modify.
    *
@@ -615,7 +496,7 @@ class LdapServersTable extends Table {
    * Performs a case-insensitive suffix match. If $baseDn is empty or not a suffix
    * of $newDn, returns $newDn unchanged.
    */
-  protected function computeRelativeRdn(string $newDn, string $baseDn): string {
+  protected function removeBaseDnSuffix(string $newDn, string $baseDn): string {
     if ($baseDn === '') {
       return $newDn;
     }

@@ -29,11 +29,9 @@ declare(strict_types = 1);
 
 namespace App\Controller;
 
-// XXX not doing anything with Log yet
-use App\Lib\Util\StringUtilities;
-use Cake\Log\Log;
-
 class ServersController extends StandardPluggableController {
+  use \App\Lib\Traits\LabeledLogTrait;
+
   protected array $paginate = [
     'order' => [
       'Servers.description' => 'asc'
@@ -47,9 +45,9 @@ class ServersController extends StandardPluggableController {
    * @param string $id Server identifier
    * @return \Cake\Http\Response|null Redirects to the index view with the connection test result
    * @throws \Cake\Datasource\Exception\RecordNotFoundException If server not found
-   * @since         COmanage Registry v5.2.0
+   * @since COmanage Registry v5.3.0
    */
-  public function testconnection(string $id): ?\Cake\Http\Response
+  public function test(string $id): ?\Cake\Http\Response
   {
     /** var Cake\ORM\Table $table */
     $table = $this->getCurrentTable();
@@ -60,39 +58,46 @@ class ServersController extends StandardPluggableController {
 
     $pluginTable = $this->getTableLocator()->get($serverObj->plugin);
 
-    // We need to find the plugin record for this server before we can test connectivity
-    $pluginObj = $pluginTable->find()
-      ->where([StringUtilities::tableToForeignKey($table) => $serverId])
-      ->firstOrFail();
-
     try {
       if (method_exists($pluginTable, 'checkConnectivity')) {
         // Set the Connection Manager config
         $connection = $pluginTable->checkConnectivity((int)$serverId, 'server' . $serverId);
 
         if ($connection) {
-          $this->Flash->success(__d('operation', 'rs.test.ok'));
-          Log::debug("Successfully connected to server " . $serverId);
+          $this->Flash->success(__d('result', 'rs.test.ok'));
+          $this->llog('debug', "Successfully connected to server " . $serverId);
         } else {
-          $this->Flash->error(__d('operation', 'rs.test.error'));
-          Log::error("Failed to connect to server " . $serverId . ": Connection failed");
+          $this->Flash->error(__d('error', 'rs.test.error'));
+          $this->llog('error', "Failed to connect to server " . $serverId . ": Connection failed");
         }
       } else {
-        $this->Flash->information(__d('operation', 'rs.test.na'));
+        $this->Flash->information(__d('result', 'rs.test.na'));
       }
     } catch (\Exception $e) {
       $this->Flash->error($e->getMessage());
     }
 
+    return $this->generateRedirect($serverObj);
+  }
+
+  /**
+   * Calculate the redirect for this request.
+   *
+   * @since  COmanage Registry v5.3.0
+   * @param  Entity $entity   Subject entity
+   * @return array|string            Redirect
+   */
+  public function calculateRedirectTarget($entity): array|string
+  {
     $fallbackRedirectToIndexPage = [
       'controller' => 'Servers',
       'action' => 'index',
       '?' => [
-        'co_id' => $serverObj->co_id
+        'co_id' => $entity?->co_id
       ]
     ];
 
     // Redirect to the referring page, with a fallback to the Servers index
-    return $this->redirect($this->referer($fallbackRedirectToIndexPage));
+    return $this->referer($fallbackRedirectToIndexPage);
   }
 }

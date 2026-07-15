@@ -49,8 +49,8 @@ $rowActions = [
     'icon'    => 'electrical_services'
   ],
   [
-    'action'  => 'testconnection',
-    'label'   => __d('operation', 'connection.test'),
+    'action'  => 'test',
+    'label'   => __d('operation', 'test.connection'),
     'icon'    => 'fact_check'
   ],
 ];

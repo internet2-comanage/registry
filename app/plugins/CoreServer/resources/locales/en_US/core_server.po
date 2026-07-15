@@ -73,6 +73,15 @@ msgstr "Oracle"
 msgid "enumeration.RdbmsTypeEnum.PG"
 msgstr "Postgres"
 
+msgid "error.LdapServers.connect"
+msgstr "Failed to connect to LDAP server {0}"
+
+msgid "error.LdapServers.credentials"
+msgstr "Missing authentication credentials for LDAP server {0}"
+
+msgid "error.LdapServers.serverurl.valid"
+msgstr "Please enter a valid ldap or ldaps URL (e.g., ldaps://server:port)"
+
 msgid "error.MatchServers.attr.none"
 msgstr "No valid attributes assembled for Match request"
 
@@ -162,15 +171,6 @@ msgstr "RDBMS Type"
 
 msgid "result.MatchServers.match.accepted"
 msgstr "Match request requires administrator intervention, Match Request ID: {0}"
-
-msgid "error.LdapServers.connect"
-msgstr "Failed to connect to LDAP server {0}"
-
-msgid "error.LdapServers.credentials"
-msgstr "Missing authentication credentials for LDAP server {0}"
-
-msgid "error.LdapServers.serverurl.valid"
-msgstr "Please enter a valid ldap or ldaps URL (e.g., ldaps://server:port)"
 
 msgid "field.LdapServers.serverurl"
 msgstr "Server URL"

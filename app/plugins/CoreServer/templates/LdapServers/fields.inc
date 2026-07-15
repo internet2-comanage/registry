@@ -30,11 +30,11 @@ $topLinks = [
   [
     'icon'  => 'fact_check',
     'order' => 'Default',
-    'label' => __d('operation', 'connection.test'),
+    'label' => __d('operation', 'test.connection'),
     'url'  => [
       'plugin'                  => null,
       'controller'              => 'Servers',
-      'action'                  => 'testconnection',
+      'action'                  => 'test',
       $vv_obj?->server_id
     ],
     'class' => '',
