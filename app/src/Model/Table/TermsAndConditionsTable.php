@@ -109,6 +109,9 @@ class TermsAndConditionsTable extends Table {
         'class' => 'SuspendableStatusEnum'
       ]
     ]);
+
+    // Enable the Model Specific REST API for this Table
+    $this->enableMsrApi();
     
     $this->setPermissions([
       'ui' => [

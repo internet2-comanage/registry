@@ -321,34 +321,36 @@ function callRegistryAPI(
     entityId = '';
   }
 
-  var xhr = $.ajax({
+  var ajaxOptions = {
     url: apiUrl,
     method: httpMethod,
     dataType: dataType,
-    data: data,
-    encode: true
+    data: data
+  }
+  if (httpMethod !== 'GET') {
+    ajaxOptions.headers = {
+      // The csrfToken variable is global and set in the default.ctp
+      'X-CSRF-Token': csrfToken
+    };
+  }
+
+  var xhr = $.ajax(ajaxOptions)
+  .done(function() {
+    if(successCallback != undefined) {
+      successCallback(xhr, entityId);
+    }
   })
-    .done(function() {
-      if(successCallback != undefined) {
-        successCallback(xhr, entityId);
-      } else {
-        return xhr;
-      }
-    })
-    .fail(function() {
-      if(failureCallback != undefined) {
-        failureCallback(xhr, entityId);
-      } else {
-        return xhr;
-      }
-    })
-    .always(function() {
-      if(alwaysCallback != undefined) {
-        alwaysCallback(xhr, entityId);
-      } else {
-        return xhr;
-      }
-    });
+  .fail(function() {
+    if(failureCallback != undefined) {
+      failureCallback(xhr, entityId);
+    }
+  })
+  .always(function() {
+    if(alwaysCallback != undefined) {
+      alwaysCallback(xhr, entityId);
+    }
+  });
+  return xhr;
 }
 
 // Set an application preference

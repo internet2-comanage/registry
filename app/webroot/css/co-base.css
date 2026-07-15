@@ -1541,6 +1541,7 @@ ul.data-table li {
 /* FORMS */
 label {
   cursor: pointer;
+  display: inline;
 }
 ul.fields li {
   overflow-x: auto; /* required for data tables on mobile */
