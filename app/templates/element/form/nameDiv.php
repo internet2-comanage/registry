@@ -90,9 +90,9 @@ if(isset($groupedControls)) {
            ):
       ?>
       <?= $this->Form->label($fn, $label) ?>
-    <!-- We print the login checkbox along with the Identifier type. -->
-    <!-- As a result, the label is redundant -->
     <?php elseif($fieldName != 'login'): ?>
+      <?php // Output the label (except for login: the login checkbox
+            // is printed with the Identifier type and doesn't need a label.) ?>
       <?= $label ?>
     <?php endif; ?>
     <?php

@@ -454,6 +454,9 @@ msgstr "Exactly one of Mostly Static Page or URL must be specified"
 msgid "TermsAndConditions.agreement.missing"
 msgstr "Did not receive agreement for \"{0}\" (T&C {1})"
 
+msgid "TermsAndConditions.agreement.failed"
+msgstr "Failed to record agreement. Please try again or check with your administrator."
+
 msgid "TermsAndConditions.revoke.none"
 msgstr "No Agreements available to revoke"
 

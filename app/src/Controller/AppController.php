@@ -726,7 +726,13 @@ class AppController extends Controller {
    */
 
   protected function maybeEnforceTAndCs() {
-    // First, if we are processing a request for certain controllers
+    // First, skip this on ajax calls
+    
+    if($this->request->is('ajax')) {
+      return;
+    }
+    
+    // Second, if we are processing a request for certain controllers
     // and actions, skip the check and return
 
     $modelName = $this->request->getParam('controller');

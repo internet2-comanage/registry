@@ -88,7 +88,6 @@ class TermsAndConditionsTable extends Table {
     $this->setAllowLookupPrimaryLink(['agree', 'proxy', 'recordTAndC', 'revoke']);
     $this->setAllowLookupRelatedPrimaryLink(['status' => ['person_id']]);
     $this->setAllowUnkeyedPrimaryLink(['review']);
-    $this->setAllowEmptyPrimaryLink(['review']);
 
     $this->setIndexContains([
       'MostlyStaticPages'
@@ -124,7 +123,7 @@ class TermsAndConditionsTable extends Table {
         // able to record the actor foreign key for audit purposes.
         'proxy' =>        ['coAdmin'],
         // 'recordTAndC' is used by ApiV2Controller
-        'recordTAndC' =>  ['platformAdmin', 'coAdmin'],
+        'recordTAndC' =>  ['platformAdmin', 'coAdmin', 'coMember'],
         'revoke' =>       ['platformAdmin', 'coAdmin'],
         'view' =>         ['platformAdmin', 'coAdmin']
       ],

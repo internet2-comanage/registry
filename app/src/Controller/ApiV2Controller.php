@@ -132,21 +132,6 @@ class ApiV2Controller extends AppController {
   }
 
   /**
-   * beforeFilter callback.
-   *
-   * @param \Cake\Event\EventInterface $event Event.
-   * @return \Cake\Http\Response|null|void
-   */
-  public function beforeFilter(\Cake\Event\EventInterface $event)
-  {
-    parent::beforeFilter($event);
-
-    if ($this->request->is('ajax') && $this->request->is(['post', 'put'])) {
-      $this->FormProtection->setConfig('validate', false);
-    }
-  }
-
-  /**
    * Callback run prior to the request rendering.
    *
    * @since  COmanage Registry v5.0.0
@@ -446,20 +431,27 @@ class ApiV2Controller extends AppController {
     }
 
     $TAndCAgreements = TableRegistry::getTableLocator()->get('TAndCAgreements');
+    $TAndCs = TableRegistry::getTableLocator()->get('TermsAndConditions');
 
     $agreement = $TAndCAgreements->record(
       termsAndConditionsId: (int)$id,
-      personId: $json['personId'],
-      actorPersonId: $json['actorPersonId'],
+      personId: (int)$json['personId'],
+      actorPersonId: (int)$json['actorPersonId'],
       identifier: $json['identifier']
     );
 
     $TAndCAgreements->People->requestProvisioning(
-      id: $json['personId'],
+      id: (int)$json['personId'],
       context: ProvisioningContextEnum::Automatic
     );
 
     $this->set('vv_results', ['id' => $agreement->id]);
+    
+    // Only this action uses a Flash message. If more restful actions need it in the future,
+    // move the loadComponent('Flash') out of the !restful test in AppController.
+    $this->loadComponent('Flash');
+    $tandc = $TAndCs->get($agreement->terms_and_conditions_id);
+    $this->Flash->success(__d('result', 'TermsAndConditions.agreed', [$tandc->description]));
 
     // Let the view render
     $this->viewBuilder()->setLayout('rest');
