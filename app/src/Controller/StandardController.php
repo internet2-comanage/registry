@@ -780,6 +780,11 @@ class StandardController extends AppController {
       $query = $query->where(['enrollee_person_id' => $this->request->getQuery('enrollee_person_id')]);
     }
 
+    // Force a default order if set
+    if (empty($this->request->getQuery('sort')) && !empty($this->paginate['order'])) {
+      $query = $query->order($this->paginate['order']);
+    }
+
     // Fetch the data and paginate
     $paginationLimit = $this->getValue(ApplicationStateEnum::PaginationLimit, DEF_SEARCH_LIMIT);
     $resultSet = $this->paginate($query, [
