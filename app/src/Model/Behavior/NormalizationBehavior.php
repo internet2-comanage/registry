@@ -66,7 +66,7 @@ class NormalizationBehavior extends Behavior
     // but for that we need $data in entity form.
 
     // This will recurse, so make sure to break the loop
-    $entity = $Table->newEntity((array)$data, options: ['skipNormalization' => true]);
+    $entity = $Table->newEntity((array)$data, options: ['skipNormalization' => true, 'validate' => false]);
 
     $coId = $Table->calculateCoForRecord($entity);
 
