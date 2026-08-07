@@ -134,7 +134,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CreatedId"
+                $ref: "#/components/schemas/Identifier"
         "400":
           description: Bad Request
         "401":
@@ -206,11 +206,7 @@ paths:
               $ref: "#/components/schemas/PersonProfileMessageWrite"
       responses:
         "200":
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/CreatedId"
+          description: Updated (Empty response body)
         "400":
           description: Bad Request
         "401":
@@ -521,7 +517,7 @@ components:
             type: string
             nullable: true
           locality:
-            description: Locality (eg: city) of this Address
+            description: "Locality (eg: city) of this Address"
             type: string
             nullable: true
           postal_code:
@@ -831,13 +827,6 @@ components:
             $ref: "#/components/schemas/Url"
         additionalProperties: false
 
-    CreatedId:
-      type: object
-      properties:
-        id:
-            type: integer
-      required: [id]
-        additionalProperties: false
 
     PersonProfileMessageRead:
       type: object
@@ -859,6 +848,12 @@ components:
           $ref: "#/components/schemas/PersonRoleRead"
         ExternalIdentity:
           $ref: "#/components/schemas/ExternalIdentityRead"
+        Address:
+          $ref: "#/components/schemas/Address"
+        AdHocAttribute:
+          $ref: "#/components/schemas/AdHocAttribute"
+        TelephoneNumber:
+          $ref: "#/components/schemas/TelephoneNumber"
       required: [Person]
       additionalProperties: false
 
@@ -886,6 +881,12 @@ components:
           $ref: "#/components/schemas/Url"
         PersonRole:
           $ref: "#/components/schemas/PersonRoleWrite"
+        Address:
+          $ref: "#/components/schemas/Address"
+        AdHocAttribute:
+          $ref: "#/components/schemas/AdHocAttribute"
+        TelephoneNumber:
+          $ref: "#/components/schemas/TelephoneNumber"
       required: [Person]
       additionalProperties: false
 

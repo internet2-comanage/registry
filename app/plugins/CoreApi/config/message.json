@@ -148,58 +148,64 @@
             "description": "Order of this Role, relative to other roles for this person",
             "type": ["integer", "null"]
           },
-          "Address": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "meta": { "$ref": "#/definitions/meta" },
-                "country": { "description": "Country for this Address", "type": ["string", "null"] },
-                "description": { "description": "Description of this Address", "type": ["string", "null"] },
-                "language": { "description": "Language encoding of this Address", "type": ["string", "null"] },
-                "locality": { "description": "Locality (eg: city) of this Address", "type": ["string", "null"] },
-                "postal_code": { "description": "Postal code of this Address", "type": ["string", "null"] },
-                "room": { "description": "Room associated with this Address", "type": ["string", "null"] },
-                "state": { "description": "State of this Address", "type": ["string", "null"] },
-                "street": { "description": "Street of this Address", "type": ["string", "null"] },
-                "type": { "description": "Type of this Address", "type": ["string", "null"] }
-              },
-              "required": [],
-              "additionalProperties": false
-            }
-          },
-          "AdHocAttribute": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "meta": { "$ref": "#/definitions/meta" },
-                "tag": { "description": "Tag for this Ad Hoc Attribute", "type": ["string", "null"] },
-                "value": { "description": "Value of this Ad Hoc Attribute", "type": ["string", "null"] }
-              },
-              "required": ["tag"],
-              "additionalProperties": false
-            }
-          },
-          "TelephoneNumber": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "meta": { "$ref": "#/definitions/meta" },
-                "country_code": { "description": "Country code for this Telephone Number", "type": ["string", "null"] },
-                "area_code": { "description": "Area code for this Telephone Number", "type": ["string", "null"] },
-                "number": { "description": "Number for this Telephone Number", "type": ["string", "null"] },
-                "extension": { "description": "Extension for this Telephone Number", "type": ["string", "null"] },
-                "description": { "description": "Description of this Telephone Number", "type": ["string", "null"] },
-                "type": { "description": "Type of this Telephone Number", "type": ["string", "null"] }
-              },
-              "required": ["number"],
-              "additionalProperties": false
-            }
-          }
+          "Address": { "$ref": "#/properties/Address" },
+          "AdHocAttribute": { "$ref": "#/properties/AdHocAttribute" },
+          "TelephoneNumber": { "$ref": "#/properties/TelephoneNumber" }
         },
         "required": [],
+        "additionalProperties": false
+      }
+    },
+    "Address": {
+      "type": "array",
+      "description": "Addresses for the Person.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "meta": { "$ref": "#/definitions/meta" },
+          "country": { "description": "Country for this Address", "type": ["string", "null"] },
+          "description": { "description": "Description of this Address", "type": ["string", "null"] },
+          "language": { "description": "Language encoding of this Address", "type": ["string", "null"] },
+          "locality": { "description": "Locality (eg: city) of this Address", "type": ["string", "null"] },
+          "postal_code": { "description": "Postal code of this Address", "type": ["string", "null"] },
+          "room": { "description": "Room associated with this Address", "type": ["string", "null"] },
+          "state": { "description": "State of this Address", "type": ["string", "null"] },
+          "street": { "description": "Street of this Address", "type": ["string", "null"] },
+          "type": { "description": "Type of this Address", "type": ["string", "null"] }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "AdHocAttribute": {
+      "type": "array",
+      "description": "Ad Hoc Attributes for the Person.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "meta": { "$ref": "#/definitions/meta" },
+          "tag": { "description": "Tag for this Ad Hoc Attribute", "type": ["string", "null"] },
+          "value": { "description": "Value of this Ad Hoc Attribute", "type": ["string", "null"] }
+        },
+        "required": ["tag"],
+        "additionalProperties": false
+      }
+    },
+    "TelephoneNumber": {
+      "type": "array",
+      "description": "Telephone Numbers for the Person.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "meta": { "$ref": "#/definitions/meta" },
+          "country_code": { "description": "Country code for this Telephone Number", "type": ["string", "null"] },
+          "area_code": { "description": "Area code for this Telephone Number", "type": ["string", "null"] },
+          "number": { "description": "Number for this Telephone Number", "type": ["string", "null"] },
+          "extension": { "description": "Extension for this Telephone Number", "type": ["string", "null"] },
+          "description": { "description": "Description of this Telephone Number", "type": ["string", "null"] },
+          "type": { "description": "Type of this Telephone Number", "type": ["string", "null"] }
+        },
+        "required": ["number"],
         "additionalProperties": false
       }
     },
@@ -400,20 +406,20 @@
                 "status": { "description": "External Identity Role status", "type": ["string", "null"] },
                 "affiliation": { "description": "External Identity Role affiliation", "type": ["string", "null"] },
                 "ordr": { "description": "Order of this Role, relative to other roles for this external identity", "type": ["integer", "null"] },
-                "Address": { "$ref": "#/properties/PersonRole/items/properties/Address" },
-                "AdHocAttribute": { "$ref": "#/properties/PersonRole/items/properties/AdHocAttribute" },
-                "TelephoneNumber": { "$ref": "#/properties/PersonRole/items/properties/TelephoneNumber" }
+                "Address": { "$ref": "#/properties/Address" },
+                "AdHocAttribute": { "$ref": "#/properties/AdHocAttribute" },
+                "TelephoneNumber": { "$ref": "#/properties/TelephoneNumber" }
               },
               "required": [],
               "additionalProperties": false
             }
           },
-          "Address": { "$ref": "#/properties/PersonRole/items/properties/Address" },
-          "AdHocAttribute": { "$ref": "#/properties/PersonRole/items/properties/AdHocAttribute" },
+          "Address": { "$ref": "#/properties/Address" },
+          "AdHocAttribute": { "$ref": "#/properties/AdHocAttribute" },
           "EmailAddress": { "$ref": "#/properties/EmailAddress" },
           "Identifier": { "$ref": "#/properties/Identifier" },
           "Name": { "$ref": "#/properties/Name" },
-          "TelephoneNumber": { "$ref": "#/properties/PersonRole/items/properties/TelephoneNumber" },
+          "TelephoneNumber": { "$ref": "#/properties/TelephoneNumber" },
           "Url": { "$ref": "#/properties/Url" }
         },
         "required": [],
