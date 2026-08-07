@@ -44,9 +44,9 @@ use Cake\Routing\RouteBuilder;
 // - The read/update/delete endpoints use the {identifier} PATH segment, not the identifier query param.
 // - POST/PUT request bodies are JSON (BodyParserMiddleware enabled for this scope).
 $routes->scope('/api/person-profiles', function (RouteBuilder $builder) {
-  $builder->registerMiddleware('bodyparser', new BodyParserMiddleware());
+  $builder->registerMiddleware('person_profile_bodyparser', new BodyParserMiddleware());
   $builder->setExtensions(['json']);
-  $builder->applyMiddleware('bodyparser');
+  $builder->applyMiddleware('person_profile_bodyparser');
 
   // index (list)
   // Examples (simple -> complex):

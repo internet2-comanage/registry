@@ -29,7 +29,6 @@ declare(strict_types=1);
 
 namespace CoreApi\Middleware;
 
-use Cake\Utility\Inflector;
 use Cake\Validation\Validation;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -83,7 +82,7 @@ class CoreApiQueryParamsMiddleware implements MiddlewareInterface
       'field' => 'People.status',
       'enumClass' => \App\Lib\Enum\StatusEnum::class,
     ],
-    // If you later add an OrganizationTypeEnum, you can wire it here similarly.
+    // OrganizationTypeEnum:.
     // 'organization_type' => [
     //   'field' => 'Organizations.type',
     //   'enumClass' => \App\Lib\Enum\OrganizationTypeEnum::class,
