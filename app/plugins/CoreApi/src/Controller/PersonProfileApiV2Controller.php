@@ -380,7 +380,6 @@ class PersonProfileApiV2Controller extends StandardApiController
   public function upsert(string $coid, ?string $identifier = null): void
   {
     $People = Utilities::getPeopleTable();
-    $Identifiers = Utilities::getIdentifiersTable();
 
     $payload = $this->request->getData();
     if (empty($payload) || !is_array($payload)) {
@@ -403,69 +402,22 @@ class PersonProfileApiV2Controller extends StandardApiController
 
     try {
       $coId = (int)$coid;
+      $typeId = $this->getConfiguredIdentifierTypeId();
 
-      $result = $People->getConnection()->transactional(function () use ($payload, $identifier, $coId, $People, $Identifiers): array {
+      if ($typeId === null) {
+        throw new BadRequestException(__d('error', 'invalid.request'));
+      }
+
+      $result = $People->getConnection()->transactional(function () use ($payload, $identifier, $coId, $typeId): array {
         if ($identifier === null) {
-          $personData = MessageFilter::filterMetadataInbound($payload['Person'], 'Person');
-          $personData['co_id'] = $coId;
-
-          // 1) Create person + person associations (including affiliations / PersonRoles)
-          $person = $People->newEntity($personData);
-          $People->saveOrFail($person);
-
-          $this->applyPersonProfileAssociations($person->id, $coId, $payload);
-
-          // 2) Then create external identities + their associations (create-only)
-          if (array_key_exists('ExternalIdentity', $payload)) {
-            $incomingEis = is_array($payload['ExternalIdentity']) ? $payload['ExternalIdentity'] : [];
-            foreach ($incomingEis as $eiRaw) {
-              if (!is_array($eiRaw)) {
-                continue;
-              }
-              $this->createExternalIdentityWithAssociations((int)$person->id, $coId, $eiRaw);
-            }
-          }
-
-          return [
-            'status' => 201,
-            'body' => ['id' => (int)$person->id],
-          ];
+          return $this->processCreate($coId, $payload, $typeId);
         }
 
-        $typeId = $this->getConfiguredIdentifierTypeId();
-        if ($typeId === null) {
-          throw new BadRequestException(__d('error', 'invalid.request'));
-        }
-
-        $personId = $Identifiers->lookupPerson($typeId, $identifier);
-
-        // If the payload includes Person.meta.id, it must match the resolved Person.id.
-        $payloadPersonId = Utilities::extractPersonIdFromPayload($payload['Person']);
-        if ($payloadPersonId !== null && $payloadPersonId !== $personId) {
-          throw new BadRequestException(__d('error', 'invalid.request'));
-        }
-
-        $contain = Utilities::getPersonProfilesTable()->getPersonProfileContain();
-        $person = $People->find()
-          ->where(['People.id' => $personId, 'People.co_id' => $coId])
-          ->contain($contain)
-          ->firstOrFail();
-
-        $personData = MessageFilter::filterMetadataInbound($payload['Person'], 'Person');
-        $personData['co_id'] = $coId;
-        $person = $People->patchEntity($person, $personData);
-        $People->saveOrFail($person);
-
-        $this->applyPersonProfileAssociations($person->id, $coId, $payload, $person);
-
-        return [
-          'status' => 200,
-          'body' => ['id' => (int)$person->id],
-        ];
+        return $this->processUpdate($coId, $identifier, $payload, $typeId);
       });
 
       $resultCode = (int)$result['status'];
-      $results = (array)$result['body'];
+      $results = $result['body'] === null ? null : (array)$result['body'];
     } catch (\Cake\Datasource\Exception\RecordNotFoundException $e) {
       $resultCode = 404;
       $results = ['error' => $e->getMessage()];
@@ -477,6 +429,105 @@ class PersonProfileApiV2Controller extends StandardApiController
 
     $this->response = $this->response->withStatus($resultCode);
     $this->set('vv_results', $results);
+  }
+
+  /**
+   * Process person profile creation.
+   *
+   * @param int $coId CO ID
+   * @param array $payload Payload data
+   * @param int $typeId Configured identifier type ID
+   * @return array
+   * @since  COmanage Registry v5.3.0
+   *
+   */
+  protected function processCreate(int $coId, array $payload, int $typeId): array
+  {
+    $People = Utilities::getPeopleTable();
+    $Identifiers = Utilities::getIdentifiersTable();
+
+    $personData = MessageFilter::filterMetadataInbound($payload['Person'], 'Person');
+    $personData['co_id'] = $coId;
+
+    // 1) Create person + person associations (including affiliations / PersonRoles)
+    $person = $People->newEntity($personData);
+    $People->saveOrFail($person);
+
+    $this->applyPersonProfileAssociations($person->id, $coId, $payload);
+
+    // 2) Then create external identities + their associations (create-only)
+    if (array_key_exists('ExternalIdentity', $payload)) {
+      $incomingEis = is_array($payload['ExternalIdentity']) ? $payload['ExternalIdentity'] : [];
+      foreach ($incomingEis as $eiRaw) {
+        if (!is_array($eiRaw)) {
+          continue;
+        }
+        $this->createExternalIdentityWithAssociations((int)$person->id, $coId, $eiRaw);
+      }
+    }
+
+    $responseBody = [];
+
+    $identifiers = $Identifiers->find()
+      ->where(['Identifiers.person_id' => $person->id, 'Identifiers.type_id' => $typeId])
+      ->contain(['Types'])
+      ->all();
+
+    foreach ($identifiers as $ident) {
+      $responseBody[] = [
+        'identifier' => $ident->identifier,
+        'type'       => $ident->type->value ?? null,
+        'login'      => (bool)$ident->login,
+        'status'     => $ident->status,
+      ];
+    }
+
+    return [
+      'status' => 201,
+      'body' => $responseBody,
+    ];
+  }
+
+  /**
+   * Process person profile update.
+   *
+   * @param int $coId CO ID
+   * @param string $identifier Person identifier
+   * @param array $payload Payload data
+   * @param int $typeId Configured identifier type ID
+   * @return array
+   * @since  COmanage Registry v5.3.0
+   */
+  protected function processUpdate(int $coId, string $identifier, array $payload, int $typeId): array
+  {
+    $People = Utilities::getPeopleTable();
+    $Identifiers = Utilities::getIdentifiersTable();
+
+    $personId = $Identifiers->lookupPerson($typeId, $identifier);
+
+    // If the payload includes Person.meta.id, it must match the resolved Person.id.
+    $payloadPersonId = Utilities::extractPersonIdFromPayload($payload['Person']);
+    if ($payloadPersonId !== null && $payloadPersonId !== $personId) {
+      throw new BadRequestException(__d('error', 'invalid.request'));
+    }
+
+    $contain = Utilities::getPersonProfilesTable()->getPersonProfileContain();
+    $person = $People->find()
+      ->where(['People.id' => $personId, 'People.co_id' => $coId])
+      ->contain($contain)
+      ->firstOrFail();
+
+    $personData = MessageFilter::filterMetadataInbound($payload['Person'], 'Person');
+    $personData['co_id'] = $coId;
+    $person = $People->patchEntity($person, $personData);
+    $People->saveOrFail($person);
+
+    $this->applyPersonProfileAssociations($person->id, $coId, $payload, $person);
+
+    return [
+      'status' => 200,
+      'body' => null,
+    ];
   }
 
   /**
