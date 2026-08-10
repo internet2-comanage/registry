@@ -161,34 +161,7 @@ class TermsAndConditionsController extends StandardController {
    */
 
   public function review() {
-    // Before we get started, see if a return parameter was requested, and if so if it is permitted.
-    // If so, we'll override any current return URL. We check the return URL here rather than when
-    // we're done because URLs stored by AppController are not subject to the allow list check.
-    $request = $this->getRequest();
-    $returnUrl = $request->getQuery('return');
-
-    if(!empty($returnUrl)) {
-      $returnUrl = base64_decode($returnUrl);
-
-      $CoSettings = TableRegistry::getTableLocator()->get('CoSettings');
-      $settings = $CoSettings->find()->where(['co_id' => $this->getCOID()])->firstOrFail();
-
-      if(!empty($settings->tc_return_url_allowlist)) {
-        foreach(preg_split('/\R/', $settings->tc_return_url_allowlist) as $u) {
-          if(preg_match($u, $returnUrl)) {
-            // The requested URL is permitted, so store it in the session, potentially overriding
-            // the original return URL
-            $request->getSession()->write('TAndC.return', $returnUrl);
-            break;
-          }
-        }
-      } else {
-        // No allowed URLs, so ignore redirect
-      }
-    }
-
     // We get the current user from RegistryAuthComponent and then pass their T&C status to the view.
-
     $personId = $this->RegistryAuth->getPersonID($this->getCOID());
 
     if(empty($personId)) {
@@ -198,59 +171,6 @@ class TermsAndConditionsController extends StandardController {
     }
 
     $status = $this->TermsAndConditions->status((int)$personId);
-
-    if($request->is('post')) {
-      // Walk the set of $status['tandc']s and look for an agreement in the POST data.
-      $data = $request->getData();
-
-      $ok = true;
-
-      foreach($status as $s) {
-        // The post data is keyed on the string "tc" appended to the T&C id,
-        // and the expected value is "1".
-
-        $key = "tc".$s['tandc']->id;
-
-        if(!isset($data[$key]) || $data[$key] != "1") {
-          $ok = false;
-
-          $this->Flash->error(__d('error','TermsAndConditions.agreement.missing', [$s['tandc']->description, $key]));
-        } 
-      }
-
-      if($ok) {
-        foreach($status as $s) {
-          try {
-            $this->TermsAndConditions->TAndCAgreements->record(
-              termsAndConditionsId: (int)$s['tandc']->id,
-              personId: $personId,
-              actorPersonId: $personId,
-              identifier: $this->getRequest()->getSession()->read('Auth.external.user')
-            );
-
-            // Request provisioning on success
-
-            $this->llog('trace', "Requesting provisioning after T&C Agreement for Person " . $personId);
-
-            $People = TableRegistry::getTableLocator()->get('People');
-
-            $People->requestProvisioning(
-              id: (int)$personId,
-              context: ProvisioningContextEnum::Automatic
-            );
-          } catch(\Exception $e) {
-            $this->Flash->error($e->getMessage());
-            return $this->generateRedirect(null);
-          }
-        }
-        
-        // Set the flash message
-        $this->Flash->success(__d('result', 'TermsAndConditions.recorded'));
-        
-        // redirect to the original request
-        return $this->redirect($request->getSession()->read('TAndC.return'));
-      }
-    }
 
     $this->set('vv_tandc_statuses', $status);
     $this->set('vv_person_id', (int)$personId);
