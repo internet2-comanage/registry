@@ -64,14 +64,14 @@ class ServersController extends StandardPluggableController {
         $connection = $pluginTable->checkConnectivity((int)$serverId, 'server' . $serverId);
 
         if ($connection) {
-          $this->Flash->success(__d('result', 'rs.test.ok'));
+          $this->Flash->success(__d('result', 'test.ok'));
           $this->llog('debug', "Successfully connected to server " . $serverId);
         } else {
-          $this->Flash->error(__d('error', 'rs.test.error'));
+          $this->Flash->error(__d('error', 'test.connection'));
           $this->llog('error', "Failed to connect to server " . $serverId . ": Connection failed");
         }
       } else {
-        $this->Flash->information(__d('result', 'rs.test.na'));
+        $this->Flash->information(__d('result', 'test.na'));
       }
     } catch (\Exception $e) {
       $this->Flash->error($e->getMessage());

@@ -292,10 +292,10 @@ msgstr "removed"
 msgid "result"
 msgstr "Result"
 
-msgid "rs.test.ok"
+msgid "test.ok"
 msgstr "Connection OK"
 
-msgid "rs.test.na"
+msgid "test.na"
 msgstr "Connection Test NOT Supported"
 
 msgid "saved"

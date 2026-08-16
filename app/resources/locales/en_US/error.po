@@ -418,7 +418,7 @@ msgstr "The Primary Link key cannot be changed once set"
 msgid "primary_link.mismatch"
 msgstr "All records must have the same Primary Link"
 
-msgid "rs.test.error"
+msgid "test.connection"
 msgstr "Connection Error"
 
 msgid "rule.ValidateCo.errorField"

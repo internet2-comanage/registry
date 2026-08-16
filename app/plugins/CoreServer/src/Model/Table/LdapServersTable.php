@@ -31,7 +31,6 @@ namespace CoreServer\Model\Table;
 
 use App\Lib\Enum\SuspendableStatusEnum;
 use App\Lib\Enum\TableTypeEnum;
-use Cake\Log\Log;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 use CoreServer\Lib\Enum\LdapCommonCodesEnum;
@@ -46,8 +45,8 @@ class LdapServersTable extends Table {
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
 
-  const NETWORK_TIMEOUT = 10;
-  const LDAP_PROTOCOL_VERSION = 3;
+  const int NETWORK_TIMEOUT = 10;
+  const int LDAP_PROTOCOL_VERSION = 3;
 
   /**
    * LDAP connection cache, keyed by server ID.
@@ -580,7 +579,9 @@ class LdapServersTable extends Table {
       $context['diagnostic_message'] = $err;
     }
 
-    Log::error(__METHOD__ . "::LDAP error during $functionName", $context);
+    $this->alog('error', [
+        'message' => __METHOD__ . "::LDAP error during $functionName"
+      ] + $context);
   }
 
   /**
