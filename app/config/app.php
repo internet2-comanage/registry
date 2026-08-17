@@ -522,7 +522,11 @@ return [
         'defaults' => 'php',
         // Switch cookie name to avoid conflict with older versions of Registry
         // Note this name must match the name used in webroot/auth/*/*
-        'cookie' => 'REGISTRYPECAKEPHP'
+        'cookie' => 'REGISTRYPECAKEPHP',
+        // Allow caching: since the introduction of Mostly Static Resources, v5.3.0
+        'ini' => [
+          'session.cache_limiter' => '',
+        ],
     ],
 
     /**

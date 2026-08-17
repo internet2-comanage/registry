@@ -167,6 +167,8 @@ $routes->scope('/api/ajax/v2',
 // Main application routes
 $routes->scope('/', function (RouteBuilder $builder) {
     // Register scoped middleware for in scopes.
+    $builder->registerMiddleware('postMaxSizeCheck', new \App\Middleware\PostMaxSizeCheckMiddleware());
+  
     $builder->registerMiddleware('csrf', new CsrfProtectionMiddleware([
         'httponly' => true,
     ]));
@@ -178,8 +180,10 @@ $routes->scope('/', function (RouteBuilder $builder) {
     /*
      * Apply a middleware to the current route scope.
      * Requires middleware to be registered through `Application::routes()` with `registerMiddleware()`
+     * Check for post_max_size overage first: PHP wipes the POST data when the threshold is crossed 
+     * and will cause a CSRF failure if not caught (because the crsf token will be missing from the POST).
      */
-    $builder->applyMiddleware('csrf');
+    $builder->applyMiddleware('postMaxSizeCheck', 'csrf');
 
     /*
      * Here, we are connecting '/' (base path) to a controller called 'Pages',
