@@ -146,6 +146,8 @@ class GroupsTable extends Table {
     $this->hasMany('ProvisioningTargets')
          ->setForeignKey('provisioning_group_id');
 
+    $this->bindPluginRelations();
+
     $this->setDisplayField('name');
     
     $this->setPrimaryLink('co_id');
