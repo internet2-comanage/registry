@@ -87,6 +87,43 @@ class LdapProvisionersTable extends Table {
       ->setForeignKey('dn_identifier_type_id')
       ->setProperty('dn_identifier_type');
 
+    $this->hasManyPlugins([
+      'Types' => [
+        [
+          'alias' => 'LdapProvisionerDnIdentifierTypes',
+          'targetModel' => 'LdapConnector.LdapProvisioners',
+          'config' => [
+            'foreignKey' => 'dn_identifier_type_id'
+          ]
+        ],
+        [
+          'alias' => 'LdapSchemaAttributeTypes',
+          'targetModel' => 'LdapConnector.LdapSchemaAttributes',
+          'config' => [
+            'foreignKey' => 'type_id'
+          ]
+        ]
+      ],
+      'People' => [
+        [
+          'targetModel' => 'LdapConnector.LdapProvisionerDns',
+          'config' => [
+            'dependent' => true,
+            'cascadeCallbacks' => true
+          ]
+        ]
+      ],
+      'Groups' => [
+        [
+          'targetModel' => 'LdapConnector.LdapProvisionerDns',
+          'config' => [
+            'dependent' => true,
+            'cascadeCallbacks' => true
+          ]
+        ]
+      ]
+    ]);
+
     $this->setDisplayField('server_id');
 
     // We now link to the new Pluggable Model manager for schemas
@@ -241,6 +278,127 @@ class LdapProvisionersTable extends Table {
 //
 
     return $validator;
+  }
+
+  /**
+   * Apply a standard LDAP provisioning plan (add/modify/rename/delete).
+   *
+   * Optimistically performs the smallest LDAP operation needed and falls back
+   * based on actual server error codes (no upfront existence reads).
+   *
+   * Decision tree:
+   *  - delete:           deleteEntry(oldDn|newDn); ignore noSuchObject.
+   *  - rename requested: renameEntry(oldDn -> newRdn); on noSuchObject -> add at newDn,
+   *                      on entryAlreadyExists -> modReplace at newDn,
+   *                      on success -> modReplace at newDn.
+   *  - modify (default): modReplace(newDn); on noSuchObject -> addEntry(newDn).
+   *  - add:              addEntry(newDn); on entryAlreadyExists -> modReplace(newDn).
+   *
+   * @param Table            $CoreLdapServers CoreServer.LdapServers table instance.
+   * @param \LDAP\Connection $cxn         Bound LDAP connection.
+   * @param string|null      $oldDn       Previously provisioned DN (may be null).
+   * @param string|null      $newDn       Target DN (required for non-delete operations).
+   * @param string           $baseDn      Base DN used to derive RDN on rename (may be empty).
+   * @param array            $attributes  LDAP attributes for add/replace.
+   * @param array            $options {
+   *   @var bool $delete                       If true, delete oldDn (or newDn) and return.
+   *   @var bool $allowRename                  If true, allow rename when oldDn != newDn.
+   *   @var bool $deleteOldRdn                 Passed to ldap_rename (default true).
+   *   @var bool $ignoreNoSuchObjectOnDelete   Default true.
+   *   @var bool $applyAttributesAfterRename   Default true.
+   * }
+   * @return array{action:string,dn:?string}
+   *   action ∈ {'delete','rename','modify','add','noop'}
+   * @throws \InvalidArgumentException If non-delete and $newDn is missing.
+   * @throws \RuntimeException         On LDAP failures not handled by fallback.
+   */
+  protected function applyProvisioningPlan(
+    Table $CoreLdapServers,
+    \LDAP\Connection $cxn,
+    ?string $oldDn,
+    ?string $newDn,
+    string $baseDn,
+    array $attributes,
+    array $options = []
+  ): array {
+    $delete = (bool)($options['delete'] ?? false);
+    $allowRename = (bool)($options['allowRename'] ?? true);
+    $deleteOldRdn = (bool)($options['deleteOldRdn'] ?? true);
+    $ignoreNoSuchOnDelete = (bool)($options['ignoreNoSuchObjectOnDelete'] ?? true);
+    $applyAfterRename = (bool)($options['applyAttributesAfterRename'] ?? true);
+
+    $oldDn = ($oldDn !== null && trim($oldDn) !== '') ? trim($oldDn) : null;
+    $newDn = ($newDn !== null && trim($newDn) !== '') ? trim($newDn) : null;
+
+    // ---- DELETE ----
+    if ($delete) {
+      $dnToDelete = $oldDn ?? $newDn;
+
+      if ($dnToDelete === null) {
+        return ['action' => 'noop', 'dn' => null];
+      }
+
+      try {
+        $CoreLdapServers->deleteEntry($cxn, $dnToDelete);
+      } catch (\RuntimeException $e) {
+        if (
+          !$ignoreNoSuchOnDelete
+          || (int)$e->getCode() !== LdapCommonCodesEnum::LDAP_NO_SUCH_OBJECT
+        ) {
+          throw $e;
+        }
+      }
+
+      return ['action' => 'delete', 'dn' => $dnToDelete];
+    }
+
+    if ($newDn === null) {
+      throw new \InvalidArgumentException('applyProvisioningPlan requires $newDn for non-delete operations');
+    }
+
+    // Treat DNs as case-insensitive for the rename test
+    $renameRequested = $allowRename
+      && $oldDn !== null
+      && strcasecmp($oldDn, $newDn) !== 0;
+
+    // ---- RENAME ----
+    if ($renameRequested) {
+      $newRdn = $CoreLdapServers->removeBaseDnSuffix($newDn, $baseDn);
+
+      try {
+        $CoreLdapServers->renameEntry(
+          $cxn,
+          oldDn: $oldDn,
+          newRdn: $newRdn,
+          newParentDn: '',
+          deleteOldRdn: $deleteOldRdn
+        );
+
+        if ($applyAfterRename && !empty($attributes)) {
+          $CoreLdapServers->modReplace($cxn, $newDn, $attributes);
+        }
+
+        return ['action' => 'rename', 'dn' => $newDn];
+      } catch (\RuntimeException $e) {
+        $code = (int)$e->getCode();
+
+        // Source DN doesn't exist anymore (or never did) -> just create it at newDn.
+        if ($code === LdapCommonCodesEnum::LDAP_NO_SUCH_OBJECT) {
+          return $CoreLdapServers->addOrModifyAt($cxn, $newDn, $attributes);
+        }
+
+        // Target already exists (someone else got there first or stale state) -> modify in place.
+        if ($code === LdapCommonCodesEnum::LDAP_ENTRY_ALREADY_EXISTS) {
+          $CoreLdapServers->modReplace($cxn, $newDn, $attributes);
+          return ['action' => 'modify', 'dn' => $newDn];
+        }
+
+        throw $e;
+      }
+    }
+
+    // ---- MODIFY (default), with add fallback ----
+    return $CoreLdapServers->addOrModifyAt($cxn, $newDn, $attributes);
   }
 
   /**
@@ -405,7 +563,8 @@ class LdapProvisionersTable extends Table {
       if (!empty($oldDn)) {
         $cxn = $CoreLdapServers->getLdapConnection($serverId);
 
-        $CoreLdapServers->applyProvisioningPlan(
+        $this->applyProvisioningPlan(
+          $CoreLdapServers,
           $cxn,
           oldDn: (string)$oldDn,
           newDn: null,
@@ -486,7 +645,8 @@ class LdapProvisionersTable extends Table {
     // Execute provisioning via centralized plan (handles add/modify/rename fallbacks).
     $cxn = $CoreLdapServers->getLdapConnection($serverId);
 
-    $plan = $CoreLdapServers->applyProvisioningPlan(
+    $plan = $this->applyProvisioningPlan(
+      $CoreLdapServers,
       $cxn,
       oldDn: (!empty($oldDn) ? (string)$oldDn : null),
       newDn: $newDn,
@@ -643,7 +803,8 @@ class LdapProvisionersTable extends Table {
       if (!empty($oldDn)) {
         $cxn = $CoreLdapServers->getLdapConnection($serverId);
 
-        $CoreLdapServers->applyProvisioningPlan(
+        $this->applyProvisioningPlan(
+          $CoreLdapServers,
           $cxn,
           oldDn: (string)$oldDn,
           newDn: null,
@@ -719,7 +880,8 @@ class LdapProvisionersTable extends Table {
         if (!empty($oldDn)) {
           $cxn = $CoreLdapServers->getLdapConnection($serverId);
 
-          $CoreLdapServers->applyProvisioningPlan(
+          $this->applyProvisioningPlan(
+            $CoreLdapServers,
             $cxn,
             oldDn: (string)$oldDn,
             newDn: null,
@@ -754,7 +916,8 @@ class LdapProvisionersTable extends Table {
     // Execute provisioning via centralized plan (handles add/modify/rename fallbacks).
     $cxn = $CoreLdapServers->getLdapConnection($serverId);
 
-    $plan = $CoreLdapServers->applyProvisioningPlan(
+    $plan = $this->applyProvisioningPlan(
+      $CoreLdapServers,
       $cxn,
       oldDn: (!empty($oldDn) ? (string)$oldDn : null),
       newDn: $newDn,

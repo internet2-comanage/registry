@@ -58,7 +58,7 @@ class LdapSchemasTable extends Table {
     $this->setRequiresCO(true);
     $this->setDisplayField('description');
 
-    $this->setPluginRelations();
+    $this->bindPluggableRelations();
 
     $this->setAutoViewVars([
       'plugins' => [

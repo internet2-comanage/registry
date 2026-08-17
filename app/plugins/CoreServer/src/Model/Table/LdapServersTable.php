@@ -465,7 +465,7 @@ class LdapServersTable extends Table {
    * @param array $attributes
    * @return array{action:string,dn:string}
    */
-  protected function addOrModifyAt(\LDAP\Connection $cxn, string $dn, array $attributes): array {
+  public function addOrModifyAt(\LDAP\Connection $cxn, string $dn, array $attributes): array {
     try {
       $this->modReplace($cxn, $dn, $attributes);
       return ['action' => 'modify', 'dn' => $dn];
@@ -495,7 +495,7 @@ class LdapServersTable extends Table {
    * Performs a case-insensitive suffix match. If $baseDn is empty or not a suffix
    * of $newDn, returns $newDn unchanged.
    */
-  protected function removeBaseDnSuffix(string $newDn, string $baseDn): string {
+  public function removeBaseDnSuffix(string $newDn, string $baseDn): string {
     if ($baseDn === '') {
       return $newDn;
     }
@@ -509,6 +509,7 @@ class LdapServersTable extends Table {
 
     return $newDn;
   }
+
 
   /**
    * Disconnect (unbind) an LDAP connection for a given server ID.

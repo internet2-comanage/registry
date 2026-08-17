@@ -91,7 +91,7 @@ class TableUtilities {
     $m = self::getTableFromRegistry($modelName, $mergedOptions);
 
     // Relabel associations with $prefix. Some will already be correctly set up, in particular
-    // dynamic plugin associations created via PluggableModelTrait::setPluginRelations, so we
+    // dynamic plugin associations created via PluggableModelTrait::bindPluggableRelations, so we
     // check for and skip those. (We're actually doing something similar to that code, here.)
 
     $assns = $m->associations();
