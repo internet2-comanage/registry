@@ -153,7 +153,7 @@ class PeopleController extends StandardController {
     $this->Breadcrumb->injectTitleLink(
       table: $this->People,
       entity: $person,
-      action: 'view',
+      action: 'edit',
       label: $this->People->generateDisplayField($person)
     );
     
