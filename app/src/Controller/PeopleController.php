@@ -146,10 +146,12 @@ class PeopleController extends StandardController {
       'PetitionerPetitions',
       'PetitionHistoryRecords'
     ];
-
-    $this->set('vv_person', $this->People->get((int)$id, contain: $contain));
     
-    $this->set('vv_title', __d('operation', 'delete.confirm.title'));
+    $person = $this->People->get((int)$id, contain: $contain);
+
+    $this->set('vv_person', $person);
+    
+    $this->set('vv_title', __d('operation', 'delete.a',[$person->primary_name->full_name]));
 
     // We pull cluster information separately because it can't be contain'd
     $this->set('vv_person_cluster_status', $this->People->Cos->Clusters->status((int)$id));
