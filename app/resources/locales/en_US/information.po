@@ -142,7 +142,7 @@ msgid "People.delete.cluster"
 msgstr "Account on {0}"
 
 msgid "People.delete.hard"
-msgstr "Performing a <a href=\"https://spaces.at.internet2.edu/x/ZwnfF\">hard delete</a> will physically remove the Person and all related records from the database, including all <a href=\"https://spaces.at.internet2.edu/x/bwnfF\">Changelog Entries</a>. This operation cannot be undone except by restoring from a backup."
+msgstr "Performing a <a href=\"https://spaces.at.internet2.edu/x/ZwnfF\">hard delete</a> will physically remove the Person and associated records from the database, including all <a href=\"https://spaces.at.internet2.edu/x/bwnfF\">Changelog Entries</a>. This operation cannot be undone except by restoring from a backup."
 
 msgid "People.delete.history.actor"
 msgstr "{0} History Records(s) for which this Person is an Actor will be updated to have no Actor."
