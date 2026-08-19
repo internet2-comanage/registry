@@ -142,7 +142,7 @@ msgid "People.delete.cluster"
 msgstr "Account on {0}"
 
 msgid "People.delete.hard"
-msgstr "Performing a <a href=\"https://spaces.at.internet2.edu/x/ZwnfF\">hard delete</a> will physically remove all records from the database, including all <a href=\"https://spaces.at.internet2.edu/x/bwnfF\">Changelog Entries</a>. This operation cannot be undone except by restoring from a backup."
+msgstr "Performing a <a href=\"https://spaces.at.internet2.edu/x/ZwnfF\">hard delete</a> will physically remove the Person and all related records from the database, including all <a href=\"https://spaces.at.internet2.edu/x/bwnfF\">Changelog Entries</a>. This operation cannot be undone except by restoring from a backup."
 
 msgid "People.delete.history.actor"
 msgstr "{0} History Records(s) for which this Person is an Actor will be updated to have no Actor."
@@ -184,7 +184,7 @@ msgid "People.delete.roles.sponsor"
 msgstr "{0} Person Role(s) for which this Person is a Sponsor will be updated to have no Sponsor."
 
 msgid "People.delete.soft"
-msgstr "A <a href=\"https://spaces.at.internet2.edu/x/ZwnfF\">soft delete</a> will mark the Person record as "deleted" and hide it from the user interface."
+msgstr "Performing a <a href=\"https://spaces.at.internet2.edu/x/ZwnfF\">soft delete</a> will mark the Person and associated records as "deleted" and hide them from the user interface."
 
 msgid "petition.history"
 msgstr "Petition History"
