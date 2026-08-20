@@ -146,10 +146,16 @@ class PeopleController extends StandardController {
       'PetitionerPetitions',
       'PetitionHistoryRecords'
     ];
-    
-    $person = $this->People->get((int)$id, contain: $contain);
 
+    $person = $this->People->get((int)$id, contain: $contain);
     $this->set('vv_person', $person);
+
+    $this->Breadcrumb->injectTitleLink(
+      table: $this->People,
+      entity: $person,
+      action: 'edit',
+      label: $this->People->generateDisplayField($person)
+    );
     
     $this->set('vv_title', __d('operation', 'delete.a',[$person->primary_name->full_name]));
 
