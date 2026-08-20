@@ -221,6 +221,7 @@ class AppController extends Controller {
         $this->RegistryAuth->isAuthenticatedUser()
         && !$this->RegistryAuth->isApiUser()
         && $this->getCOID() !== null
+        && !$this->request->is('ajax')
       ) {
         $this->set('vv_person_id', $this->RegistryAuth->getPersonId($this->getCOID()));
         
@@ -748,13 +749,7 @@ class AppController extends Controller {
    */
 
   protected function maybeEnforceTAndCs() {
-    // First, skip this on ajax calls
-    
-    if($this->request->is('ajax')) {
-      return;
-    }
-    
-    // Second, if we are processing a request for certain controllers
+    // First, if we are processing a request for certain controllers
     // and actions, skip the check and return
 
     $modelName = $this->request->getParam('controller');
