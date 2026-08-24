@@ -175,12 +175,6 @@ declare(strict_types = 1);
   ]);
 ?>
 
-<div id="info-soft-delete">
-  <?= $this->element('notify/alert', [
-    'message' => __d('information', 'People.delete.soft'),
-    'type' => 'information'
-  ]); ?>
-</div>
 <div id="danger-hard-delete" class="invisible">
   <?= $this->element('notify/alert', [
     'message' => __d('information', 'People.delete.hard'),
@@ -190,7 +184,7 @@ declare(strict_types = 1);
 
 <div class="submit-with-flags">
   <?= // This is the exposed button that the user clicks (but not the actual submit button)
-    $this->Form->button(__d('operation', 'delete.soft'),[
+    $this->Form->button(__d('operation', 'delete'),[
     'type' => 'button',
     'id' => 'person-delete-button',
     'class' => 'btn btn-primary',
@@ -221,7 +215,6 @@ declare(strict_types = 1);
     $('#hard-delete').click(function() {
       if($(this).is(':checked')) {
         $('#danger-hard-delete').removeClass('invisible');
-        $('#info-soft-delete').addClass('invisible');
         $('#person-delete-button')
           .removeClass('btn-primary')
           .addClass('btn-secondary')
@@ -229,11 +222,10 @@ declare(strict_types = 1);
         );
       } else {
         $('#danger-hard-delete').addClass('invisible');
-        $('#info-soft-delete').removeClass('invisible');
         $('#person-delete-button')
           .removeClass('btn-secondary')
           .addClass('btn-primary')
-          .text('<?= __d('operation', 'delete.soft') ?>'
+          .text('<?= __d('operation', 'delete') ?>'
         );
       }
     });

@@ -1622,7 +1622,7 @@ ul.form-list li.fields-submit .field:hover {
 .submit-with-flags {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 ul.form-list .field-name {
   display: block;

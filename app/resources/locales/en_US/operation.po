@@ -213,9 +213,6 @@ msgstr "Queue for Deletion"
 msgid "delete.queue.confirm"
 msgstr "Are you sure you want to schedule this record ({0}) for deletion?"
 
-msgid "delete.soft"
-msgstr "Soft Delete"
-
 msgid "duplicate"
 msgstr "Duplicate"
 

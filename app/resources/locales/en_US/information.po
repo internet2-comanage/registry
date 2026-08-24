@@ -183,9 +183,6 @@ msgstr "{0} Person Role(s) for which this Person is a Manager will be updated to
 msgid "People.delete.roles.sponsor"
 msgstr "{0} Person Role(s) for which this Person is a Sponsor will be updated to have no Sponsor."
 
-msgid "People.delete.soft"
-msgstr "Performing a <a href=\"https://spaces.at.internet2.edu/x/ZwnfF\">soft delete</a> will mark the Person and associated records as "deleted" and hide them from the user interface."
-
 msgid "petition.history"
 msgstr "Petition History"
 
