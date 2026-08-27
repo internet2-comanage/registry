@@ -114,11 +114,11 @@ use App\Lib\Util\StringUtilities;
             if(!empty($t['oldtandc'])) {
               // If this Agreement is to an older definition of the T&C, use that
               // older definition and provide an advisory.
-
+              print '<div class="co-inline-alert-container">';
               print $this->Html->link(
                 // There might be a more elegant way to render this than appending
                 // it to the URL label...
-                __d('information', 'TermsAndConditions.desc.old', [$t['oldtandc']->description]),
+                $t['oldtandc']->description,
                 [
                   'controller' => 'terms_and_conditions',
                   // We can only view archive records, not edit
@@ -126,6 +126,10 @@ use App\Lib\Util\StringUtilities;
                   $t['oldtandc']->id
                 ]
               );
+              print $this->element('notify/alert', [
+                'message' => __d('information', 'TermsAndConditions.desc.old')
+              ]);
+              print '</div>';
             } else {
               print $this->Html->link(
                 $t['tandc']->description,

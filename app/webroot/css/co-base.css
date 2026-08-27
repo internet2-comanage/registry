@@ -479,6 +479,14 @@ body.cos.select #top-bar {
 .co-alert a {
   text-decoration: underline;
 }
+.co-inline-alert-container {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+.co-inline-alert-container .co-alert {
+  padding: 0.2rem 0.4rem;
+}
 /* Alerts in the add-edit form: */
 ul.form-list li.alert-banner {
   display: block;
