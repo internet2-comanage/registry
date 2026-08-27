@@ -506,7 +506,13 @@ class PeopleTable extends Table {
           'Types'
         ],
         'Pronouns',
-        'TAndCAgreements',
+        'TAndCAgreements' => [
+          'TermsAndConditions' => [
+            // Pull the backing document for provisioning (T&C uses either a URL
+            // or a Mostly Static Page)
+            'MostlyStaticPages',
+          ]
+        ],
         'TelephoneNumbers' => [ 'Types' ],
         'Urls' => [ 'Types' ]
       ]
