@@ -498,19 +498,16 @@ class VoPersonSchemasTable extends Table
     if ($enabled('voPersonPolicyAgreement')) {
       $vals = [];
 
-      foreach (($data->co_t_and_c_agreements ?? []) as $tc) {
+      foreach (($data->t_and_c_agreements ?? []) as $tc) {
         if (!is_object($tc)) {
           continue;
         }
 
-        // Best-effort: match v4 semantics (agreement_time + active T&C + url).
-        // We assume the relevant pieces exist in the entity graph.
-        $url = null;
-        if (!empty($tc->co_terms_and_conditions) && is_object($tc->co_terms_and_conditions)) {
-          $url = (string)($tc->co_terms_and_conditions->url ?? '');
-        } elseif (!empty($tc->url)) {
-          $url = (string)$tc->url;
-        }
+        // Check for an explicit external URL first,
+        // then fall back to the Mostly Static Page URL
+        $url = !empty($tc->terms_and_conditions->url)
+          ? $tc->terms_and_conditions->url
+          : $tc->terms_and_conditions->mostly_static_page?->url;
 
         if (!empty($url)) {
           $vals[] = $url;
