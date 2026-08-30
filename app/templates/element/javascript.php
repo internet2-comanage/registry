@@ -469,6 +469,21 @@
     });
   });
 
+  // Check for table-container overflow-x and highlight this state with
+  // a red right-hand border to help the user see when it happens (it is not common).
+  $('.table-container').each(function () {
+    const $tableContainer = $(this);
+    const el = this;
+
+    function checkOverflow() {
+      $tableContainer.toggleClass('is-overflowing-x', el.scrollWidth > el.clientWidth);
+    }
+
+    checkOverflow();
+    // Attach a resize observer to the div.
+    new ResizeObserver(checkOverflow).observe(el);
+  });
+
   // Define default text for confirm dialog
   var defaultConfirmOk = "<?= __d('operation', 'ok') ?>";
   var defaultConfirmCancel = "<?= __d('operation', 'cancel') ?>";

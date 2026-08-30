@@ -55,109 +55,132 @@ use App\Lib\Util\StringUtilities;
         <td class="with-field-actions">
           <div class="field-actions-container">
             <div class="field-actions">
-          <?php
-            // Build the row actions
-            $action_args = array();
-            $action_args['vv_attr_id'] =  $t['tandc']->id;
-            $action_args['vv_actions'] = [];
-
-            if($t['status'] != TAndCStatusEnum::Agreed) {
-              // T&C that are not current can be agreed to on behalf by an admin
-
-              // We hardcode a check for CO Admin here (and below) because $vv_permissions
-              // will only include table level permissions and not entity level permissions,
-              // since there is no entity ID in the status view and we can't call
-              // calculatePermissionsForResultSet since we don't have a real Result Set.
-              if(isset($vv_user_roles['co']) && $vv_user_roles['co']) {
-                $action_args['vv_actions'][] = [
-                  'order' => $this->Menu->getMenuOrder('Default'),
-                  'icon' => 'signature',
-                  'url' => [
-                    'controller' => 'terms_and_conditions',
-                    'action' => 'proxy',
-                    $t['tandc']->id,
-                    '?' => [
-                      'person_id' => $vv_person_id
+            <?php
+              // Build the row actions
+              $action_args = array();
+              $action_args['vv_attr_id'] =  $t['tandc']->id;
+              $action_args['vv_actions'] = [];
+  
+              if($t['status'] != TAndCStatusEnum::Agreed) {
+                // T&C that are not current can be agreed to on behalf by an admin
+  
+                // We hardcode a check for CO Admin here (and below) because $vv_permissions
+                // will only include table level permissions and not entity level permissions,
+                // since there is no entity ID in the status view and we can't call
+                // calculatePermissionsForResultSet since we don't have a real Result Set.
+                if(isset($vv_user_roles['co']) && $vv_user_roles['co']) {
+                  $action_args['vv_actions'][] = [
+                    'order' => $this->Menu->getMenuOrder('Default'),
+                    'icon' => 'signature',
+                    'url' => [
+                      'controller' => 'terms_and_conditions',
+                      'action' => 'proxy',
+                      $t['tandc']->id,
+                      '?' => [
+                        'person_id' => $vv_person_id
+                      ]
+                    ],
+                    'label' => __d('operation', 'TermsAndConditions.proxy'),
+                    'confirm' => [
+                      'dg_body_txt' => __d('operation', 'TermsAndConditions.proxy.confirm'),
+                      'dg_confirm_btn' => __d('operation', 'confirm')
                     ]
-                  ],
-                  'label' => __d('operation', 'TermsAndConditions.proxy'),
-                  'confirm' => [
-                    'dg_body_txt' => __d('operation', 'TermsAndConditions.proxy.confirm'),
-                    'dg_confirm_btn' => __d('operation', 'confirm')
-                  ]
-                ];
+                  ];
+                }
               }
-            }
-            
-            if($t['status'] != TAndCStatusEnum::NotAgreed) {
-              // T&C that are Agreed, Expired, or Outdated can be revoked
-
-              if(isset($vv_user_roles['co']) && $vv_user_roles['co']) {
-                $action_args['vv_actions'][] = [
-                  'order' => $this->Menu->getMenuOrder('Default'),
-                  'icon' => 'contract_delete',
-                  'url' => [
-                    'controller' => 'terms_and_conditions',
-                    'action' => 'revoke',
-                    $t['tandc']->id,
-                    '?' => [
-                      'person_id' => $vv_person_id
+              
+              if($t['status'] != TAndCStatusEnum::NotAgreed) {
+                // T&C that are Agreed, Expired, or Outdated can be revoked
+  
+                if(isset($vv_user_roles['co']) && $vv_user_roles['co']) {
+                  $action_args['vv_actions'][] = [
+                    'order' => $this->Menu->getMenuOrder('Default'),
+                    'icon' => 'contract_delete',
+                    'url' => [
+                      'controller' => 'terms_and_conditions',
+                      'action' => 'revoke',
+                      $t['tandc']->id,
+                      '?' => [
+                        'person_id' => $vv_person_id
+                      ]
+                    ],
+                    'label' => __d('operation', 'TermsAndConditions.revoke'),
+                    'confirm' => [
+                      'dg_body_txt' => __d('operation', 'TermsAndConditions.revoke.confirm'),
+                      'dg_confirm_btn' => __d('operation', 'confirm')
                     ]
-                  ],
-                  'label' => __d('operation', 'TermsAndConditions.revoke'),
-                  'confirm' => [
-                    'dg_body_txt' => __d('operation', 'TermsAndConditions.revoke.confirm'),
-                    'dg_confirm_btn' => __d('operation', 'confirm')
-                  ]
-                ];
+                  ];
+                }
               }
-            }
-
-            if(!empty($action_args['vv_actions'])) {
-              print $this->element('menuAction', $action_args);
-            }
+  
+              if(!empty($action_args['vv_actions'])) {
+                print $this->element('menuAction', $action_args);
+              }
+            ?>
+          </div>
+          <div class="cell-first-content">
+            <?php
+              if(!empty($t['oldtandc'])) {
+                // If this Agreement is to an older definition of the T&C, use that
+                // older definition and provide an advisory.
+                print '<div class="co-inline-alert-container">';
+                print $this->Html->link(
+                  // There might be a more elegant way to render this than appending
+                  // it to the URL label...
+                  $t['oldtandc']->description,
+                  [
+                    'controller' => 'terms_and_conditions',
+                    // We can only view archive records, not edit
+                    'action' => 'view',
+                    $t['oldtandc']->id
+                  ]
+                );
+                print $this->element('notify/alert', [
+                  'message' => __d('information', 'TermsAndConditions.desc.old')
+                ]);
+                print '</div>';
+              } else {
+                print $this->Html->link(
+                  $t['tandc']->description,
+                  [
+                    'controller' => 'terms_and_conditions',
+                    'action' => 'edit',
+                    $t['tandc']->id
+                  ]
+                );
+              }
+            ?>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div class="cell-label">
+            <?= __d('field', 'status'); ?>
+          </div>
+          <div class="cell-content">
+            <?= __d('enumeration', 'TAndCStatusEnum.'.$t['status']); ?>
+          </div>
+        </td>
+        <td>
+          <div class="cell-label">
+            <?= __d('field', 'changelog.actor_identifier'); ?>
+          </div>
+          <div class="cell-content">
+            <?= $t['agreement']->identifier ?? "" ?>
+          </div>
+        </td>
+        <td>
+          <div class="cell-label">
+            <?= __d('field', 'timestamp.tz', [$vv_tz->getName()]); ?>
+          </div>
+          <div class="cell-content">
+          <?= 
+            !empty($t['agreement']->created) 
+            ? $this->Time->nice($t['agreement']->created, $vv_tz)
+            : ""; 
           ?>
           </div>
-          <?php
-            if(!empty($t['oldtandc'])) {
-              // If this Agreement is to an older definition of the T&C, use that
-              // older definition and provide an advisory.
-              print '<div class="co-inline-alert-container">';
-              print $this->Html->link(
-                // There might be a more elegant way to render this than appending
-                // it to the URL label...
-                $t['oldtandc']->description,
-                [
-                  'controller' => 'terms_and_conditions',
-                  // We can only view archive records, not edit
-                  'action' => 'view',
-                  $t['oldtandc']->id
-                ]
-              );
-              print $this->element('notify/alert', [
-                'message' => __d('information', 'TermsAndConditions.desc.old')
-              ]);
-              print '</div>';
-            } else {
-              print $this->Html->link(
-                $t['tandc']->description,
-                [
-                  'controller' => 'terms_and_conditions',
-                  'action' => 'edit',
-                  $t['tandc']->id
-                ]
-              );
-            }
-          ?>
-        </div>
         </td>
-        <td><?= __d('enumeration', 'TAndCStatusEnum.'.$t['status']); ?></td>
-        <td><?= $t['agreement']->identifier ?? "" ?></td>
-        <td><?= 
-          !empty($t['agreement']->created) 
-          ? $this->Time->nice($t['agreement']->created, $vv_tz)
-          : ""; 
-        ?></td>
       </tr>
       <?php endforeach; ?>
     </tbody>

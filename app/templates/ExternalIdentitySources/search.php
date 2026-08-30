@@ -137,6 +137,7 @@ if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
           <?php foreach($vv_search_results as $source_key => $r): ?>
           <tr class="linked-row">
             <td>
+              <div class="cell-first-content">
               <?= $this->Html->link(
                     // Cast to string in case we have a numeric source key
                     (string)$source_key,
@@ -149,10 +150,32 @@ if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
                       'class' => 'row-link row-link-retrieve'
                     ]
                   ); ?>
+              </div>
             </td>
-            <td><?= $r['names'][0]['given'] ?? '' ?></td>
-            <td><?= $r['names'][0]['family'] ?? '' ?></td>
-            <td><?= $r['email_addresses'][0]['mail'] ?? '' ?></td>
+            <td>
+              <div class="cell-label">
+                <?= __d('field', 'given'); ?>
+              </div>
+              <div class="cell-content">
+                <?= $r['names'][0]['given'] ?? '' ?>
+              </div>
+            </td>
+            <td>
+              <div class="cell-label">
+                <?= __d('field', 'family'); ?>
+              </div>
+              <div class="cell-content">
+                <?= $r['names'][0]['family'] ?? '' ?>
+              </div>
+            </td>
+            <td>
+              <div class="cell-label">
+                <?= __d('field', 'mail'); ?>
+              </div>
+              <div class="cell-content">
+                <?= $r['email_addresses'][0]['mail'] ?? '' ?>
+              </div>
+            </td>
           </tr>
           <?php endforeach; // $vv_search_results ?>
         </tbody>

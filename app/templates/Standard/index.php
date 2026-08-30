@@ -300,7 +300,7 @@ if(!empty($subnav) && file_exists(ROOT . DS . 'templates' . DS . 'Standard/subna
     </thead>
     <tbody>
     <?php foreach($$tableName as $entity): ?>
-      <tr>
+      <tr<?= count($indexColumns) == 1 ? ' class="one-column"' : '' ?>>
       <?php 
         if(!empty($rowActions)) {
           // Action list for command menu dropdown / button listing
@@ -461,6 +461,14 @@ if(!empty($subnav) && file_exists(ROOT . DS . 'templates' . DS . 'Standard/subna
               print '</div>';
             }
             
+            if(!$isFirstLink) {
+              $label = !empty($cfg['label']) ? $cfg['label'] : \App\Lib\Util\StringUtilities::columnKey($modelsName, $col, $vv_tz);
+              print '<div class="cell-label">' . $label .  '</div>';
+              print '<div class="cell-content">';
+            } else {
+              print '<div class="cell-first-content">';
+            }
+                        
             switch($cfg['type']) {
               case 'boolean':
                 if(!empty($entity->$col) && $entity->$col) {
@@ -695,6 +703,7 @@ if(!empty($subnav) && file_exists(ROOT . DS . 'templates' . DS . 'Standard/subna
                 }
                 break;
             }
+            print "</div>"; // cell-content (or cell-first-content)
 
             if($isFirstLink && !empty($rowActions)) {
               print '</div>'; // field-actions-container
@@ -706,7 +715,9 @@ if(!empty($subnav) && file_exists(ROOT . DS . 'templates' . DS . 'Standard/subna
       <?php $recordsExist = true; ?>
     <?php endforeach; // $$tablename ?>
     <?php if(!$recordsExist): ?>
-      <tr><td colspan="<?= count($indexColumns); ?>"><?= __d('information','global.records.none') ?></td></tr>
+      <tr class="one-column">
+        <td colspan="<?= count($indexColumns); ?>"><?= __d('information','global.records.none') ?></td>
+      </tr>
     <?php endif; ?>
     </tbody>
   </table>
