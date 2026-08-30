@@ -76,39 +76,75 @@ if(!empty($vv_cur_co) && $vv_user_roles['authuser']) {
 <!-- Our view is similar to index.php -->
 <div class="table-container">
   <table id="petition-resume" class="index-table list-mode with-actions">
-  <tr>
-    <th><?= __d('field', 'ordr') ?></th>
-    <th><?= __d('controller', 'EnrollmentFlowSteps', [1]) ?></th>
-    <th><?= __d('result', 'result') ?></th>
-    <th><?= __d('field', 'EnrollmentFlows.authz_type') ?></th>
-    <th><?= __d('field', 'action') ?></th>
-  </tr>
-  <?php foreach($vv_steps as $step): ?>
-  <tr>
-    <td><?= $step->ordr ?? "" ?></td>
-    <td><?= $step->description ?></td>
-  <!-- this could be a link to the detailed step result -->
-    <td><?= $step->petition_step_results[0]->comment ?? "" ?></td>
-    <td><?= __d('enumeration', 'EnrollmentActorEnum.'.$step->actor_type) ?></td>
-    <td><?php
-      if(!$seenNextStep && !empty($vv_dispatch_urls[ $step->id ])) {
-        print $this->Html->link(
-          ($step->id == $vv_next_step_id) ? 
-            __d('operation', 'continue') . ' <span class="material-symbols-outlined">arrow_forward</span>' : 
-            __d('operation', 'Petitions.rerun') . ' <span class="material-symbols-outlined">restart_alt</span>',
-          $vv_dispatch_urls[ $step->id ],
-          [
-            'class' => 'btn btn-sm ' . (($step->id == $vv_next_step_id) ? 'btn-tertiary ef-continue-step' : 'btn-default ef-rerun-step'),
-            'escape' => false
-          ]
-        );
-  
-        if($step->id == $vv_next_step_id) {
-          $seenNextStep = true;
-        }
-      }
-    ?></td>
-  </tr>
-  <?php endforeach; // $vv_steps ?>
+    <thead>
+      <tr>
+        <th><?= __d('controller', 'EnrollmentFlowSteps', [1]) ?></th>
+        <th><?= __d('field', 'ordr') ?></th>
+        <th><?= __d('result', 'result') ?></th>
+        <th><?= __d('field', 'EnrollmentFlows.authz_type') ?></th>
+        <th><?= __d('field', 'action') ?></th>
+      </tr>
+    </thead>
+    <tbody>
+      <?php foreach($vv_steps as $step): ?>
+      <tr>
+        <td>
+          <div class="cell-first-content">
+            <?= $step->description ?>
+          </div>
+        </td>
+        <td>
+          <div class="cell-label">
+            <?= __d('field', 'ordr') ?>
+          </div>
+          <div class="cell-content">
+            <?= $step->ordr ?? "" ?>
+          </div>
+        </td>
+      <!-- this could be a link to the detailed step result -->
+        <td>
+          <div class="cell-label">
+            <?= __d('result', 'result') ?>
+          </div>
+          <div class="cell-content">
+            <?= $step->petition_step_results[0]->comment ?? "" ?>
+          </div>
+        </td>
+        <td>
+          <div class="cell-label">
+            <?= __d('field', 'EnrollmentFlows.authz_type') ?>
+          </div>
+          <div class="cell-content">
+            <?= __d('enumeration', 'EnrollmentActorEnum.'.$step->actor_type) ?>
+          </div>
+        </td>
+        <td>
+          <div class="cell-label">
+            <?= __d('field', 'action') ?>
+          </div>
+          <div class="cell-content">
+            <?php
+              if(!$seenNextStep && !empty($vv_dispatch_urls[ $step->id ])) {
+                print $this->Html->link(
+                  ($step->id == $vv_next_step_id) ? 
+                    __d('operation', 'continue') . ' <span class="material-symbols-outlined">arrow_forward</span>' : 
+                    __d('operation', 'Petitions.rerun') . ' <span class="material-symbols-outlined">restart_alt</span>',
+                  $vv_dispatch_urls[ $step->id ],
+                  [
+                    'class' => 'btn btn-sm ' . (($step->id == $vv_next_step_id) ? 'btn-tertiary ef-continue-step' : 'btn-default ef-rerun-step'),
+                    'escape' => false
+                  ]
+                );
+          
+                if($step->id == $vv_next_step_id) {
+                  $seenNextStep = true;
+                }
+              }
+            ?>
+          </div>
+        </td>
+      </tr>
+      <?php endforeach; // $vv_steps ?>
+    </tbody>
   </table>
 </div>

@@ -45,81 +45,107 @@
 
 
 ?>
-
-<table>
-  <tr>
-    <th><?= __d('controller','TermsAndConditions',[99]) ?></th>
-    <?php if(!empty($vv_tandc_statuses)): // we are in CO-level T&C review ?>
-      <th><?= __d('field', 'status'); ?></th>
-      <th><?= __d('field', 'changelog.actor_identifier'); ?></th>
-      <th><?= __d('field', 'timestamp.tz', [$vv_tz->getName()]); ?></th>
-    <?php endif; ?>
-    <th class="center"><?= __d('operation','review')  ?></th>
-    <th><?= __d('operation','agreement') ?></th>
-  </tr>
-
-  <?php foreach($vv_tandc as $i => $tc): ?>
-    <tr class="<?= !empty($tc->url) ? 'tc-url' : 'tc-msp' ?>">
-      <td>
-        <?= $tc['description'] ?>
-      </td>
-      <?php if(!empty($vv_tandc_statuses)): // we are in CO-level T&C review ?>
-        <td><?= __d('enumeration', 'TAndCStatusEnum.'.$vv_tandc_statuses[$i]['status']); ?></td>
-        <td><?= $vv_tandc_statuses[$i]['agreement']->identifier ?? "" ?></td>
-        <td><?=
-            !empty($vv_tandc_statuses[$i]['agreement']->created)
-              ? $this->Time->nice($vv_tandc_statuses[$i]['agreement']->created, $vv_tz)
-              : "";
-          ?></td>
-      <?php endif; ?>
-      <td class="center">
-        <button
-          data-tc-id="tc<?= $tc['id'] ?>"
-          class="btn btn-primary btn-sm tc-review-button"
-          type="button">
-          <?= __d('operation','review') ?>
-        </button>
-        <?php if(!empty($tc->url)): // We have a URL based T&C ?>
-          <button
-            data-tc-id="tc<?= $tc['id'] ?>"
-            id="tc<?= $tc['id'] ?>-window-launcher"
-            class="tc-window-launcher invisible"
-            data-tc-url="<?= $tc->url ?>"
-            type="button">
-            <?= __d('operation','review') . ' tc' . $tc['id'] ?>
-          </button>
-        <?php else: // We have a Mostly Static Page based T&C ?>
-          <?= $this->element('tandcAgreeDialog', ['vv_tc' => $tc]); ?>
+<div class="table-container">
+  <table class="index-table">
+    <thead>
+      <tr>
+        <th><?= __d('controller','TermsAndConditions',[99]) ?></th>
+        <?php if(!empty($vv_tandc_statuses)): // we are in CO-level T&C review ?>
+          <th><?= __d('field', 'status'); ?></th>
+          <th><?= __d('field', 'changelog.actor_identifier'); ?></th>
+          <th><?= __d('field', 'timestamp.tz', [$vv_tz->getName()]); ?></th>
         <?php endif; ?>
-      </td>
-      <td>
-        <div class="form-check tc-agree">
-          <?=
-            $this->Form->checkbox(
-              'tc'.$tc['id'],
-              [
-                'id' => 'tc'.$tc['id'],
-                'class' => 'form-check-input tc-agree-checkbox',
-                'checked' => !empty($vv_tandc_statuses) && $vv_tandc_statuses[$i]['status'] === 'Y' ? true : false,
-                'data-id' => $tc['id'],
-                'data-status' => !empty($vv_tandc_statuses) && $vv_tandc_statuses[$i]['status'] === 'Y' ? 'Y' : 'N',
-                'data-coid' => !empty($vv_cur_co) ? $vv_cur_co?->id : -1
-              ]
-            ) .
-            $this->Form->label(
-              'tc'.$tc['id'],
-              __d('operation','agree'),
-              [
-                'class' => 'form-check-label'
-              ]
-            )
-          ?>
-        </div>
-      </td>
-    </tr>
-  <?php endforeach; ?>
-
-</table>
+        <th class="center"><?= __d('operation','review')  ?></th>
+        <th><?= __d('operation','agreement') ?></th>
+      </tr>
+    </thead>
+    <tbody>
+    <?php foreach($vv_tandc as $i => $tc): ?>
+      <tr class="<?= !empty($tc->url) ? 'tc-url' : 'tc-msp' ?>">
+        <td>
+          <div class="cell-first-content">
+            <?= $tc['description'] ?>
+          </div>
+        </td>
+        <?php if(!empty($vv_tandc_statuses)): // we are in CO-level T&C review ?>
+          <td>
+            <div class="cell-label"><?= __d('field', 'status'); ?></div>
+            <div class="cell-content">
+              <?= __d('enumeration', 'TAndCStatusEnum.'.$vv_tandc_statuses[$i]['status']); ?>
+            </div>
+          </td>
+          <td>
+            <div class="cell-label"><?= __d('field', 'changelog.actor_identifier'); ?></div>
+            <div class="cell-content">
+              <?= $vv_tandc_statuses[$i]['agreement']->identifier ?? "" ?>
+            </div>
+          </td>
+          <td>
+            <div class="cell-label"><?= __d('field', 'timestamp.tz', [$vv_tz->getName()]); ?></div>
+            <div class="cell-content">
+            <?=
+              !empty($vv_tandc_statuses[$i]['agreement']->created)
+                ? $this->Time->nice($vv_tandc_statuses[$i]['agreement']->created, $vv_tz)
+                : "";
+            ?>
+            </div>
+          </td>
+        <?php endif; ?>
+        <td class="center">
+          <div class="cell-label"><?= __d('operation','review')  ?></div>
+          <div class="cell-content">
+            <button
+              data-tc-id="tc<?= $tc['id'] ?>"
+              class="btn btn-primary btn-sm tc-review-button"
+              type="button">
+              <?= __d('operation','review') ?>
+            </button>
+            <?php if(!empty($tc->url)): // We have a URL based T&C ?>
+              <button
+                data-tc-id="tc<?= $tc['id'] ?>"
+                id="tc<?= $tc['id'] ?>-window-launcher"
+                class="tc-window-launcher invisible"
+                data-tc-url="<?= $tc->url ?>"
+                type="button">
+                <?= __d('operation','review') . ' tc' . $tc['id'] ?>
+              </button>
+            <?php else: // We have a Mostly Static Page based T&C ?>
+              <?= $this->element('tandcAgreeDialog', ['vv_tc' => $tc]); ?>
+            <?php endif; ?>
+          </div>
+        </td>
+        <td>
+          <div class="cell-label"><?= __d('operation','agreement') ?></div>
+          <div class="cell-content">
+            <div class="form-check tc-agree">
+              <?=
+                $this->Form->checkbox(
+                  'tc'.$tc['id'],
+                  [
+                    'id' => 'tc'.$tc['id'],
+                    'class' => 'form-check-input tc-agree-checkbox',
+                    'checked' => !empty($vv_tandc_statuses) && $vv_tandc_statuses[$i]['status'] === 'Y' ? true : false,
+                    'data-id' => $tc['id'],
+                    'data-status' => !empty($vv_tandc_statuses) && $vv_tandc_statuses[$i]['status'] === 'Y' ? 'Y' : 'N',
+                    'data-coid' => !empty($vv_cur_co) ? $vv_cur_co?->id : -1
+                  ]
+                ) .
+                $this->Form->label(
+                  'tc'.$tc['id'],
+                  __d('operation','agree'),
+                  [
+                    'class' => 'form-check-label'
+                  ]
+                )
+              ?>
+            </div>
+          </div>
+        </td>
+      </tr>
+    <?php endforeach; ?>
+    </tbody>
+  </table>
+</div>
 
 <script nonce="<?= $vv_js_nonce ?>">
   // Iterate over our T&Cs to see if they're all checked.

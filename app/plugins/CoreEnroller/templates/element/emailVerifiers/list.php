@@ -101,14 +101,23 @@ if($vv_all_done) {
   ?>
 
   <tr>
-    <td><?= $addr ?></td>
     <td>
-    <?php if($verified): ?>
-      <?= __d('result', 'verified') ?>
-    <?php else: ?>
-      <span class="mr-1 badge bg-warning unverified"><?= __d('field', 'unverified')?></span>
-      <?= $button; ?>
-    <?php endif; ?>
+      <div class="cell-first-content">
+        <?= $addr ?>
+      </div>
+    </td>
+    <td>
+      <div class="cell-label">
+        <?= __d('field', 'status') ?>
+      </div>
+      <div class="cell-content">
+        <?php if($verified): ?>
+          <?= __d('result', 'verified') ?>
+        <?php else: ?>
+          <span class="mr-1 badge bg-warning unverified"><?= __d('field', 'unverified')?></span>
+          <?= $button; ?>
+        <?php endif; ?>
+      </div>
     </td>
   </tr>
   <?php endforeach; ?>

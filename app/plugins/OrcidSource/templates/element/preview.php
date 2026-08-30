@@ -33,18 +33,25 @@ print $this->Form->hidden('orcid_token', ['value' => serialize($vv_token)]);
 ?>
 
 <table id="orcid-source-preview-table" class="index-table list-mode">
-    <thead>
-    <tr>
-        <th><?= __d('field', 'identifier') ?></th>
-        <th><?= __d('field', 'value') ?></th>
-    </tr>
-    </thead>
+  <thead>
+  <tr>
+    <th><?= __d('field', 'identifier') ?></th>
+    <th><?= __d('field', 'value') ?></th>
+  </tr>
+  </thead>
 
-    <tbody>
-    <tr>
-        <td><?= __d('orcid_source', 'information.orcid_source.identifier') ?></td>
-        <td><?= $vv_orcid ?></td>
-    </tr>
-    </tbody>
+  <tbody>
+  <tr>
+    <td>
+      <div class="cell-first-content">
+        <?= __d('orcid_source', 'information.orcid_source.identifier') ?>
+      </div>
+    </td>
+    <td>
+      <div class="cell-label"><?= __d('field', 'value') ?></div>
+      <div class="cell-content"><?= $vv_orcid ?></div>
+    </td>
+  </tr>
+  </tbody>
 </table>
 
