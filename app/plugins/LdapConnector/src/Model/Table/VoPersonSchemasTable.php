@@ -503,14 +503,8 @@ class VoPersonSchemasTable extends Table
           continue;
         }
 
-        // Check for an explicit external URL first,
-        // then fall back to the Mostly Static Page URL
-        $url = !empty($tc->terms_and_conditions->url)
-          ? $tc->terms_and_conditions->url
-          : $tc->terms_and_conditions->mostly_static_page?->url;
-
-        if (!empty($url)) {
-          $vals[] = $url;
+        if (!empty($tc->url)) {
+          $vals[] = $tc->url;
         }
       }
 
@@ -527,8 +521,6 @@ class VoPersonSchemasTable extends Table
     if ($enabled('voPersonStatus')) {
       $status = (string)($data->status ?? '');
       if ($status !== '') {
-        // v4 mapped to API strings; for now we pass through the existing value.
-        // If you need the v4 StatusEnum::$to_api mapping, wire it here later.
         $ret['voPersonStatus'] = $status;
       } elseif ($isModifyLike) {
         $ret['voPersonStatus'] = [];
