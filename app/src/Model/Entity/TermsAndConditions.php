@@ -30,6 +30,7 @@ declare(strict_types = 1);
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;
+use Cake\ORM\TableRegistry;
 
 class TermsAndConditions extends Entity {
   use \App\Lib\Traits\EntityMetaTrait;
@@ -39,4 +40,34 @@ class TermsAndConditions extends Entity {
     'id' => false,
     'slug' => false, 
   ];
+
+  /**
+   * Get the URL for this Terms and Conditions as a virtual field.
+   *
+   * @since  COmanage Registry v5.3.0
+   * @param  string|null $url Existing URL field value
+   * @return string|null      URL
+   */
+
+  protected function _getUrl(?string $url = null): ?string {
+    if(!empty($url)) {
+      return $url;
+    }
+
+    if(!empty($this->mostly_static_page?->url)) {
+      return $this->mostly_static_page->url;
+    }
+
+    if(!empty($this->mostly_static_page_id)) {
+      try {
+        $MSPTable = TableRegistry::getTableLocator()->get('MostlyStaticPages');
+        $msp = $MSPTable->get($this->mostly_static_page_id);
+        return $msp->url;
+      } catch(\Exception $e) {
+        return null;
+      }
+    }
+
+    return null;
+  }
 }

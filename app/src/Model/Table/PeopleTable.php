@@ -506,13 +506,12 @@ class PeopleTable extends Table {
           'Types'
         ],
         'Pronouns',
-        'TAndCAgreements' => [
-          'TermsAndConditions' => [
-            // Pull the backing document for provisioning (T&C uses either a URL
-            // or a Mostly Static Page)
-            'MostlyStaticPages',
-          ]
-        ],
+        // TAndCAgreements are provisionable sub-objects, but TermsAndConditions
+        // and MostlyStaticPages are configuration and are not provisionable.
+        // We do not contain TermsAndConditions => MostlyStaticPages here to maintain
+        // loose coupling and avoid synchronization/ownership issues; provisioners
+        // can resolve the T&C URL via the TAndCAgreement virtual field or reference data.
+        'TAndCAgreements',
         'TelephoneNumbers' => [ 'Types' ],
         'Urls' => [ 'Types' ]
       ]

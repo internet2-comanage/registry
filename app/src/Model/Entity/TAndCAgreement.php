@@ -30,6 +30,7 @@ declare(strict_types = 1);
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;
+use Cake\ORM\TableRegistry;
 
 class TAndCAgreement extends Entity {
   use \App\Lib\Traits\EntityMetaTrait;
@@ -39,4 +40,54 @@ class TAndCAgreement extends Entity {
     'id' => false,
     'slug' => false, 
   ];
+
+  /**
+   * Get the URL for this Terms and Conditions Agreement.
+   *
+   * @since  COmanage Registry v5.3.0
+   * @return string|null   URL
+   */
+
+  protected function _getUrl(): ?string {
+    // If the associated TermsAndConditions is already loaded, check it first
+    if(!empty($this->terms_and_conditions)) {
+      if(!empty($this->terms_and_conditions->url)) {
+        return $this->terms_and_conditions->url;
+      }
+
+      if(!empty($this->terms_and_conditions->mostly_static_page?->url)) {
+        return $this->terms_and_conditions->mostly_static_page->url;
+      }
+
+      if(!empty($this->terms_and_conditions->mostly_static_page_id)) {
+        try {
+          $MSPTable = TableRegistry::getTableLocator()->get('MostlyStaticPages');
+          $msp = $MSPTable->get($this->terms_and_conditions->mostly_static_page_id);
+          return $msp->url;
+        } catch(\Exception $e) {
+          return null;
+        }
+      }
+    }
+
+    // Otherwise look up the Terms and Conditions if terms_and_conditions_id is present
+    if(!empty($this->terms_and_conditions_id)) {
+      try {
+        $TermsAndConditions = TableRegistry::getTableLocator()->get('TermsAndConditions');
+        $tandc = $TermsAndConditions->get($this->terms_and_conditions_id, contain: ['MostlyStaticPages']);
+
+        if(!empty($tandc->url)) {
+          return $tandc->url;
+        }
+
+        if(!empty($tandc->mostly_static_page?->url)) {
+          return $tandc->mostly_static_page->url;
+        }
+      } catch(\Exception $e) {
+        return null;
+      }
+    }
+
+    return null;
+  }
 }
