@@ -29,12 +29,14 @@ declare(strict_types = 1);
 
 namespace App\Model\Entity;
 
+use Cake\Core\Configure;
 use Cake\ORM\Entity;
 use Cake\ORM\TableRegistry;
 
 class TAndCAgreement extends Entity {
   use \App\Lib\Traits\EntityMetaTrait;
-  
+  use \App\Lib\Traits\LabeledLogTrait;
+
   protected array $_accessible = [
     '*' => true,
     'id' => false,
@@ -51,39 +53,22 @@ class TAndCAgreement extends Entity {
   protected function _getUrl(): ?string {
     // If the associated TermsAndConditions is already loaded, check it first
     if(!empty($this->terms_and_conditions)) {
-      if(!empty($this->terms_and_conditions->url)) {
-        return $this->terms_and_conditions->url;
-      }
-
-      if(!empty($this->terms_and_conditions->mostly_static_page?->url)) {
-        return $this->terms_and_conditions->mostly_static_page->url;
-      }
-
-      if(!empty($this->terms_and_conditions->mostly_static_page_id)) {
-        try {
-          $MSPTable = TableRegistry::getTableLocator()->get('MostlyStaticPages');
-          $msp = $MSPTable->get($this->terms_and_conditions->mostly_static_page_id);
-          return $msp->url;
-        } catch(\Exception $e) {
-          return null;
-        }
-      }
+      return $this->terms_and_conditions->url;
     }
 
     // Otherwise look up the Terms and Conditions if terms_and_conditions_id is present
     if(!empty($this->terms_and_conditions_id)) {
       try {
         $TermsAndConditions = TableRegistry::getTableLocator()->get('TermsAndConditions');
-        $tandc = $TermsAndConditions->get($this->terms_and_conditions_id, contain: ['MostlyStaticPages']);
 
-        if(!empty($tandc->url)) {
-          return $tandc->url;
-        }
-
-        if(!empty($tandc->mostly_static_page?->url)) {
-          return $tandc->mostly_static_page->url;
-        }
+        return $TermsAndConditions->get($this->terms_and_conditions_id)->url;
       } catch(\Exception $e) {
+        // We will rethrow here to facilitate debugging
+        if (Configure::read('debug')) {
+          throw $e;
+        }
+
+        $this->llog('error', $e->getMessage());
         return null;
       }
     }
