@@ -515,6 +515,7 @@ ul.form-list li.alert-banner .co-alert {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
+  min-width: 0;
 }
 /* NAVIGATION / SIDE DRAWER */
 #navigation-drawer {
