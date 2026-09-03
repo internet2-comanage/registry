@@ -83,6 +83,13 @@ if(!empty($vv_petition_attributes)) {
     'column_name' => $field
   ]);
 
+  if(empty($curEntity)) {
+    $curEntity = $vv_petition_attributes->firstMatch([
+      'enrollment_attribute.attribute' => $attr->attribute,
+      'column_name' => $field
+    ]);
+  }
+
   if(!empty($curEntity->value)) {
     $options['default'] = $curEntity->value;
   }

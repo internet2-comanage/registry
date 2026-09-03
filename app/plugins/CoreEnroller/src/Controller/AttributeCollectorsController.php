@@ -60,7 +60,7 @@ class AttributeCollectorsController extends StandardEnrollerController {
           attributes: array_diff_key($this->request->getData(), ['petition_id' => true, 'token' => true])
         );
 
-        $this->persistPetitionCouIdFromCollectedAttributes((int)$petition->id);
+        $this->persistPetitionCouIdFromCollectedAttributes((int)$petition->id, (int)$id);
 
         // On success, indicate the step is completed and generate a redirect
         // to the next step
@@ -98,6 +98,7 @@ class AttributeCollectorsController extends StandardEnrollerController {
                     ->PetitionAttributes
                     ->find()
                     ->where(['petition_id' => $petition->id])
+                    ->contain(['EnrollmentAttributes'])
                     ->all());
 
     $this->render('/Standard/dispatch');
@@ -107,21 +108,29 @@ class AttributeCollectorsController extends StandardEnrollerController {
    * If the Attribute Collector collected a COU for later context (eg approvals),
    * persist Petition.cou_id during dispatch (not during finalization).
    *
-   * @since  COmanage Registry v5.2.0
-   * @param  int $petitionId
+   * @since  COmanage Registry v5.3.0
+   * @param  int      $petitionId
+   * @param  int|null $attributeCollectorId Attribute Collector ID
    * @return void
    */
-  protected function persistPetitionCouIdFromCollectedAttributes(int $petitionId): void {
+  protected function persistPetitionCouIdFromCollectedAttributes(int $petitionId, ?int $attributeCollectorId = null): void {
     $petitionAttributesTable = $this->AttributeCollectors
       ->EnrollmentAttributes
       ->PetitionAttributes;
 
-    // Fetch all petition attributes + enrollment attribute data
-    $attrs = $petitionAttributesTable
+    // Fetch petition attributes + enrollment attribute data
+    $query = $petitionAttributesTable
       ->find()
       ->where(['PetitionAttributes.petition_id' => $petitionId])
-      ->contain(['EnrollmentAttributes'])
-      ->toArray();
+      ->contain(['EnrollmentAttributes']);
+
+    if($attributeCollectorId !== null) {
+      $query->matching('EnrollmentAttributes', function($q) use ($attributeCollectorId) {
+        return $q->where(['EnrollmentAttributes.attribute_collector_id' => $attributeCollectorId]);
+      });
+    }
+
+    $attrs = $query->toArray();
 
     // Find the first "cou_id" with a non-empty value
     // NOTE: Attribute Collector configuration can include multiple COU attributes/values, but the

@@ -245,7 +245,10 @@ class AttributeCollectorsTable extends Table {
     $attributes = $this->EnrollmentAttributes
       ->PetitionAttributes
       ->find()
-      ->where(['petition_id' => $petition->id])
+      ->where(['PetitionAttributes.petition_id' => $petition->id])
+      ->matching('EnrollmentAttributes', function($q) use ($id) {
+        return $q->where(['EnrollmentAttributes.attribute_collector_id' => $id]);
+      })
       ->contain(
         ['EnrollmentAttributes' => ['AttributeTypes']]
       )->toArray();
@@ -286,6 +289,14 @@ class AttributeCollectorsTable extends Table {
 
       $personRoleObj = TableRegistry::getTableLocator()->get('PersonRoles');
       $role = $personRoleObj->saveAttributeCollectorPetitionAttributes((int)$person->id, $fieldsForPersonRole);
+    } else {
+      $personRoleObj = TableRegistry::getTableLocator()->get('PersonRoles');
+      $role = $personRoleObj->find()
+        ->where([
+          'person_id' => (int)$person->id,
+          'source_external_identity_role_id IS' => null,
+        ])
+        ->first();
     }
 
     /*********  MVEAS **************/
@@ -307,7 +318,7 @@ class AttributeCollectorsTable extends Table {
 
     // MVEAs for Role
     // Save the MVEAs for the PersonRole only if we collected something meaningful for it, and the role was created
-    if(!empty($fieldsForPersonRole)) {
+    if(!empty($role)) {
       $this->handleMveaAttributes(
         $person,
         $role,

@@ -69,6 +69,10 @@ $options['default'] = match(true) {
 if(!empty($vv_petition_attributes)) {
   $curEntity = $vv_petition_attributes->firstMatch(['enrollment_attribute_id' => $attr->id]);
 
+  if(empty($curEntity)) {
+    $curEntity = $vv_petition_attributes->firstMatch(['enrollment_attribute.attribute' => $attr->attribute]);
+  }
+
   if(!empty($curEntity->value)) {
     $options['default'] = $curEntity->value;
   }

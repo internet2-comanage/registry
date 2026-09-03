@@ -784,6 +784,18 @@ class PersonRolesTable extends Table {
       $role[$attribute] = $fld->value;
     }
 
+    $existingRole = $this->find()
+      ->where([
+        'person_id' => $personId,
+        'source_external_identity_role_id IS' => null,
+      ])
+      ->first();
+
+    if(!empty($existingRole)) {
+      $existingRole = $this->patchEntity($existingRole, $role);
+      return $this->saveOrFail($existingRole);
+    }
+
     return $this->saveOrFail($this->newEntity($role));
   }
 }
