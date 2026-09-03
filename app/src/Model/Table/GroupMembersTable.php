@@ -329,8 +329,8 @@ class GroupMembersTable extends Table {
   ) {
     // For GroupMembers we need to request provisioning on both the Group and the Person.
 
-    // archived: true bypasses Changelog::beforeFind()
-    // allowing deleted GroupMembers to be looked up without error.
+    // When a GroupMember is deleted, we need to retrieve the deleted
+    // record to find the Person and Group to reprovision.
     $gm = $this->get($id, archived: true);
 
     $this->People->requestProvisioning(
