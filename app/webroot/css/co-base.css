@@ -1178,7 +1178,7 @@ table.list-mode .field-actions-container {
 .field-actions a.dropdown-item {
   display: flex;
   align-items: center;
-  gap: 0.5em;
+  gap: 0.25em;
   padding: 0.5em 1em;
 }
 #main .field-actions a.dropdown-item:hover {
@@ -1867,7 +1867,8 @@ html.dark-mode .form-check-input:checked {
   margin-top: 1px;
   vertical-align: top;
 }
-#content .field-actions .material-symbols {
+#content .field-actions .material-symbols,
+#content .field-actions .material-symbols-outlined {
   line-height: unset;
 }
 .form-control {

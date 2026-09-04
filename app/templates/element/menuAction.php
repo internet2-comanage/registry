@@ -137,7 +137,7 @@ $actionsIconClass = !empty($vv_actions_icon_class) ? $vv_actions_icon_class : 'm
                   <?= $action['icon']; ?>
                 </em>
               <?php endif; ?>
-              <?= $action['label']; ?>
+              <span class="action-link-text"><?= $action['label']; ?></span>
             </a>
             <?php
               // If we need a postButton, build it. It will be clicked when the modal dialog confirm button is clicked: 
