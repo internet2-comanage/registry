@@ -12,6 +12,7 @@ namespace LdapConnector\Model\Table;
  * @since  COmanage Registry v5.3.0
  */
 
+use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 use \Cake\ORM\TableRegistry;
@@ -57,6 +58,8 @@ class LdapSchemasTable extends Table {
     $this->setPrimaryLink(['LdapConnector.ldap_provisioner_id']);
     $this->setRequiresCO(true);
     $this->setDisplayField('description');
+    $this->setRedirectGoal('self');
+    $this->setRedirectGoal(action: 'delete', goal: 'deleted');
 
     $this->bindPluggableRelations();
 
@@ -88,8 +91,9 @@ class LdapSchemasTable extends Table {
       ],
       'table' => [
         'add' => ['platformAdmin', 'coAdmin'],
-        'index'  => ['platformAdmin', 'coAdmin'],
-        'save'   => ['platformAdmin', 'coAdmin'],
+        'index'   => ['platformAdmin', 'coAdmin'],
+        'save'    => ['platformAdmin', 'coAdmin'],
+        'deleted' => ['platformAdmin', 'coAdmin'],
       ]
     ]);
   }
@@ -278,5 +282,27 @@ class LdapSchemasTable extends Table {
     $this->registerStringValidation($validator, $schema, 'description', false);
 
     return $validator;
+  }
+
+  /**
+   * Build application integrity rules.
+   *
+   * @param RulesChecker $rules Rules checker to be modified.
+   * @return RulesChecker Modified rules checker with additional integrity rules.
+   * @since  COmanage Registry v5.3.0
+   */
+  public function buildRules(RulesChecker $rules): RulesChecker
+  {
+    // A provisioner target can only have one instance of each schema plugin
+    $rules->add(
+      $rules->isUnique(
+        ['ldap_provisioner_id', 'plugin'],
+        'This LDAP Schema is already configured for this Provisioning Target'
+      ),
+      'uniquePluginPerProvisioner',
+      ['errorField' => 'plugin']
+    );
+
+    return $rules;
   }
 }

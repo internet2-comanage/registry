@@ -87,6 +87,8 @@ class OrganizationalPersonSchemasTable extends Table
     $this->setViewContains($this->ldapSchemaAttributesContain());
     $this->setEditContains($this->ldapSchemaAttributesContain());
     $this->setIndexContains(['LdapSchemas']);
+    $this->setRedirectGoal('self');
+    $this->setRedirectGoal(action: 'delete', goal: 'deleted');
 
     $this->setAutoViewVars([
       'telephoneNumberTypes' => [
@@ -106,8 +108,9 @@ class OrganizationalPersonSchemasTable extends Table
         'view'   => ['platformAdmin', 'coAdmin'],
       ],
       'table' => [
-        'add'   => ['platformAdmin', 'coAdmin'],
-        'index' => ['platformAdmin', 'coAdmin'],
+        'add'     => ['platformAdmin', 'coAdmin'],
+        'index'   => ['platformAdmin', 'coAdmin'],
+        'deleted' => ['platformAdmin', 'coAdmin'],
       ],
     ]);
   }
@@ -720,9 +723,6 @@ class OrganizationalPersonSchemasTable extends Table
   /**
    * Default validation rules.
    *
-   * Enforces single instantiation per ldap_schema_id in a changelog-safe way
-   * (must include revision + parent FK in the uniqueness definition, as with PersonSchemas).
-   *
    * @param Validator $validator Validator instance.
    * @return Validator
    * @since  COmanage Registry v5.3.0
@@ -733,15 +733,6 @@ class OrganizationalPersonSchemasTable extends Table
       'content' => ['rule' => 'isInteger'],
     ]);
     $validator->notEmptyString('ldap_schema_id');
-
-    $validator->add('ldap_schema_id', 'uniquePerSchemaRevisionParent', [
-      'rule' => [
-        'validateUnique',
-        ['scope' => ['ldap_schema_id', 'revision', 'organizational_person_schema_id']]
-      ],
-      'provider' => 'table',
-      'message' => 'Duplicate Organizational Person Schema definition for this LDAP Schema',
-    ]);
 
     return $validator;
   }
@@ -757,10 +748,10 @@ class OrganizationalPersonSchemasTable extends Table
   {
     $rules->add(
       $rules->isUnique(
-        ['ldap_schema_id', 'revision', 'organizational_person_schema_id'],
+        ['ldap_schema_id'],
         'Duplicate Organizational Person Schema definition for this LDAP Schema'
       ),
-      'uniqueOrgPersonSchemaPerSchemaRevisionParent',
+      'uniqueOrgPersonSchemaPerSchema',
       ['errorField' => 'ldap_schema_id']
     );
 

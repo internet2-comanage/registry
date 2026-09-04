@@ -85,6 +85,8 @@ class InetOrgPersonSchemasTable extends Table
     $this->setViewContains($this->ldapSchemaAttributesContain());
     $this->setEditContains($this->ldapSchemaAttributesContain());
     $this->setIndexContains(['LdapSchemas']);
+    $this->setRedirectGoal('self');
+    $this->setRedirectGoal(action: 'delete', goal: 'deleted');
 
     // View vars for type pickers (Types-backed).
     // These are used by the schemaAttributes UI element to render per-attribute type dropdowns.
@@ -122,8 +124,9 @@ class InetOrgPersonSchemasTable extends Table
         'view'   => ['platformAdmin', 'coAdmin'],
       ],
       'table' => [
-        'add'   => ['platformAdmin', 'coAdmin'],
-        'index' => ['platformAdmin', 'coAdmin'],
+        'add'     => ['platformAdmin', 'coAdmin'],
+        'index'   => ['platformAdmin', 'coAdmin'],
+        'deleted' => ['platformAdmin', 'coAdmin'],
       ],
     ]);
   }
@@ -760,8 +763,6 @@ class InetOrgPersonSchemasTable extends Table
   /**
    * Default validation rules.
    *
-   * Enforces single instantiation per ldap_schema_id in a changelog-safe way.
-   *
    * @param Validator $validator Validator instance to be modified.
    * @return Validator Modified validator instance with additional rules.
    * @throws \Throwable
@@ -774,23 +775,13 @@ class InetOrgPersonSchemasTable extends Table
     ]);
     $validator->notEmptyString('ldap_schema_id');
 
-    $validator->add('ldap_schema_id', 'uniquePerSchemaRevisionParent', [
-      'rule' => [
-        'validateUnique',
-        ['scope' => ['ldap_schema_id', 'revision', 'inet_org_person_schema_id']],
-      ],
-      'provider' => 'table',
-      'message' => 'Duplicate inetOrgPerson Schema definition for this LDAP Schema',
-    ]);
-
     return $validator;
   }
 
   /**
    * Build application integrity rules.
    *
-   * Ensures that there are no duplicate inetOrgPerson Schema definitions for a given LDAP Schema,
-   * revision, and parent schema.
+   * Ensures that there are no duplicate inetOrgPerson Schema definitions for a given LDAP Schema.
    *
    * @param RulesChecker $rules Rules checker to be modified.
    * @return RulesChecker Modified rules checker with additional integrity rules.
@@ -801,10 +792,10 @@ class InetOrgPersonSchemasTable extends Table
   {
     $rules->add(
       $rules->isUnique(
-        ['ldap_schema_id', 'revision', 'inet_org_person_schema_id'],
+        ['ldap_schema_id'],
         'Duplicate inetOrgPerson Schema definition for this LDAP Schema'
       ),
-      'uniqueInetOrgPersonSchemaPerSchemaRevisionParent',
+      'uniqueInetOrgPersonSchemaPerSchema',
       ['errorField' => 'ldap_schema_id']
     );
 

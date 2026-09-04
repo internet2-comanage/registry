@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace LdapConnector\Controller;
 
 use App\Controller\StandardPluggableController;
+use App\Lib\Util\StringUtilities;
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
 
@@ -63,7 +64,8 @@ class LdapSchemasController extends StandardPluggableController {
   /**
    * Callback run prior to the request render.
    *
-   * Sets breadcrumb parent to the owning LdapProvisioner (via primary link ldap_provisioner_id).
+   * Sets breadcrumb parent to the owning LdapProvisioner (via primary link ldap_provisioner_id)
+   * and filters out already instantiated schema plugins on add.
    *
    * @param EventInterface $event Cake Event
    * @return Response|void|null
@@ -71,15 +73,88 @@ class LdapSchemasController extends StandardPluggableController {
    * @since  COmanage Registry v5.3.0
    */
   public function beforeRender(EventInterface $event) {
+    $action = (string)$this->request->getParam('action');
+
+    if ($action === 'add') {
+      $link = $this->getPrimaryLink(true);
+      $provisionerId = $link->value ?? $this->request->getQuery('ldap_provisioner_id') ?? $this->request->getData('ldap_provisioner_id');
+
+      if (!empty($provisionerId)) {
+        // Find all schema plugins already instantiated for this provisioner
+        $usedPlugins = $this->LdapSchemas->find('list', [
+          'keyField'   => 'plugin',
+          'valueField' => 'plugin'
+        ])->where([
+          'ldap_provisioner_id' => $provisionerId
+        ])->toArray();
+
+        // Filter available plugins passed to the view
+        $plugins = $this->viewBuilder()->getVar('plugins');
+        if (empty($plugins)) {
+          $PluginTable = $this->getTableLocator()->get('Plugins');
+          $plugins = $PluginTable->getActivePluginModels('ldap_schema');
+        }
+
+        foreach ($usedPlugins as $usedPlugin) {
+          unset($plugins[$usedPlugin]);
+        }
+
+        if (empty($plugins)) {
+          $plugins = [
+            [
+              'text'     => __d('ldap_connector', 'information.LdapSchemas.all_used'),
+              'value'    => '',
+              'disabled' => true,
+              'selected' => true,
+            ]
+          ];
+          $this->set('suppress_submit', true);
+        }
+
+        $this->set('plugins', $plugins);
+      }
+    }
+
     $link = $this->getPrimaryLink(true);
 
     if(!empty($link->value)) {
-      $this->set('vv_bc_parent_obj', $this->LdapSchemas->LdapProvisioners->get($link->value));
+      $this->set('vv_bc_parent_obj', $this->LdapSchemas->LdapProvisioners->get($link->value, contain: ['ProvisioningTargets']));
       $this->set('vv_bc_parent_displayfield', $this->LdapSchemas->LdapProvisioners->getDisplayField());
       $this->set('vv_bc_parent_primarykey', $this->LdapSchemas->LdapProvisioners->getPrimaryKey());
     }
 
     return parent::beforeRender($event);
+  }
+
+  /**
+   * Redirect into the edit view of the instantiated plugin.
+   *
+   * @param object $obj Pluggable object (LdapSchema entity)
+   * @return Response|null
+   * @throws \Throwable
+   * @since  COmanage Registry v5.3.0
+   */
+  protected function instantiatePlugin(object $obj)
+  {
+    $table = $this->getCurrentTable();
+    $pTable = $this->getTableLocator()->get($obj->plugin);
+    $foreignKey = StringUtilities::tableToForeignKey($table);
+
+    // Look for the row created by LdapSchemasTable::localAfterSave()
+    $pluginObj = $pTable->find()
+                        ->where([$foreignKey => $obj->id])
+                        ->first();
+
+    if (!empty($pluginObj)) {
+      return $this->redirect([
+        'plugin'     => StringUtilities::pluginPlugin($obj->plugin),
+        'controller' => StringUtilities::pluginModel($obj->plugin),
+        'action'     => 'edit',
+        $pluginObj->id
+      ]);
+    }
+
+    return parent::instantiatePlugin($obj);
   }
 
   /**

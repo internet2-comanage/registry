@@ -84,6 +84,7 @@ class VoPersonSchemasTable extends Table
     $this->setEditContains($this->ldapSchemaAttributesContain());
     $this->setIndexContains(['LdapSchemas']);
     $this->setRedirectGoal('self');
+    $this->setRedirectGoal(action: 'delete', goal: 'deleted');
 
     // View vars for type pickers (Types-backed)
     $this->setAutoViewVars([
@@ -104,8 +105,9 @@ class VoPersonSchemasTable extends Table
         'view'   => ['platformAdmin', 'coAdmin'],
       ],
       'table' => [
-        'add'   => ['platformAdmin', 'coAdmin'],
-        'index' => ['platformAdmin', 'coAdmin'],
+        'add'     => ['platformAdmin', 'coAdmin'],
+        'index'   => ['platformAdmin', 'coAdmin'],
+        'deleted' => ['platformAdmin', 'coAdmin'],
       ],
     ]);
   }
@@ -859,8 +861,6 @@ class VoPersonSchemasTable extends Table
   /**
    * Default validation rules.
    *
-   * Enforces single instantiation per ldap_schema_id in a changelog-safe way.
-   *
    * @param Validator $validator Validator instance.
    * @return Validator
    * @throws \Throwable
@@ -872,15 +872,6 @@ class VoPersonSchemasTable extends Table
       'content' => ['rule' => 'isInteger'],
     ]);
     $validator->notEmptyString('ldap_schema_id');
-
-    $validator->add('ldap_schema_id', 'uniquePerSchemaRevisionParent', [
-      'rule' => [
-        'validateUnique',
-        ['scope' => ['ldap_schema_id', 'revision', 'vo_person_schema_id']],
-      ],
-      'provider' => 'table',
-      'message' => 'Duplicate voPerson Schema definition for this LDAP Schema',
-    ]);
 
     return $validator;
   }
@@ -896,10 +887,10 @@ class VoPersonSchemasTable extends Table
   {
     $rules->add(
       $rules->isUnique(
-        ['ldap_schema_id', 'revision', 'vo_person_schema_id'],
+        ['ldap_schema_id'],
         'Duplicate voPerson Schema definition for this LDAP Schema'
       ),
-      'uniqueVoPersonSchemaPerSchemaRevisionParent',
+      'uniqueVoPersonSchemaPerSchema',
       ['errorField' => 'ldap_schema_id']
     );
 

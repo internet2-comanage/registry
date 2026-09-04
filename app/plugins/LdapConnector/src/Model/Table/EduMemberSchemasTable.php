@@ -86,6 +86,8 @@ class EduMemberSchemasTable extends Table {
     $this->setViewContains($this->ldapSchemaAttributesContain());
     $this->setEditContains($this->ldapSchemaAttributesContain());
     $this->setIndexContains(['LdapSchemas']);
+    $this->setRedirectGoal('self');
+    $this->setRedirectGoal(action: 'delete', goal: 'deleted');
 
     // For attribute-level type selection (eg hasMember identifier type)
     $this->setAutoViewVars([
@@ -102,8 +104,9 @@ class EduMemberSchemasTable extends Table {
         'view'   => ['platformAdmin', 'coAdmin']
       ],
       'table' => [
-        'add'   => ['platformAdmin', 'coAdmin'],
-        'index' => ['platformAdmin', 'coAdmin']
+        'add'     => ['platformAdmin', 'coAdmin'],
+        'index'   => ['platformAdmin', 'coAdmin'],
+        'deleted' => ['platformAdmin', 'coAdmin'],
       ]
     ]);
   }
@@ -329,8 +332,6 @@ class EduMemberSchemasTable extends Table {
   /**
    * Default validation rules.
    *
-   * Enforces single instantiation per ldap_schema_id in a changelog-safe way.
-   *
    * @param Validator $validator Validator instance to be modified.
    * @return Validator Modified validator instance with additional rules.
    * @throws \Throwable
@@ -341,15 +342,6 @@ class EduMemberSchemasTable extends Table {
       'content' => ['rule' => 'isInteger']
     ]);
     $validator->notEmptyString('ldap_schema_id');
-
-    $validator->add('ldap_schema_id', 'uniquePerSchemaRevisionParent', [
-      'rule' => [
-        'validateUnique',
-        ['scope' => ['ldap_schema_id', 'revision', 'edu_member_schema_id']]
-      ],
-      'provider' => 'table',
-      'message' => 'Duplicate eduMember Schema definition for this LDAP Schema'
-    ]);
 
     return $validator;
   }
@@ -365,10 +357,10 @@ class EduMemberSchemasTable extends Table {
   public function buildRules(RulesChecker $rules): RulesChecker {
     $rules->add(
       $rules->isUnique(
-        ['ldap_schema_id', 'revision', 'edu_member_schema_id'],
+        ['ldap_schema_id'],
         'Duplicate eduMember Schema definition for this LDAP Schema'
       ),
-      'uniqueEduMemberSchemaPerSchemaRevisionParent',
+      'uniqueEduMemberSchemaPerSchema',
       ['errorField' => 'ldap_schema_id']
     );
 

@@ -28,6 +28,9 @@ msgstr "{0,plural,=1{LDAP Provisioner} other{LDAP Provisioners}}"
 msgid "controller.LdapSchemas"
 msgstr "{0,plural,=1{LDAP Schema} other{LDAP Schemas}}"
 
+msgid "information.LdapSchemas.all_used"
+msgstr "All available LDAP Schemas are already configured"
+
 msgid "operation.resync"
 msgstr "Resync Data"
 

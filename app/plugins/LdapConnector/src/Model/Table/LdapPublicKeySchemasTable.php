@@ -85,6 +85,8 @@ class LdapPublicKeySchemasTable extends Table {
     $this->setViewContains($this->ldapSchemaAttributesContain());
     $this->setEditContains($this->ldapSchemaAttributesContain());
     $this->setIndexContains(['LdapSchemas']);
+    $this->setRedirectGoal('self');
+    $this->setRedirectGoal(action: 'delete', goal: 'deleted');
 
     $this->setPermissions([
       'entity' => [
@@ -93,8 +95,9 @@ class LdapPublicKeySchemasTable extends Table {
         'view'   => ['platformAdmin', 'coAdmin']
       ],
       'table' => [
-        'add'   => ['platformAdmin', 'coAdmin'],
-        'index' => ['platformAdmin', 'coAdmin']
+        'add'     => ['platformAdmin', 'coAdmin'],
+        'index'   => ['platformAdmin', 'coAdmin'],
+        'deleted' => ['platformAdmin', 'coAdmin'],
       ]
     ]);
   }
@@ -241,8 +244,6 @@ class LdapPublicKeySchemasTable extends Table {
   /**
    * Default validation rules.
    *
-   * Enforces single instantiation per ldap_schema_id in a changelog-safe way.
-   *
    * @param Validator $validator Validator instance to be modified.
    * @return Validator Modified validator instance with additional rules.
    * @throws \Throwable
@@ -254,23 +255,13 @@ class LdapPublicKeySchemasTable extends Table {
     ]);
     $validator->notEmptyString('ldap_schema_id');
 
-    $validator->add('ldap_schema_id', 'uniquePerSchemaRevisionParent', [
-      'rule' => [
-        'validateUnique',
-        ['scope' => ['ldap_schema_id', 'revision', 'ldap_public_key_schema_id']]
-      ],
-      'provider' => 'table',
-      'message' => 'Duplicate LDAP Public Key Schema definition for this LDAP Schema'
-    ]);
-
     return $validator;
   }
 
   /**
    * Build application integrity rules.
    *
-   * Ensures that there are no duplicate LDAP Public Key Schema definitions for a given LDAP Schema,
-   * revision, and parent schema.
+   * Ensures that there are no duplicate LDAP Public Key Schema definitions for a given LDAP Schema.
    *
    * @param RulesChecker $rules Rules checker to be modified.
    * @return RulesChecker Modified rules checker with additional integrity rules.
@@ -280,10 +271,10 @@ class LdapPublicKeySchemasTable extends Table {
   public function buildRules(RulesChecker $rules): RulesChecker {
     $rules->add(
       $rules->isUnique(
-        ['ldap_schema_id', 'revision', 'ldap_public_key_schema_id'],
+        ['ldap_schema_id'],
         'Duplicate LDAP Public Key Schema definition for this LDAP Schema'
       ),
-      'uniqueLdapPublicKeySchemaPerSchemaRevisionParent',
+      'uniqueLdapPublicKeySchemaPerSchema',
       ['errorField' => 'ldap_schema_id']
     );
 

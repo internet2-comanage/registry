@@ -84,6 +84,8 @@ class VoPosixAccountSchemasTable extends Table {
     $this->setViewContains($this->ldapSchemaAttributesContain());
     $this->setEditContains($this->ldapSchemaAttributesContain());
     $this->setIndexContains(['LdapSchemas']);
+    $this->setRedirectGoal('self');
+    $this->setRedirectGoal(action: 'delete', goal: 'deleted');
 
     $this->setPermissions([
       'entity' => [
@@ -92,8 +94,9 @@ class VoPosixAccountSchemasTable extends Table {
         'view'   => ['platformAdmin', 'coAdmin']
       ],
       'table' => [
-        'add'   => ['platformAdmin', 'coAdmin'],
-        'index' => ['platformAdmin', 'coAdmin']
+        'add'     => ['platformAdmin', 'coAdmin'],
+        'index'   => ['platformAdmin', 'coAdmin'],
+        'deleted' => ['platformAdmin', 'coAdmin'],
       ]
     ]);
   }
@@ -188,8 +191,6 @@ class VoPosixAccountSchemasTable extends Table {
   /**
    * Default validation rules.
    *
-   * Enforces single instantiation per ldap_schema_id in a changelog-safe way.
-   *
    * @param Validator $validator Validator instance to be modified.
    * @return Validator Modified validator instance with additional rules.
    * @throws \Throwable
@@ -201,23 +202,13 @@ class VoPosixAccountSchemasTable extends Table {
     ]);
     $validator->notEmptyString('ldap_schema_id');
 
-    $validator->add('ldap_schema_id', 'uniquePerSchemaRevisionParent', [
-      'rule' => [
-        'validateUnique',
-        ['scope' => ['ldap_schema_id', 'revision', 'vo_posix_account_schema_id']]
-      ],
-      'provider' => 'table',
-      'message' => 'Duplicate VO POSIX Account Schema definition for this LDAP Schema'
-    ]);
-
     return $validator;
   }
 
   /**
    * Build application integrity rules.
    *
-   * Ensures that there are no duplicate VO POSIX Account Schema definitions for a given LDAP Schema,
-   * revision, and parent schema.
+   * Ensures that there are no duplicate VO POSIX Account Schema definitions for a given LDAP Schema.
    *
    * @param RulesChecker $rules Rules checker to be modified.
    * @return RulesChecker Modified rules checker with additional integrity rules.
@@ -227,10 +218,10 @@ class VoPosixAccountSchemasTable extends Table {
   public function buildRules(RulesChecker $rules): RulesChecker {
     $rules->add(
       $rules->isUnique(
-        ['ldap_schema_id', 'revision', 'vo_posix_account_schema_id'],
+        ['ldap_schema_id'],
         'Duplicate VO POSIX Account Schema definition for this LDAP Schema'
       ),
-      'uniqueVoPosixAccountSchemaPerSchemaRevisionParent',
+      'uniqueVoPosixAccountSchemaPerSchema',
       ['errorField' => 'ldap_schema_id']
     );
 
