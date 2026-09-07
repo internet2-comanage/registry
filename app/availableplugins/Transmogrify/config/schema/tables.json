@@ -605,6 +605,20 @@
         },
         "dependencies": ["groups", "people", "group_nestings"]
     },
+    "departments": {
+        "source": "cm_co_departments",
+        "displayField": "name",
+        "fieldMap": {
+            "co_department_id": "department_id",
+            "leadership_co_group_id": "leadership_group_id",
+            "administrative_co_group_id": "administrative_group_id",
+            "support_co_group_id": "support_group_id",
+            "type_id": "&mapDepartmentType",
+            "introduction": "public_description",
+            "type": null
+        },
+        "dependencies": ["co", "cous", "groups", "types"]
+    },
     "names": {
         "source": "cm_names",
         "displayField": "id",
@@ -627,11 +641,10 @@
             "type_id": "&mapEmailType",
             "co_person_id": "person_id",
             "org_identity_id": "external_identity_id",
-            "co_department_id": null,
-            "organization_id": null,
+            "co_department_id": "department_id",
             "type": null
         },
-        "dependencies": ["people", "external_identities", "types"]
+        "dependencies": ["people", "external_identities", "types", "departments"]
     },
     "identifiers": {
         "source": "cm_identifiers",
@@ -644,13 +657,12 @@
             "co_group_id": "group_id",
             "co_person_id": "person_id",
             "org_identity_id": "external_identity_id",
-            "co_department_id": null,
+            "co_department_id": "department_id",
             "co_provisioning_target_id": null,
-            "organization_id": null,
             "type": null,
             "language": null
         },
-        "dependencies": ["groups", "people", "external_identities", "types"]
+        "dependencies": ["groups", "people", "external_identities", "types", "departments"]
     },
     "urls": {
         "source": "cm_urls",
@@ -660,12 +672,11 @@
             "type_id": "&mapUrlType",
             "co_person_id": "person_id",
             "org_identity_id": "external_identity_id",
-            "co_department_id": null,
-            "organization_id": null,
+            "co_department_id": "department_id",
             "type": null,
             "language": null
         },
-        "dependencies": ["people", "external_identities", "types"]
+        "dependencies": ["people", "external_identities", "types", "departments"]
     },
     "addresses": {
         "source": "cm_addresses",
@@ -675,11 +686,10 @@
             "type_id": "&mapAddressType",
             "co_person_role_id": "person_role_id",
             "org_identity_id": "external_identity_id",
-            "co_department_id": null,
-            "organization_id": null,
+            "co_department_id": "department_id",
             "type": null
         },
-        "dependencies": ["person_roles", "external_identities", "types"]
+        "dependencies": ["person_roles", "external_identities", "types", "departments"]
     },
     "telephone_numbers": {
         "source": "cm_telephone_numbers",
@@ -689,11 +699,10 @@
             "type_id": "&mapTelephoneType",
             "co_person_role_id": "person_role_id",
             "org_identity_id": "external_identity_id",
-            "co_department_id": null,
-            "organization_id": null,
+            "co_department_id": "department_id",
             "type": null
         },
-        "dependencies": ["person_roles", "external_identities", "types"]
+        "dependencies": ["person_roles", "external_identities", "types", "departments"]
     },
     "ad_hoc_attributes": {
         "source": "cm_ad_hoc_attributes",
@@ -702,7 +711,7 @@
         "fieldMap": {
             "co_person_role_id": "person_role_id",
             "org_identity_id": "external_identity_id",
-            "co_department_id": null,
+            "co_department_id": "department_id",
             "organization_id": null
         },
         "postTable": "migrateExtendedAttributesToAdHocAttributes",

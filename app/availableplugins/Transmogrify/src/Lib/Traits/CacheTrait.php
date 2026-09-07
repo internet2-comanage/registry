@@ -123,7 +123,7 @@ trait CacheTrait
    * @param  string     $table       Table to cache
    * @param  array      $row         Row of table data
    * @param  array      $orinRow     Original Row of table data
-   * @param  array      $cacheConfig Optional cache configuration (overrides tables.json)
+   * @param  array|null $cacheConfig Optional cache configuration (overrides tables.json)
    */
 
   protected function cacheResults(string $table, array $row, array $orinRow, ?array $cacheConfig = []): void

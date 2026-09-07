@@ -287,6 +287,21 @@ trait ManageDefaultsTrait
   }
 
   /**
+   * Insert default types for all COs.
+   *
+   * @since  COmanage Registry v5.3.0
+   * @return void
+   */
+  protected function insertDefaultTypes(): void
+  {
+    $Types = TableRegistry::getTableLocator()->get('Types');
+
+    foreach(array_keys($this->cache['cos']['id']) as $coId) {
+      $Types->addDefaults($coId);
+    }
+  }
+
+  /**
    * Insert default Pronoun types for all COs.
    *
    * @since  COmanage Registry v5.2.0

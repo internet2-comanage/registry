@@ -644,6 +644,30 @@ trait TypeMapperTrait
   }
 
   /**
+   * Map department type to corresponding type ID
+   *
+   * @param array $row Row data containing department type
+   * @return int|null       Mapped type ID
+   * @since  COmanage Registry v5.3.0
+   */
+  protected function mapDepartmentType(array $row): ?int
+  {
+    $type = 'type';
+    if (isset($row['department_type'])) {
+      $type = 'department_type';
+    }
+
+    $row[$type] = strtolower($row[$type]);
+
+    return $this->mapType(
+      $row,
+      'Departments.type',
+      $this->findCoId($row),
+      $type
+    );
+  }
+
+  /**
    * Return a timestamp equivalent to now.
    *
    * @since  COmanage Registry v5.2.0
