@@ -716,8 +716,9 @@ class AppController extends Controller {
       $htmlSanitizer = new HtmlSanitizer(
         // Allow all elements from the W3C Sanitizer API. This is more permissive than "allowSafeElements()".
         // Also allow relative references, such as image src attributes to Mostly Static Resources.
+        // Also allow relative links, such as server-relative links to a specific CO Dashboard.
         // See: https://github.com/symfony/symfony/blob/7.2/src/Symfony/Component/HtmlSanitizer/Reference/W3CReference.php
-        (new HtmlSanitizerConfig())->allowStaticElements()->allowRelativeMedias()
+        (new HtmlSanitizerConfig())->allowStaticElements()->allowRelativeMedias()->allowRelativeLinks()
       );
 
       $theme->patch([
