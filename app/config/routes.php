@@ -180,8 +180,6 @@ $routes->scope('/', function (RouteBuilder $builder) {
     /*
      * Apply a middleware to the current route scope.
      * Requires middleware to be registered through `Application::routes()` with `registerMiddleware()`
-     * Check for post_max_size overage first: PHP wipes the POST data when the threshold is crossed 
-     * and will cause a CSRF failure if not caught (because the crsf token will be missing from the POST).
      */
     $builder->applyMiddleware('csrf');
 
@@ -243,8 +241,8 @@ $routes->scope('/', function (RouteBuilder $builder) {
 
 /**
  * Mostly Static Resources need a postMaxSizeCheck when uploading files (add/edit).
- * postMaxSizeCheck needs to run before csrf, because a post_max_size overage wipes 
- * $_POST (including the CSRF token).
+ * Check for post_max_size overage first: PHP wipes the POST data when the threshold is crossed
+ * and will cause a CSRF failure if not caught (because the crsf token will be missing from the POST).
  */
 $routes->scope('/mostly-static-resources', function (RouteBuilder $builder) {
   $builder->applyMiddleware('postMaxSizeCheck', 'csrf');
