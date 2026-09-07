@@ -296,8 +296,26 @@ trait ManageDefaultsTrait
   {
     $Types = TableRegistry::getTableLocator()->get('Types');
 
-    foreach(array_keys($this->cache['cos']['id']) as $coId) {
+    foreach (array_keys($this->cache['cos']['id']) as $coId) {
       $Types->addDefaults($coId);
+    }
+
+    // Populate cache with all default and extended types
+    $allTypes = $Types->find()
+      ->where([
+        'co_id IN' => array_keys($this->cache['cos']['id']),
+      ])
+      ->all();
+
+    foreach ($allTypes as $type) {
+      $row = [
+        'id'        => $type->id,
+        'co_id'     => $type->co_id,
+        'attribute' => $type->attribute,
+        'value'     => $type->value,
+      ];
+
+      $this->cacheCompositeKey('types', $row, ['co_id', 'attribute', 'value']);
     }
   }
 
