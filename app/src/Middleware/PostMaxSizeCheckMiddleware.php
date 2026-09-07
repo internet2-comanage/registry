@@ -40,7 +40,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 class PostMaxSizeCheckMiddleware implements MiddlewareInterface {
   
   public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface {
-    if ($request->getMethod() === 'POST') {
+    if ($request->is('post')) {
       $contentLength = (int)$request->getHeaderLine('Content-Length');
       $postMaxBytes = $this->iniSizeToBytes(ini_get('post_max_size'));
 

@@ -323,12 +323,6 @@ msgstr "IP Address"
 msgid "required"
 msgstr "Required"
 
-msgid "resource.image"
-msgstr "Resource Image"
-
-msgid "resource.url"
-msgstr "Resource URL"
-
 msgid "element_fallback"
 msgstr "Element ID not provided"
 
@@ -955,11 +949,17 @@ msgstr "This Petition is complete and has been finalized. Please contact your ad
 msgid "MostlyStaticResources.file_content"
 msgstr "File to Upload"
 
+msgid "MostlyStaticResources.image"
+msgstr "Resource Image"
+
 msgid "MostlyStaticResources.name"
 msgstr "Slug"
 
 msgid "MostlyStaticResources.name.desc"
 msgstr "The URL fragment for this Resource, which must be unique and use only lowercase alphanumeric characters, dashes (-), underscores (_), and periods (.)"
+
+msgid "MostlyStaticResources.url"
+msgstr "Resource URL"
 
 msgid "Notifications.actor_person_id"
 msgstr "Actor"

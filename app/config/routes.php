@@ -183,7 +183,7 @@ $routes->scope('/', function (RouteBuilder $builder) {
      * Check for post_max_size overage first: PHP wipes the POST data when the threshold is crossed 
      * and will cause a CSRF failure if not caught (because the crsf token will be missing from the POST).
      */
-    $builder->applyMiddleware('postMaxSizeCheck', 'csrf');
+    $builder->applyMiddleware('csrf');
 
     /*
      * Here, we are connecting '/' (base path) to a controller called 'Pages',
@@ -239,6 +239,23 @@ $routes->scope('/', function (RouteBuilder $builder) {
      * routes you want in your application.
      */
     $builder->fallbacks();
+});
+
+/**
+ * Mostly Static Resources need a postMaxSizeCheck when uploading files (add/edit).
+ * postMaxSizeCheck needs to run before csrf, because a post_max_size overage wipes 
+ * $_POST (including the CSRF token).
+ */
+$routes->scope('/mostly-static-resources', function (RouteBuilder $builder) {
+  $builder->applyMiddleware('postMaxSizeCheck', 'csrf');
+  $builder->connect(
+    '/add', 
+    ['controller' => 'MostlyStaticResources', 'action' => 'add']);
+  $builder->connect(
+    '/edit/{id}',
+    ['controller' => 'MostlyStaticResources', 'action' => 'edit'],
+    ['id' => '\d+', 'pass' => ['id']]
+  );
 });
 
 /*

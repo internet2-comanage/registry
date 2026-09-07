@@ -46,7 +46,7 @@ if($vv_action != 'add') {
       <div class="field-name ">
         <div class="field-title">
           <label for="description">
-            ' . __d('field','resource.url') . '
+            ' . __d('field','MostlyStaticResources.url') . '
           </label>
         </div>
       </div>  
@@ -68,7 +68,7 @@ if($vv_action != 'add') {
         <div class="field-name ">
           <div class="field-title">
             <label for="description">
-              ' . __d('field','resource.image') . '
+              ' . __d('field','MostlyStaticResources.image') . '
             </label>
           </div>
         </div>  
