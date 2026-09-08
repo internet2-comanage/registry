@@ -679,7 +679,7 @@
             "organization_id": "organization_id",
             "type": null
         },
-        "dependencies": ["people", "external_identities", "types", "departments"]
+        "dependencies": ["people", "external_identities", "types", "departments", "organizations"]
     },
     "identifiers": {
         "source": "cm_identifiers",
