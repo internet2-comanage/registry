@@ -140,8 +140,14 @@ class SetupCommand extends BaseCommand
     // Add the first CMP Administrator.
     
     $io->out(__d('command', 'se.db.cmpadmin'));
+
+    // We must pass the CO ID so models can validate correctly against CoSettings
+    $coTable->People->Names->setCurCoId($co_id);
+    $coTable->People->Identifiers->setCurCoId($co_id);
+    $coTable->People->PersonRoles->setCurCoId($co_id);
+    $coTable->People->GroupMembers->setCurCoId($co_id);
     
-    // We disable validation here because there may be dependencies on
+    // We disable validation in the following because there may be dependencies on
     // validation aspects that aren't set up yet or aren't available here
     
     $person = $coTable->People->newEntity([
