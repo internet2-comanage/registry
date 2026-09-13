@@ -41,11 +41,11 @@ trait TypeTrait {
    * @since  COmanage Registry v5.0.0
    * @param  int    $coId      CO ID
    * @param  string $attribute Attribute to obtain available types for
-   * @param  string|null $status
+   * @param  bool $includeSuspended
    * @return array             Array of available types
    */
   
-  public function availableTypes(int $coId, string $attribute, ?string $status = SuspendableStatusEnum::Active): array
+  public function availableTypes(int $coId, string $attribute, bool $includeSuspended = false): array
   {
     $Types = $this->getTableLocator()->get("Types");
 
@@ -54,8 +54,8 @@ trait TypeTrait {
       'attribute' => $attribute,
     ];
 
-    if(!empty($status)) {
-      $conditions['status'] = $status;
+    if(!$includeSuspended) {
+      $conditions['status'] = SuspendableStatusEnum::Active;
     }
     
     $query = $Types->find('list',
