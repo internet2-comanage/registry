@@ -72,25 +72,166 @@ class InetOrgPersonSchemasTable extends Table
     $this->addBehavior('Timestamp');
 
     $this->belongsTo('LdapConnector.LdapSchemas');
-    $this->hasMany('LdapConnector.LdapSchemaAttributes', [
-      'foreignKey'   => 'ldap_schema_id',
-      'bindingKey'   => 'ldap_schema_id',
-      'propertyName' => 'ldap_schema_attributes',
-      'conditions'   => ['LdapSchemaAttributes.objectclass' => 'inetOrgPerson'],
-      'dependent'    => false,
+    $this->belongsTo('GivenNameTypes')
+      ->setClassName('Types')
+      ->setForeignKey('given_name_type_id')
+      ->setProperty('given_name_type');
+    $this->belongsTo('DisplayNameTypes')
+      ->setClassName('Types')
+      ->setForeignKey('display_name_type_id')
+      ->setProperty('display_name_type');
+    $this->belongsTo('LabeledUriTypes')
+      ->setClassName('Types')
+      ->setForeignKey('labeled_uri_type_id')
+      ->setProperty('labeled_uri_type');
+    $this->belongsTo('MailTypes')
+      ->setClassName('Types')
+      ->setForeignKey('mail_type_id')
+      ->setProperty('mail_type');
+    $this->belongsTo('MobileTypes')
+      ->setClassName('Types')
+      ->setForeignKey('mobile_type_id')
+      ->setProperty('mobile_type');
+    $this->belongsTo('EmployeeNumberTypes')
+      ->setClassName('Types')
+      ->setForeignKey('employee_number_type_id')
+      ->setProperty('employee_number_type');
+    $this->belongsTo('AddressTypes')
+      ->setClassName('Types')
+      ->setForeignKey('address_type_id')
+      ->setProperty('address_type');
+    $this->belongsTo('UidTypes')
+      ->setClassName('Types')
+      ->setForeignKey('uid_type_id')
+      ->setProperty('uid_type');
+
+    $this->hasManyPlugins([
+      'Types' => [
+        [
+          'alias' => 'InetGivenNameTypes',
+          'targetModel' => 'LdapConnector.InetOrgPersonSchemas',
+          'config' => [
+            'foreignKey' => 'given_name_type_id'
+          ]
+        ],
+        [
+          'alias' => 'InetDisplayNameTypes',
+          'targetModel' => 'LdapConnector.InetOrgPersonSchemas',
+          'config' => [
+            'foreignKey' => 'display_name_type_id'
+          ]
+        ],
+        [
+          'alias' => 'InetLabeledUriTypes',
+          'targetModel' => 'LdapConnector.InetOrgPersonSchemas',
+          'config' => [
+            'foreignKey' => 'labeled_uri_type_id'
+          ]
+        ],
+        [
+          'alias' => 'InetMailTypes',
+          'targetModel' => 'LdapConnector.InetOrgPersonSchemas',
+          'config' => [
+            'foreignKey' => 'mail_type_id'
+          ]
+        ],
+        [
+          'alias' => 'InetMobileTypes',
+          'targetModel' => 'LdapConnector.InetOrgPersonSchemas',
+          'config' => [
+            'foreignKey' => 'mobile_type_id'
+          ]
+        ],
+        [
+          'alias' => 'InetEmployeeNumberTypes',
+          'targetModel' => 'LdapConnector.InetOrgPersonSchemas',
+          'config' => [
+            'foreignKey' => 'employee_number_type_id'
+          ]
+        ],
+        [
+          'alias' => 'InetAddressTypes',
+          'targetModel' => 'LdapConnector.InetOrgPersonSchemas',
+          'config' => [
+            'foreignKey' => 'address_type_id'
+          ]
+        ],
+        [
+          'alias' => 'InetUidTypes',
+          'targetModel' => 'LdapConnector.InetOrgPersonSchemas',
+          'config' => [
+            'foreignKey' => 'uid_type_id'
+          ]
+        ]
+      ]
     ]);
 
     $this->setPrimaryLink(['LdapConnector.ldap_schema_id']);
 
-    $this->setViewContains($this->ldapSchemaAttributesContain());
-    $this->setEditContains($this->ldapSchemaAttributesContain());
+    $this->setViewContains([
+      'LdapSchemas',
+      'GivenNameTypes',
+      'DisplayNameTypes',
+      'LabeledUriTypes',
+      'MailTypes',
+      'MobileTypes',
+      'EmployeeNumberTypes',
+      'AddressTypes',
+      'UidTypes'
+    ]);
+    $this->setEditContains([
+      'LdapSchemas',
+      'GivenNameTypes',
+      'DisplayNameTypes',
+      'LabeledUriTypes',
+      'MailTypes',
+      'MobileTypes',
+      'EmployeeNumberTypes',
+      'AddressTypes',
+      'UidTypes'
+    ]);
     $this->setIndexContains(['LdapSchemas']);
     $this->setRedirectGoal('self');
     $this->setRedirectGoal(action: 'delete', goal: 'deleted');
 
     // View vars for type pickers (Types-backed).
-    // These are used by the schemaAttributes UI element to render per-attribute type dropdowns.
     $this->setAutoViewVars([
+      'statuses' => [
+        'type'  => 'enum',
+        'class' => 'SuspendableStatusEnum'
+      ],
+      'givenNameTypes' => [
+        'type' => 'type',
+        'attribute' => 'Names.type',
+      ],
+      'displayNameTypes' => [
+        'type' => 'type',
+        'attribute' => 'Names.type',
+      ],
+      'labeledUriTypes' => [
+        'type' => 'type',
+        'attribute' => 'Urls.type',
+      ],
+      'mailTypes' => [
+        'type' => 'type',
+        'attribute' => 'EmailAddresses.type',
+      ],
+      'mobileTypes' => [
+        'type' => 'type',
+        'attribute' => 'TelephoneNumbers.type',
+      ],
+      'employeeNumberTypes' => [
+        'type' => 'type',
+        'attribute' => 'Identifiers.type',
+      ],
+      'addressTypes' => [
+        'type' => 'type',
+        'attribute' => 'Addresses.type'
+      ],
+      'uidTypes' => [
+        'type' => 'type',
+        'attribute' => 'Identifiers.type',
+      ],
       'identifierTypes' => [
         'type' => 'type',
         'attribute' => 'Identifiers.type',
@@ -110,10 +251,6 @@ class InetOrgPersonSchemasTable extends Table
       'urlTypes' => [
         'type' => 'type',
         'attribute' => 'Urls.type',
-      ],
-      'addressTypes' => [
-        'type' => 'type',
-        'attribute' => 'Addresses.type'
       ],
     ]);
 
@@ -258,6 +395,8 @@ class InetOrgPersonSchemasTable extends Table
 
   /**
    * Hook to assemble the attributes for this specific schema.
+   *
+   * @note TODO: Data provisioning needs attention following schema migration from ldap_schema_attributes to direct columns on this table.
    *
    * This method is invoked by {@see \LdapConnector\Model\Table\LdapProvisionersTable}
    * while building the LDAP attribute set for an entry. It returns a plain PHP array
@@ -770,10 +909,40 @@ class InetOrgPersonSchemasTable extends Table
    */
   public function validationDefault(Validator $validator): Validator
   {
+    $schema = $this->getSchema();
+
     $validator->add('ldap_schema_id', [
       'content' => ['rule' => 'isInteger'],
     ]);
     $validator->notEmptyString('ldap_schema_id');
+
+    $validator->add('status', [
+      'content' => ['rule' => ['inList', \App\Lib\Enum\SuspendableStatusEnum::getConstValues()]]
+    ]);
+    $validator->notEmptyString('status');
+
+    foreach (['o', 'employee_type', 'room_number'] as $f) {
+      $validator->add($f, [
+        'content' => ['rule' => 'boolean']
+      ]);
+      $validator->allowEmptyString($f);
+    }
+
+    foreach ([
+      'given_name_type_id',
+      'display_name_type_id',
+      'labeled_uri_type_id',
+      'mail_type_id',
+      'mobile_type_id',
+      'employee_number_type_id',
+      'address_type_id',
+      'uid_type_id'
+    ] as $f) {
+      $validator->add($f, [
+        'content' => ['rule' => 'isInteger']
+      ]);
+      $validator->allowEmptyString($f);
+    }
 
     return $validator;
   }

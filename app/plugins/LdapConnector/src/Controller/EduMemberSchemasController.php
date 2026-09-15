@@ -34,7 +34,6 @@ use Cake\Event\EventInterface;
 use Cake\Http\Response;
 
 class EduMemberSchemasController extends StandardPluginController {
-  use \LdapConnector\Lib\Traits\SchemaAttributeExportTrait;
   use \LdapConnector\Lib\Traits\SchemaPluginCoIdTrait;
 
   protected array $paginate = [
@@ -42,26 +41,6 @@ class EduMemberSchemasController extends StandardPluginController {
       'EduMemberSchemas.id' => 'asc'
     ]
   ];
-
-  /**
-   * Edit an eduMember Schema.
-   *
-   * Updates schema attributes for the specified eduMember Schema ID.
-   *
-   * @param string $id The ID of the eduMember Schema to edit.
-   * @return Response|null The response object rendered by the parent class.
-   * @throws \Throwable If an error occurs during persistence of attribute exports.
-   * @since  COmanage Registry v5.3.0
-   */
-  public function edit(string $id) {
-    $response = parent::edit($id);
-
-    if ($this->request->is(['post', 'put'])) {
-      $this->persistSchemaAttributeExports($id, 'LdapSchemaAttributes');
-    }
-
-    return $response;
-  }
 
   /**
    * Callback run prior to the request render.
@@ -79,6 +58,8 @@ class EduMemberSchemasController extends StandardPluginController {
       $this->set('vv_bc_parent_displayfield', $this->EduMemberSchemas->LdapSchemas->getDisplayField());
       $this->set('vv_bc_parent_primarykey', $this->EduMemberSchemas->LdapSchemas->getPrimaryKey());
     }
+
+    $this->syncSchemaStatusForRender();
 
     return parent::beforeRender($event);
   }

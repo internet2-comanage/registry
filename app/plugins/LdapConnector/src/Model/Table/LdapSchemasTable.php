@@ -15,7 +15,8 @@ namespace LdapConnector\Model\Table;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
-use \Cake\ORM\TableRegistry;
+use Cake\ORM\TableRegistry;
+use App\Lib\Util\StringUtilities;
 
 class LdapSchemasTable extends Table {
   use \App\Lib\Traits\AutoViewVarsTrait;
@@ -50,10 +51,6 @@ class LdapSchemasTable extends Table {
     $this->setTableType(\App\Lib\Enum\TableTypeEnum::Configuration);
 
     $this->belongsTo('LdapConnector.LdapProvisioners');
-    $this->hasMany('LdapConnector.LdapSchemaAttributes')
-      ->setDependent(true)
-      ->setForeignKey('ldap_schema_id')
-      ->setCascadeCallbacks(true);
 
     $this->setPrimaryLink(['LdapConnector.ldap_provisioner_id']);
     $this->setRequiresCO(true);
@@ -99,8 +96,8 @@ class LdapSchemasTable extends Table {
   }
 
   /**
-   * After saving a new LdapSchema, auto-create the corresponding schema plugin row
-   * AND initialize ldap_schema_attributes from the plugin's getAttributes() definition.
+   * After saving a new LdapSchema, auto-create the corresponding schema plugin row.
+   * On update, synchronize status changes to the corresponding schema plugin row.
    *
    * @param \Cake\Event\EventInterface $event Event
    * @param \Cake\Datasource\EntityInterface $entity Entity
@@ -114,45 +111,19 @@ class LdapSchemasTable extends Table {
     \ArrayObject $options
   ): bool {
     if (!$entity->isNew() || empty($entity->plugin)) {
+      if (!empty($entity->plugin) && isset($entity->status)) {
+        $schemaTable = $this->getSchemaPluginTable((string)$entity->plugin);
+        $foreignKey = StringUtilities::tableToForeignKey($this);
+        $schemaTable->updateAll(
+          ['status' => $entity->status],
+          [$foreignKey => $entity->id]
+        );
+      }
       return true;
     }
 
     $schemaTable = $this->getSchemaPluginTable((string)$entity->plugin);
-    $this->createSchemaPluginRow($schemaTable, (int)$entity->id);
-
-    $defs = $this->getSchemaPluginAttributeDefinitions($schemaTable);
-    if (empty($defs)) {
-      return true;
-    }
-
-    $LdapSchemaAttributes = TableRegistry::getTableLocator()->get('LdapConnector.LdapSchemaAttributes');
-
-    $ordr = 1;
-
-    foreach ($defs as $objectClass => $ocCfg) {
-      $groupingDefaults = $this->buildGroupingDefaultTypeIds((array)$ocCfg);
-
-      $attrs = (array)($ocCfg['attributes'] ?? []);
-      foreach ($attrs as $attrName => $attrCfg) {
-        $required = !empty($attrCfg['required']);
-        $multiple = !empty($attrCfg['multiple']);
-
-        $attrRow = $LdapSchemaAttributes->newEntity([
-          'ldap_schema_id' => (int)$entity->id,
-          'objectclass'    => (string)$objectClass,
-          'attribute'      => (string)$attrName,
-          'required'       => $required,
-          'multiple'       => $multiple,
-          // Only required attributes are exported by default
-          'export'         => $required,
-          'ordr'           => $ordr++,
-          'type_id'        => $this->resolveInitialAttributeTypeId((array)$attrCfg, $groupingDefaults),
-          'use_org_value'  => !empty($attrCfg['use_org_value']),
-        ]);
-
-        $LdapSchemaAttributes->saveOrFail($attrRow, ['validate' => false, 'checkRules' => false]);
-      }
-    }
+    $this->createSchemaPluginRow($schemaTable, (int)$entity->id, $entity->status ?? null);
 
     return true;
   }
@@ -174,15 +145,39 @@ class LdapSchemasTable extends Table {
    *
    * @param \Cake\ORM\Table $schemaTable Schema plugin table
    * @param int $ldapSchemaId LdapSchemas.id
+   * @param string|null $status Initial status to set (defaults to Active if null)
    * @return void
    * @throws \Throwable
    * @since COmanage Registry v5.3.0
    */
-  protected function createSchemaPluginRow(\Cake\ORM\Table $schemaTable, int $ldapSchemaId): void
+  protected function createSchemaPluginRow(\Cake\ORM\Table $schemaTable, int $ldapSchemaId, ?string $status = null): void
   {
-    $schemaRow = $schemaTable->newEntity([
-      'ldap_schema_id' => $ldapSchemaId,
-    ]);
+    $data = ['ldap_schema_id' => $ldapSchemaId];
+
+    $tableSchema = $schemaTable->getSchema();
+    if ($tableSchema->hasColumn('status')) {
+      $data['status'] = $status ?? \App\Lib\Enum\SuspendableStatusEnum::Active;
+    }
+
+    $defs = $this->getSchemaPluginAttributeDefinitions($schemaTable);
+    if (!empty($defs)) {
+      foreach ($defs as $objectClass => $ocCfg) {
+        $attrs = (array)($ocCfg['attributes'] ?? []);
+        foreach ($attrs as $attrName => $attrCfg) {
+          $colName = \Cake\Utility\Inflector::underscore($attrName);
+          $typeColName = $colName . '_type_id';
+
+          if ($tableSchema->hasColumn($typeColName) && !empty($attrCfg['default_type_id'])) {
+            $data[$typeColName] = (int)$attrCfg['default_type_id'];
+          }
+          if ($tableSchema->hasColumn($colName) && !empty($attrCfg['required'])) {
+            $data[$colName] = true;
+          }
+        }
+      }
+    }
+
+    $schemaRow = $schemaTable->newEntity($data);
 
     $schemaTable->saveOrFail($schemaRow, ['validate' => false, 'checkRules' => false]);
   }
@@ -206,57 +201,6 @@ class LdapSchemasTable extends Table {
     $defs = (array)$schemaTable->getAttributes();
 
     return $defs;
-  }
-
-  /**
-   * Build groupingKey => default type_id for a schema objectclass definition.
-   *
-   * @param array<string, mixed> $ocCfg Objectclass definition
-   * @return array<string, int> Eg ['address' => 123]
-   * @since COmanage Registry v5.3.0
-   */
-  protected function buildGroupingDefaultTypeIds(array $ocCfg): array
-  {
-    $ret = [];
-
-    $groupings = (array)($ocCfg['groupings'] ?? []);
-    foreach ($groupings as $gkey => $gcfg) {
-      if (!empty($gcfg['default_type_id'])) {
-        $ret[(string)$gkey] = (int)$gcfg['default_type_id'];
-      }
-    }
-
-    return $ret;
-  }
-
-  /**
-   * Resolve initial value for LdapSchemaAttributes.type_id.
-   *
-   * Priority:
-   *  (1) attribute-level default_type_id
-   *  (2) grouping-level default_type_id (if attribute declares grouping)
-   *  (3) null ("All Types")
-   *
-   * @param array<string, mixed> $attrCfg Attribute definition
-   * @param array<string, int> $groupingDefaults Grouping defaults (type_id)
-   * @return int|null type_id or null
-   * @since COmanage Registry v5.3.0
-   */
-  protected function resolveInitialAttributeTypeId(array $attrCfg, array $groupingDefaults): ?int
-  {
-    if (!empty($attrCfg['default_type_id'])) {
-      return (int)$attrCfg['default_type_id'];
-    }
-
-    if (!empty($attrCfg['grouping'])) {
-      $gkey = (string)$attrCfg['grouping'];
-
-      if (!empty($groupingDefaults[$gkey])) {
-        return (int)$groupingDefaults[$gkey];
-      }
-    }
-
-    return null;
   }
 
   /**

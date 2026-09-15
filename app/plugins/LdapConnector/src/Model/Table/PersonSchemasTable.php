@@ -71,22 +71,21 @@ class PersonSchemasTable extends Table {
     $this->addBehavior('Timestamp');
 
     $this->belongsTo('LdapConnector.LdapSchemas');
-    $this->hasMany('LdapConnector.LdapSchemaAttributes', [
-      'foreignKey'  => 'ldap_schema_id',
-      'bindingKey'  => 'ldap_schema_id',
-      'propertyName'=> 'ldap_schema_attributes',
-      'conditions'  => ['LdapSchemaAttributes.objectclass' => 'person'],
-      'dependent'   => false,
-    ]);
 
     $this->setPrimaryLink(['LdapConnector.ldap_schema_id']);
 
-    // Dynamically load only the attributes relevant to this schema's objectclass
-    $this->setViewContains($this->ldapSchemaAttributesContain());
-    $this->setEditContains($this->ldapSchemaAttributesContain());
+    $this->setViewContains(['LdapSchemas']);
+    $this->setEditContains(['LdapSchemas']);
     $this->setIndexContains(['LdapSchemas']);
     $this->setRedirectGoal('self');
     $this->setRedirectGoal(action: 'delete', goal: 'deleted');
+
+    $this->setAutoViewVars([
+      'statuses' => [
+        'type'  => 'enum',
+        'class' => 'SuspendableStatusEnum'
+      ]
+    ]);
 
     $this->setPermissions([
       'entity' => [
@@ -157,6 +156,8 @@ class PersonSchemasTable extends Table {
 
   /**
    * Hook to assemble LDAP attributes for the "person" objectclass (People only).
+   *
+   * @note TODO: Data provisioning needs attention following schema migration from ldap_schema_attributes to direct columns on this table.
    *
    * Mapping:
    * - cn: derived from the Person's primary name (prefer full_name; fallback "." if blank/missing)
@@ -308,10 +309,24 @@ class PersonSchemasTable extends Table {
    */
   public function validationDefault(Validator $validator): Validator
   {
+    $schema = $this->getSchema();
+
     $validator->add('ldap_schema_id', [
       'content' => ['rule' => 'isInteger']
     ]);
     $validator->notEmptyString('ldap_schema_id');
+
+    $validator->add('status', [
+      'content' => ['rule' => ['inList', \App\Lib\Enum\SuspendableStatusEnum::getConstValues()]]
+    ]);
+    $validator->notEmptyString('status');
+
+    foreach (['cn', 'sn', 'user_password', 'pwd_account_locked_time'] as $f) {
+      $validator->add($f, [
+        'content' => ['rule' => 'boolean']
+      ]);
+      $validator->allowEmptyString($f);
+    }
 
     return $validator;
   }

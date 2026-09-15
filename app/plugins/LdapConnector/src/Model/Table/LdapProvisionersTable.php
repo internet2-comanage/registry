@@ -95,13 +95,6 @@ class LdapProvisionersTable extends Table {
           'config' => [
             'foreignKey' => 'dn_identifier_type_id'
           ]
-        ],
-        [
-          'alias' => 'LdapSchemaAttributeTypes',
-          'targetModel' => 'LdapConnector.LdapSchemaAttributes',
-          'config' => [
-            'foreignKey' => 'type_id'
-          ]
         ]
       ],
       'People' => [

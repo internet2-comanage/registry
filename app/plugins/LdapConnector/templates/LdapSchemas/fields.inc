@@ -33,4 +33,9 @@ $fields = [
   ]
 ];
 
-$subnav = 'standard';
+$subnav = [
+  'tabs' => ['LdapConnector.LdapSchemas'],
+  'action' => [
+    'LdapConnector.LdapSchemas' => ['edit'],
+  ],
+];

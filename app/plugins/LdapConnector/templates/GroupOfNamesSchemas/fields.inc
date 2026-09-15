@@ -26,23 +26,28 @@
  */
 
 $fields = [
+  'status',
   'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
-  'HTML' => [
-    'html' => [
-      'element' => 'LdapConnector.schemaAttributes',
-      'params' => [
-        'objectclass' => 'groupOfNames',
-        'attributes'  => $vv_obj->ldap_schema->ldap_schema_attributes ?? [],
-        'fieldPrefix' => 'LdapSchemaAttributes'
-      ]
-    ]
-  ]
+  'cn' => [
+    'checked' => true,
+    'readonly' => true,
+  ],
+  'member' => [
+    'checked' => true,
+    'readonly' => true,
+  ],
+  'owner',
+  'description',
+];
+
+$hidden = [
+  'cn' => 1,
+  'member' => 1,
 ];
 
 $subnav = [
-  'tabs' => ['LdapConnector.LdapSchemas', 'LdapConnector.GroupOfNamesSchemas'],
+  'tabs' => ['LdapConnector.GroupOfNamesSchemas'],
   'action' => [
-    'LdapConnector.LdapSchemas' => ['edit'],
     'LdapConnector.GroupOfNamesSchemas' => ['edit'],
   ],
 ];

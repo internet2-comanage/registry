@@ -25,52 +25,49 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-// Ensure plugin-specific UI helpers are available for this form (no Bootstrap utility dependency).
-// This will include: app/plugins/LdapConnector/webroot/css/ldap-connector.css
-echo $this->Html->css('LdapConnector.ldap-connector', ['block' => true]);
-
 $fields = [
+  'status',
   'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
-  'HTML' => [
-    'html' => [
-      'element' => 'LdapConnector.schemaAttributes',
-      'params' => [
-        'objectclass' => 'organizationalPerson',
-        'attributes'  => $vv_obj->ldap_schema->ldap_schema_attributes ?? [],
-        'fieldPrefix' => 'LdapSchemaAttributes',
-
-        // Use AutoViewVars from LdapSchemasTable:
-        // - telephoneNumberTypes => Types for TelephoneNumbers.type (keyed for select)
-        // - addressTypes        => Types for Addresses.type (keyed for select)
-        'typeOptionsByAttribute' => [
-          'telephoneNumber' => $telephoneNumberTypes ?? [],
-          'facsimileTelephoneNumber' => $telephoneNumberTypes ?? [],
-        ],
-
-        'groupings' => [
-          'address' => [
-            'label'   => __d('field', 'Address'),
-            'options' => $addressTypes ?? [],
-            'members' => ['street', 'l', 'st', 'postalCode'],
-            'dataKey' => 'address',
-          ]
-        ],
-
-        // If you've set this in the controller (recommended), keep it.
-        // Otherwise it will default to null and show "All Types".
-        'groupingSelections' => [
-          'address' => $vv_address_grouping_type_id ?? null
-        ],
-      ]
-    ]
-  ]
+  'title',
+  'ou',
+  'telephone_number_type_id' => [
+    'empty' => true,
+  ],
+  'facsimile_telephone_number_type_id' => [
+    'empty' => true,
+  ],
+  'address' => [
+    'fieldLabel' => __d('field', 'Address'),
+    'labelIsTextOnly' => true,
+    'groupedControls' => [
+      'address_type_id' => [
+        'label' => __d('ldap_connector', 'field.address_type_id'),
+        'empty' => true,
+        'singleRowItem' => true,
+      ],
+      'street' => [
+        'type' => 'checkbox',
+        'label' => __d('field', 'street'),
+      ],
+      'l' => [
+        'type' => 'checkbox',
+        'label' => __d('field', 'locality'),
+      ],
+      'st' => [
+        'type' => 'checkbox',
+        'label' => __d('field', 'state'),
+      ],
+      'postal_code' => [
+        'type' => 'checkbox',
+        'label' => __d('field', 'postal_code'),
+      ],
+    ],
+  ],
 ];
 
-
 $subnav = [
-  'tabs' => ['LdapConnector.LdapSchemas', 'LdapConnector.OrganizationalPersonSchemas'],
+  'tabs' => ['LdapConnector.OrganizationalPersonSchemas'],
   'action' => [
-    'LdapConnector.LdapSchemas' => ['edit'],
     'LdapConnector.OrganizationalPersonSchemas' => ['edit'],
   ],
 ];

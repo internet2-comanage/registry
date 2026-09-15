@@ -72,25 +72,41 @@ class EduMemberSchemasTable extends Table {
     $this->addBehavior('Timestamp');
 
     $this->belongsTo('LdapConnector.LdapSchemas');
-    $this->hasMany('LdapConnector.LdapSchemaAttributes', [
-      'foreignKey'   => 'ldap_schema_id',
-      'bindingKey'   => 'ldap_schema_id',
-      'propertyName' => 'ldap_schema_attributes',
-      'conditions'   => ['LdapSchemaAttributes.objectclass' => 'eduMember'],
-      'dependent'    => false,
+    $this->belongsTo('HasMemberTypes')
+      ->setClassName('Types')
+      ->setForeignKey('has_member_type_id')
+      ->setProperty('has_member_type');
+
+    $this->hasManyPlugins([
+      'Types' => [
+        [
+          'alias' => 'EduMemberHasMemberTypes',
+          'targetModel' => 'LdapConnector.EduMemberSchemas',
+          'config' => [
+            'foreignKey' => 'has_member_type_id'
+          ]
+        ]
+      ]
     ]);
 
     $this->setPrimaryLink(['LdapConnector.ldap_schema_id']);
 
-    // Dynamically load only the attributes relevant to this schema's objectclass
-    $this->setViewContains($this->ldapSchemaAttributesContain());
-    $this->setEditContains($this->ldapSchemaAttributesContain());
+    $this->setViewContains(['LdapSchemas', 'HasMemberTypes']);
+    $this->setEditContains(['LdapSchemas', 'HasMemberTypes']);
     $this->setIndexContains(['LdapSchemas']);
     $this->setRedirectGoal('self');
     $this->setRedirectGoal(action: 'delete', goal: 'deleted');
 
     // For attribute-level type selection (eg hasMember identifier type)
     $this->setAutoViewVars([
+      'statuses' => [
+        'type'  => 'enum',
+        'class' => 'SuspendableStatusEnum'
+      ],
+      'hasMemberTypes' => [
+        'type' => 'type',
+        'attribute' => 'Identifiers.type'
+      ],
       'identifierTypes' => [
         'type' => 'type',
         'attribute' => 'Identifiers.type'
@@ -181,6 +197,8 @@ class EduMemberSchemasTable extends Table {
 
   /**
    * Hook to assemble the attributes for this specific schema.
+   *
+   * @note TODO: Data provisioning needs attention following schema migration from ldap_schema_attributes to direct columns on this table.
    *
    * Example return values:
    *
@@ -338,10 +356,27 @@ class EduMemberSchemasTable extends Table {
    * @since  COmanage Registry v5.3.0
    */
   public function validationDefault(Validator $validator): Validator {
+    $schema = $this->getSchema();
+
     $validator->add('ldap_schema_id', [
       'content' => ['rule' => 'isInteger']
     ]);
     $validator->notEmptyString('ldap_schema_id');
+
+    $validator->add('status', [
+      'content' => ['rule' => ['inList', \App\Lib\Enum\SuspendableStatusEnum::getConstValues()]]
+    ]);
+    $validator->notEmptyString('status');
+
+    $validator->add('is_member_of', [
+      'content' => ['rule' => 'boolean']
+    ]);
+    $validator->allowEmptyString('is_member_of');
+
+    $validator->add('has_member_type_id', [
+      'content' => ['rule' => 'isInteger']
+    ]);
+    $validator->allowEmptyString('has_member_type_id');
 
     return $validator;
   }

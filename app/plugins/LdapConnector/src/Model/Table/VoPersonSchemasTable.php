@@ -69,25 +69,115 @@ class VoPersonSchemasTable extends Table
     $this->addBehavior('Timestamp');
 
     $this->belongsTo('LdapConnector.LdapSchemas');
-    $this->hasMany('LdapConnector.LdapSchemaAttributes', [
-      'foreignKey'   => 'ldap_schema_id',
-      'bindingKey'   => 'ldap_schema_id',
-      'propertyName' => 'ldap_schema_attributes',
-      'conditions'   => ['LdapSchemaAttributes.objectclass' => 'voPerson'],
-      'dependent'    => false,
+    $this->belongsTo('VoPersonApplicationUidTypes')
+      ->setClassName('Types')
+      ->setForeignKey('vo_person_application_uid_type_id')
+      ->setProperty('vo_person_application_uid_type');
+    $this->belongsTo('VoPersonAuthorNameTypes')
+      ->setClassName('Types')
+      ->setForeignKey('vo_person_author_name_type_id')
+      ->setProperty('vo_person_author_name_type');
+    $this->belongsTo('VoPersonExternalIdTypes')
+      ->setClassName('Types')
+      ->setForeignKey('vo_person_external_id_type_id')
+      ->setProperty('vo_person_external_id_type');
+    $this->belongsTo('VoPersonIdTypes')
+      ->setClassName('Types')
+      ->setForeignKey('vo_person_id_type_id')
+      ->setProperty('vo_person_id_type');
+    $this->belongsTo('VoPersonSoridTypes')
+      ->setClassName('Types')
+      ->setForeignKey('vo_person_sorid_type_id')
+      ->setProperty('vo_person_sorid_type');
+
+    $this->hasManyPlugins([
+      'Types' => [
+        [
+          'alias' => 'VoPersonApplicationUidTypes',
+          'targetModel' => 'LdapConnector.VoPersonSchemas',
+          'config' => [
+            'foreignKey' => 'vo_person_application_uid_type_id'
+          ]
+        ],
+        [
+          'alias' => 'VoPersonAuthorNameTypes',
+          'targetModel' => 'LdapConnector.VoPersonSchemas',
+          'config' => [
+            'foreignKey' => 'vo_person_author_name_type_id'
+          ]
+        ],
+        [
+          'alias' => 'VoPersonExternalIdTypes',
+          'targetModel' => 'LdapConnector.VoPersonSchemas',
+          'config' => [
+            'foreignKey' => 'vo_person_external_id_type_id'
+          ]
+        ],
+        [
+          'alias' => 'VoPersonIdTypes',
+          'targetModel' => 'LdapConnector.VoPersonSchemas',
+          'config' => [
+            'foreignKey' => 'vo_person_id_type_id'
+          ]
+        ],
+        [
+          'alias' => 'VoPersonSoridTypes',
+          'targetModel' => 'LdapConnector.VoPersonSchemas',
+          'config' => [
+            'foreignKey' => 'vo_person_sorid_type_id'
+          ]
+        ]
+      ]
     ]);
 
     $this->setPrimaryLink(['LdapConnector.ldap_schema_id']);
 
-    // Dynamically load only the attributes relevant to this schema's objectclass
-    $this->setViewContains($this->ldapSchemaAttributesContain());
-    $this->setEditContains($this->ldapSchemaAttributesContain());
+    $this->setViewContains([
+      'LdapSchemas',
+      'VoPersonApplicationUidTypes',
+      'VoPersonAuthorNameTypes',
+      'VoPersonExternalIdTypes',
+      'VoPersonIdTypes',
+      'VoPersonSoridTypes'
+    ]);
+    $this->setEditContains([
+      'LdapSchemas',
+      'VoPersonApplicationUidTypes',
+      'VoPersonAuthorNameTypes',
+      'VoPersonExternalIdTypes',
+      'VoPersonIdTypes',
+      'VoPersonSoridTypes'
+    ]);
     $this->setIndexContains(['LdapSchemas']);
     $this->setRedirectGoal('self');
     $this->setRedirectGoal(action: 'delete', goal: 'deleted');
 
     // View vars for type pickers (Types-backed)
     $this->setAutoViewVars([
+      'statuses' => [
+        'type'  => 'enum',
+        'class' => 'SuspendableStatusEnum'
+      ],
+      'voPersonApplicationUidTypes' => [
+        'type' => 'type',
+        'attribute' => 'Identifiers.type',
+      ],
+      'voPersonAuthorNameTypes' => [
+        'type' => 'type',
+        'attribute' => 'Names.type',
+      ],
+      'voPersonExternalIdTypes' => [
+        'type' => 'type',
+        'attribute' => 'Identifiers.type',
+      ],
+      'voPersonIdTypes' => [
+        'type' => 'type',
+        'attribute' => 'Identifiers.type',
+      ],
+      'voPersonSoridTypes' => [
+        'type' => 'type',
+        'attribute' => 'Identifiers.type',
+      ],
       'identifierTypes' => [
         'type' => 'type',
         'attribute' => 'Identifiers.type',
@@ -207,6 +297,8 @@ class VoPersonSchemasTable extends Table
 
   /**
    * Hook to assemble LDAP attributes for this schema.
+   *
+   * @note TODO: Data provisioning needs attention following schema migration from ldap_schema_attributes to direct columns on this table.
    *
    * This method aims for v4 parity (CoLdapProvisionerTarget::assembleAttributes) for the voPerson
    * objectclass, but with two important interim behaviors:
@@ -868,10 +960,45 @@ class VoPersonSchemasTable extends Table
    */
   public function validationDefault(Validator $validator): Validator
   {
+    $schema = $this->getSchema();
+
     $validator->add('ldap_schema_id', [
       'content' => ['rule' => 'isInteger'],
     ]);
     $validator->notEmptyString('ldap_schema_id');
+
+    $validator->add('status', [
+      'content' => ['rule' => ['inList', \App\Lib\Enum\SuspendableStatusEnum::getConstValues()]]
+    ]);
+    $validator->notEmptyString('status');
+
+    foreach ([
+      'vo_person_affiliation',
+      'vo_person_application_password',
+      'vo_person_certificate_dn',
+      'vo_person_certificate_issuer_dn',
+      'vo_person_policy_agreement',
+      'vo_person_status',
+      'vo_person_token'
+    ] as $f) {
+      $validator->add($f, [
+        'content' => ['rule' => 'boolean']
+      ]);
+      $validator->allowEmptyString($f);
+    }
+
+    foreach ([
+      'vo_person_application_uid_type_id',
+      'vo_person_author_name_type_id',
+      'vo_person_external_id_type_id',
+      'vo_person_id_type_id',
+      'vo_person_sorid_type_id'
+    ] as $f) {
+      $validator->add($f, [
+        'content' => ['rule' => 'isInteger']
+      ]);
+      $validator->allowEmptyString($f);
+    }
 
     return $validator;
   }

@@ -25,41 +25,34 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-$typeOptionsByAttribute = [
-  'eduPersonNickname'           => $nameTypes ?? [],
-
-  'eduPersonPrincipalName'      => $identifierTypes ?? [],
-  'eduPersonPrincipalNamePrior' => $identifierTypes ?? [],
-  'eduPersonUniqueId'           => $identifierTypes ?? [],
-];
-
-// Attributes that should render the "use_org_value" toggle.
-// Semantics in v5: "Use value from External Identity Source".
-$orgValueAttributes = [
-  'eduPersonOrcid'          => true,
-  'eduPersonPrincipalName'  => true,
-];
-
 $fields = [
+  'status',
   'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
-  'HTML' => [
-    'html' => [
-      'element' => 'LdapConnector.schemaAttributes',
-      'params' => [
-        'objectclass' => 'eduPerson',
-        'attributes'  => $vv_obj->ldap_schema->ldap_schema_attributes ?? [],
-        'fieldPrefix' => 'LdapSchemaAttributes',
-        'typeOptionsByAttribute' => $typeOptionsByAttribute,
-        'orgValueAttributes'     => $orgValueAttributes,
-      ]
-    ]
-  ]
+  'edu_person_affiliation_type_id' => [
+    'empty' => true,
+  ],
+  'edu_person_entitlement',
+  'edu_person_nickname_type_id' => [
+    'empty' => true,
+  ],
+  'edu_person_orcid',
+  'edu_person_principal_name_type_id' => [
+    'empty' => true,
+  ],
+  'edu_person_principal_name_prior_type_id' => [
+    'empty' => true,
+  ],
+  'edu_person_scoped_affiliation_type_id' => [
+    'empty' => true,
+  ],
+  'edu_person_unique_id_type_id' => [
+    'empty' => true,
+  ],
 ];
 
 $subnav = [
-  'tabs' => ['LdapConnector.LdapSchemas', 'LdapConnector.EduPersonSchemas'],
+  'tabs' => ['LdapConnector.EduPersonSchemas'],
   'action' => [
-    'LdapConnector.LdapSchemas' => ['edit'],
     'LdapConnector.EduPersonSchemas' => ['edit'],
   ],
 ];

@@ -34,33 +34,13 @@ use Cake\Event\EventInterface;
 use Cake\Http\Response;
 
 class VoPosixAccountSchemasController extends StandardPluginController {
-  use \LdapConnector\Lib\Traits\SchemaAttributeExportTrait;
+  use \LdapConnector\Lib\Traits\SchemaPluginCoIdTrait;
 
   protected array $paginate = [
     'order' => [
       'VoPosixAccountSchemas.id' => 'asc'
     ]
   ];
-
-  /**
-   * Edit a VO POSIX Account Schema.
-   *
-   * Updates schema attributes for the specified VO POSIX Account Schema ID.
-   *
-   * @param string $id The ID of the VO POSIX Account Schema to edit.
-   * @return Response|null The response object rendered by the parent class.
-   * @throws \Throwable If an error occurs during persistence of attribute exports.
-   * @since  COmanage Registry v5.3.0
-   */
-  public function edit(string $id) {
-    $response = parent::edit($id);
-
-    if ($this->request->is(['post', 'put'])) {
-      $this->persistSchemaAttributeExports($id, 'LdapSchemaAttributes');
-    }
-
-    return $response;
-  }
 
   /**
    * Callback run prior to the request render.
@@ -78,6 +58,8 @@ class VoPosixAccountSchemasController extends StandardPluginController {
       $this->set('vv_bc_parent_displayfield', $this->VoPosixAccountSchemas->LdapSchemas->getDisplayField());
       $this->set('vv_bc_parent_primarykey', $this->VoPosixAccountSchemas->LdapSchemas->getPrimaryKey());
     }
+
+    $this->syncSchemaStatusForRender();
 
     return parent::beforeRender($event);
   }

@@ -34,33 +34,13 @@ use Cake\Event\EventInterface;
 use Cake\Http\Response;
 
 class PosixGroupSchemasController extends StandardPluginController {
-  use \LdapConnector\Lib\Traits\SchemaAttributeExportTrait;
+  use \LdapConnector\Lib\Traits\SchemaPluginCoIdTrait;
 
   protected array $paginate = [
     'order' => [
       'PosixGroupSchemas.id' => 'asc'
     ]
   ];
-
-  /**
-   * Edit a POSIX Group Schema.
-   *
-   * Updates schema attributes for the specified POSIX Group Schema ID.
-   *
-   * @param string $id The ID of the POSIX Group Schema to edit.
-   * @return Response|null The response object rendered by the parent class.
-   * @throws \Throwable If an error occurs during persistence of attribute exports.
-   * @since  COmanage Registry v5.3.0
-   */
-  public function edit(string $id) {
-    $response = parent::edit($id);
-
-    if ($this->request->is(['post', 'put'])) {
-      $this->persistSchemaAttributeExports($id, 'LdapSchemaAttributes');
-    }
-
-    return $response;
-  }
 
   /**
    * Callback run prior to the request render.
@@ -78,6 +58,8 @@ class PosixGroupSchemasController extends StandardPluginController {
       $this->set('vv_bc_parent_displayfield', $this->PosixGroupSchemas->LdapSchemas->getDisplayField());
       $this->set('vv_bc_parent_primarykey', $this->PosixGroupSchemas->LdapSchemas->getPrimaryKey());
     }
+
+    $this->syncSchemaStatusForRender();
 
     return parent::beforeRender($event);
   }

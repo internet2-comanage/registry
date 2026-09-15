@@ -26,28 +26,17 @@
  */
 
 $fields = [
+  'status',
   'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
-  'HTML' => [
-    'html' => [
-      'element' => 'LdapConnector.schemaAttributes',
-      'params' => [
-        'objectclass' => 'eduMember',
-        'attributes'  => $vv_obj->ldap_schema->ldap_schema_attributes ?? [],
-        'fieldPrefix' => 'LdapSchemaAttributes',
-
-        // Type selector for Identifier-backed attribute(s), eg hasMember
-        'typeOptionsByAttribute' => [
-          'hasMember' => $identifierTypes ?? []
-        ],
-      ]
-    ]
-  ]
+  'is_member_of',
+  'has_member_type_id' => [
+    'empty' => true,
+  ],
 ];
 
 $subnav = [
-  'tabs' => ['LdapConnector.LdapSchemas', 'LdapConnector.EduMemberSchemas'],
+  'tabs' => ['LdapConnector.EduMemberSchemas'],
   'action' => [
-    'LdapConnector.LdapSchemas' => ['edit'],
     'LdapConnector.EduMemberSchemas' => ['edit'],
-  ]
+  ],
 ];

@@ -25,41 +25,36 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-$typeOptionsByAttribute = [
-  'voPersonAuthorName' => $nameTypes ?? [],
-
-  'voPersonApplicationUID' => $identifierTypes ?? [],
-  'voPersonExternalID'     => $identifierTypes ?? [],
-  'voPersonID'             => $identifierTypes ?? [],
-  'voPersonSoRID'          => $identifierTypes ?? [],
-];
-
-// Attributes that should render the "use_org_value" toggle.
-// Semantics in v5: "Use value from External Identity Source".
-$orgValueAttributes = [
-  // none for voPerson (based on current attribute set)
-];
-
 $fields = [
+  'status',
   'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
-  'HTML' => [
-    'html' => [
-      'element' => 'LdapConnector.schemaAttributes',
-      'params' => [
-        'objectclass' => 'voPerson',
-        'attributes'  => $vv_obj->ldap_schema->ldap_schema_attributes ?? [],
-        'fieldPrefix' => 'LdapSchemaAttributes',
-        'typeOptionsByAttribute' => $typeOptionsByAttribute,
-        'orgValueAttributes'     => $orgValueAttributes,
-      ],
-    ],
+  'vo_person_affiliation',
+  'vo_person_application_password',
+  'vo_person_application_uid_type_id' => [
+    'empty' => true,
   ],
+  'vo_person_author_name_type_id' => [
+    'empty' => true,
+  ],
+  'vo_person_certificate_dn',
+  'vo_person_certificate_issuer_dn',
+  'vo_person_external_id_type_id' => [
+    'empty' => true,
+  ],
+  'vo_person_id_type_id' => [
+    'empty' => true,
+  ],
+  'vo_person_policy_agreement',
+  'vo_person_sorid_type_id' => [
+    'empty' => true,
+  ],
+  'vo_person_status',
+  'vo_person_token',
 ];
 
 $subnav = [
-  'tabs' => ['LdapConnector.LdapSchemas', 'LdapConnector.VoPersonSchemas'],
+  'tabs' => ['LdapConnector.VoPersonSchemas'],
   'action' => [
-    'LdapConnector.LdapSchemas'     => ['edit'],
     'LdapConnector.VoPersonSchemas' => ['edit'],
   ],
 ];

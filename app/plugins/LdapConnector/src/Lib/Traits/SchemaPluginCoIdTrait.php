@@ -97,4 +97,20 @@ trait SchemaPluginCoIdTrait
 
     return null;
   }
+
+  /**
+   * Synchronize the schema object status with parent LdapSchemas on GET before render.
+   *
+   * @return void
+   * @since COmanage Registry v5.3.0
+   */
+  protected function syncSchemaStatusForRender(): void
+  {
+    $vv_obj = $this->viewBuilder()->getVar('vv_obj');
+    if ($vv_obj instanceof \Cake\Datasource\EntityInterface) {
+      if (!empty($vv_obj->ldap_schema) && isset($vv_obj->ldap_schema->status) && $this->request->is('get')) {
+        $vv_obj->status = $vv_obj->ldap_schema->status;
+      }
+    }
+  }
 }

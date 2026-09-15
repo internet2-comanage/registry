@@ -58,6 +58,299 @@ msgstr "All Types"
 msgid "field.LdapConnector.address_type_id"
 msgstr "Address Type"
 
+# Common schema fields
+msgid "field.address_type_id"
+msgstr "Address Type"
+
+msgid "field.cn"
+msgstr "Common Name"
+
+msgid "field.sn"
+msgstr "Surname"
+
+msgid "field.description"
+msgstr "Description"
+
+msgid "field.room_number"
+msgstr "Room Number"
+
+msgid "field.member_uid"
+msgstr "Member UID"
+
+msgid "field.gid_number"
+msgstr "GID Number"
+
+msgid "field.uid_number"
+msgstr "UID Number"
+
+msgid "field.home_directory"
+msgstr "Home Directory"
+
+msgid "field.login_shell"
+msgstr "Login Shell"
+
+msgid "field.gecos"
+msgstr "GECOS"
+
+msgid "field.ssh_public_key"
+msgstr "SSH Public Key"
+
+# Controller localizations
+msgid "controller.EduMemberSchemas"
+msgstr "{0,plural,=1{eduMember Schema} other{eduMember Schemas}}"
+
+msgid "controller.EduPersonSchemas"
+msgstr "{0,plural,=1{eduPerson Schema} other{eduPerson Schemas}}"
+
+msgid "controller.GroupOfNamesSchemas"
+msgstr "{0,plural,=1{groupOfNames Schema} other{groupOfNames Schemas}}"
+
+msgid "controller.InetOrgPersonSchemas"
+msgstr "{0,plural,=1{inetOrgPerson Schema} other{inetOrgPerson Schemas}}"
+
+msgid "controller.LdapPublicKeySchemas"
+msgstr "{0,plural,=1{ldapPublicKey Schema} other{ldapPublicKey Schemas}}"
+
+msgid "controller.OrganizationalPersonSchemas"
+msgstr "{0,plural,=1{organizationalPerson Schema} other{organizationalPerson Schemas}}"
+
+msgid "controller.PersonSchemas"
+msgstr "{0,plural,=1{person Schema} other{person Schemas}}"
+
+msgid "controller.PosixAccountSchemas"
+msgstr "{0,plural,=1{posixAccount Schema} other{posixAccount Schemas}}"
+
+msgid "controller.PosixGroupSchemas"
+msgstr "{0,plural,=1{posixGroup Schema} other{posixGroup Schemas}}"
+
+msgid "controller.VoPersonSchemas"
+msgstr "{0,plural,=1{voPerson Schema} other{voPerson Schemas}}"
+
+msgid "controller.VoPosixAccountSchemas"
+msgstr "{0,plural,=1{voPosixAccount Schema} other{voPosixAccount Schemas}}"
+
+msgid "controller.VoPosixGroupSchemas"
+msgstr "{0,plural,=1{voPosixGroup Schema} other{voPosixGroup Schemas}}"
+
+# PersonSchemas
+msgid "field.PersonSchemas.cn"
+msgstr "Canonical Name"
+
+msgid "field.PersonSchemas.sn"
+msgstr "Surname"
+
+msgid "field.PersonSchemas.user_password"
+msgstr "User Password"
+
+msgid "field.PersonSchemas.pwd_account_locked_time"
+msgstr "Password Account Locked Time"
+
+# OrganizationalPersonSchemas
+msgid "field.OrganizationalPersonSchemas.title"
+msgstr "Title"
+
+msgid "field.OrganizationalPersonSchemas.ou"
+msgstr "Organizational Unit"
+
+msgid "field.OrganizationalPersonSchemas.telephone_number_type_id"
+msgstr "Telephone Number"
+
+msgid "field.OrganizationalPersonSchemas.facsimile_telephone_number_type_id"
+msgstr "Facsimile Telephone Number"
+
+msgid "field.OrganizationalPersonSchemas.address_type_id"
+msgstr "Address Type"
+
+msgid "field.OrganizationalPersonSchemas.street"
+msgstr "Street"
+
+msgid "field.OrganizationalPersonSchemas.l"
+msgstr "Locality"
+
+msgid "field.OrganizationalPersonSchemas.st"
+msgstr "State"
+
+msgid "field.OrganizationalPersonSchemas.postal_code"
+msgstr "Postal Code"
+
+# InetOrgPersonSchemas
+msgid "field.InetOrgPersonSchemas.given_name_type_id"
+msgstr "Given Name"
+
+msgid "field.InetOrgPersonSchemas.display_name_type_id"
+msgstr "Display Name"
+
+msgid "field.InetOrgPersonSchemas.o"
+msgstr "Organization"
+
+msgid "field.InetOrgPersonSchemas.labeled_uri_type_id"
+msgstr "Labeled URI"
+
+msgid "field.InetOrgPersonSchemas.mail_type_id"
+msgstr "Mail"
+
+msgid "field.InetOrgPersonSchemas.mobile_type_id"
+msgstr "Mobile"
+
+msgid "field.InetOrgPersonSchemas.employee_number_type_id"
+msgstr "Employee Number"
+
+msgid "field.InetOrgPersonSchemas.employee_type"
+msgstr "Employee Type"
+
+msgid "field.InetOrgPersonSchemas.address_type_id"
+msgstr "Address Type"
+
+msgid "field.InetOrgPersonSchemas.room_number"
+msgstr "Room Number"
+
+msgid "field.InetOrgPersonSchemas.uid_type_id"
+msgstr "UID"
+
+# PosixGroupSchemas
+msgid "field.PosixGroupSchemas.cn"
+msgstr "Common Name"
+
+msgid "field.PosixGroupSchemas.gid_number"
+msgstr "GID Number"
+
+msgid "field.PosixGroupSchemas.member_uid"
+msgstr "Member UID"
+
+# PosixAccountSchemas
+msgid "field.PosixAccountSchemas.uid_number"
+msgstr "UID Number"
+
+msgid "field.PosixAccountSchemas.gid_number"
+msgstr "GID Number"
+
+msgid "field.PosixAccountSchemas.home_directory"
+msgstr "Home Directory"
+
+msgid "field.PosixAccountSchemas.login_shell"
+msgstr "Login Shell"
+
+msgid "field.PosixAccountSchemas.gecos"
+msgstr "GECOS"
+
+# LdapPublicKeySchemas
+msgid "field.LdapPublicKeySchemas.ssh_public_key"
+msgstr "SSH Public Key"
+
+# GroupOfNamesSchemas
+msgid "field.GroupOfNamesSchemas.cn"
+msgstr "Common Name"
+
+msgid "field.GroupOfNamesSchemas.member"
+msgstr "Member"
+
+msgid "field.GroupOfNamesSchemas.owner"
+msgstr "Owner"
+
+msgid "field.GroupOfNamesSchemas.description"
+msgstr "Description"
+
+# VoPosixGroupSchemas
+msgid "field.VoPosixGroupSchemas.cn"
+msgstr "Common Name"
+
+msgid "field.VoPosixGroupSchemas.vo_posix_account_gid_number"
+msgstr "VO POSIX Account GID Number"
+
+msgid "field.VoPosixGroupSchemas.member_uid"
+msgstr "Member UID"
+
+# VoPosixAccountSchemas
+msgid "field.VoPosixAccountSchemas.vo_posix_account_uid_number"
+msgstr "VO POSIX Account UID Number"
+
+msgid "field.VoPosixAccountSchemas.vo_posix_account_gid_number"
+msgstr "VO POSIX Account GID Number"
+
+msgid "field.VoPosixAccountSchemas.vo_posix_account_home_directory"
+msgstr "VO POSIX Account Home Directory"
+
+msgid "field.VoPosixAccountSchemas.vo_posix_account_login_shell"
+msgstr "VO POSIX Account Login Shell"
+
+msgid "field.VoPosixAccountSchemas.vo_posix_account_gecos"
+msgstr "VO POSIX Account GECOS"
+
+# EduMemberSchemas
+msgid "field.EduMemberSchemas.is_member_of"
+msgstr "Is Member Of"
+
+msgid "field.EduMemberSchemas.is_member_of.desc"
+msgstr "Applies to Person"
+
+msgid "field.EduMemberSchemas.has_member_type_id"
+msgstr "Has Member"
+
+msgid "field.EduMemberSchemas.has_member_type_id.desc"
+msgstr "Applies to Group"
+
+# EduPersonSchemas
+msgid "field.EduPersonSchemas.edu_person_affiliation_type_id"
+msgstr "Edu Person Affiliation"
+
+msgid "field.EduPersonSchemas.edu_person_entitlement"
+msgstr "Edu Person Entitlement"
+
+msgid "field.EduPersonSchemas.edu_person_nickname_type_id"
+msgstr "Edu Person Nickname"
+
+msgid "field.EduPersonSchemas.edu_person_orcid"
+msgstr "Edu Person ORCID"
+
+msgid "field.EduPersonSchemas.edu_person_principal_name_type_id"
+msgstr "Edu Person Principal Name"
+
+msgid "field.EduPersonSchemas.edu_person_principal_name_prior_type_id"
+msgstr "Edu Person Principal Name Prior"
+
+msgid "field.EduPersonSchemas.edu_person_scoped_affiliation_type_id"
+msgstr "Edu Person Scoped Affiliation"
+
+msgid "field.EduPersonSchemas.edu_person_unique_id_type_id"
+msgstr "Edu Person Unique ID"
+
+# VoPersonSchemas
+msgid "field.VoPersonSchemas.vo_person_affiliation"
+msgstr "VO Person Affiliation"
+
+msgid "field.VoPersonSchemas.vo_person_application_password"
+msgstr "VO Person Application Password"
+
+msgid "field.VoPersonSchemas.vo_person_application_uid_type_id"
+msgstr "VO Person Application UID"
+
+msgid "field.VoPersonSchemas.vo_person_author_name_type_id"
+msgstr "VO Person Author Name"
+
+msgid "field.VoPersonSchemas.vo_person_certificate_dn"
+msgstr "VO Person Certificate DN"
+
+msgid "field.VoPersonSchemas.vo_person_certificate_issuer_dn"
+msgstr "VO Person Certificate Issuer DN"
+
+msgid "field.VoPersonSchemas.vo_person_external_id_type_id"
+msgstr "VO Person External ID"
+
+msgid "field.VoPersonSchemas.vo_person_id_type_id"
+msgstr "VO Person ID"
+
+msgid "field.VoPersonSchemas.vo_person_policy_agreement"
+msgstr "VO Person Policy Agreement"
+
+msgid "field.VoPersonSchemas.vo_person_sorid_type_id"
+msgstr "VO Person SoRID"
+
+msgid "field.VoPersonSchemas.vo_person_status"
+msgstr "VO Person Status"
+
+msgid "field.VoPersonSchemas.vo_person_token"
+msgstr "VO Person Token"
+
 msgid "field.LdapConnector.telephoneNumber_type_id"
 msgstr "Telephone Number Type"
 

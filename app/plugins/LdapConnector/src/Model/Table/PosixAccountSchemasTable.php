@@ -68,22 +68,21 @@ class PosixAccountSchemasTable extends Table {
     $this->addBehavior('Timestamp');
 
     $this->belongsTo('LdapConnector.LdapSchemas');
-    $this->hasMany('LdapConnector.LdapSchemaAttributes', [
-      'foreignKey'   => 'ldap_schema_id',
-      'bindingKey'   => 'ldap_schema_id',
-      'propertyName' => 'ldap_schema_attributes',
-      'conditions'   => ['LdapSchemaAttributes.objectclass' => 'posixAccount'],
-      'dependent'    => false,
-    ]);
 
     $this->setPrimaryLink(['LdapConnector.ldap_schema_id']);
 
-    // Dynamically load only the attributes relevant to this schema's objectclass
-    $this->setViewContains($this->ldapSchemaAttributesContain());
-    $this->setEditContains($this->ldapSchemaAttributesContain());
+    $this->setViewContains(['LdapSchemas']);
+    $this->setEditContains(['LdapSchemas']);
     $this->setIndexContains(['LdapSchemas']);
     $this->setRedirectGoal('self');
     $this->setRedirectGoal(action: 'delete', goal: 'deleted');
+
+    $this->setAutoViewVars([
+      'statuses' => [
+        'type'  => 'enum',
+        'class' => 'SuspendableStatusEnum'
+      ]
+    ]);
 
     $this->setPermissions([
       'entity' => [
@@ -159,6 +158,8 @@ class PosixAccountSchemasTable extends Table {
   /**
    * Hook to assemble LDAP attributes for this schema.
    *
+   * @note TODO: Data provisioning needs attention following schema migration from ldap_schema_attributes to direct columns on this table.
+   *
    * This method is called during provisioning while building the outbound LDAP
    * attribute set for an entry. Schema-specific implementations should:
    * - return only attributes that are enabled for export in the schema instance
@@ -195,10 +196,33 @@ class PosixAccountSchemasTable extends Table {
    * @since  COmanage Registry v5.3.0
    */
   public function validationDefault(Validator $validator): Validator {
+    $schema = $this->getSchema();
+
     $validator->add('ldap_schema_id', [
       'content' => ['rule' => 'isInteger']
     ]);
     $validator->notEmptyString('ldap_schema_id');
+
+    $validator->add('status', [
+      'content' => ['rule' => ['inList', \App\Lib\Enum\SuspendableStatusEnum::getConstValues()]]
+    ]);
+    $validator->notEmptyString('status');
+
+    foreach ([
+      'uid',
+      'cn',
+      'uid_number',
+      'gid_number',
+      'user_password',
+      'gecos',
+      'login_shell',
+      'home_directory'
+    ] as $f) {
+      $validator->add($f, [
+        'content' => ['rule' => 'boolean']
+      ]);
+      $validator->allowEmptyString($f);
+    }
 
     return $validator;
   }

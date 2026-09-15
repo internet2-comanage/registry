@@ -25,62 +25,52 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-// Map LDAP attributes to the type option lists provided via AutoViewVars.
-// (Types are database-backed in v5; "extended attributes" from v4 are not used.)
-$typeOptionsByAttribute = [
-  'givenName'      => $nameTypes ?? [],
-  'displayName'    => $nameTypes ?? [],
-
-  'employeeNumber' => $identifierTypes ?? [],
-  'uid'            => $identifierTypes ?? [],
-
-  'labeledURI'     => $urlTypes ?? [],
-  'mail'           => $emailAddressTypes ?? [],
-  'mobile'         => $telephoneNumberTypes ?? [],
-];
-
-// Attributes that should render the "use_org_value" toggle.
-// Semantics in v5: "Use value from External Identity Source".
-$orgValueAttributes = [
-  'uid' => true,
-];
-
-// Groupings for related attributes (primarily for UI layout).
-$groupings = [
-  'address' => [
-    'label'   => __d('field', 'Address'),
-    'members' => ['roomNumber'],
-    'options' => $addressTypes ?? [],
-    'dataKey' => 'address',
-  ],
-];
-
 $fields = [
+  'status',
   'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
-  'HTML' => [
-    'html' => [
-      'element' => 'LdapConnector.schemaAttributes',
-      'params' => [
-        'objectclass' => 'inetOrgPerson',
-        'attributes'  => $vv_obj->ldap_schema->ldap_schema_attributes ?? [],
-        'fieldPrefix' => 'LdapSchemaAttributes',
-        'typeOptionsByAttribute' => $typeOptionsByAttribute,
-        'orgValueAttributes'     => $orgValueAttributes,
-        'groupings'              => $groupings,
-        // If you've set this in the controller (recommended), keep it.
-        // Otherwise it will default to null and show "All Types".
-        'groupingSelections' => [
-          'address' => $vv_address_grouping_type_id ?? null
-        ],
+  'given_name_type_id' => [
+    'empty' => true,
+  ],
+  'display_name_type_id' => [
+    'empty' => true,
+  ],
+  'o',
+  'labeled_uri_type_id' => [
+    'empty' => true,
+  ],
+  'mail_type_id' => [
+    'empty' => true,
+  ],
+  'mobile_type_id' => [
+    'empty' => true,
+  ],
+  'employee_number_type_id' => [
+    'empty' => true,
+  ],
+  'employee_type',
+  'address' => [
+    'fieldLabel' => __d('field', 'Address'),
+    'labelIsTextOnly' => true,
+    'groupedControls' => [
+      'address_type_id' => [
+        'label' => __d('ldap_connector', 'field.address_type_id'),
+        'empty' => true,
+        'singleRowItem' => true,
+      ],
+      'room_number' => [
+        'type' => 'checkbox',
+        'label' => __d('ldap_connector', 'field.room_number'),
       ],
     ],
+  ],
+  'uid_type_id' => [
+    'empty' => true,
   ],
 ];
 
 $subnav = [
-  'tabs' => ['LdapConnector.LdapSchemas', 'LdapConnector.InetOrgPersonSchemas'],
+  'tabs' => ['LdapConnector.InetOrgPersonSchemas'],
   'action' => [
-    'LdapConnector.LdapSchemas' => ['edit'],
     'LdapConnector.InetOrgPersonSchemas' => ['edit'],
   ],
 ];

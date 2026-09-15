@@ -73,24 +73,132 @@ class EduPersonSchemasTable extends Table
     $this->addBehavior('Timestamp');
 
     $this->belongsTo('LdapConnector.LdapSchemas');
-    $this->hasMany('LdapConnector.LdapSchemaAttributes', [
-      'foreignKey'   => 'ldap_schema_id',
-      'bindingKey'   => 'ldap_schema_id',
-      'propertyName' => 'ldap_schema_attributes',
-      'conditions'   => ['LdapSchemaAttributes.objectclass' => 'eduPerson'],
-      'dependent'    => false,
+    $this->belongsTo('EduPersonAffiliationTypes')
+      ->setClassName('Types')
+      ->setForeignKey('edu_person_affiliation_type_id')
+      ->setProperty('edu_person_affiliation_type');
+    $this->belongsTo('EduPersonNicknameTypes')
+      ->setClassName('Types')
+      ->setForeignKey('edu_person_nickname_type_id')
+      ->setProperty('edu_person_nickname_type');
+    $this->belongsTo('EduPersonPrincipalNameTypes')
+      ->setClassName('Types')
+      ->setForeignKey('edu_person_principal_name_type_id')
+      ->setProperty('edu_person_principal_name_type');
+    $this->belongsTo('EduPersonPrincipalNamePriorTypes')
+      ->setClassName('Types')
+      ->setForeignKey('edu_person_principal_name_prior_type_id')
+      ->setProperty('edu_person_principal_name_prior_type');
+    $this->belongsTo('EduPersonScopedAffiliationTypes')
+      ->setClassName('Types')
+      ->setForeignKey('edu_person_scoped_affiliation_type_id')
+      ->setProperty('edu_person_scoped_affiliation_type');
+    $this->belongsTo('EduPersonUniqueIdTypes')
+      ->setClassName('Types')
+      ->setForeignKey('edu_person_unique_id_type_id')
+      ->setProperty('edu_person_unique_id_type');
+
+    $this->hasManyPlugins([
+      'Types' => [
+        [
+          'alias' => 'EduPersonAffiliationTypes',
+          'targetModel' => 'LdapConnector.EduPersonSchemas',
+          'config' => [
+            'foreignKey' => 'edu_person_affiliation_type_id'
+          ]
+        ],
+        [
+          'alias' => 'EduPersonNicknameTypes',
+          'targetModel' => 'LdapConnector.EduPersonSchemas',
+          'config' => [
+            'foreignKey' => 'edu_person_nickname_type_id'
+          ]
+        ],
+        [
+          'alias' => 'EduPersonPrincipalNameTypes',
+          'targetModel' => 'LdapConnector.EduPersonSchemas',
+          'config' => [
+            'foreignKey' => 'edu_person_principal_name_type_id'
+          ]
+        ],
+        [
+          'alias' => 'EduPersonPrincipalNamePriorTypes',
+          'targetModel' => 'LdapConnector.EduPersonSchemas',
+          'config' => [
+            'foreignKey' => 'edu_person_principal_name_prior_type_id'
+          ]
+        ],
+        [
+          'alias' => 'EduPersonScopedAffiliationTypes',
+          'targetModel' => 'LdapConnector.EduPersonSchemas',
+          'config' => [
+            'foreignKey' => 'edu_person_scoped_affiliation_type_id'
+          ]
+        ],
+        [
+          'alias' => 'EduPersonUniqueIdTypes',
+          'targetModel' => 'LdapConnector.EduPersonSchemas',
+          'config' => [
+            'foreignKey' => 'edu_person_unique_id_type_id'
+          ]
+        ]
+      ]
     ]);
 
     $this->setPrimaryLink(['LdapConnector.ldap_schema_id']);
 
-    $this->setViewContains($this->ldapSchemaAttributesContain());
-    $this->setEditContains($this->ldapSchemaAttributesContain());
+    $this->setViewContains([
+      'LdapSchemas',
+      'EduPersonAffiliationTypes',
+      'EduPersonNicknameTypes',
+      'EduPersonPrincipalNameTypes',
+      'EduPersonPrincipalNamePriorTypes',
+      'EduPersonScopedAffiliationTypes',
+      'EduPersonUniqueIdTypes'
+    ]);
+    $this->setEditContains([
+      'LdapSchemas',
+      'EduPersonAffiliationTypes',
+      'EduPersonNicknameTypes',
+      'EduPersonPrincipalNameTypes',
+      'EduPersonPrincipalNamePriorTypes',
+      'EduPersonScopedAffiliationTypes',
+      'EduPersonUniqueIdTypes'
+    ]);
     $this->setIndexContains(['LdapSchemas']);
     $this->setRedirectGoal('self');
     $this->setRedirectGoal(action: 'delete', goal: 'deleted');
 
     // View vars for type pickers (Types-backed)
     $this->setAutoViewVars([
+      'statuses' => [
+        'type'  => 'enum',
+        'class' => 'SuspendableStatusEnum'
+      ],
+      'eduPersonAffiliationTypes' => [
+        'type' => 'type',
+        'attribute' => 'PersonRoles.affiliation_type'
+      ],
+      'eduPersonNicknameTypes' => [
+        'type' => 'type',
+        'attribute' => 'Names.type'
+      ],
+      'eduPersonPrincipalNameTypes' => [
+        'type' => 'type',
+        'attribute' => 'Identifiers.type'
+      ],
+      'eduPersonPrincipalNamePriorTypes' => [
+        'type' => 'type',
+        'attribute' => 'Identifiers.type'
+      ],
+      'eduPersonScopedAffiliationTypes' => [
+        'type' => 'type',
+        'attribute' => 'PersonRoles.affiliation_type'
+      ],
+      'eduPersonUniqueIdTypes' => [
+        'type' => 'type',
+        'attribute' => 'Identifiers.type'
+      ],
       'identifierTypes' => [
         'type' => 'type',
         'attribute' => 'Identifiers.type'
@@ -220,6 +328,8 @@ class EduPersonSchemasTable extends Table
 
   /**
    * Hook to assemble the attributes for this specific schema (eduPerson).
+   *
+   * @note TODO: Data provisioning needs attention following schema migration from ldap_schema_attributes to direct columns on this table.
    *
    * This method is invoked by the LDAP provisioning pipeline while building the outbound
    * LDAP attribute set for an entry. It returns a plain PHP array suitable for passing
@@ -812,10 +922,41 @@ class EduPersonSchemasTable extends Table
    */
   public function validationDefault(Validator $validator): Validator
   {
+    $schema = $this->getSchema();
+
     $validator->add('ldap_schema_id', [
       'content' => ['rule' => 'isInteger']
     ]);
     $validator->notEmptyString('ldap_schema_id');
+
+    $validator->add('status', [
+      'content' => ['rule' => ['inList', \App\Lib\Enum\SuspendableStatusEnum::getConstValues()]]
+    ]);
+    $validator->notEmptyString('status');
+
+    foreach ([
+      'edu_person_entitlement',
+      'edu_person_orcid'
+    ] as $f) {
+      $validator->add($f, [
+        'content' => ['rule' => 'boolean']
+      ]);
+      $validator->allowEmptyString($f);
+    }
+
+    foreach ([
+      'edu_person_affiliation_type_id',
+      'edu_person_nickname_type_id',
+      'edu_person_principal_name_type_id',
+      'edu_person_principal_name_prior_type_id',
+      'edu_person_scoped_affiliation_type_id',
+      'edu_person_unique_id_type_id'
+    ] as $f) {
+      $validator->add($f, [
+        'content' => ['rule' => 'isInteger']
+      ]);
+      $validator->allowEmptyString($f);
+    }
 
     return $validator;
   }
