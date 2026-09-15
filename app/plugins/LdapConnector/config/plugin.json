@@ -69,8 +69,7 @@
                     "ldap_provisioner_dns_i2": {
                         "columns": [ "ldap_provisioner_id", "group_id" ]
                     }
-                },
-                "changelog": true
+                }
             },
 
 
@@ -87,8 +86,7 @@
                 },
                 "indexes": {
                     "ldap_schemas_i1": { "columns": [ "ldap_provisioner_id" ] }
-                },
-                "changelog": true
+                }
             },
 
 
