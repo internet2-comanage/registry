@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Terms and Conditions Enrollment Mode Enum
+ * COmanage Registry Terms and Conditions Agreement Mode Enum
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -21,17 +21,17 @@
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry-plugins
- * @since         COmanage Registry v5.2.0
+ * @since         COmanage Registry v5.3.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
 declare(strict_types = 1);
 
-namespace TermsAgreer\Lib\Enum;
+namespace App\Lib\Enum;
 
 use App\Lib\Enum\StandardEnum;
 
-class TAndCEnrollmentModeEnum extends StandardEnum {
+class TAndCAgreementModeEnum extends StandardEnum {
   const ExplicitConsent = 'EC';
   const ImpliedConsent  = 'IC';
   const Ignore          = 'X';

@@ -31,8 +31,8 @@ namespace TermsAgreer\Controller;
 
 use App\Controller\StandardEnrollerController;
 use App\Lib\Enum\SuspendableStatusEnum;
+use App\Lib\Enum\TAndCAgreementModeEnum;
 use Cake\ORM\TableRegistry;
-use TermsAgreer\Lib\Enum\TAndCEnrollmentModeEnum;
 
 class AgreementCollectorsController extends StandardEnrollerController {
   protected array $paginate = [
@@ -58,7 +58,7 @@ class AgreementCollectorsController extends StandardEnrollerController {
 
     $cfg = $this->AgreementCollectors->get($id);
 
-    if($cfg->t_and_c_mode == TAndCEnrollmentModeEnum::Ignore) {
+    if($cfg->t_and_c_mode == TAndCAgreementModeEnum::Ignore) {
       // If the Plugin is set to Ignore, we simply skip this step and move on.
 
       return $this->finishStep(
