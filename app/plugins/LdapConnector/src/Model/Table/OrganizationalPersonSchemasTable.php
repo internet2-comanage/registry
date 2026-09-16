@@ -211,7 +211,7 @@ class OrganizationalPersonSchemasTable extends Table
   ): array {
     $ret = [];
 
-    if ($className !== 'People') {
+    if ($className !== 'People' || !($data instanceof Person)) {
       return $ret;
     }
 
@@ -235,171 +235,74 @@ class OrganizationalPersonSchemasTable extends Table
     $isModifyLike = ($op === 'modify' || $op === 'rename');
     $attropts = $this->attributeOptionsEnabled($provisioningTarget);
 
-    $titleEnabled  = !empty($schema->title);
-    $ouEnabled     = !empty($schema->ou);
-    $telEnabled    = !empty($schema->telephone_number_type_id);
-    $faxEnabled    = !empty($schema->facsimile_telephone_number_type_id);
-    $streetEnabled = !empty($schema->street);
-    $lEnabled      = !empty($schema->l);
-    $stEnabled     = !empty($schema->st);
-    $pcEnabled     = !empty($schema->postal_code);
+    $roleFields = [
+      'title' => ['attr' => 'title', 'candidates' => ['title']],
+      'ou'    => ['attr' => 'ou',    'candidates' => ['cou', 'department']],
+    ];
 
-    if (
-      !$titleEnabled && !$ouEnabled && !$telEnabled && !$faxEnabled
-      && !$streetEnabled && !$lEnabled && !$stEnabled && !$pcEnabled
-    ) {
-      return $ret;
+    foreach ($roleFields as $flag => $cfg) {
+      if (!empty($schema->$flag)) {
+        $this->mergeAttributeMap(
+          $ret,
+          $this->assembleRoleScopedRoleField(
+            person: $data,
+            baseAttr: $cfg['attr'],
+            fieldCandidates: $cfg['candidates'],
+            attropts: $attropts,
+            isModifyLike: $isModifyLike
+          )
+        );
+      }
     }
 
-    if ($titleEnabled) {
-      $this->mergeAttributeMap(
-        $ret,
-        $this->assembleRoleScopedRoleField(
-          person: $data,
-          baseAttr: 'title',
-          fieldCandidates: ['title'],
-          attropts: $attropts,
-          isModifyLike: $isModifyLike
-        )
-      );
-    }
+    $telephoneFields = [
+      'telephone_number_type_id'           => 'telephoneNumber',
+      'facsimile_telephone_number_type_id' => 'facsimileTelephoneNumber',
+    ];
 
-    if ($ouEnabled) {
-      // v4 had a dedicated "ou" role field; in v5 we fall back to department if "ou" is not present.
-      $this->mergeAttributeMap(
-        $ret,
-        $this->assembleRoleScopedRoleField(
-          person: $data,
-          baseAttr: 'ou',
-          // tho 'ou' is mapped to the cou object internally, we need to use the field name here
-          fieldCandidates: ['cou', 'department'],
-          attropts: $attropts,
-          isModifyLike: $isModifyLike
-        )
-      );
-    }
-
-    if ($telEnabled) {
-      $this->mergeAttributeMap(
-        $ret,
-        $this->assembleRoleScopedTelephones(
-          person: $data,
-          baseAttr: 'telephoneNumber',
-          targetTypeId: !empty($schema->telephone_number_type_id) ? (int)$schema->telephone_number_type_id : null,
-          attropts: $attropts,
-          isModifyLike: $isModifyLike
-        )
-      );
-    }
-
-    if ($faxEnabled) {
-      $this->mergeAttributeMap(
-        $ret,
-        $this->assembleRoleScopedTelephones(
-          person: $data,
-          baseAttr: 'facsimileTelephoneNumber',
-          targetTypeId: !empty($schema->facsimile_telephone_number_type_id) ? (int)$schema->facsimile_telephone_number_type_id : null,
-          attropts: $attropts,
-          isModifyLike: $isModifyLike
-        )
-      );
+    foreach ($telephoneFields as $col => $attr) {
+      if (!empty($schema->$col)) {
+        $this->mergeAttributeMap(
+          $ret,
+          $this->assembleRoleScopedTelephones(
+            person: $data,
+            baseAttr: $attr,
+            targetTypeId: (int)$schema->$col,
+            attropts: $attropts,
+            isModifyLike: $isModifyLike
+          )
+        );
+      }
     }
 
     $addressTypeId = !empty($schema->address_type_id) ? (int)$schema->address_type_id : null;
 
-    if ($streetEnabled) {
-      $this->mergeAttributeMap(
-        $ret,
-        $this->assembleRoleScopedAddresses(
-          person: $data,
-          baseAttr: 'street',
-          entityField: 'street',
-          targetTypeId: $addressTypeId,
-          attropts: $attropts,
-          isModifyLike: $isModifyLike
-        )
-      );
-    }
+    $addressFields = [
+      'street'      => ['attr' => 'street',     'field' => 'street'],
+      'l'           => ['attr' => 'l',          'field' => 'locality'],
+      'st'          => ['attr' => 'st',         'field' => 'state'],
+      'postal_code' => ['attr' => 'postalCode', 'field' => 'postal_code'],
+    ];
 
-    if ($lEnabled) {
-      // LDAP "l" is Address.locality in Registry
-      $this->mergeAttributeMap(
-        $ret,
-        $this->assembleRoleScopedAddresses(
-          person: $data,
-          baseAttr: 'l',
-          entityField: 'locality',
-          targetTypeId: $addressTypeId,
-          attropts: $attropts,
-          isModifyLike: $isModifyLike
-        )
-      );
-    }
-
-    if ($stEnabled) {
-      $this->mergeAttributeMap(
-        $ret,
-        $this->assembleRoleScopedAddresses(
-          person: $data,
-          baseAttr: 'st',
-          entityField: 'state',
-          targetTypeId: $addressTypeId,
-          attropts: $attropts,
-          isModifyLike: $isModifyLike
-        )
-      );
-    }
-
-    if ($pcEnabled) {
-      $this->mergeAttributeMap(
-        $ret,
-        $this->assembleRoleScopedAddresses(
-          person: $data,
-          baseAttr: 'postalCode',
-          entityField: 'postal_code',
-          targetTypeId: $addressTypeId,
-          attropts: $attropts,
-          isModifyLike: $isModifyLike
-        )
-      );
-    }
-
-    if (!empty($ret)) {
-      $this->ensureSchemaObjectClass($ret);
-    }
-
-    return $ret;
-  }
-
-  /**
-   * @param array<string,array<string,mixed>> $cfgByAttr
-   * @since COmanage Registry v5.3.0
-   */
-  private function configuredTypeId(array $cfgByAttr, string $attr): ?int
-  {
-    $v = $cfgByAttr[$attr]['type_id'] ?? null;
-    $v = ($v !== null && $v !== '') ? (int)$v : null;
-
-    return (!empty($v) ? $v : null);
-  }
-
-  /**
-   * "address" is a grouping in v4; in v5 we approximate by taking the first configured type_id
-   * among the address attributes.
-   *
-   * @param array<string,array<string,mixed>> $cfgByAttr
-   * @since COmanage Registry v5.3.0
-   */
-  private function configuredAddressTypeId(array $cfgByAttr): ?int
-  {
-    foreach (['street', 'l', 'st', 'postalCode'] as $a) {
-      $tid = $this->configuredTypeId($cfgByAttr, $a);
-      if (!empty($tid)) {
-        return $tid;
+    foreach ($addressFields as $flag => $cfg) {
+      if (!empty($schema->$flag)) {
+        $this->mergeAttributeMap(
+          $ret,
+          $this->assembleRoleScopedAddresses(
+            person: $data,
+            baseAttr: $cfg['attr'],
+            entityField: $cfg['field'],
+            targetTypeId: $addressTypeId,
+            attropts: $attropts,
+            isModifyLike: $isModifyLike
+          )
+        );
       }
     }
 
-    return null;
+    $this->ensureSchemaObjectClass($ret);
+
+    return $ret;
   }
 
   /**
@@ -408,7 +311,7 @@ class OrganizationalPersonSchemasTable extends Table
    * @return array<string,mixed>
    * @since COmanage Registry v5.3.0
    */
-  private function assembleRoleScopedRoleField(
+  protected function assembleRoleScopedRoleField(
     Person $person,
     string $baseAttr,
     array $fieldCandidates,
@@ -495,7 +398,7 @@ class OrganizationalPersonSchemasTable extends Table
    * @return array<string,mixed>
    * @since COmanage Registry v5.3.0
    */
-  private function assembleRoleScopedTelephones(
+  protected function assembleRoleScopedTelephones(
     Person $person,
     string $baseAttr,
     ?int $targetTypeId,
@@ -547,7 +450,7 @@ class OrganizationalPersonSchemasTable extends Table
    * @return array<string,mixed>
    * @since COmanage Registry v5.3.0
    */
-  private function assembleRoleScopedAddresses(
+  protected function assembleRoleScopedAddresses(
     Person $person,
     string $baseAttr,
     string $entityField,

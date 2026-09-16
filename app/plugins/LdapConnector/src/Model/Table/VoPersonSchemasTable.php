@@ -334,250 +334,92 @@ class VoPersonSchemasTable extends Table
 
     $isModifyLike = ($op === 'modify' || $op === 'rename');
 
-    $affiliationEnabled     = !empty($schema->vo_person_affiliation);
-    $authorNameEnabled      = !empty($schema->vo_person_author_name_type_id);
-    $appUidEnabled          = !empty($schema->vo_person_application_uid_type_id);
-    $externalIdEnabled      = !empty($schema->vo_person_external_id_type_id);
-    $idEnabled              = !empty($schema->vo_person_id_type_id);
-    $soridEnabled           = !empty($schema->vo_person_sorid_type_id);
-    $appPasswordEnabled     = !empty($schema->vo_person_application_password);
-    $certDnEnabled          = !empty($schema->vo_person_certificate_dn);
-    $certIssuerDnEnabled    = !empty($schema->vo_person_certificate_issuer_dn);
-    $policyAgreementEnabled = !empty($schema->vo_person_policy_agreement);
-    $statusEnabled          = !empty($schema->vo_person_status);
-    $tokenEnabled           = !empty($schema->vo_person_token);
-
-    if (
-      !$affiliationEnabled
-      && !$authorNameEnabled
-      && !$appUidEnabled
-      && !$externalIdEnabled
-      && !$idEnabled
-      && !$soridEnabled
-      && !$appPasswordEnabled
-      && !$certDnEnabled
-      && !$certIssuerDnEnabled
-      && !$policyAgreementEnabled
-      && !$statusEnabled
-      && !$tokenEnabled
-    ) {
-      $this->llog('debug', "No voPerson attributes enabled for export. Returning empty.");
-      return $ret;
-    }
-
-    // voPersonAffiliation (from person roles)
-    if ($affiliationEnabled) {
-      $vals = [];
-
-      foreach (($data->person_roles ?? []) as $pr) {
-        if (!is_object($pr)) {
-          continue;
-        }
-
-        $v = (string)($pr->affiliation ?? '');
-        if ($v !== '') {
-          $vals[] = $v;
-        }
-      }
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['voPersonAffiliation'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['voPersonAffiliation'] = [];
+    if (!empty($schema->vo_person_affiliation)) {
+      $val = $this->assembleVoPersonAffiliation($data, $isModifyLike);
+      if ($val !== null) {
+        $ret['voPersonAffiliation'] = $val;
       }
     }
 
-    // voPersonAuthorName (names, type-filterable)
-    if ($authorNameEnabled) {
-      $targetTypeId = !empty($schema->vo_person_author_name_type_id) ? (int)$schema->vo_person_author_name_type_id : null;
-
-      $vals = [];
-      foreach (($data->names ?? []) as $n) {
-        if (!is_object($n)) {
-          continue;
-        }
-
-        if (!empty($targetTypeId)) {
-          $nTypeId = !empty($n->type_id) ? (int)$n->type_id : null;
-          if (empty($nTypeId) || $nTypeId !== $targetTypeId) {
-            continue;
-          }
-        }
-
-        $rendered = $this->renderNameCnLike($n);
-        if ($rendered !== '') {
-          $vals[] = $rendered;
-        }
-      }
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['voPersonAuthorName'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['voPersonAuthorName'] = [];
+    if (!empty($schema->vo_person_author_name_type_id)) {
+      $val = $this->assembleVoPersonAuthorName($data, (int)$schema->vo_person_author_name_type_id, $isModifyLike);
+      if ($val !== null) {
+        $ret['voPersonAuthorName'] = $val;
       }
     }
 
-    // ApplicationUID is special when attribute options are enabled (v4: ;app-*)
-    if ($appUidEnabled) {
-      $targetTypeId = !empty($schema->vo_person_application_uid_type_id) ? (int)$schema->vo_person_application_uid_type_id : null;
-      $assembled = $this->assembleVoPersonApplicationUidAttribute(
-        provisioningTarget: $provisioningTarget,
-        person: $data,
-        typeId: $targetTypeId,
-        isModifyLike: $isModifyLike
+    if (!empty($schema->vo_person_application_uid_type_id)) {
+      $assembled = $this->assembleVoPersonApplicationUid(
+        $provisioningTarget,
+        $data,
+        (int)$schema->vo_person_application_uid_type_id,
+        $isModifyLike
       );
-
       $ret = array_merge($ret, $assembled);
     }
 
-    // Identifier-derived attributes (type-filterable)
-    $identAttrs = [
-      'voPersonExternalID' => !empty($schema->vo_person_external_id_type_id) ? (int)$schema->vo_person_external_id_type_id : null,
-      'voPersonID'         => !empty($schema->vo_person_id_type_id) ? (int)$schema->vo_person_id_type_id : null,
-      'voPersonSoRID'      => !empty($schema->vo_person_sorid_type_id) ? (int)$schema->vo_person_sorid_type_id : null,
-    ];
-
-    foreach ($identAttrs as $attr => $targetTypeId) {
-      if (empty($targetTypeId)) {
-        continue;
-      }
-
-      $vals = [];
-      foreach (($data->identifiers ?? []) as $id) {
-        if (!is_object($id)) {
-          continue;
-        }
-
-        $idTypeId = !empty($id->type_id) ? (int)$id->type_id : null;
-        if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
-          continue;
-        }
-
-        $v = (string)($id->identifier ?? '');
-        if ($v !== '') {
-          $vals[] = $v;
-        }
-      }
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret[$attr] = $vals;
-      } elseif ($isModifyLike) {
-        $ret[$attr] = [];
+    if (!empty($schema->vo_person_external_id_type_id)) {
+      $val = $this->assembleVoPersonExternalId($data, (int)$schema->vo_person_external_id_type_id, $isModifyLike);
+      if ($val !== null) {
+        $ret['voPersonExternalID'] = $val;
       }
     }
 
-    // voPersonApplicationPassword (v4: only meaningful with attr options => ;app-*)
-    if ($appPasswordEnabled) {
-      $assembled = $this->assembleVoPersonApplicationPasswordAttribute(
-        provisioningTarget: $provisioningTarget,
-        person: $data,
-        isModifyLike: $isModifyLike
-      );
+    if (!empty($schema->vo_person_id_type_id)) {
+      $val = $this->assembleVoPersonId($data, (int)$schema->vo_person_id_type_id, $isModifyLike);
+      if ($val !== null) {
+        $ret['voPersonID'] = $val;
+      }
+    }
 
+    if (!empty($schema->vo_person_sorid_type_id)) {
+      $val = $this->assembleVoPersonSorid($data, (int)$schema->vo_person_sorid_type_id, $isModifyLike);
+      if ($val !== null) {
+        $ret['voPersonSoRID'] = $val;
+      }
+    }
+
+    if (!empty($schema->vo_person_application_password)) {
+      $assembled = $this->assembleVoPersonApplicationPassword(
+        $provisioningTarget,
+        $data,
+        $isModifyLike
+      );
       $ret = array_merge($ret, $assembled);
     }
 
-    // Certificates
-    if ($certDnEnabled) {
-      $vals = [];
-      foreach (($data->certificates ?? []) as $cr) {
-        if (!is_object($cr)) {
-          continue;
-        }
-        $v = (string)($cr->subject_dn ?? '');
-        if ($v !== '') {
-          $vals[] = $v;
-        }
-      }
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['voPersonCertificateDN'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['voPersonCertificateDN'] = [];
+    if (!empty($schema->vo_person_certificate_dn)) {
+      $val = $this->assembleVoPersonCertificateDn($data, $isModifyLike);
+      if ($val !== null) {
+        $ret['voPersonCertificateDN'] = $val;
       }
     }
 
-    if ($certIssuerDnEnabled) {
-      $vals = [];
-      foreach (($data->certificates ?? []) as $cr) {
-        if (!is_object($cr)) {
-          continue;
-        }
-        $v = (string)($cr->issuer_dn ?? '');
-        if ($v !== '') {
-          $vals[] = $v;
-        }
-      }
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['voPersonCertificateIssuerDN'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['voPersonCertificateIssuerDN'] = [];
+    if (!empty($schema->vo_person_certificate_issuer_dn)) {
+      $val = $this->assembleVoPersonCertificateIssuerDn($data, $isModifyLike);
+      if ($val !== null) {
+        $ret['voPersonCertificateIssuerDN'] = $val;
       }
     }
 
-    // Policy Agreements (URLs)
-    if ($policyAgreementEnabled) {
-      $vals = [];
-
-      foreach (($data->t_and_c_agreements ?? []) as $tc) {
-        if (!is_object($tc)) {
-          continue;
-        }
-
-        if (!empty($tc->url)) {
-          $vals[] = $tc->url;
-        }
-      }
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['voPersonPolicyAgreement'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['voPersonPolicyAgreement'] = [];
+    if (!empty($schema->vo_person_policy_agreement)) {
+      $val = $this->assembleVoPersonPolicyAgreement($data, $isModifyLike);
+      if ($val !== null) {
+        $ret['voPersonPolicyAgreement'] = $val;
       }
     }
 
-    // Status
-    if ($statusEnabled) {
-      $status = (string)($data->status ?? '');
-      if ($status !== '') {
-        $ret['voPersonStatus'] = $status;
-      } elseif ($isModifyLike) {
-        $ret['voPersonStatus'] = [];
+    if (!empty($schema->vo_person_status)) {
+      $val = $this->assembleVoPersonStatus($data, $isModifyLike);
+      if ($val !== null) {
+        $ret['voPersonStatus'] = $val;
       }
     }
 
-    // Token(s) (eg TOTP serials)
-    if ($tokenEnabled) {
-      $vals = [];
-      foreach (($data->totp_tokens ?? []) as $tt) {
-        if (!is_object($tt)) {
-          continue;
-        }
-        $v = (string)($tt->serial ?? '');
-        if ($v !== '') {
-          $vals[] = $v;
-        }
-      }
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['voPersonToken'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['voPersonToken'] = [];
+    if (!empty($schema->vo_person_token)) {
+      $val = $this->assembleVoPersonToken($data, $isModifyLike);
+      if ($val !== null) {
+        $ret['voPersonToken'] = $val;
       }
     }
 
@@ -588,6 +430,337 @@ class VoPersonSchemasTable extends Table
     }
 
     return $ret;
+  }
+
+  /**
+   * Assemble voPersonAffiliation attribute from person roles.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleVoPersonAffiliation(Person $person, bool $isModifyLike): ?array
+  {
+    $vals = [];
+
+    foreach (($person->person_roles ?? []) as $pr) {
+      if (!is_object($pr)) {
+        continue;
+      }
+
+      $v = (string)($pr->affiliation ?? '');
+      if ($v !== '') {
+        $vals[] = $v;
+      }
+    }
+
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble voPersonAuthorName attribute from names.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target Name type ID.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleVoPersonAuthorName(Person $person, ?int $targetTypeId, bool $isModifyLike): ?array
+  {
+    $vals = [];
+
+    foreach (($person->names ?? []) as $n) {
+      if (!is_object($n)) {
+        continue;
+      }
+
+      if (!empty($targetTypeId)) {
+        $nTypeId = !empty($n->type_id) ? (int)$n->type_id : null;
+        if (empty($nTypeId) || $nTypeId !== $targetTypeId) {
+          continue;
+        }
+      }
+
+      $rendered = $this->renderNameCnLike($n);
+      if ($rendered !== '') {
+        $vals[] = $rendered;
+      }
+    }
+
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble voPersonApplicationUID attribute (including option-tagged attributes).
+   *
+   * @param ProvisioningTarget $provisioningTarget
+   * @param Person $person
+   * @param int|null $targetTypeId
+   * @param bool $isModifyLike
+   * @return array<string,mixed>
+   */
+  protected function assembleVoPersonApplicationUid(
+    ProvisioningTarget $provisioningTarget,
+    Person $person,
+    ?int $targetTypeId,
+    bool $isModifyLike
+  ): array {
+    return $this->assembleVoPersonApplicationUidAttribute(
+      provisioningTarget: $provisioningTarget,
+      person: $person,
+      typeId: $targetTypeId,
+      isModifyLike: $isModifyLike
+    );
+  }
+
+  /**
+   * Assemble voPersonExternalID attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target Identifier type ID.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleVoPersonExternalId(Person $person, ?int $targetTypeId, bool $isModifyLike): ?array
+  {
+    return $this->assembleIdentifierByTypeId($person, $targetTypeId, $isModifyLike);
+  }
+
+  /**
+   * Assemble voPersonID attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target Identifier type ID.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleVoPersonId(Person $person, ?int $targetTypeId, bool $isModifyLike): ?array
+  {
+    return $this->assembleIdentifierByTypeId($person, $targetTypeId, $isModifyLike);
+  }
+
+  /**
+   * Assemble voPersonSoRID attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target Identifier type ID.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleVoPersonSorid(Person $person, ?int $targetTypeId, bool $isModifyLike): ?array
+  {
+    return $this->assembleIdentifierByTypeId($person, $targetTypeId, $isModifyLike);
+  }
+
+  /**
+   * Helper: extract identifier values for a specific type_id.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target Identifier type ID.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleIdentifierByTypeId(Person $person, ?int $targetTypeId, bool $isModifyLike): ?array
+  {
+    if (empty($targetTypeId)) {
+      return null;
+    }
+
+    $vals = [];
+
+    foreach (($person->identifiers ?? []) as $id) {
+      if (!is_object($id)) {
+        continue;
+      }
+
+      $idTypeId = !empty($id->type_id) ? (int)$id->type_id : null;
+      if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
+        continue;
+      }
+
+      $v = (string)($id->identifier ?? '');
+      if ($v !== '') {
+        $vals[] = $v;
+      }
+    }
+
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble voPersonApplicationPassword attribute (including option-tagged attributes).
+   *
+   * @param ProvisioningTarget $provisioningTarget
+   * @param Person $person
+   * @param bool $isModifyLike
+   * @return array<string,mixed>
+   */
+  protected function assembleVoPersonApplicationPassword(
+    ProvisioningTarget $provisioningTarget,
+    Person $person,
+    bool $isModifyLike
+  ): array {
+    return $this->assembleVoPersonApplicationPasswordAttribute(
+      provisioningTarget: $provisioningTarget,
+      person: $person,
+      isModifyLike: $isModifyLike
+    );
+  }
+
+  /**
+   * Assemble voPersonCertificateDN attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleVoPersonCertificateDn(Person $person, bool $isModifyLike): ?array
+  {
+    $vals = [];
+
+    foreach (($person->certificates ?? []) as $cr) {
+      if (!is_object($cr)) {
+        continue;
+      }
+      $v = (string)($cr->subject_dn ?? '');
+      if ($v !== '') {
+        $vals[] = $v;
+      }
+    }
+
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble voPersonCertificateIssuerDN attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleVoPersonCertificateIssuerDn(Person $person, bool $isModifyLike): ?array
+  {
+    $vals = [];
+
+    foreach (($person->certificates ?? []) as $cr) {
+      if (!is_object($cr)) {
+        continue;
+      }
+      $v = (string)($cr->issuer_dn ?? '');
+      if ($v !== '') {
+        $vals[] = $v;
+      }
+    }
+
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble voPersonPolicyAgreement attribute from T&C agreements.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleVoPersonPolicyAgreement(Person $person, bool $isModifyLike): ?array
+  {
+    $vals = [];
+
+    foreach (($person->t_and_c_agreements ?? []) as $tc) {
+      if (!is_object($tc)) {
+        continue;
+      }
+
+      if (!empty($tc->url)) {
+        $vals[] = $tc->url;
+      }
+    }
+
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble voPersonStatus attribute from Person status.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return string|array<mixed>|null
+   */
+  protected function assembleVoPersonStatus(Person $person, bool $isModifyLike): string|array|null
+  {
+    $status = (string)($person->status ?? '');
+
+    if ($status !== '') {
+      return $status;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble voPersonToken attribute from TOTP tokens.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleVoPersonToken(Person $person, bool $isModifyLike): ?array
+  {
+    $vals = [];
+
+    foreach (($person->totp_tokens ?? []) as $tt) {
+      if (!is_object($tt)) {
+        continue;
+      }
+      $v = (string)($tt->serial ?? '');
+      if ($v !== '') {
+        $vals[] = $v;
+      }
+    }
+
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
+    }
+
+    return $isModifyLike ? [] : null;
   }
 
   /**
@@ -686,7 +859,7 @@ class VoPersonSchemasTable extends Table
    * @return array<string,mixed>
    * @since COmanage Registry v5.3.0
    */
-  private function assembleVoPersonApplicationUidAttribute(
+  protected function assembleVoPersonApplicationUidAttribute(
     ProvisioningTarget $provisioningTarget,
     Person $person,
     ?int $typeId,
@@ -774,7 +947,7 @@ class VoPersonSchemasTable extends Table
    * @return array<string,mixed>
    * @since COmanage Registry v5.3.0
    */
-  private function assembleVoPersonApplicationPasswordAttribute(
+  protected function assembleVoPersonApplicationPasswordAttribute(
     ProvisioningTarget $provisioningTarget,
     Person $person,
     bool $isModifyLike
@@ -804,7 +977,7 @@ class VoPersonSchemasTable extends Table
         continue;
       }
 
-      $passwordType = (string)($pw->password_type ?? '');
+      $passwordType = (string)($pw->type ?? '');
       $passwordVal  = (string)($pw->password ?? '');
 
       if ($passwordVal === '') {

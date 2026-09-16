@@ -214,102 +214,120 @@ class EduMemberSchemasTable extends Table {
       return $ret;
     }
 
-    $isMemberOfEnabled = !empty($schema->is_member_of);
-    $hasMemberEnabled  = !empty($schema->has_member_type_id);
-
-    if (!$isMemberOfEnabled && !$hasMemberEnabled) {
-      return $ret;
-    }
+    $isModifyLike = ($op === 'modify' || $op === 'rename');
 
     // eduMember:isMemberOf (People) — export group names
-    if ($isMemberOfEnabled && $className === 'People' && $data instanceof Person) {
-      $names = [];
-
-      foreach (($data->group_members ?? []) as $gm) {
-        $groupName = null;
-
-        if (is_object($gm)) {
-          // Prefer contained Group
-          if (!empty($gm->group) && is_object($gm->group) && !empty($gm->group->name)) {
-            $groupName = (string)$gm->group->name;
-          } elseif (!empty($gm->group_id)) {
-            // Fallback: lookup Group name
-            try {
-              $Groups = TableRegistry::getTableLocator()->get('Groups');
-              $g = $Groups->get((int)$gm->group_id);
-              if (!empty($g->name)) {
-                $groupName = (string)$g->name;
-              }
-            } catch (\Throwable $e) {
-              // best-effort
-            }
-          }
-        }
-
-        if ($groupName !== null && $groupName !== '') {
-          $names[] = $groupName;
-        }
-      }
-
-      $names = array_values(array_unique($names));
-
-      if (!empty($names)) {
-        $ret['isMemberOf'] = $names;
+    if (!empty($schema->is_member_of) && $className === 'People' && $data instanceof Person) {
+      $groups = $this->assembleIsMemberOf($data);
+      if (!empty($groups)) {
+        $ret['isMemberOf'] = $groups;
       }
     }
 
     // eduMember:hasMember (Groups) — member identifiers of configured type_id
-    if ($hasMemberEnabled && $className === 'Groups' && $data instanceof Group) {
-      $typeId = !empty($schema->has_member_type_id) ? (int)$schema->has_member_type_id : null;
-
-      $values = [];
-
-      if (!empty($typeId)) {
-        $Identifiers = TableRegistry::getTableLocator()->get('Identifiers');
-
-        foreach (($data->group_members ?? []) as $gm) {
-          $personId = null;
-
-          if (is_object($gm)) {
-            $personId = $gm->person_id ?? null;
-          }
-
-          if (empty($personId)) {
-            continue;
-          }
-
-          $idRows = $Identifiers->find()
-            ->select(['identifier'])
-            ->where([
-              'Identifiers.person_id' => (int)$personId,
-              'Identifiers.type_id'   => $typeId,
-              'Identifiers.status'    => SuspendableStatusEnum::Active,
-            ])
-            ->enableHydration(false)
-            ->all()
-            ->toArray();
-
-          foreach ($idRows as $r) {
-            if (!empty($r['identifier'])) {
-              $values[] = (string)$r['identifier'];
-            }
-          }
-        }
-      }
-
-      $values = array_values(array_unique(array_filter($values, static fn($v) => $v !== '')));
-
-      if (!empty($values)) {
-        $ret['hasMember'] = $values;
-      } elseif ($op === 'modify' || $op === 'rename') {
-        // v4 parity: on modify/rename, emit an empty list to clear any previous values
-        $ret['hasMember'] = [];
+    if (!empty($schema->has_member_type_id) && $className === 'Groups' && $data instanceof Group) {
+      $members = $this->assembleHasMember($data, (int)$schema->has_member_type_id, $isModifyLike);
+      if ($members !== null) {
+        $ret['hasMember'] = $members;
       }
     }
 
     $this->ensureSchemaObjectClass($ret);
 
     return $ret;
+  }
+
+  /**
+   * Assemble isMemberOf attribute (group names) for a Person.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @return array<string> List of group names.
+   */
+  protected function assembleIsMemberOf(Person $person): array
+  {
+    $names = [];
+
+    foreach (($person->group_members ?? []) as $gm) {
+      $groupName = null;
+
+      if (is_object($gm)) {
+        // Prefer contained Group
+        if (!empty($gm->group) && is_object($gm->group) && !empty($gm->group->name)) {
+          $groupName = (string)$gm->group->name;
+        } elseif (!empty($gm->group_id)) {
+          // Fallback: lookup Group name
+          try {
+            $Groups = TableRegistry::getTableLocator()->get('Groups');
+            $g = $Groups->get((int)$gm->group_id);
+            if (!empty($g->name)) {
+              $groupName = (string)$g->name;
+            }
+          } catch (\Throwable $e) {
+            // best-effort
+          }
+        }
+      }
+
+      if ($groupName !== null && $groupName !== '') {
+        $names[] = $groupName;
+      }
+    }
+
+    return array_values(array_unique($names));
+  }
+
+  /**
+   * Assemble hasMember attribute (member identifiers of configured type) for a Group.
+   *
+   * @param Group $group Provisioned Group entity.
+   * @param int $typeId Identifier type ID.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null List of member identifiers, empty array to clear on modify, or null if omitted on add.
+   */
+  protected function assembleHasMember(Group $group, int $typeId, bool $isModifyLike): ?array
+  {
+    $values = [];
+
+    if (!empty($typeId)) {
+      $Identifiers = TableRegistry::getTableLocator()->get('Identifiers');
+
+      foreach (($group->group_members ?? []) as $gm) {
+        $personId = null;
+
+        if (is_object($gm)) {
+          $personId = $gm->person_id ?? null;
+        }
+
+        if (empty($personId)) {
+          continue;
+        }
+
+        $idRows = $Identifiers->find()
+          ->select(['identifier'])
+          ->where([
+            'Identifiers.person_id' => (int)$personId,
+            'Identifiers.type_id'   => $typeId,
+            'Identifiers.status'    => SuspendableStatusEnum::Active,
+          ])
+          ->enableHydration(false)
+          ->all()
+          ->toArray();
+
+        foreach ($idRows as $r) {
+          if (!empty($r['identifier'])) {
+            $values[] = (string)$r['identifier'];
+          }
+        }
+      }
+    }
+
+    $values = array_values(array_unique(array_filter($values, static fn($v) => $v !== '')));
+
+    if (!empty($values)) {
+      return $values;
+    }
+
+    return $isModifyLike ? [] : null;
   }
 
   /**

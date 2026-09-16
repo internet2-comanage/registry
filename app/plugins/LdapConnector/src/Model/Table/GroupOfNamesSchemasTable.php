@@ -209,136 +209,28 @@ class GroupOfNamesSchemasTable extends Table {
       return $ret;
     }
 
-    $cnEnabled          = !empty($schema->cn);
-    $descriptionEnabled = !empty($schema->description);
-    $memberEnabled      = !empty($schema->member);
-    $ownerEnabled       = !empty($schema->owner);
-
-    if (!$cnEnabled && !$descriptionEnabled && !$memberEnabled && !$ownerEnabled) {
-      return $ret;
+    if (!empty($schema->cn)) {
+      $ret['cn'] = $this->assembleCn($data);
     }
 
-    // cn
-    if ($cnEnabled) {
-      if (!empty($data->name)) {
-        $ret['cn'] = (string)$data->name;
-      } elseif (!empty($data->description)) {
-        $ret['cn'] = (string)$data->description;
-      } else {
-        $ret['cn'] = '.';
+    if (!empty($schema->description)) {
+      $desc = $this->assembleDescription($data);
+      if ($desc !== null) {
+        $ret['description'] = $desc;
       }
     }
 
-    // description
-    if ($descriptionEnabled && !empty($data->description)) {
-      $ret['description'] = (string)$data->description;
-    }
-
-    // Resolve DNs for members/owners via LdapProvisionerDns
     $ldapProvisionerId = $this->resolveLdapProvisionerIdForProvisioningTarget($provisioningTarget);
-    if (empty($ldapProvisionerId)) {
-      return $ret;
-    }
-
-    $LdapProvisionerDns = TableRegistry::getTableLocator()->get('LdapConnector.LdapProvisionerDns');
-
-    $resolvePersonDn = static function (int $personId) use ($LdapProvisionerDns, $ldapProvisionerId): ?string {
-      if ($personId < 1) {
-        return null;
+    if (!empty($ldapProvisionerId)) {
+      if (!empty($schema->member)) {
+        $ret['member'] = $this->assembleMember($data, $ldapProvisionerId);
       }
 
-      $row = $LdapProvisionerDns->find()
-        ->select(['dn'])
-        ->where([
-          'LdapProvisionerDns.ldap_provisioner_id' => $ldapProvisionerId,
-          'LdapProvisionerDns.person_id' => $personId,
-        ])
-        ->enableHydration(false)
-        ->first();
-
-      return (!empty($row['dn']) ? (string)$row['dn'] : null);
-    };
-
-    // member
-    if ($memberEnabled) {
-      $dns = [];
-
-      foreach (($data->group_members ?? []) as $gm) {
-        if (!is_object($gm) || empty($gm->person_id)) {
-          continue;
-        }
-
-        $dn = $resolvePersonDn((int)$gm->person_id);
-        if (!empty($dn)) {
-          $dns[] = $dn;
-        }
-      }
-
-      $dns = array_values(array_unique(array_filter($dns, static fn($v) => $v !== '')));
-
-      if (empty($dns)) {
-        throw new \UnderflowException('member');
-      }
-
-      $ret['member'] = $dns;
-    }
-
-    // owner
-    if ($ownerEnabled) {
-      $ownerDns = [];
-
-      // If caller provided explicit owners on the entity
-      foreach (($data->group_owners ?? []) as $go) {
-        if (!is_object($go) || empty($go->person_id)) {
-          continue;
-        }
-
-        $dn = $resolvePersonDn((int)$go->person_id);
-        if (!empty($dn)) {
-          $ownerDns[] = $dn;
-        }
-      }
-
-      // Else, best-effort: owners are members of owners_group_id
-      if (empty($ownerDns) && !empty($data->owners_group_id)) {
-        try {
-          $GroupMembers = TableRegistry::getTableLocator()->get('GroupMembers');
-
-          $rows = $GroupMembers->find()
-            ->select(['person_id'])
-            ->where([
-              'GroupMembers.group_id' => (int)$data->owners_group_id,
-              'GroupMembers.deleted' => false,
-            ])
-            ->enableHydration(false)
-            ->all()
-            ->toArray();
-
-          foreach ($rows as $r) {
-            if (empty($r['person_id'])) {
-              continue;
-            }
-
-            $dn = $resolvePersonDn((int)$r['person_id']);
-            if (!empty($dn)) {
-              $ownerDns[] = $dn;
-            }
-          }
-        } catch (\Throwable $e) {
-          // best-effort
-        }
-      }
-
-      $ownerDns = array_values(array_unique(array_filter($ownerDns, static fn($v) => $v !== '')));
-
-      if (!empty($ownerDns)) {
-        // Normal case: emit owner DNs
-        $ret['owner'] = $ownerDns;
-      } else {
-        // v4 parity: on modify/rename, emit an empty list to clear any previous owner attribute;
-        // on add, omit owner entirely.
-        if ($op === 'modify' || $op === 'rename') {
-          $ret['owner'] = [];
+      if (!empty($schema->owner)) {
+        $isModifyLike = ($op === 'modify' || $op === 'rename');
+        $owners = $this->assembleOwner($data, $ldapProvisionerId, $isModifyLike);
+        if ($owners !== null) {
+          $ret['owner'] = $owners;
         }
       }
     }
@@ -346,6 +238,162 @@ class GroupOfNamesSchemasTable extends Table {
     $this->ensureSchemaObjectClass($ret);
 
     return $ret;
+  }
+
+  /**
+   * Assemble cn (Common Name) attribute from Group.
+   *
+   * @param Group $group Provisioned Group entity.
+   * @return string Common name.
+   */
+  protected function assembleCn(Group $group): string
+  {
+    if (!empty($group->name)) {
+      return (string)$group->name;
+    }
+
+    if (!empty($group->description)) {
+      return (string)$group->description;
+    }
+
+    return '.';
+  }
+
+  /**
+   * Assemble description attribute from Group.
+   *
+   * @param Group $group Provisioned Group entity.
+   * @return string|null Description, or null if empty.
+   */
+  protected function assembleDescription(Group $group): ?string
+  {
+    if (!empty($group->description)) {
+      return (string)$group->description;
+    }
+
+    return null;
+  }
+
+  /**
+   * Assemble member DNs for Group members.
+   *
+   * @param Group $group Provisioned Group entity.
+   * @param int $ldapProvisionerId Provisioner ID for DN lookup.
+   * @return array<string> List of member DNs.
+   * @throws \UnderflowException If no member DNs can be resolved.
+   */
+  protected function assembleMember(Group $group, int $ldapProvisionerId): array
+  {
+    $dns = [];
+
+    foreach (($group->group_members ?? []) as $gm) {
+      if (!is_object($gm) || empty($gm->person_id)) {
+        continue;
+      }
+
+      $dn = $this->resolvePersonDn((int)$gm->person_id, $ldapProvisionerId);
+      if (!empty($dn)) {
+        $dns[] = $dn;
+      }
+    }
+
+    $dns = array_values(array_unique(array_filter($dns, static fn($v) => $v !== '')));
+
+    if (empty($dns)) {
+      throw new \UnderflowException('member');
+    }
+
+    return $dns;
+  }
+
+  /**
+   * Assemble owner DNs for Group owners.
+   *
+   * @param Group $group Provisioned Group entity.
+   * @param int $ldapProvisionerId Provisioner ID for DN lookup.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null Owner DNs, empty array to clear on modify, or null if omitted on add.
+   */
+  protected function assembleOwner(Group $group, int $ldapProvisionerId, bool $isModifyLike): ?array
+  {
+    $ownerDns = [];
+
+    // If caller provided explicit owners on the entity
+    foreach (($group->group_owners ?? []) as $go) {
+      if (!is_object($go) || empty($go->person_id)) {
+        continue;
+      }
+
+      $dn = $this->resolvePersonDn((int)$go->person_id, $ldapProvisionerId);
+      if (!empty($dn)) {
+        $ownerDns[] = $dn;
+      }
+    }
+
+    // Else, best-effort: owners are members of owners_group_id
+    if (empty($ownerDns) && !empty($group->owners_group_id)) {
+      try {
+        $GroupMembers = TableRegistry::getTableLocator()->get('GroupMembers');
+
+        $rows = $GroupMembers->find()
+          ->select(['person_id'])
+          ->where([
+            'GroupMembers.group_id' => (int)$group->owners_group_id,
+            'GroupMembers.deleted' => false,
+          ])
+          ->enableHydration(false)
+          ->all()
+          ->toArray();
+
+        foreach ($rows as $r) {
+          if (empty($r['person_id'])) {
+            continue;
+          }
+
+          $dn = $this->resolvePersonDn((int)$r['person_id'], $ldapProvisionerId);
+          if (!empty($dn)) {
+            $ownerDns[] = $dn;
+          }
+        }
+      } catch (\Throwable $e) {
+        // best-effort
+      }
+    }
+
+    $ownerDns = array_values(array_unique(array_filter($ownerDns, static fn($v) => $v !== '')));
+
+    if (!empty($ownerDns)) {
+      return $ownerDns;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Resolve person DN via LdapProvisionerDns.
+   *
+   * @param int $personId Person ID.
+   * @param int $ldapProvisionerId Provisioner ID.
+   * @return string|null Resolved DN, or null.
+   */
+  protected function resolvePersonDn(int $personId, int $ldapProvisionerId): ?string
+  {
+    if ($personId < 1) {
+      return null;
+    }
+
+    $LdapProvisionerDns = TableRegistry::getTableLocator()->get('LdapConnector.LdapProvisionerDns');
+
+    $row = $LdapProvisionerDns->find()
+      ->select(['dn'])
+      ->where([
+        'LdapProvisionerDns.ldap_provisioner_id' => $ldapProvisionerId,
+        'LdapProvisionerDns.person_id' => $personId,
+      ])
+      ->enableHydration(false)
+      ->first();
+
+    return (!empty($row['dn']) ? (string)$row['dn'] : null);
   }
 
   /**

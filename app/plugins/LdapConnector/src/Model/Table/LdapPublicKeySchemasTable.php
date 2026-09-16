@@ -172,20 +172,30 @@ class LdapPublicKeySchemasTable extends Table {
 
     $isModifyLike = ($op === 'modify' || $op === 'rename');
 
-    $sshPublicKeyEnabled = !empty($schema->ssh_public_key);
-
-    if (!$sshPublicKeyEnabled) {
-      return $ret;
+    if (!empty($schema->ssh_public_key)) {
+      $keys = $this->assembleSshPublicKey($data, $isModifyLike);
+      if ($keys !== null) {
+        $ret['sshPublicKey'] = $keys;
+      }
     }
 
-    if ($isModifyLike) {
-      // v4 parity: start with an empty list so LDAP clears the attribute when no active keys remain
-      $ret['sshPublicKey'] = [];
-    }
+    $this->ensureSchemaObjectClass($ret);
 
+    return $ret;
+  }
+
+  /**
+   * Assemble the sshPublicKey attribute from the Person's SSH keys.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null SSH public keys, empty array to clear on modify, or null if omitted on add.
+   */
+  protected function assembleSshPublicKey(Person $person, bool $isModifyLike): ?array
+  {
     $values = [];
 
-    foreach (($data->ssh_keys ?? []) as $sk) {
+    foreach (($person->ssh_keys ?? []) as $sk) {
       if (!is_object($sk)) {
         continue;
       }
@@ -215,15 +225,10 @@ class LdapPublicKeySchemasTable extends Table {
     $values = array_values(array_unique(array_filter($values, static fn($v) => $v !== '')));
 
     if (!empty($values)) {
-      $ret['sshPublicKey'] = $values;
-    } elseif (!$isModifyLike) {
-      // On add, omit empty attributes entirely
-      return [];
+      return $values;
     }
 
-    $this->ensureSchemaObjectClass($ret);
-
-    return $ret;
+    return $isModifyLike ? [] : null;
   }
   /**
    * Default validation rules.

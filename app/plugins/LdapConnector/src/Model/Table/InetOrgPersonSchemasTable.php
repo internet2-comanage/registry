@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace LdapConnector\Model\Table;
 
+use App\Model\Entity\Person;
 use App\Model\Entity\ProvisioningTarget;
 use Cake\Datasource\EntityInterface;
 use Cake\ORM\RulesChecker;
@@ -403,7 +404,7 @@ class InetOrgPersonSchemasTable extends Table
     $ret = [];
 
     // inetOrgPerson only applies to People provisions
-    if ($className !== 'People' || !($data instanceof \App\Model\Entity\Person)) {
+    if ($className !== 'People' || !($data instanceof Person)) {
       return $ret;
     }
 
@@ -413,267 +414,494 @@ class InetOrgPersonSchemasTable extends Table
     }
 
     $isModifyLike = ($op === 'modify' || $op === 'rename');
-
-    $givenNameEnabled      = !empty($schema->given_name_type_id);
-    $displayNameEnabled    = !empty($schema->display_name_type_id);
-    $oEnabled              = !empty($schema->o);
-    $labeledUriEnabled     = !empty($schema->labeled_uri_type_id);
-    $mailEnabled           = !empty($schema->mail_type_id);
-    $mobileEnabled         = !empty($schema->mobile_type_id);
-    $employeeNumberEnabled = !empty($schema->employee_number_type_id);
-    $employeeTypeEnabled   = !empty($schema->employee_type);
-    $roomNumberEnabled     = !empty($schema->room_number);
-    $uidEnabled            = !empty($schema->uid_type_id);
-
-    if (
-      !$givenNameEnabled
-      && !$displayNameEnabled
-      && !$oEnabled
-      && !$labeledUriEnabled
-      && !$mailEnabled
-      && !$mobileEnabled
-      && !$employeeNumberEnabled
-      && !$employeeTypeEnabled
-      && !$roomNumberEnabled
-      && !$uidEnabled
-    ) {
-      return $ret;
-    }
-
     $coId = !empty($data->co_id) ? (int)$data->co_id : null;
 
-    // givenName (v4: from PrimaryName->given, optionally filtered by type)
-    if ($givenNameEnabled) {
-      $targetTypeId = !empty($schema->given_name_type_id) ? (int)$schema->given_name_type_id : null;
+    if (!empty($schema->given_name_type_id)) {
+      $val = $this->assembleGivenName($data, (int)$schema->given_name_type_id, $isModifyLike);
+      if ($val !== null) {
+        $ret['givenName'] = $val;
+      }
+    }
 
-      $chosen = null;
+    if (!empty($schema->display_name_type_id)) {
+      $val = $this->assembleDisplayName($data, (int)$schema->display_name_type_id, $coId, $isModifyLike);
+      if ($val !== null) {
+        $ret['displayName'] = $val;
+      }
+    }
 
-      foreach (($data->names ?? []) as $n) {
-        if (!is_object($n)) {
+    if (!empty($schema->o)) {
+      $val = $this->assembleO($data, $isModifyLike);
+      if ($val !== null) {
+        $ret['o'] = $val;
+      }
+    }
+
+    if (!empty($schema->labeled_uri_type_id)) {
+      $val = $this->assembleLabeledUri($data, (int)$schema->labeled_uri_type_id, $coId, $isModifyLike);
+      if ($val !== null) {
+        $ret['labeledURI'] = $val;
+      }
+    }
+
+    if (!empty($schema->mail_type_id)) {
+      $val = $this->assembleMail($data, (int)$schema->mail_type_id, $coId, $isModifyLike);
+      if ($val !== null) {
+        $ret['mail'] = $val;
+      }
+    }
+
+    if (!empty($schema->mobile_type_id)) {
+      $val = $this->assembleMobile($data, (int)$schema->mobile_type_id, $coId, $isModifyLike);
+      if ($val !== null) {
+        $ret['mobile'] = $val;
+      }
+    }
+
+    if (!empty($schema->employee_number_type_id)) {
+      $val = $this->assembleEmployeeNumber($data, (int)$schema->employee_number_type_id, $coId, $isModifyLike);
+      if ($val !== null) {
+        $ret['employeeNumber'] = $val;
+      }
+    }
+
+    if (!empty($schema->employee_type)) {
+      $val = $this->assembleEmployeeType($data, $isModifyLike);
+      if ($val !== null) {
+        $ret['employeeType'] = $val;
+      }
+    }
+
+    if (!empty($schema->room_number)) {
+      $addressTypeId = !empty($schema->address_type_id) ? (int)$schema->address_type_id : null;
+      $val = $this->assembleRoomNumber($data, $addressTypeId, $coId, $isModifyLike);
+      if ($val !== null) {
+        $ret['roomNumber'] = $val;
+      }
+    }
+
+    if (!empty($schema->uid_type_id)) {
+      $val = $this->assembleUid($data, (int)$schema->uid_type_id, $coId, $isModifyLike);
+      if ($val !== null) {
+        $ret['uid'] = $val;
+      }
+    }
+
+    $this->ensureSchemaObjectClass($ret);
+
+    return $ret;
+  }
+
+  /**
+   * Assemble givenName attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target Name type ID.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleGivenName(Person $person, ?int $targetTypeId, bool $isModifyLike): ?array
+  {
+    $chosen = null;
+
+    foreach (($person->names ?? []) as $n) {
+      if (!is_object($n)) {
+        continue;
+      }
+
+      if (!empty($targetTypeId)) {
+        $nTypeId = (!empty($n->type_id) ? (int)$n->type_id : null);
+        if (empty($nTypeId) || $nTypeId !== $targetTypeId) {
+          continue;
+        }
+      }
+
+      $chosen = $n;
+      break;
+    }
+
+    if ($chosen === null && is_object($person->primary_name ?? null)) {
+      $chosen = $person->primary_name;
+    }
+
+    if ($chosen !== null && !empty($chosen->given)) {
+      return [(string)$chosen->given];
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble displayName attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target Name type ID.
+   * @param int|null $coId CO ID for fallback type resolution.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return string|array<mixed>|null
+   */
+  protected function assembleDisplayName(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): string|array|null
+  {
+    if (empty($targetTypeId)) {
+      $targetTypeId = $this->resolveTypeId($coId, 'Names.type', 'preferred');
+    }
+
+    $chosen = null;
+
+    foreach (($person->names ?? []) as $n) {
+      if (!is_object($n)) {
+        continue;
+      }
+
+      if (!empty($targetTypeId)) {
+        $nTypeId = (!empty($n->type_id) ? (int)$n->type_id : null);
+        if (empty($nTypeId) || $nTypeId !== $targetTypeId) {
+          continue;
+        }
+      }
+
+      $chosen = $n;
+      break;
+    }
+
+    if ($chosen === null && is_object($person->primary_name ?? null)) {
+      $chosen = $person->primary_name;
+    }
+
+    if ($chosen !== null) {
+      $rendered = $this->renderName($chosen);
+      if ($rendered !== '') {
+        return $rendered;
+      }
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble o attribute from Person roles.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleO(Person $person, bool $isModifyLike): ?array
+  {
+    $vals = [];
+
+    foreach (($person->person_roles ?? []) as $pr) {
+      if (!is_object($pr)) {
+        continue;
+      }
+
+      $org = $pr->organization ?? null;
+      if ($org !== null && (string)$org !== '') {
+        $vals[] = (string)$org;
+      }
+    }
+
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble labeledURI attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target Url type ID.
+   * @param int|null $coId CO ID for fallback type resolution.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleLabeledUri(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): ?array
+  {
+    if (empty($targetTypeId)) {
+      $targetTypeId = $this->resolveTypeId($coId, 'Urls.type', 'official');
+    }
+
+    $vals = [];
+
+    foreach (($person->urls ?? []) as $u) {
+      if (!is_object($u) || empty($u->url)) {
+        continue;
+      }
+
+      if (!empty($targetTypeId)) {
+        $uTypeId = (!empty($u->type_id) ? (int)$u->type_id : null);
+        if (empty($uTypeId) || $uTypeId !== $targetTypeId) {
+          continue;
+        }
+      }
+
+      $v = (string)$u->url;
+
+      if (!empty($u->description)) {
+        $v .= ' ' . (string)$u->description;
+      }
+
+      if ($v !== '') {
+        $vals[] = $v;
+      }
+    }
+
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble mail attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target EmailAddress type ID.
+   * @param int|null $coId CO ID for fallback type resolution.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleMail(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): ?array
+  {
+    if (empty($targetTypeId)) {
+      $targetTypeId = $this->resolveTypeId($coId, 'EmailAddresses.type', 'official');
+    }
+
+    $vals = [];
+
+    foreach (($person->email_addresses ?? []) as $em) {
+      if (!is_object($em) || empty($em->mail)) {
+        continue;
+      }
+
+      if (!empty($targetTypeId)) {
+        $emTypeId = (!empty($em->type_id) ? (int)$em->type_id : null);
+        if (empty($emTypeId) || $emTypeId !== $targetTypeId) {
+          continue;
+        }
+      }
+
+      $vals[] = (string)$em->mail;
+    }
+
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble mobile attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target TelephoneNumber type ID.
+   * @param int|null $coId CO ID for fallback type resolution.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleMobile(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): ?array
+  {
+    if (empty($targetTypeId)) {
+      $targetTypeId = $this->resolveTypeId($coId, 'TelephoneNumbers.type', 'mobile');
+    }
+
+    $vals = [];
+
+    $consumeTelList = static function (array $tels) use (&$vals, $targetTypeId): void {
+      foreach ($tels as $tn) {
+        if (!is_object($tn) || empty($tn->number)) {
           continue;
         }
 
         if (!empty($targetTypeId)) {
-          $nTypeId = (!empty($n->type_id) ? (int)$n->type_id : null);
-          if (empty($nTypeId) || $nTypeId !== $targetTypeId) {
+          $tnTypeId = (!empty($tn->type_id) ? (int)$tn->type_id : null);
+          if (empty($tnTypeId) || $tnTypeId !== $targetTypeId) {
             continue;
           }
         }
 
-        $chosen = $n;
-        break;
+        $vals[] = (string)$tn->number;
+      }
+    };
+
+    $consumeTelList((array)($person->telephone_numbers ?? []));
+
+    foreach (($person->person_roles ?? []) as $pr) {
+      if (!is_object($pr)) {
+        continue;
+      }
+      $consumeTelList((array)($pr->telephone_numbers ?? []));
+    }
+
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble employeeNumber attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target Identifier type ID.
+   * @param int|null $coId CO ID for fallback type resolution.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return string|array<mixed>|null
+   */
+  protected function assembleEmployeeNumber(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): string|array|null
+  {
+    if (empty($targetTypeId)) {
+      $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'eppn');
+    }
+
+    $val = null;
+
+    foreach (($person->identifiers ?? []) as $id) {
+      if (!is_object($id) || empty($id->identifier)) {
+        continue;
       }
 
-      if ($chosen === null && is_object($data->primary_name ?? null)) {
-        $chosen = $data->primary_name;
+      if (!empty($targetTypeId)) {
+        $idTypeId = (!empty($id->type_id) ? (int)$id->type_id : null);
+        if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
+          continue;
+        }
       }
 
-      if ($chosen !== null && !empty($chosen->given)) {
-        $ret['givenName'] = [(string)$chosen->given];
-      } elseif ($isModifyLike) {
-        $ret['givenName'] = [];
+      $val = (string)$id->identifier;
+      break;
+    }
+
+    if ($val !== null && $val !== '') {
+      return $val;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble employeeType attribute from Person roles.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleEmployeeType(Person $person, bool $isModifyLike): ?array
+  {
+    $vals = [];
+
+    foreach (($person->person_roles ?? []) as $pr) {
+      if (!is_object($pr)) {
+        continue;
+      }
+
+      $v = null;
+
+      if (!empty($pr->affiliation_type)
+        && is_object($pr->affiliation_type)
+        && !empty($pr->affiliation_type->value)) {
+        $v = (string)$pr->affiliation_type->value;
+      }
+
+      if ($v !== null && $v !== '') {
+        $vals[] = $v;
       }
     }
 
-    // displayName (v4: first matching Name by type, rendered via generateCn)
-    if ($displayNameEnabled) {
-      $targetTypeId = !empty($schema->display_name_type_id) ? (int)$schema->display_name_type_id : null;
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
 
-      if (empty($targetTypeId)) {
-        $targetTypeId = $this->resolveTypeId($coId, 'Names.type', 'preferred');
-      }
+    if (!empty($vals)) {
+      return $vals;
+    }
 
-      $chosen = null;
+    return $isModifyLike ? [] : null;
+  }
 
-      foreach (($data->names ?? []) as $n) {
-        if (!is_object($n)) {
+  /**
+   * Assemble roomNumber attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target Address type ID.
+   * @param int|null $coId CO ID for fallback type resolution.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleRoomNumber(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): ?array
+  {
+    if (empty($targetTypeId)) {
+      $targetTypeId = $this->resolveTypeId($coId, 'Addresses.type', 'official');
+    }
+
+    $vals = [];
+
+    $consumeAddrList = static function (array $addrs) use (&$vals, $targetTypeId): void {
+      foreach ($addrs as $a) {
+        if (!is_object($a)) {
           continue;
         }
 
         if (!empty($targetTypeId)) {
-          $nTypeId = (!empty($n->type_id) ? (int)$n->type_id : null);
-          if (empty($nTypeId) || $nTypeId !== $targetTypeId) {
+          $aTypeId = (!empty($a->type_id) ? (int)$a->type_id : null);
+          if (empty($aTypeId) || $aTypeId !== $targetTypeId) {
             continue;
           }
         }
 
-        $chosen = $n;
-        break;
-      }
-
-      // Fallback to primary name if no matching Name is present
-      if ($chosen === null && is_object($data->primary_name ?? null)) {
-        $chosen = $data->primary_name;
-      }
-
-      if ($chosen !== null) {
-        $rendered = $this->renderName($chosen);
-        if ($rendered !== '') {
-          $ret['displayName'] = $rendered;
-        } elseif ($isModifyLike) {
-          $ret['displayName'] = [];
+        if (!empty($a->room)) {
+          $vals[] = (string)$a->room;
         }
-      } elseif ($isModifyLike) {
-        $ret['displayName'] = [];
       }
+    };
+
+    $consumeAddrList((array)($person->addresses ?? []));
+
+    foreach (($person->person_roles ?? []) as $pr) {
+      if (!is_object($pr)) {
+        continue;
+      }
+      $consumeAddrList((array)($pr->addresses ?? []));
     }
 
-    // o (v4: from CoPersonRole.o; v5 best-effort: PersonRole.organization)
-    if ($oEnabled) {
-      $vals = [];
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
 
-      foreach (($data->person_roles ?? []) as $pr) {
-        if (!is_object($pr)) {
-          continue;
-        }
-
-        $org = $pr->organization ?? null;
-        if ($org !== null && (string)$org !== '') {
-          $vals[] = (string)$org;
-        }
-      }
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['o'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['o'] = [];
-      }
+    if (!empty($vals)) {
+      return $vals;
     }
 
-    // labeledURI (v4: url + " " + description if present)
-    if ($labeledUriEnabled) {
-      $targetTypeId = !empty($schema->labeled_uri_type_id) ? (int)$schema->labeled_uri_type_id : null;
+    return $isModifyLike ? [] : null;
+  }
 
-      if (empty($targetTypeId)) {
-        $targetTypeId = $this->resolveTypeId($coId, 'Urls.type', 'official');
-      }
-
-      $vals = [];
-
-      foreach (($data->urls ?? []) as $u) {
-        if (!is_object($u) || empty($u->url)) {
-          continue;
-        }
-
-        if (!empty($targetTypeId)) {
-          $uTypeId = (!empty($u->type_id) ? (int)$u->type_id : null);
-          if (empty($uTypeId) || $uTypeId !== $targetTypeId) {
-            continue;
-          }
-        }
-
-        $v = (string)$u->url;
-
-        if (!empty($u->description)) {
-          $v .= ' ' . (string)$u->description;
-        }
-
-        if ($v !== '') {
-          $vals[] = $v;
-        }
-      }
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['labeledURI'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['labeledURI'] = [];
-      }
+  /**
+   * Assemble uid attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target Identifier type ID.
+   * @param int|null $coId CO ID for fallback type resolution.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleUid(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): ?array
+  {
+    if (empty($targetTypeId)) {
+      $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'uid');
     }
 
-    // mail
-    if ($mailEnabled) {
-      $targetTypeId = !empty($schema->mail_type_id) ? (int)$schema->mail_type_id : null;
+    $vals = [];
 
-      if (empty($targetTypeId)) {
-        $targetTypeId = $this->resolveTypeId($coId, 'EmailAddresses.type', 'official');
-      }
-
-      $vals = [];
-
-      foreach (($data->email_addresses ?? []) as $em) {
-        if (!is_object($em) || empty($em->mail)) {
-          continue;
-        }
-
-        if (!empty($targetTypeId)) {
-          $emTypeId = (!empty($em->type_id) ? (int)$em->type_id : null);
-          if (empty($emTypeId) || $emTypeId !== $targetTypeId) {
-            continue;
-          }
-        }
-
-        $vals[] = (string)$em->mail;
-      }
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['mail'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['mail'] = [];
-      }
-    }
-
-    // mobile (v4: from role telephone numbers; v5 best-effort: person + roles)
-    if ($mobileEnabled) {
-      $targetTypeId = !empty($schema->mobile_type_id) ? (int)$schema->mobile_type_id : null;
-
-      if (empty($targetTypeId)) {
-        $targetTypeId = $this->resolveTypeId($coId, 'TelephoneNumbers.type', 'mobile');
-      }
-
-      $vals = [];
-
-      $consumeTelList = static function (array $tels) use (&$vals, $targetTypeId): void {
-        foreach ($tels as $tn) {
-          if (!is_object($tn) || empty($tn->number)) {
-            continue;
-          }
-
-          if (!empty($targetTypeId)) {
-            $tnTypeId = (!empty($tn->type_id) ? (int)$tn->type_id : null);
-            if (empty($tnTypeId) || $tnTypeId !== $targetTypeId) {
-              continue;
-            }
-          }
-
-          $vals[] = (string)$tn->number;
-        }
-      };
-
-      $consumeTelList((array)($data->telephone_numbers ?? []));
-
-      foreach (($data->person_roles ?? []) as $pr) {
-        if (!is_object($pr)) {
-          continue;
-        }
-        $consumeTelList((array)($pr->telephone_numbers ?? []));
-      }
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['mobile'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['mobile'] = [];
-      }
-    }
-
-    // employeeNumber (v4: from Identifier of configured type)
-    if ($employeeNumberEnabled) {
-      $targetTypeId = !empty($schema->employee_number_type_id) ? (int)$schema->employee_number_type_id : null;
-
-      if (empty($targetTypeId)) {
-        $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'eppn');
-      }
-
-      $val = null;
-
-      foreach (($data->identifiers ?? []) as $id) {
+    $consumeIdentifierList = static function (array $idents) use (&$vals, $targetTypeId): void {
+      foreach ($idents as $id) {
         if (!is_object($id) || empty($id->identifier)) {
           continue;
         }
@@ -685,136 +913,19 @@ class InetOrgPersonSchemasTable extends Table
           }
         }
 
-        $val = (string)$id->identifier;
-        break;
+        $vals[] = (string)$id->identifier;
       }
+    };
 
-      if ($val !== null && $val !== '') {
-        $ret['employeeNumber'] = $val;
-      } elseif ($isModifyLike) {
-        $ret['employeeNumber'] = [];
-      }
+    $consumeIdentifierList((array)($person->identifiers ?? []));
+
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
     }
 
-    // employeeType (v4: role affiliation, no mapping)
-    if ($employeeTypeEnabled) {
-      $vals = [];
-
-      foreach (($data->person_roles ?? []) as $pr) {
-        if (!is_object($pr)) {
-          continue;
-        }
-
-        $v = null;
-
-        if (!empty($pr->affiliation_type)
-          && is_object($pr->affiliation_type)
-          && !empty($pr->affiliation_type->value)) {
-          $v = (string)$pr->affiliation_type->value;
-        }
-
-        if ($v !== null && $v !== '') {
-          $vals[] = $v;
-        }
-      }
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['employeeType'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['employeeType'] = [];
-      }
-    }
-
-    // roomNumber (grouping address) (v4: from role Address.roomNumber-ish; v5: Address.room)
-    if ($roomNumberEnabled) {
-      $targetTypeId = !empty($schema->address_type_id) ? (int)$schema->address_type_id : null;
-
-      if (empty($targetTypeId)) {
-        $targetTypeId = $this->resolveTypeId($coId, 'Addresses.type', 'official');
-      }
-
-      $vals = [];
-
-      $consumeAddrList = static function (array $addrs) use (&$vals, $targetTypeId): void {
-        foreach ($addrs as $a) {
-          if (!is_object($a)) {
-            continue;
-          }
-
-          if (!empty($targetTypeId)) {
-            $aTypeId = (!empty($a->type_id) ? (int)$a->type_id : null);
-            if (empty($aTypeId) || $aTypeId !== $targetTypeId) {
-              continue;
-            }
-          }
-
-          if (!empty($a->room)) {
-            $vals[] = (string)$a->room;
-          }
-        }
-      };
-
-      $consumeAddrList((array)($data->addresses ?? []));
-
-      foreach (($data->person_roles ?? []) as $pr) {
-        if (!is_object($pr)) {
-          continue;
-        }
-        $consumeAddrList((array)($pr->addresses ?? []));
-      }
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['roomNumber'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['roomNumber'] = [];
-      }
-    }
-
-    // uid (v4: Identifier)
-    if ($uidEnabled) {
-      $targetTypeId = !empty($schema->uid_type_id) ? (int)$schema->uid_type_id : null;
-
-      if (empty($targetTypeId)) {
-        $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'uid');
-      }
-
-      $vals = [];
-
-      $consumeIdentifierList = static function (array $idents) use (&$vals, $targetTypeId): void {
-        foreach ($idents as $id) {
-          if (!is_object($id) || empty($id->identifier)) {
-            continue;
-          }
-
-          if (!empty($targetTypeId)) {
-            $idTypeId = (!empty($id->type_id) ? (int)$id->type_id : null);
-            if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
-              continue;
-            }
-          }
-
-          $vals[] = (string)$id->identifier;
-        }
-      };
-
-      $consumeIdentifierList((array)($data->identifiers ?? []));
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['uid'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['uid'] = [];
-      }
-    }
-
-    $this->ensureSchemaObjectClass($ret);
-
-    return $ret;
+    return $isModifyLike ? [] : null;
   }
 
   /**

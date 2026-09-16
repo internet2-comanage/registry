@@ -361,44 +361,135 @@ class EduPersonSchemasTable extends Table
     }
 
     $isModifyLike = ($op === 'modify' || $op === 'rename');
-
-    $affiliationEnabled       = !empty($schema->edu_person_affiliation_type_id);
-    $entitlementEnabled       = !empty($schema->edu_person_entitlement);
-    $nicknameEnabled          = !empty($schema->edu_person_nickname_type_id);
-    $orcidEnabled             = !empty($schema->edu_person_orcid);
-    $eppnEnabled              = !empty($schema->edu_person_principal_name_type_id);
-    $eppnPriorEnabled         = !empty($schema->edu_person_principal_name_prior_type_id);
-    $scopedAffiliationEnabled = !empty($schema->edu_person_scoped_affiliation_type_id);
-    $uniqueIdEnabled          = !empty($schema->edu_person_unique_id_type_id);
-
-    if (
-      !$affiliationEnabled
-      && !$entitlementEnabled
-      && !$nicknameEnabled
-      && !$orcidEnabled
-      && !$eppnEnabled
-      && !$eppnPriorEnabled
-      && !$scopedAffiliationEnabled
-      && !$uniqueIdEnabled
-    ) {
-      return $ret;
-    }
-
     $coId = !empty($data->co_id) ? (int)$data->co_id : null;
 
-    // Scope handling for scoped eduPerson attributes:
-    // - If a scope suffix is configured, we build it as "@{scopeSuffix}" and append it to values.
-    // - If no scope suffix is configured, scoped attributes that require it will not be populated
-    //   (and on modify/rename will be emitted as [] to request clearing any previously set values).
     $scopeSuffix = $this->resolveScopeSuffix($provisioningTarget);
     $scope = (!empty($scopeSuffix) ? ('@' . $scopeSuffix) : '');
 
-    // eduPersonAffiliation
-    if ($affiliationEnabled) {
-      $targetTypeId = !empty($schema->edu_person_affiliation_type_id) ? (int)$schema->edu_person_affiliation_type_id : null;
-      $vals = [];
+    if (!empty($schema->edu_person_affiliation_type_id)) {
+      $val = $this->assembleEduPersonAffiliation($data, (int)$schema->edu_person_affiliation_type_id, $isModifyLike);
+      if ($val !== null) {
+        $ret['eduPersonAffiliation'] = $val;
+      }
+    }
 
-      foreach (($data->person_roles ?? []) as $pr) {
+    if (!empty($schema->edu_person_scoped_affiliation_type_id)) {
+      $val = $this->assembleEduPersonScopedAffiliation($data, (int)$schema->edu_person_scoped_affiliation_type_id, $scope, $isModifyLike);
+      if ($val !== null) {
+        $ret['eduPersonScopedAffiliation'] = $val;
+      }
+    }
+
+    if (!empty($schema->edu_person_entitlement)) {
+      $val = $this->assembleEduPersonEntitlement($data, $isModifyLike);
+      if ($val !== null) {
+        $ret['eduPersonEntitlement'] = $val;
+      }
+    }
+
+    if (!empty($schema->edu_person_nickname_type_id)) {
+      $val = $this->assembleEduPersonNickname($data, (int)$schema->edu_person_nickname_type_id, $coId, $isModifyLike);
+      if ($val !== null) {
+        $ret['eduPersonNickname'] = $val;
+      }
+    }
+
+    if (!empty($schema->edu_person_orcid)) {
+      $val = $this->assembleEduPersonOrcid($data, $coId, $isModifyLike);
+      if ($val !== null) {
+        $ret['eduPersonOrcid'] = $val;
+      }
+    }
+
+    if (!empty($schema->edu_person_principal_name_type_id)) {
+      $val = $this->assembleEduPersonPrincipalName($data, (int)$schema->edu_person_principal_name_type_id, $coId, $isModifyLike);
+      if ($val !== null) {
+        $ret['eduPersonPrincipalName'] = $val;
+      }
+    }
+
+    if (!empty($schema->edu_person_principal_name_prior_type_id)) {
+      $val = $this->assembleEduPersonPrincipalNamePrior($data, (int)$schema->edu_person_principal_name_prior_type_id, $coId, $isModifyLike);
+      if ($val !== null) {
+        $ret['eduPersonPrincipalNamePrior'] = $val;
+      }
+    }
+
+    if (!empty($schema->edu_person_unique_id_type_id)) {
+      $val = $this->assembleEduPersonUniqueId($data, (int)$schema->edu_person_unique_id_type_id, $scope, $coId, $isModifyLike);
+      if ($val !== null) {
+        $ret['eduPersonUniqueId'] = $val;
+      }
+    }
+
+    $this->ensureSchemaObjectClass($ret);
+
+    return $ret;
+  }
+
+  /**
+   * Assemble eduPersonAffiliation attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target Affiliation type ID.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleEduPersonAffiliation(Person $person, ?int $targetTypeId, bool $isModifyLike): ?array
+  {
+    $vals = [];
+
+    foreach (($person->person_roles ?? []) as $pr) {
+      if (!is_object($pr)) {
+        continue;
+      }
+
+      if (!empty($targetTypeId)) {
+        $prTypeId = !empty($pr->affiliation_type_id) ? (int)$pr->affiliation_type_id : null;
+        if (empty($prTypeId) || $prTypeId !== $targetTypeId) {
+          continue;
+        }
+      }
+
+      $v = null;
+
+      if (!empty($pr->affiliation_type) && is_object($pr->affiliation_type)) {
+        if (!empty($pr->affiliation_type->edupersonaffiliation)) {
+          $v = (string)$pr->affiliation_type->edupersonaffiliation;
+        } elseif (!empty($pr->affiliation_type->value)) {
+          $v = (string)$pr->affiliation_type->value;
+        }
+      }
+
+      if ($v !== null && $v !== '') {
+        $vals[] = $v;
+      }
+    }
+
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble eduPersonScopedAffiliation attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target Affiliation type ID.
+   * @param string $scope Configured scope suffix with "@" prefix.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleEduPersonScopedAffiliation(Person $person, ?int $targetTypeId, string $scope, bool $isModifyLike): ?array
+  {
+    $vals = [];
+
+    if (!empty($scope)) {
+      foreach (($person->person_roles ?? []) as $pr) {
         if (!is_object($pr)) {
           continue;
         }
@@ -413,7 +504,6 @@ class EduPersonSchemasTable extends Table
         $v = null;
 
         if (!empty($pr->affiliation_type) && is_object($pr->affiliation_type)) {
-          // Prefer explicit edupersonaffiliation mapping if present on Type, else use value.
           if (!empty($pr->affiliation_type->edupersonaffiliation)) {
             $v = (string)$pr->affiliation_type->edupersonaffiliation;
           } elseif (!empty($pr->affiliation_type->value)) {
@@ -422,314 +512,269 @@ class EduPersonSchemasTable extends Table
         }
 
         if ($v !== null && $v !== '') {
-          $vals[] = $v;
+          $vals[] = $v . $scope;
         }
-      }
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['eduPersonAffiliation'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['eduPersonAffiliation'] = [];
       }
     }
 
-    // eduPersonScopedAffiliation
-    if ($scopedAffiliationEnabled) {
-      $targetTypeId = !empty($schema->edu_person_scoped_affiliation_type_id) ? (int)$schema->edu_person_scoped_affiliation_type_id : null;
-      $vals = [];
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
 
-      if (!empty($scope)) {
-        foreach (($data->person_roles ?? []) as $pr) {
-          if (!is_object($pr)) {
-            continue;
-          }
-
-          if (!empty($targetTypeId)) {
-            $prTypeId = !empty($pr->affiliation_type_id) ? (int)$pr->affiliation_type_id : null;
-            if (empty($prTypeId) || $prTypeId !== $targetTypeId) {
-              continue;
-            }
-          }
-
-          $v = null;
-
-          if (!empty($pr->affiliation_type) && is_object($pr->affiliation_type)) {
-            if (!empty($pr->affiliation_type->edupersonaffiliation)) {
-              $v = (string)$pr->affiliation_type->edupersonaffiliation;
-            } elseif (!empty($pr->affiliation_type->value)) {
-              $v = (string)$pr->affiliation_type->value;
-            }
-          }
-
-          if ($v !== null && $v !== '') {
-            $vals[] = $v . $scope;
-          }
-        }
-      }
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['eduPersonScopedAffiliation'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['eduPersonScopedAffiliation'] = [];
-      }
+    if (!empty($vals)) {
+      return $vals;
     }
 
-    // eduPersonEntitlement
-    if ($entitlementEnabled) {
-      $vals = [];
-
-      foreach (($data->group_members ?? []) as $gm) {
-        if (!is_object($gm)) {
-          continue;
-        }
-
-        // If Group is contained on the GroupMember, use its name as a fallback entitlement-like value.
-        // (If you have a v5 entitlement mapping service, this is the place to call it.)
-        if (!empty($gm->group) && is_object($gm->group) && !empty($gm->group->name)) {
-          $vals[] = (string)$gm->group->name;
-        }
-      }
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['eduPersonEntitlement'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['eduPersonEntitlement'] = [];
-      }
-    }
-
-    // eduPersonNickname
-    if ($nicknameEnabled) {
-      $targetTypeId = !empty($schema->edu_person_nickname_type_id) ? (int)$schema->edu_person_nickname_type_id : null;
-      if (empty($targetTypeId)) {
-        $targetTypeId = $this->resolveTypeId($coId, 'Names.type', 'preferred');
-      }
-
-      $vals = [];
-
-      foreach (($data->names ?? []) as $n) {
-        if (!is_object($n)) {
-          continue;
-        }
-
-        if (!empty($targetTypeId)) {
-          $nTypeId = (!empty($n->type_id) ? (int)$n->type_id : null);
-          if (empty($nTypeId) || $nTypeId !== $targetTypeId) {
-            continue;
-          }
-        }
-
-        $rendered = $this->renderName($n);
-        if ($rendered !== '') {
-          $vals[] = $rendered;
-        }
-      }
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['eduPersonNickname'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['eduPersonNickname'] = [];
-      }
-    }
-
-    // eduPersonOrcid
-    if ($orcidEnabled) {
-      $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'orcid');
-
-      $vals = [];
-
-      $consumeIdentifierList = static function (array $idents) use (&$vals, $targetTypeId): void {
-        foreach ($idents as $id) {
-          if (!is_object($id) || empty($id->identifier)) {
-            continue;
-          }
-
-          if (!empty($targetTypeId)) {
-            $idTypeId = (!empty($id->type_id) ? (int)$id->type_id : null);
-            if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
-              continue;
-            }
-          }
-
-          $vals[] = (string)$id->identifier;
-        }
-      };
-
-      $consumeIdentifierList((array)($data->identifiers ?? []));
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['eduPersonOrcid'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['eduPersonOrcid'] = [];
-      }
-    }
-
-    // eduPersonPrincipalName
-    if ($eppnEnabled) {
-      $targetTypeId = !empty($schema->edu_person_principal_name_type_id) ? (int)$schema->edu_person_principal_name_type_id : null;
-      if (empty($targetTypeId)) {
-        $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'eppn');
-      }
-
-      $val = null;
-
-      $findFirstIdentifier = static function (array $idents) use ($targetTypeId): ?string {
-        foreach ($idents as $id) {
-          if (!is_object($id) || empty($id->identifier)) {
-            continue;
-          }
-
-          if (!empty($targetTypeId)) {
-            $idTypeId = (!empty($id->type_id) ? (int)$id->type_id : null);
-            if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
-              continue;
-            }
-          }
-
-          return (string)$id->identifier;
-        }
-
-        return null;
-      };
-
-      $val = $findFirstIdentifier((array)($data->identifiers ?? []));
-
-      if (!empty($val)) {
-        $ret['eduPersonPrincipalName'] = $val;
-      } elseif ($isModifyLike) {
-        $ret['eduPersonPrincipalName'] = [];
-      }
-    }
-
-    // eduPersonPrincipalNamePrior
-    if ($eppnPriorEnabled) {
-      $targetTypeId = !empty($schema->edu_person_principal_name_prior_type_id) ? (int)$schema->edu_person_principal_name_prior_type_id : null;
-      if (empty($targetTypeId)) {
-        $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'eppn');
-      }
-
-      $vals = [];
-
-      $consumeIdentifierList = static function (array $idents) use (&$vals, $targetTypeId): void {
-        foreach ($idents as $id) {
-          if (!is_object($id) || empty($id->identifier)) {
-            continue;
-          }
-
-          if (!empty($targetTypeId)) {
-            $idTypeId = (!empty($id->type_id) ? (int)$id->type_id : null);
-            if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
-              continue;
-            }
-          }
-
-          $vals[] = (string)$id->identifier;
-        }
-      };
-
-      $consumeIdentifierList((array)($data->identifiers ?? []));
-
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
-
-      if (!empty($vals)) {
-        $ret['eduPersonPrincipalNamePrior'] = $vals;
-      } elseif ($isModifyLike) {
-        $ret['eduPersonPrincipalNamePrior'] = [];
-      }
-    }
-
-    // eduPersonUniqueId
-    if ($uniqueIdEnabled) {
-      $targetTypeId = !empty($schema->edu_person_unique_id_type_id) ? (int)$schema->edu_person_unique_id_type_id : null;
-      if (empty($targetTypeId)) {
-        $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'enterprise');
-      }
-
-      $val = null;
-
-      foreach (($data->identifiers ?? []) as $id) {
-        if (!is_object($id) || empty($id->identifier)) {
-          continue;
-        }
-
-        if (!empty($targetTypeId)) {
-          $idTypeId = (!empty($id->type_id) ? (int)$id->type_id : null);
-          if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
-            continue;
-          }
-        }
-
-        $identifierValue = trim((string)$id->identifier);
-        if ($identifierValue === '') {
-          continue;
-        }
-
-        // If the identifier already includes a scope (contains "@"), use it as-is.
-        if (str_contains($identifierValue, '@')) {
-          $val = $identifierValue;
-          break;
-        }
-
-        // Otherwise, append the configured scope (if available).
-        if (!empty($scope)) {
-          $val = $identifierValue . $scope;
-          break;
-        }
-
-        // No scope available and none embedded in the identifier -> cannot emit.
-        break;
-      }
-
-      if (!empty($val)) {
-        $ret['eduPersonUniqueId'] = $val;
-      } elseif ($isModifyLike) {
-        $ret['eduPersonUniqueId'] = [];
-      }
-    }
-
-    $this->ensureSchemaObjectClass($ret);
-
-    return $ret;
+    return $isModifyLike ? [] : null;
   }
 
   /**
-   * Helper: resolve a configured type_id for an attribute, or fall back to a default Types-backed type.
+   * Assemble eduPersonEntitlement attribute.
    *
-   * This centralizes the repeated pattern used by multiple eduPerson attributes:
-   * - read type_id from $cfgByAttr[$attrName]['type_id']
-   * - if empty, resolve a default Types.id for ($typeAttribute, $defaultTypeValue) in this CO
-   *
-   * @param array<string,array<string,mixed>> $cfgByAttr Attribute config keyed by attribute name
-   * @param string $attrName Attribute key (eg "eduPersonUniqueId")
-   * @param int|null $coId CO ID for resolving Types-backed defaults (may be null if unknown)
-   * @param string $typeAttribute Types.attribute (eg "Identifiers.type", "Names.type")
-   * @param string $defaultTypeValue Types.value (eg "enterprise", "eppn", "preferred")
-   * @return int|null
+   * @param Person $person Provisioned Person entity.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
    */
-  private function resolveAttributeTypeId(
-    array $cfgByAttr,
-    string $attrName,
-    ?int $coId,
-    string $typeAttribute,
-    string $defaultTypeValue
-  ): ?int {
-    $typeId = $cfgByAttr[$attrName]['type_id'] ?? null;
-    $typeId = ($typeId !== null && $typeId !== '') ? (int)$typeId : null;
+  protected function assembleEduPersonEntitlement(Person $person, bool $isModifyLike): ?array
+  {
+    $vals = [];
 
-    if (!empty($typeId)) {
-      return $typeId;
+    foreach (($person->group_members ?? []) as $gm) {
+      if (!is_object($gm)) {
+        continue;
+      }
+
+      if (!empty($gm->group) && is_object($gm->group) && !empty($gm->group->name)) {
+        $vals[] = (string)$gm->group->name;
+      }
     }
 
-    return $this->resolveTypeId($coId, $typeAttribute, $defaultTypeValue);
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble eduPersonNickname attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target Name type ID.
+   * @param int|null $coId CO ID for fallback type resolution.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleEduPersonNickname(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): ?array
+  {
+    if (empty($targetTypeId)) {
+      $targetTypeId = $this->resolveTypeId($coId, 'Names.type', 'preferred');
+    }
+
+    $vals = [];
+
+    foreach (($person->names ?? []) as $n) {
+      if (!is_object($n)) {
+        continue;
+      }
+
+      if (!empty($targetTypeId)) {
+        $nTypeId = (!empty($n->type_id) ? (int)$n->type_id : null);
+        if (empty($nTypeId) || $nTypeId !== $targetTypeId) {
+          continue;
+        }
+      }
+
+      $rendered = $this->renderName($n);
+      if ($rendered !== '') {
+        $vals[] = $rendered;
+      }
+    }
+
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble eduPersonOrcid attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $coId CO ID for fallback type resolution.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleEduPersonOrcid(Person $person, ?int $coId, bool $isModifyLike): ?array
+  {
+    $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'orcid');
+
+    $vals = [];
+
+    foreach (($person->identifiers ?? []) as $id) {
+      if (!is_object($id) || empty($id->identifier)) {
+        continue;
+      }
+
+      if (!empty($targetTypeId)) {
+        $idTypeId = (!empty($id->type_id) ? (int)$id->type_id : null);
+        if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
+          continue;
+        }
+      }
+
+      $vals[] = (string)$id->identifier;
+    }
+
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble eduPersonPrincipalName attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target Identifier type ID.
+   * @param int|null $coId CO ID for fallback type resolution.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return string|array<mixed>|null
+   */
+  protected function assembleEduPersonPrincipalName(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): string|array|null
+  {
+    if (empty($targetTypeId)) {
+      $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'eppn');
+    }
+
+    $val = null;
+
+    foreach (($person->identifiers ?? []) as $id) {
+      if (!is_object($id) || empty($id->identifier)) {
+        continue;
+      }
+
+      if (!empty($targetTypeId)) {
+        $idTypeId = (!empty($id->type_id) ? (int)$id->type_id : null);
+        if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
+          continue;
+        }
+      }
+
+      $val = (string)$id->identifier;
+      break;
+    }
+
+    if (!empty($val)) {
+      return $val;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble eduPersonPrincipalNamePrior attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target Identifier type ID.
+   * @param int|null $coId CO ID for fallback type resolution.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null
+   */
+  protected function assembleEduPersonPrincipalNamePrior(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): ?array
+  {
+    if (empty($targetTypeId)) {
+      $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'eppn');
+    }
+
+    $vals = [];
+
+    foreach (($person->identifiers ?? []) as $id) {
+      if (!is_object($id) || empty($id->identifier)) {
+        continue;
+      }
+
+      if (!empty($targetTypeId)) {
+        $idTypeId = (!empty($id->type_id) ? (int)$id->type_id : null);
+        if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
+          continue;
+        }
+      }
+
+      $vals[] = (string)$id->identifier;
+    }
+
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble eduPersonUniqueId attribute.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param int|null $targetTypeId Target Identifier type ID.
+   * @param string $scope Configured scope suffix with "@" prefix.
+   * @param int|null $coId CO ID for fallback type resolution.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return string|array<mixed>|null
+   */
+  protected function assembleEduPersonUniqueId(Person $person, ?int $targetTypeId, string $scope, ?int $coId, bool $isModifyLike): string|array|null
+  {
+    if (empty($targetTypeId)) {
+      $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'enterprise');
+    }
+
+    $val = null;
+
+    foreach (($person->identifiers ?? []) as $id) {
+      if (!is_object($id) || empty($id->identifier)) {
+        continue;
+      }
+
+      if (!empty($targetTypeId)) {
+        $idTypeId = (!empty($id->type_id) ? (int)$id->type_id : null);
+        if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
+          continue;
+        }
+      }
+
+      $identifierValue = trim((string)$id->identifier);
+      if ($identifierValue === '') {
+        continue;
+      }
+
+      // If the identifier already includes a scope (contains "@"), use it as-is.
+      if (str_contains($identifierValue, '@')) {
+        $val = $identifierValue;
+        break;
+      }
+
+      // Otherwise, append the configured scope (if available).
+      if (!empty($scope)) {
+        $val = $identifierValue . $scope;
+        break;
+      }
+
+      // No scope available and none embedded in the identifier -> cannot emit.
+      break;
+    }
+
+    if (!empty($val)) {
+      return $val;
+    }
+
+    return $isModifyLike ? [] : null;
   }
 
   /**
@@ -740,7 +785,7 @@ class EduPersonSchemasTable extends Table
    * @param string $value Eg: 'eppn'
    * @return int|null
    */
-  private function resolveTypeId(?int $coId, string $attribute, string $value): ?int
+  protected function resolveTypeId(?int $coId, string $attribute, string $value): ?int
   {
     if (empty($coId)) {
       return null;
@@ -762,7 +807,7 @@ class EduPersonSchemasTable extends Table
    * @param object $name
    * @return string
    */
-  private function renderName(object $name): string
+  protected function renderName(object $name): string
   {
     if (isset($name->full_name) && (string)$name->full_name !== '') {
       return (string)$name->full_name;
@@ -784,7 +829,7 @@ class EduPersonSchemasTable extends Table
    * @param ProvisioningTarget $provisioningTarget
    * @return string|null Scope suffix (without leading "@"), or null if not configured.
    */
-  private function resolveScopeSuffix(ProvisioningTarget $provisioningTarget): ?string
+  protected function resolveScopeSuffix(ProvisioningTarget $provisioningTarget): ?string
   {
     if (!empty($provisioningTarget->ldap_provisioner) && is_object($provisioningTarget->ldap_provisioner)) {
       $v = $provisioningTarget->ldap_provisioner->scope_suffix ?? null;

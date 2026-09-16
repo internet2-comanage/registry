@@ -187,90 +187,135 @@ class PersonSchemasTable extends Table {
 
     $isModifyLike = ($op === 'modify' || $op === 'rename');
 
-    $cnEnabled   = !empty($schema->cn);
-    $snEnabled   = !empty($schema->sn);
-    $pwEnabled   = !empty($schema->user_password);
-    $lockEnabled = !empty($schema->pwd_account_locked_time);
-
-    if (!$cnEnabled && !$snEnabled && !$pwEnabled && !$lockEnabled) {
-      return $ret;
+    if (!empty($schema->cn)) {
+      $ret['cn'] = $this->assembleCn($data);
     }
 
-    $primaryName = $data->primary_name ?? null;
-
-    if ($cnEnabled) {
-      $cn = '';
-
-      if (is_object($primaryName)) {
-        if (isset($primaryName->full_name) && (string)$primaryName->full_name !== '') {
-          $cn = (string)$primaryName->full_name;
-        } else {
-          $given = !empty($primaryName->given) ? (string)$primaryName->given : '';
-          $family = !empty($primaryName->family) ? (string)$primaryName->family : '';
-          $cn = trim($given . ' ' . $family);
-        }
-      }
-
-      $ret['cn'] = ($cn !== '' ? $cn : '.');
+    if (!empty($schema->sn)) {
+      $ret['sn'] = $this->assembleSn($data);
     }
 
-    if ($snEnabled) {
-      $sn = '';
-
-      if (is_object($primaryName) && isset($primaryName->family)) {
-        $sn = (string)$primaryName->family;
-      }
-
-      $ret['sn'] = ($sn !== '' ? $sn : '.');
-    }
-
-    if ($pwEnabled) {
-      if ($isModifyLike) {
-        $ret['userPassword'] = [];
-      }
-
-      $values = [];
-
-      foreach (($data->passwords ?? []) as $p) {
-        if (!is_object($p)) {
-          continue;
-        }
-
-        $ptype = (string)($p->password_type ?? '');
-        $pval  = (string)($p->password ?? '');
-
-        if ($ptype === 'SH' && $pval !== '') {
-          $values[] = '{SSHA}' . $pval;
-        }
-      }
-
-      $values = array_values(array_unique(array_filter($values, static fn($v) => $v !== '')));
-
-      if (!empty($values)) {
-        $ret['userPassword'] = $values;
-      } elseif (!$isModifyLike) {
-        unset($ret['userPassword']);
+    if (!empty($schema->user_password)) {
+      $pw = $this->assembleUserPassword($data, $isModifyLike);
+      if ($pw !== null) {
+        $ret['userPassword'] = $pw;
       }
     }
 
-    if ($lockEnabled) {
-      $status = (string)($data->status ?? '');
-
-      $isLocked = (
-        $status === StatusEnum::Expired
-        || $status === StatusEnum::Suspended
-      );
-
-      if ($isLocked) {
-        $ret['pwdAccountLockedTime'] = '000001010000Z';
-      } elseif ($isModifyLike) {
-        $ret['pwdAccountLockedTime'] = [];
+    if (!empty($schema->pwd_account_locked_time)) {
+      $lock = $this->assemblePwdAccountLockedTime($data, $isModifyLike);
+      if ($lock !== null) {
+        $ret['pwdAccountLockedTime'] = $lock;
       }
     }
 
     $this->ensureSchemaObjectClass($ret);
 
     return $ret;
+  }
+
+  /**
+   * Assemble the cn (Common Name) attribute from the Person's primary name.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @return string Common name, or '.' if missing/blank.
+   */
+  protected function assembleCn(Person $person): string
+  {
+    $primaryName = $person->primary_name ?? null;
+
+    if (is_object($primaryName)) {
+      if (isset($primaryName->full_name) && (string)$primaryName->full_name !== '') {
+        return (string)$primaryName->full_name;
+      }
+
+      $given  = !empty($primaryName->given) ? (string)$primaryName->given : '';
+      $family = !empty($primaryName->family) ? (string)$primaryName->family : '';
+      $cn = trim($given . ' ' . $family);
+
+      if ($cn !== '') {
+        return $cn;
+      }
+    }
+
+    return '.';
+  }
+
+  /**
+   * Assemble the sn (Surname) attribute from the Person's primary name family.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @return string Surname, or '.' if missing/blank.
+   */
+  protected function assembleSn(Person $person): string
+  {
+    $primaryName = $person->primary_name ?? null;
+
+    if (is_object($primaryName) && isset($primaryName->family)) {
+      $sn = (string)$primaryName->family;
+      if ($sn !== '') {
+        return $sn;
+      }
+    }
+
+    return '.';
+  }
+
+  /**
+   * Assemble the userPassword attribute from salted SHA1 passwords.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return array<string>|null Password values, empty array to clear on modify, or null if unchanged on add.
+   */
+  protected function assembleUserPassword(Person $person, bool $isModifyLike): ?array
+  {
+    $values = [];
+
+    foreach (($person->passwords ?? []) as $p) {
+      if (!is_object($p)) {
+        continue;
+      }
+
+      $ptype = (string)($p->type ?? '');
+      $pval  = (string)($p->password ?? '');
+
+      if ($ptype === 'SH' && $pval !== '') {
+        $prefix = str_starts_with($pval, '{SSHA}') ? '' : '{SSHA}';
+        $values[] = $prefix . $pval;
+      }
+    }
+
+    $values = array_values(array_unique(array_filter($values, static fn($v) => $v !== '')));
+
+    if (!empty($values)) {
+      return $values;
+    }
+
+    return $isModifyLike ? [] : null;
+  }
+
+  /**
+   * Assemble the pwdAccountLockedTime attribute based on Person status.
+   *
+   * @param Person $person Provisioned Person entity.
+   * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
+   * @return string|array<mixed>|null Lock timestamp, empty array to clear on modify, or null if unchanged on add.
+   */
+  protected function assemblePwdAccountLockedTime(Person $person, bool $isModifyLike): string|array|null
+  {
+    $status = (string)($person->status ?? '');
+
+    $isLocked = (
+      $status === StatusEnum::Expired
+      || $status === StatusEnum::Suspended
+    );
+
+    if ($isLocked) {
+      return '000001010000Z';
+    }
+
+    return $isModifyLike ? [] : null;
   }
 
   /**
