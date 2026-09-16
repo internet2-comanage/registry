@@ -34,6 +34,7 @@ use Cake\Log\Log;
 use Cake\ORM\TableRegistry;
 use Cake\Utility\Hash;
 use \App\Lib\Enum\ProvisioningContextEnum;
+use \App\Lib\Enum\TAndCAgreementModeEnum;
 use \App\Lib\Enum\TAndCStatusEnum;
 
 class TermsAndConditionsController extends StandardController {
@@ -159,9 +160,8 @@ class TermsAndConditionsController extends StandardController {
     $this->set('vv_tandc_statuses', $status);
     $this->set('vv_person_id', (int)$personId);
     
-    // The default mode for CO and platform wide T&Cs is "Explicit Consent".
-    // There is no enumeration for this in core, so set the value explicitly to 'EC'.
-    $this->set('vv_tandc_mode', 'EC');
+    // The default mode for CO and platform wide T&Cs is "Explicit Consent" ('EC').
+    $this->set('vv_tandc_mode', TAndCAgreementModeEnum::ExplicitConsent);
     
     $this->set('vv_title', __d('controller', 'TermsAndConditions', 99));
   }

@@ -2685,6 +2685,7 @@ address {
 }
 .force-wrap {
   overflow-wrap: anywhere;
+  flex-wrap: wrap;
 }
 .text-muted-cmg {
   color: var(--cmg-color-txt-soft) !important;
