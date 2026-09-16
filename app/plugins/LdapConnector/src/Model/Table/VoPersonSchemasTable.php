@@ -233,15 +233,6 @@ class VoPersonSchemasTable extends Table
   /**
    * Hook to assemble LDAP attributes for this schema.
    *
-   * This method aims for v4 parity (CoLdapProvisionerTarget::assembleAttributes) for the voPerson
-   * objectclass, but with two important interim behaviors:
-   *
-   * - Attribute Options (v4 `attr_opts`) are not configurable yet in v5, so we centralize all
-   *   decisions behind helper methods. The helpers currently default to "disabled", but are written
-   *   so you can later wire in the missing configuration without rewriting this method.
-   * - Service mapping helpers (for app-scoped attributes like `;app-foo`) are stubs that return
-   *   syntactically correct results (usually empty). Once the v5 equivalents of v4 mapping functions
-   *   are available/configured, you only need to update the helpers.
    *
    * Example return (typical add; attribute options disabled):
    * <code>
@@ -444,12 +435,15 @@ class VoPersonSchemasTable extends Table
     $vals = [];
 
     foreach (($person->person_roles ?? []) as $pr) {
-      if (!is_object($pr)) {
+      if (!is_object($pr) || empty($pr->affiliation_type) || !is_object($pr->affiliation_type)) {
         continue;
       }
 
-      $v = (string)($pr->affiliation ?? '');
-      if ($v !== '') {
+      $v = !empty($pr->affiliation_type->edupersonaffiliation)
+        ? (string)$pr->affiliation_type->edupersonaffiliation
+        : (!empty($pr->affiliation_type->value) ? (string)$pr->affiliation_type->value : null);
+
+      if ($v !== null && $v !== '') {
         $vals[] = $v;
       }
     }
@@ -766,7 +760,7 @@ class VoPersonSchemasTable extends Table
   /**
    * Map an identifier type (Types.id) to one or more service short labels.
    *
-   * v4 parity target: CoService::mapIdentifierToLabels(co_id, identifier_type) which can return
+   * CoService::mapIdentifierToLabels(co_id, identifier_type) which can return
    * multiple labels for a single identifier type.
    *
    * Current behavior: returns an empty array (mapping not wired yet).
@@ -797,7 +791,7 @@ class VoPersonSchemasTable extends Table
   /**
    * Map a password authenticator reference to one or more service short labels.
    *
-   * v4 parity target: CoService::mapAuthenticators(co_id) + group-based gating.
+   * CoService::mapAuthenticators(co_id) + group-based gating.
    *
    * Current behavior: returns an empty array (mapping not wired yet).
    *
@@ -832,7 +826,6 @@ class VoPersonSchemasTable extends Table
   /**
    * Assemble voPersonApplicationUID.
    *
-   * v4 behavior:
    * - If attribute options enabled, emit `voPersonApplicationUID;app-{short_label}` values for each
    *   mapped service short_label, and DO NOT emit a plain `voPersonApplicationUID` unless a label exists.
    * - If attribute options disabled, emit plain `voPersonApplicationUID` values.
@@ -916,7 +909,6 @@ class VoPersonSchemasTable extends Table
       }
     } elseif ($isModifyLike) {
       // Best-effort: on modify-like operations, clear the base attribute key.
-      // We cannot enumerate prior ;app-* variants without querying LDAP (v4 step (4)).
       $ret['voPersonApplicationUID'] = [];
     }
 
@@ -926,7 +918,6 @@ class VoPersonSchemasTable extends Table
   /**
    * Assemble voPersonApplicationPassword.
    *
-   * v4 behavior (attr opts enabled only):
    * - Emits `voPersonApplicationPassword;app-{short_label}` values derived from application passwords.
    *
    * Current interim behavior:
@@ -984,7 +975,7 @@ class VoPersonSchemasTable extends Table
         continue;
       }
 
-      // v4: CR => (CRYPT) prefix; SH => {SSHA}; otherwise raw
+      // CR => (CRYPT) prefix; SH => {SSHA}; otherwise raw
       $out = match ($passwordType) {
         'CR' => '(CRYPT)' . $passwordVal,
         'SH' => '{SSHA}' . $passwordVal,

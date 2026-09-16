@@ -320,15 +320,15 @@ class InetOrgPersonSchemasTable extends Table
    * suitable for passing to {@see \CoreServer\Model\Table\LdapServersTable::addEntry()}
    * / {@see \CoreServer\Model\Table\LdapServersTable::modReplace()}.
    *
-   * Operation semantics (v4 parity):
+   * Operation semantics:
    * - On {@see $op} = 'add': emit only attributes with values.
    * - On {@see $op} = 'modify' or 'rename': if an attribute is enabled for export but
    *   cannot be populated, emit an empty array (`attr => []`) to request removal of
-   *   any previously provisioned values (matching v4 "mod_replace clears with []").
+   *   any previously provisioned values.
    *
    * Mapping summary (People only, inetOrgPerson):
    * - givenName:
-   *   - From the Person's primary name `given` (v4 used PrimaryName.given).
+   *   - From the Person's primary name `given`.
    * - displayName:
    *   - From the first matching Name record by configured type_id (fallback: primary name),
    *     rendered as a CN-like string (see renderName()).
@@ -336,7 +336,7 @@ class InetOrgPersonSchemasTable extends Table
    *   - Best-effort from contained Person Roles `organization` values.
    * - labeledURI:
    *   - From contained Url records of configured type_id; if a description is present,
-   *     append as "URL DESCRIPTION" (v4 behavior).
+   *     append as "URL DESCRIPTION".
    * - mail:
    *   - From contained EmailAddress records of configured type_id.
    * - mobile:

@@ -213,7 +213,7 @@ class LdapPublicKeySchemasTable extends Table {
         continue;
       }
 
-      // v4 format: "{type} {skey} {comment}" (comment optional)
+      // format: "{type} {skey} {comment}" (comment optional)
       $v = $type . ' ' . $skey;
       if ($comment !== '') {
         $v .= ' ' . $comment;

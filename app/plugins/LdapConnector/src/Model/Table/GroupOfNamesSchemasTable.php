@@ -179,10 +179,9 @@ class GroupOfNamesSchemasTable extends Table {
    * Notes:
    * - This method only returns attributes that are enabled for export (required OR export)
    *   in the schema instance configuration.
-   * - For parity with v4, group membership is re-evaluated as "active+valid" at assembly time
+   * - Ggroup membership is re-evaluated as "active+valid" at assembly time
    *   (People.status in {Active, GracePeriod}, validity window on GroupMembers).
    * - If member is enabled but no member DNs can be resolved, this method throws UnderflowException('member')
-   *   (matching v4 groupOfNames behavior).
    *
    * @param ProvisioningTarget $provisioningTarget The provisioning target being processed.
    * @param string $className Name of the model being provisioned (eg: People, Groups).

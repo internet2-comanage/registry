@@ -427,8 +427,7 @@ class OrganizationalPersonSchemasTable extends Table
           continue;
         }
 
-        $lang = (!empty($tn->language) ? (string)$tn->language : null);
-        $attrKey = $this->roleScopedAttrKey($baseAttr, (int)$pr->id, $attropts, $lang);
+        $attrKey = $this->roleScopedAttrKey($baseAttr, (int)$pr->id, $attropts, null);
 
         $out[$attrKey][] = $val;
         $found = true;
@@ -498,7 +497,7 @@ class OrganizationalPersonSchemasTable extends Table
   }
 
   /**
-   * Build an attribute key honoring attribute options (v4 parity):
+   * Build an attribute key honoring attribute options:
    * - baseAttr
    * - optionally ;role-{id}
    * - optionally ;lang-{code}
@@ -522,7 +521,7 @@ class OrganizationalPersonSchemasTable extends Table
   }
 
   /**
-   * Telephone export uses the entity virtual formatted_number when available (v4 formatTelephone parity).
+   * Telephone export uses the entity virtual formatted_number when available.
    *
    * @since COmanage Registry v5.3.0
    */
