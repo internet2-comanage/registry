@@ -329,15 +329,12 @@ class EduPersonSchemasTable extends Table
   /**
    * Hook to assemble the attributes for this specific schema (eduPerson).
    *
-   * @note TODO: Data provisioning needs attention following schema migration from ldap_schema_attributes to direct columns on this table.
-   *
    * This method is invoked by the LDAP provisioning pipeline while building the outbound
    * LDAP attribute set for an entry. It returns a plain PHP array suitable for passing
    * to the LDAP server add/modify operations (eg `ldap_add` / `ldap_mod_replace`-style payloads).
    *
    * Contract:
-   * - Only return attributes that are enabled for export in the schema instance configuration
-   *   (ie: the corresponding `ldap_schema_attributes` row is `required` OR `export`).
+   * - Only return attributes that are enabled in the schema instance configuration.
    * - If this schema contributes any attributes, it MUST also ensure the schema objectclass
    *   (`eduPerson`) is present in `objectClass` (see ensureSchemaObjectClass()).
    *
@@ -418,29 +415,21 @@ class EduPersonSchemasTable extends Table
       return $ret;
     }
 
+    $schema = $this->resolveSchemaRecordForProvisioningTarget($provisioningTarget);
+    if (empty($schema)) {
+      return $ret;
+    }
+
     $isModifyLike = ($op === 'modify' || $op === 'rename');
 
-    // Resolve per-schema attribute export config (required OR export)
-    $cfg = $this->resolveSchemaAttributeConfigForProvisioningTarget(
-      $provisioningTarget,
-      'LdapConnector.EduPersonSchemas',
-      $this->ldapObjectClass()
-    );
-
-    $cfgByAttr = $cfg['cfgByAttr'];
-
-    $enabled = function (string $attr) use ($cfgByAttr): bool {
-      return $this->ldapSchemaAttributeEnabled($cfgByAttr[$attr] ?? null);
-    };
-
-    $affiliationEnabled       = $enabled('eduPersonAffiliation');
-    $entitlementEnabled       = $enabled('eduPersonEntitlement');
-    $nicknameEnabled          = $enabled('eduPersonNickname');
-    $orcidEnabled             = $enabled('eduPersonOrcid');
-    $eppnEnabled              = $enabled('eduPersonPrincipalName');
-    $eppnPriorEnabled         = $enabled('eduPersonPrincipalNamePrior');
-    $scopedAffiliationEnabled = $enabled('eduPersonScopedAffiliation');
-    $uniqueIdEnabled          = $enabled('eduPersonUniqueId');
+    $affiliationEnabled       = !empty($schema->edu_person_affiliation_type_id);
+    $entitlementEnabled       = !empty($schema->edu_person_entitlement);
+    $nicknameEnabled          = !empty($schema->edu_person_nickname_type_id);
+    $orcidEnabled             = !empty($schema->edu_person_orcid);
+    $eppnEnabled              = !empty($schema->edu_person_principal_name_type_id);
+    $eppnPriorEnabled         = !empty($schema->edu_person_principal_name_prior_type_id);
+    $scopedAffiliationEnabled = !empty($schema->edu_person_scoped_affiliation_type_id);
+    $uniqueIdEnabled          = !empty($schema->edu_person_unique_id_type_id);
 
     if (
       !$affiliationEnabled
@@ -466,11 +455,19 @@ class EduPersonSchemasTable extends Table
 
     // eduPersonAffiliation
     if ($affiliationEnabled) {
+      $targetTypeId = !empty($schema->edu_person_affiliation_type_id) ? (int)$schema->edu_person_affiliation_type_id : null;
       $vals = [];
 
       foreach (($data->person_roles ?? []) as $pr) {
         if (!is_object($pr)) {
           continue;
+        }
+
+        if (!empty($targetTypeId)) {
+          $prTypeId = !empty($pr->affiliation_type_id) ? (int)$pr->affiliation_type_id : null;
+          if (empty($prTypeId) || $prTypeId !== $targetTypeId) {
+            continue;
+          }
         }
 
         $v = null;
@@ -500,12 +497,20 @@ class EduPersonSchemasTable extends Table
 
     // eduPersonScopedAffiliation
     if ($scopedAffiliationEnabled) {
+      $targetTypeId = !empty($schema->edu_person_scoped_affiliation_type_id) ? (int)$schema->edu_person_scoped_affiliation_type_id : null;
       $vals = [];
 
       if (!empty($scope)) {
         foreach (($data->person_roles ?? []) as $pr) {
           if (!is_object($pr)) {
             continue;
+          }
+
+          if (!empty($targetTypeId)) {
+            $prTypeId = !empty($pr->affiliation_type_id) ? (int)$pr->affiliation_type_id : null;
+            if (empty($prTypeId) || $prTypeId !== $targetTypeId) {
+              continue;
+            }
           }
 
           $v = null;
@@ -560,13 +565,10 @@ class EduPersonSchemasTable extends Table
 
     // eduPersonNickname
     if ($nicknameEnabled) {
-      $targetTypeId = $this->resolveAttributeTypeId(
-        cfgByAttr: $cfgByAttr,
-        attrName: 'eduPersonNickname',
-        coId: $coId,
-        typeAttribute: 'Names.type',
-        defaultTypeValue: 'preferred'
-      );
+      $targetTypeId = !empty($schema->edu_person_nickname_type_id) ? (int)$schema->edu_person_nickname_type_id : null;
+      if (empty($targetTypeId)) {
+        $targetTypeId = $this->resolveTypeId($coId, 'Names.type', 'preferred');
+      }
 
       $vals = [];
 
@@ -599,15 +601,7 @@ class EduPersonSchemasTable extends Table
 
     // eduPersonOrcid
     if ($orcidEnabled) {
-      $useOrgValue = !empty($cfgByAttr['eduPersonOrcid']['use_org_value']);
-
-      $targetTypeId = $this->resolveAttributeTypeId(
-        cfgByAttr: $cfgByAttr,
-        attrName: 'eduPersonOrcid',
-        coId: $coId,
-        typeAttribute: 'Identifiers.type',
-        defaultTypeValue: 'orcid'
-      );
+      $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'orcid');
 
       $vals = [];
 
@@ -628,18 +622,7 @@ class EduPersonSchemasTable extends Table
         }
       };
 
-      if ($useOrgValue) {
-        foreach (($data->org_identity_links ?? []) as $lnk) {
-          if (!is_object($lnk) || empty($lnk->org_identity) || !is_object($lnk->org_identity)) {
-            continue;
-          }
-          $consumeIdentifierList((array)($lnk->org_identity->identifiers ?? []));
-        }
-      }
-
-      if (empty($vals)) {
-        $consumeIdentifierList((array)($data->identifiers ?? []));
-      }
+      $consumeIdentifierList((array)($data->identifiers ?? []));
 
       $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
 
@@ -652,15 +635,10 @@ class EduPersonSchemasTable extends Table
 
     // eduPersonPrincipalName
     if ($eppnEnabled) {
-      $useOrgValue = !empty($cfgByAttr['eduPersonPrincipalName']['use_org_value']);
-
-      $targetTypeId = $this->resolveAttributeTypeId(
-        cfgByAttr: $cfgByAttr,
-        attrName: 'eduPersonPrincipalName',
-        coId: $coId,
-        typeAttribute: 'Identifiers.type',
-        defaultTypeValue: 'eppn'
-      );
+      $targetTypeId = !empty($schema->edu_person_principal_name_type_id) ? (int)$schema->edu_person_principal_name_type_id : null;
+      if (empty($targetTypeId)) {
+        $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'eppn');
+      }
 
       $val = null;
 
@@ -683,22 +661,7 @@ class EduPersonSchemasTable extends Table
         return null;
       };
 
-      if ($useOrgValue) {
-        foreach (($data->org_identity_links ?? []) as $lnk) {
-          if (!is_object($lnk) || empty($lnk->org_identity) || !is_object($lnk->org_identity)) {
-            continue;
-          }
-
-          $val = $findFirstIdentifier((array)($lnk->org_identity->identifiers ?? []));
-          if (!empty($val)) {
-            break;
-          }
-        }
-      }
-
-      if (empty($val)) {
-        $val = $findFirstIdentifier((array)($data->identifiers ?? []));
-      }
+      $val = $findFirstIdentifier((array)($data->identifiers ?? []));
 
       if (!empty($val)) {
         $ret['eduPersonPrincipalName'] = $val;
@@ -709,15 +672,10 @@ class EduPersonSchemasTable extends Table
 
     // eduPersonPrincipalNamePrior
     if ($eppnPriorEnabled) {
-      $useOrgValue = !empty($cfgByAttr['eduPersonPrincipalNamePrior']['use_org_value']);
-
-      $targetTypeId = $this->resolveAttributeTypeId(
-        cfgByAttr: $cfgByAttr,
-        attrName: 'eduPersonPrincipalNamePrior',
-        coId: $coId,
-        typeAttribute: 'Identifiers.type',
-        defaultTypeValue: 'eppn'
-      );
+      $targetTypeId = !empty($schema->edu_person_principal_name_prior_type_id) ? (int)$schema->edu_person_principal_name_prior_type_id : null;
+      if (empty($targetTypeId)) {
+        $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'eppn');
+      }
 
       $vals = [];
 
@@ -738,18 +696,7 @@ class EduPersonSchemasTable extends Table
         }
       };
 
-      if ($useOrgValue) {
-        foreach (($data->org_identity_links ?? []) as $lnk) {
-          if (!is_object($lnk) || empty($lnk->org_identity) || !is_object($lnk->org_identity)) {
-            continue;
-          }
-          $consumeIdentifierList((array)($lnk->org_identity->identifiers ?? []));
-        }
-      }
-
-      if (empty($vals)) {
-        $consumeIdentifierList((array)($data->identifiers ?? []));
-      }
+      $consumeIdentifierList((array)($data->identifiers ?? []));
 
       $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
 
@@ -762,13 +709,10 @@ class EduPersonSchemasTable extends Table
 
     // eduPersonUniqueId
     if ($uniqueIdEnabled) {
-      $targetTypeId = $this->resolveAttributeTypeId(
-        cfgByAttr: $cfgByAttr,
-        attrName: 'eduPersonUniqueId',
-        coId: $coId,
-        typeAttribute: 'Identifiers.type',
-        defaultTypeValue: 'enterprise'
-      );
+      $targetTypeId = !empty($schema->edu_person_unique_id_type_id) ? (int)$schema->edu_person_unique_id_type_id : null;
+      if (empty($targetTypeId)) {
+        $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'enterprise');
+      }
 
       $val = null;
 

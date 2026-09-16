@@ -31,10 +31,10 @@ $fields = [
   'title',
   'ou',
   'telephone_number_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
   'facsimile_telephone_number_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
   'address' => [
     'fieldLabel' => __d('field', 'Address'),
@@ -42,7 +42,7 @@ $fields = [
     'groupedControls' => [
       'address_type_id' => [
         'label' => __d('ldap_connector', 'field.address_type_id'),
-        'empty' => true,
+        'empty' => __d('ldap_connector', 'disabled'),
         'singleRowItem' => true,
       ],
       'street' => [

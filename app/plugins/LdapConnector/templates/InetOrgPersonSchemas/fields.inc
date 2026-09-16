@@ -29,23 +29,23 @@ $fields = [
   'status',
   'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
   'given_name_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
   'display_name_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
   'o',
   'labeled_uri_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
   'mail_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
   'mobile_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
   'employee_number_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
   'employee_type',
   'address' => [
@@ -54,7 +54,7 @@ $fields = [
     'groupedControls' => [
       'address_type_id' => [
         'label' => __d('ldap_connector', 'field.address_type_id'),
-        'empty' => true,
+        'empty' => __d('ldap_connector', 'disabled'),
         'singleRowItem' => true,
       ],
       'room_number' => [
@@ -64,7 +64,7 @@ $fields = [
     ],
   ],
   'uid_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
 ];
 

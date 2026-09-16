@@ -298,8 +298,6 @@ class VoPersonSchemasTable extends Table
   /**
    * Hook to assemble LDAP attributes for this schema.
    *
-   * @note TODO: Data provisioning needs attention following schema migration from ldap_schema_attributes to direct columns on this table.
-   *
    * This method aims for v4 parity (CoLdapProvisionerTarget::assembleAttributes) for the voPerson
    * objectclass, but with two important interim behaviors:
    *
@@ -394,35 +392,46 @@ class VoPersonSchemasTable extends Table
       return $ret;
     }
 
-    $isModifyLike = ($op === 'modify' || $op === 'rename');
-
-    $cfg = $this->resolveSchemaAttributeConfigForProvisioningTarget(
-      $provisioningTarget,
-      'LdapConnector.VoPersonSchemas',
-      $this->ldapObjectClass()
-    );
-
-    $cfgByAttr = $cfg['cfgByAttr'];
-
-    $enabled = fn(string $attr): bool => $this->ldapSchemaAttributeEnabled($cfgByAttr[$attr] ?? null);
-
-    // If nothing is enabled for export for this schema instance, stop early.
-    // (Use actual resolved config rather than a hardcoded attribute list.)
-    $anyEnabled = false;
-    foreach ($cfgByAttr as $attrName => $row) {
-      if ($this->ldapSchemaAttributeEnabled(is_array($row) ? $row : null)) {
-        $anyEnabled = true;
-        break;
-      }
+    $schema = $this->resolveSchemaRecordForProvisioningTarget($provisioningTarget);
+    if (empty($schema)) {
+      return $ret;
     }
 
-    if (!$anyEnabled) {
+    $isModifyLike = ($op === 'modify' || $op === 'rename');
+
+    $affiliationEnabled     = !empty($schema->vo_person_affiliation);
+    $authorNameEnabled      = !empty($schema->vo_person_author_name_type_id);
+    $appUidEnabled          = !empty($schema->vo_person_application_uid_type_id);
+    $externalIdEnabled      = !empty($schema->vo_person_external_id_type_id);
+    $idEnabled              = !empty($schema->vo_person_id_type_id);
+    $soridEnabled           = !empty($schema->vo_person_sorid_type_id);
+    $appPasswordEnabled     = !empty($schema->vo_person_application_password);
+    $certDnEnabled          = !empty($schema->vo_person_certificate_dn);
+    $certIssuerDnEnabled    = !empty($schema->vo_person_certificate_issuer_dn);
+    $policyAgreementEnabled = !empty($schema->vo_person_policy_agreement);
+    $statusEnabled          = !empty($schema->vo_person_status);
+    $tokenEnabled           = !empty($schema->vo_person_token);
+
+    if (
+      !$affiliationEnabled
+      && !$authorNameEnabled
+      && !$appUidEnabled
+      && !$externalIdEnabled
+      && !$idEnabled
+      && !$soridEnabled
+      && !$appPasswordEnabled
+      && !$certDnEnabled
+      && !$certIssuerDnEnabled
+      && !$policyAgreementEnabled
+      && !$statusEnabled
+      && !$tokenEnabled
+    ) {
       $this->llog('debug', "No voPerson attributes enabled for export. Returning empty.");
       return $ret;
     }
 
     // voPersonAffiliation (from person roles)
-    if ($enabled('voPersonAffiliation')) {
+    if ($affiliationEnabled) {
       $vals = [];
 
       foreach (($data->person_roles ?? []) as $pr) {
@@ -446,8 +455,8 @@ class VoPersonSchemasTable extends Table
     }
 
     // voPersonAuthorName (names, type-filterable)
-    if ($enabled('voPersonAuthorName')) {
-      $targetTypeId = $this->extractConfiguredTypeId($cfgByAttr, 'voPersonAuthorName');
+    if ($authorNameEnabled) {
+      $targetTypeId = !empty($schema->vo_person_author_name_type_id) ? (int)$schema->vo_person_author_name_type_id : null;
 
       $vals = [];
       foreach (($data->names ?? []) as $n) {
@@ -477,33 +486,30 @@ class VoPersonSchemasTable extends Table
       }
     }
 
+    // ApplicationUID is special when attribute options are enabled (v4: ;app-*)
+    if ($appUidEnabled) {
+      $targetTypeId = !empty($schema->vo_person_application_uid_type_id) ? (int)$schema->vo_person_application_uid_type_id : null;
+      $assembled = $this->assembleVoPersonApplicationUidAttribute(
+        provisioningTarget: $provisioningTarget,
+        person: $data,
+        typeId: $targetTypeId,
+        isModifyLike: $isModifyLike
+      );
+
+      $ret = array_merge($ret, $assembled);
+    }
+
     // Identifier-derived attributes (type-filterable)
     $identAttrs = [
-      'voPersonApplicationUID',
-      'voPersonExternalID',
-      'voPersonID',
-      'voPersonSoRID',
+      'voPersonExternalID' => !empty($schema->vo_person_external_id_type_id) ? (int)$schema->vo_person_external_id_type_id : null,
+      'voPersonID'         => !empty($schema->vo_person_id_type_id) ? (int)$schema->vo_person_id_type_id : null,
+      'voPersonSoRID'      => !empty($schema->vo_person_sorid_type_id) ? (int)$schema->vo_person_sorid_type_id : null,
     ];
 
-    foreach ($identAttrs as $attr) {
-      if (!$enabled($attr)) {
+    foreach ($identAttrs as $attr => $targetTypeId) {
+      if (empty($targetTypeId)) {
         continue;
       }
-
-      // ApplicationUID is special when attribute options are enabled (v4: ;app-*)
-      if ($attr === 'voPersonApplicationUID') {
-        $assembled = $this->assembleVoPersonApplicationUidAttribute(
-          provisioningTarget: $provisioningTarget,
-          person: $data,
-          cfgByAttr: $cfgByAttr,
-          isModifyLike: $isModifyLike
-        );
-
-        $ret = array_merge($ret, $assembled);
-        continue;
-      }
-
-      $targetTypeId = $this->extractConfiguredTypeId($cfgByAttr, $attr);
 
       $vals = [];
       foreach (($data->identifiers ?? []) as $id) {
@@ -511,11 +517,9 @@ class VoPersonSchemasTable extends Table
           continue;
         }
 
-        if (!empty($targetTypeId)) {
-          $idTypeId = !empty($id->type_id) ? (int)$id->type_id : null;
-          if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
-            continue;
-          }
+        $idTypeId = !empty($id->type_id) ? (int)$id->type_id : null;
+        if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
+          continue;
         }
 
         $v = (string)($id->identifier ?? '');
@@ -534,11 +538,10 @@ class VoPersonSchemasTable extends Table
     }
 
     // voPersonApplicationPassword (v4: only meaningful with attr options => ;app-*)
-    if ($enabled('voPersonApplicationPassword')) {
+    if ($appPasswordEnabled) {
       $assembled = $this->assembleVoPersonApplicationPasswordAttribute(
         provisioningTarget: $provisioningTarget,
         person: $data,
-        cfgByAttr: $cfgByAttr,
         isModifyLike: $isModifyLike
       );
 
@@ -546,7 +549,7 @@ class VoPersonSchemasTable extends Table
     }
 
     // Certificates
-    if ($enabled('voPersonCertificateDN')) {
+    if ($certDnEnabled) {
       $vals = [];
       foreach (($data->certificates ?? []) as $cr) {
         if (!is_object($cr)) {
@@ -567,7 +570,7 @@ class VoPersonSchemasTable extends Table
       }
     }
 
-    if ($enabled('voPersonCertificateIssuerDN')) {
+    if ($certIssuerDnEnabled) {
       $vals = [];
       foreach (($data->certificates ?? []) as $cr) {
         if (!is_object($cr)) {
@@ -589,7 +592,7 @@ class VoPersonSchemasTable extends Table
     }
 
     // Policy Agreements (URLs)
-    if ($enabled('voPersonPolicyAgreement')) {
+    if ($policyAgreementEnabled) {
       $vals = [];
 
       foreach (($data->t_and_c_agreements ?? []) as $tc) {
@@ -612,7 +615,7 @@ class VoPersonSchemasTable extends Table
     }
 
     // Status
-    if ($enabled('voPersonStatus')) {
+    if ($statusEnabled) {
       $status = (string)($data->status ?? '');
       if ($status !== '') {
         $ret['voPersonStatus'] = $status;
@@ -622,7 +625,7 @@ class VoPersonSchemasTable extends Table
     }
 
     // Token(s) (eg TOTP serials)
-    if ($enabled('voPersonToken')) {
+    if ($tokenEnabled) {
       $vals = [];
       foreach (($data->totp_tokens ?? []) as $tt) {
         if (!is_object($tt)) {
@@ -743,7 +746,7 @@ class VoPersonSchemasTable extends Table
    *
    * @param ProvisioningTarget $provisioningTarget
    * @param Person $person
-   * @param array<string,array<string,mixed>> $cfgByAttr
+   * @param int|null $typeId
    * @param bool $isModifyLike
    * @return array<string,mixed>
    * @since COmanage Registry v5.3.0
@@ -751,12 +754,10 @@ class VoPersonSchemasTable extends Table
   private function assembleVoPersonApplicationUidAttribute(
     ProvisioningTarget $provisioningTarget,
     Person $person,
-    array $cfgByAttr,
+    ?int $typeId,
     bool $isModifyLike
   ): array {
     $ret = [];
-
-    $typeId = $this->extractConfiguredTypeId($cfgByAttr, 'voPersonApplicationUID');
 
     $vals = [];
     foreach (($person->identifiers ?? []) as $id) {
@@ -834,7 +835,6 @@ class VoPersonSchemasTable extends Table
    *
    * @param ProvisioningTarget $provisioningTarget
    * @param Person $person
-   * @param array<string,array<string,mixed>> $cfgByAttr
    * @param bool $isModifyLike
    * @return array<string,mixed>
    * @since COmanage Registry v5.3.0
@@ -842,7 +842,6 @@ class VoPersonSchemasTable extends Table
   private function assembleVoPersonApplicationPasswordAttribute(
     ProvisioningTarget $provisioningTarget,
     Person $person,
-    array $cfgByAttr,
     bool $isModifyLike
   ): array {
     $ret = [];

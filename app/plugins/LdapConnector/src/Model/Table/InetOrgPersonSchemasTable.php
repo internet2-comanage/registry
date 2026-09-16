@@ -396,8 +396,6 @@ class InetOrgPersonSchemasTable extends Table
   /**
    * Hook to assemble the attributes for this specific schema.
    *
-   * @note TODO: Data provisioning needs attention following schema migration from ldap_schema_attributes to direct columns on this table.
-   *
    * This method is invoked by {@see \LdapConnector\Model\Table\LdapProvisionersTable}
    * while building the LDAP attribute set for an entry. It returns a plain PHP array
    * suitable for passing to {@see \CoreServer\Model\Table\LdapServersTable::addEntry()}
@@ -464,8 +462,7 @@ class InetOrgPersonSchemasTable extends Table
    * </code>
    *
    * Notes:
-   * - This method only returns attributes that are enabled for export (required OR export)
-   *   in the schema instance configuration (ldap_schema_attributes rows).
+   * - This method only returns attributes that are enabled in the schema instance configuration.
    * - When this schema contributes any attributes, it also ensures 'objectClass' includes
    *   this schema's objectclass (eg 'inetOrgPerson').
    * - Value normalization/deduplication is performed conservatively here (array_unique);
@@ -492,27 +489,23 @@ class InetOrgPersonSchemasTable extends Table
       return $ret;
     }
 
+    $schema = $this->resolveSchemaRecordForProvisioningTarget($provisioningTarget);
+    if (empty($schema)) {
+      return $ret;
+    }
+
     $isModifyLike = ($op === 'modify' || $op === 'rename');
 
-    // Resolve per-schema attribute export config (required OR export)
-    $cfg = $this->resolveSchemaAttributeConfigForProvisioningTarget(
-      $provisioningTarget,
-      'LdapConnector.InetOrgPersonSchemas',
-      $this->ldapObjectClass()
-    );
-
-    $cfgByAttr = $cfg['cfgByAttr'];
-
-    $givenNameEnabled      = $this->ldapSchemaAttributeEnabled($cfgByAttr['givenName'] ?? null);
-    $displayNameEnabled    = $this->ldapSchemaAttributeEnabled($cfgByAttr['displayName'] ?? null);
-    $oEnabled              = $this->ldapSchemaAttributeEnabled($cfgByAttr['o'] ?? null);
-    $labeledUriEnabled     = $this->ldapSchemaAttributeEnabled($cfgByAttr['labeledURI'] ?? null);
-    $mailEnabled           = $this->ldapSchemaAttributeEnabled($cfgByAttr['mail'] ?? null);
-    $mobileEnabled         = $this->ldapSchemaAttributeEnabled($cfgByAttr['mobile'] ?? null);
-    $employeeNumberEnabled = $this->ldapSchemaAttributeEnabled($cfgByAttr['employeeNumber'] ?? null);
-    $employeeTypeEnabled   = $this->ldapSchemaAttributeEnabled($cfgByAttr['employeeType'] ?? null);
-    $roomNumberEnabled     = $this->ldapSchemaAttributeEnabled($cfgByAttr['roomNumber'] ?? null);
-    $uidEnabled            = $this->ldapSchemaAttributeEnabled($cfgByAttr['uid'] ?? null);
+    $givenNameEnabled      = !empty($schema->given_name_type_id);
+    $displayNameEnabled    = !empty($schema->display_name_type_id);
+    $oEnabled              = !empty($schema->o);
+    $labeledUriEnabled     = !empty($schema->labeled_uri_type_id);
+    $mailEnabled           = !empty($schema->mail_type_id);
+    $mobileEnabled         = !empty($schema->mobile_type_id);
+    $employeeNumberEnabled = !empty($schema->employee_number_type_id);
+    $employeeTypeEnabled   = !empty($schema->employee_type);
+    $roomNumberEnabled     = !empty($schema->room_number);
+    $uidEnabled            = !empty($schema->uid_type_id);
 
     if (
       !$givenNameEnabled
@@ -531,12 +524,34 @@ class InetOrgPersonSchemasTable extends Table
 
     $coId = !empty($data->co_id) ? (int)$data->co_id : null;
 
-    // givenName (v4: from PrimaryName->given)
+    // givenName (v4: from PrimaryName->given, optionally filtered by type)
     if ($givenNameEnabled) {
-      $primaryName = $data->primary_name ?? null;
+      $targetTypeId = !empty($schema->given_name_type_id) ? (int)$schema->given_name_type_id : null;
 
-      if (is_object($primaryName) && !empty($primaryName->given)) {
-        $ret['givenName'] = [(string)$primaryName->given];
+      $chosen = null;
+
+      foreach (($data->names ?? []) as $n) {
+        if (!is_object($n)) {
+          continue;
+        }
+
+        if (!empty($targetTypeId)) {
+          $nTypeId = (!empty($n->type_id) ? (int)$n->type_id : null);
+          if (empty($nTypeId) || $nTypeId !== $targetTypeId) {
+            continue;
+          }
+        }
+
+        $chosen = $n;
+        break;
+      }
+
+      if ($chosen === null && is_object($data->primary_name ?? null)) {
+        $chosen = $data->primary_name;
+      }
+
+      if ($chosen !== null && !empty($chosen->given)) {
+        $ret['givenName'] = [(string)$chosen->given];
       } elseif ($isModifyLike) {
         $ret['givenName'] = [];
       }
@@ -544,8 +559,7 @@ class InetOrgPersonSchemasTable extends Table
 
     // displayName (v4: first matching Name by type, rendered via generateCn)
     if ($displayNameEnabled) {
-      $targetTypeId = $cfgByAttr['displayName']['type_id'] ?? null;
-      $targetTypeId = ($targetTypeId !== null && $targetTypeId !== '') ? (int)$targetTypeId : null;
+      $targetTypeId = !empty($schema->display_name_type_id) ? (int)$schema->display_name_type_id : null;
 
       if (empty($targetTypeId)) {
         $targetTypeId = $this->resolveTypeId($coId, 'Names.type', 'preferred');
@@ -612,8 +626,7 @@ class InetOrgPersonSchemasTable extends Table
 
     // labeledURI (v4: url + " " + description if present)
     if ($labeledUriEnabled) {
-      $targetTypeId = $cfgByAttr['labeledURI']['type_id'] ?? null;
-      $targetTypeId = ($targetTypeId !== null && $targetTypeId !== '') ? (int)$targetTypeId : null;
+      $targetTypeId = !empty($schema->labeled_uri_type_id) ? (int)$schema->labeled_uri_type_id : null;
 
       if (empty($targetTypeId)) {
         $targetTypeId = $this->resolveTypeId($coId, 'Urls.type', 'official');
@@ -655,8 +668,7 @@ class InetOrgPersonSchemasTable extends Table
 
     // mail
     if ($mailEnabled) {
-      $targetTypeId = $cfgByAttr['mail']['type_id'] ?? null;
-      $targetTypeId = ($targetTypeId !== null && $targetTypeId !== '') ? (int)$targetTypeId : null;
+      $targetTypeId = !empty($schema->mail_type_id) ? (int)$schema->mail_type_id : null;
 
       if (empty($targetTypeId)) {
         $targetTypeId = $this->resolveTypeId($coId, 'EmailAddresses.type', 'official');
@@ -690,8 +702,7 @@ class InetOrgPersonSchemasTable extends Table
 
     // mobile (v4: from role telephone numbers; v5 best-effort: person + roles)
     if ($mobileEnabled) {
-      $targetTypeId = $cfgByAttr['mobile']['type_id'] ?? null;
-      $targetTypeId = ($targetTypeId !== null && $targetTypeId !== '') ? (int)$targetTypeId : null;
+      $targetTypeId = !empty($schema->mobile_type_id) ? (int)$schema->mobile_type_id : null;
 
       if (empty($targetTypeId)) {
         $targetTypeId = $this->resolveTypeId($coId, 'TelephoneNumbers.type', 'mobile');
@@ -736,8 +747,7 @@ class InetOrgPersonSchemasTable extends Table
 
     // employeeNumber (v4: from Identifier of configured type)
     if ($employeeNumberEnabled) {
-      $targetTypeId = $cfgByAttr['employeeNumber']['type_id'] ?? null;
-      $targetTypeId = ($targetTypeId !== null && $targetTypeId !== '') ? (int)$targetTypeId : null;
+      $targetTypeId = !empty($schema->employee_number_type_id) ? (int)$schema->employee_number_type_id : null;
 
       if (empty($targetTypeId)) {
         $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'eppn');
@@ -801,7 +811,11 @@ class InetOrgPersonSchemasTable extends Table
 
     // roomNumber (grouping address) (v4: from role Address.roomNumber-ish; v5: Address.room)
     if ($roomNumberEnabled) {
-      $targetTypeId = $this->resolveTypeId($coId, 'Addresses.type', 'official');
+      $targetTypeId = !empty($schema->address_type_id) ? (int)$schema->address_type_id : null;
+
+      if (empty($targetTypeId)) {
+        $targetTypeId = $this->resolveTypeId($coId, 'Addresses.type', 'official');
+      }
 
       $vals = [];
 
@@ -842,12 +856,9 @@ class InetOrgPersonSchemasTable extends Table
       }
     }
 
-    // uid (v4: Identifier, optionally from Org Identity if configured)
+    // uid (v4: Identifier)
     if ($uidEnabled) {
-      $useOrgValue = !empty($cfgByAttr['uid']['use_org_value']);
-
-      $targetTypeId = $cfgByAttr['uid']['type_id'] ?? null;
-      $targetTypeId = ($targetTypeId !== null && $targetTypeId !== '') ? (int)$targetTypeId : null;
+      $targetTypeId = !empty($schema->uid_type_id) ? (int)$schema->uid_type_id : null;
 
       if (empty($targetTypeId)) {
         $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'uid');
@@ -872,18 +883,7 @@ class InetOrgPersonSchemasTable extends Table
         }
       };
 
-      if ($useOrgValue) {
-        foreach (($data->org_identity_links ?? []) as $lnk) {
-          if (!is_object($lnk) || empty($lnk->org_identity) || !is_object($lnk->org_identity)) {
-            continue;
-          }
-          $consumeIdentifierList((array)($lnk->org_identity->identifiers ?? []));
-        }
-      }
-
-      if (empty($vals)) {
-        $consumeIdentifierList((array)($data->identifiers ?? []));
-      }
+      $consumeIdentifierList((array)($data->identifiers ?? []));
 
       $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
 

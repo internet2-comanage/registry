@@ -48,6 +48,7 @@ class VoPosixGroupSchemasTable extends Table {
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
   use \LdapConnector\Lib\Traits\LdapObjectClassSchemaTrait;
+  use \LdapConnector\Lib\Traits\LdapSchemaProvisioningConfigTrait;
 
   /**
    * Perform Cake model initialization.
@@ -166,8 +167,6 @@ class VoPosixGroupSchemasTable extends Table {
   /**
    * Hook to assemble LDAP attributes for this schema.
    *
-   * @note TODO: Data provisioning needs attention following schema migration from ldap_schema_attributes to direct columns on this table.
-   *
    * This method is called during provisioning while building the outbound LDAP
    * attribute set for an entry. Schema-specific implementations should:
    * - return only attributes that are enabled for export in the schema instance
@@ -192,6 +191,11 @@ class VoPosixGroupSchemasTable extends Table {
     object $data,
     ?string $op = null
   ): array {
+    $schema = $this->resolveSchemaRecordForProvisioningTarget($provisioningTarget);
+    if (empty($schema)) {
+      return [];
+    }
+
     return [];
   }
 

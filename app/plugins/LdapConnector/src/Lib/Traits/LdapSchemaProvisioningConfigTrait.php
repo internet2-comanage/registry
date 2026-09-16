@@ -31,34 +31,31 @@ namespace LdapConnector\Lib\Traits;
 
 use App\Lib\Enum\SuspendableStatusEnum;
 use App\Model\Entity\ProvisioningTarget;
+use Cake\Datasource\EntityInterface;
 use Cake\ORM\TableRegistry;
 
 trait LdapSchemaProvisioningConfigTrait
 {
   /**
-   * Resolve the active LdapSchemas row for a schema plugin model and load its attribute config
-   * for a specific objectclass.
+   * Resolve the active schema record for a schema plugin model and provisioning target.
    *
    * @param ProvisioningTarget $provisioningTarget
-   * @param string $schemaPluginModel Eg "LdapConnector.EduMemberSchemas"
-   * @param string $objectclass Eg "eduMember"
-   * @return array{ldapSchemaId:int|null,cfgByAttr:array<string,array<string,mixed>>}
+   * @param string|null $schemaPluginModel Eg "LdapConnector.EduMemberSchemas" (defaults to current table's registry alias)
+   * @return EntityInterface|null
    * @throws \Throwable
    * @since COmanage Registry v5.3.0
    */
-  protected function resolveSchemaAttributeConfigForProvisioningTarget(
+  protected function resolveSchemaRecordForProvisioningTarget(
     ProvisioningTarget $provisioningTarget,
-    string $schemaPluginModel,
-    string $objectclass
-  ): array {
-    $ret = [
-      'ldapSchemaId' => null,
-      'cfgByAttr' => [],
-    ];
-
+    ?string $schemaPluginModel = null
+  ): ?EntityInterface {
     $ldapProvisionerId = $this->resolveLdapProvisionerIdForProvisioningTarget($provisioningTarget);
     if (empty($ldapProvisionerId)) {
-      return $ret;
+      return null;
+    }
+
+    if ($schemaPluginModel === null) {
+      $schemaPluginModel = $this->getRegistryAlias();
     }
 
     $ldapSchemaId = $this->resolveActiveLdapSchemaId(
@@ -67,16 +64,24 @@ trait LdapSchemaProvisioningConfigTrait
     );
 
     if (empty($ldapSchemaId)) {
-      return $ret;
+      return null;
     }
 
-    $ret['ldapSchemaId'] = $ldapSchemaId;
-    $ret['cfgByAttr'] = $this->loadLdapSchemaAttributeConfigByAttr(
-      ldapSchemaId: $ldapSchemaId,
-      objectclass: $objectclass
-    );
+    $record = $this->find()
+      ->where([
+        $this->aliasField('ldap_schema_id') => $ldapSchemaId,
+      ])
+      ->first();
 
-    return $ret;
+    if (empty($record)) {
+      return null;
+    }
+
+    if (isset($record->status) && $record->status !== SuspendableStatusEnum::Active) {
+      return null;
+    }
+
+    return $record;
   }
 
   /**
@@ -145,134 +150,27 @@ trait LdapSchemaProvisioningConfigTrait
   }
 
   /**
-   * Load ldap_schema_attributes rows for a given ldap_schema_id and objectclass,
-   * re-keyed by attribute name.
-   *
-   * Example (objectclass = "groupOfNames"):
-   *
-   * If ldap_schema_attributes contains rows with (at minimum) these columns:
-   *   id, ldap_schema_id, objectclass, attribute, required, multiple, export, ordr, type_id, use_org_value
-   *
-   * For example, rows:
-   * - (id=101, ldap_schema_id=10, objectclass="groupOfNames", attribute="cn",          required=1, multiple=0, export=1, ordr=1, type_id=null, use_org_value=0)
-   * - (id=102, ldap_schema_id=10, objectclass="groupOfNames", attribute="member",      required=1, multiple=1, export=1, ordr=2, type_id=null, use_org_value=0)
-   * - (id=103, ldap_schema_id=10, objectclass="groupOfNames", attribute="owner",       required=0, multiple=1, export=0, ordr=3, type_id=null, use_org_value=0)
-   * - (id=104, ldap_schema_id=10, objectclass="groupOfNames", attribute="description", required=0, multiple=0, export=1, ordr=4, type_id=null, use_org_value=0)
-   *
-   * Will be returned as an array keyed by attribute name, where each value is the
-   * underlying row array:
-   *
-   * [
-   *   'cn' => [
-   *     'id' => 101,
-   *     'ldap_schema_id' => 10,
-   *     'objectclass' => 'groupOfNames',
-   *     'attribute' => 'cn',
-   *     'required' => true,
-   *     'multiple' => false,
-   *     'export' => true,
-   *     'ordr' => 1,
-   *     'type_id' => null,
-   *     'use_org_value' => false,
-   *   ],
-   *   'member' => [
-   *     'id' => 102,
-   *     'ldap_schema_id' => 10,
-   *     'objectclass' => 'groupOfNames',
-   *     'attribute' => 'member',
-   *     'required' => true,
-   *     'multiple' => true,
-   *     'export' => true,
-   *     'ordr' => 2,
-   *     'type_id' => null,
-   *     'use_org_value' => false,
-   *   ],
-   *   'owner' => [
-   *     'id' => 103,
-   *     'ldap_schema_id' => 10,
-   *     'objectclass' => 'groupOfNames',
-   *     'attribute' => 'owner',
-   *     'required' => false,
-   *     'multiple' => true,
-   *     'export' => false,
-   *     'ordr' => 3,
-   *     'type_id' => null,
-   *     'use_org_value' => false,
-   *   ],
-   *   'description' => [
-   *     'id' => 104,
-   *     'ldap_schema_id' => 10,
-   *     'objectclass' => 'groupOfNames',
-   *     'attribute' => 'description',
-   *     'required' => false,
-   *     'multiple' => false,
-   *     'export' => true,
-   *     'ordr' => 4,
-   *     'type_id' => null,
-   *     'use_org_value' => false,
-   *   ],
-   * ]
-   *
-   * @param int $ldapSchemaId LdapSchemas.id
-   * @param string $objectclass Eg "eduMember"
-   * @return array<string,array<string,mixed>> Attribute config keyed by attribute name
-   * @throws \Throwable
-   * @since COmanage Registry v5.3.0
-   */
-  protected function loadLdapSchemaAttributeConfigByAttr(int $ldapSchemaId, string $objectclass): array
-  {
-    if ($ldapSchemaId < 1 || $objectclass === '') {
-      return [];
-    }
-
-    $LdapSchemaAttributes = TableRegistry::getTableLocator()->get('LdapConnector.LdapSchemaAttributes');
-
-    $rows = $LdapSchemaAttributes->find()
-      ->where([
-        'LdapSchemaAttributes.ldap_schema_id' => $ldapSchemaId,
-        'LdapSchemaAttributes.objectclass'    => $objectclass,
-      ])
-      ->enableHydration(false)
-      ->all()
-      ->toArray();
-
-    $cfgByAttr = [];
-    foreach ($rows as $r) {
-      if (!empty($r['attribute'])) {
-        $cfgByAttr[(string)$r['attribute']] = $r;
-      }
-    }
-
-    return $cfgByAttr;
-  }
-
-  /**
-   * Standard "enabled attribute" check (required OR export).
-   *
-   * @param array<string,mixed>|null $cfg
-   * @return bool
-   * @since COmanage Registry v5.3.0
-   */
-  protected function ldapSchemaAttributeEnabled(?array $cfg): bool
-  {
-    if (empty($cfg)) {
-      return false;
-    }
-
-    return !empty($cfg['required']) || !empty($cfg['export']);
-  }
-
-  /**
    * Determine if "attribute options" are enabled.
    *
    * @param ProvisioningTarget $provisioningTarget
    * @return bool
+   * @throws \Throwable
    * @since COmanage Registry v5.3.0
    */
   protected function attributeOptionsEnabled(ProvisioningTarget $provisioningTarget): bool
   {
     if (!empty($provisioningTarget->ldap_provisioner) && is_object($provisioningTarget->ldap_provisioner)) {
       return !empty($provisioningTarget->ldap_provisioner->attr_opts);
+    }
+
+    $ldapProvisionerId = $this->resolveLdapProvisionerIdForProvisioningTarget($provisioningTarget);
+    if (!empty($ldapProvisionerId)) {
+      $LdapProvisioners = TableRegistry::getTableLocator()->get('LdapConnector.LdapProvisioners');
+      $row = $LdapProvisioners->find()
+        ->select(['attr_opts'])
+        ->where(['LdapProvisioners.id' => $ldapProvisionerId])
+        ->first();
+      return !empty($row->attr_opts);
     }
 
     return false;

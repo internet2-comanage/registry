@@ -31,22 +31,22 @@ $fields = [
   'vo_person_affiliation',
   'vo_person_application_password',
   'vo_person_application_uid_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
   'vo_person_author_name_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
   'vo_person_certificate_dn',
   'vo_person_certificate_issuer_dn',
   'vo_person_external_id_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
   'vo_person_id_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
   'vo_person_policy_agreement',
   'vo_person_sorid_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
   'vo_person_status',
   'vo_person_token',

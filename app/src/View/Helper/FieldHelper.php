@@ -456,9 +456,7 @@ class FieldHelper extends Helper {
                           || (isset($fieldOptions['empty']) && !empty($fieldOptions['empty']));
 
     // Check if the empty option comes with a value
-    if($fieldArgs['empty']
-       && isset($fieldOptions['empty'])
-       && \is_bool($fieldOptions['empty'])) {
+    if(isset($fieldOptions['empty'])) {
       $fieldArgs['empty'] = $fieldOptions['empty'];
     }
 

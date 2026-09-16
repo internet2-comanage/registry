@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace LdapConnector\Model\Table;
 
+use App\Lib\Enum\SuspendableStatusEnum;
 use App\Model\Entity\ProvisioningTarget;
 use App\Model\Entity\Person;
 use App\Model\Entity\Group;
@@ -198,8 +199,6 @@ class EduMemberSchemasTable extends Table {
   /**
    * Hook to assemble the attributes for this specific schema.
    *
-   * @note TODO: Data provisioning needs attention following schema migration from ldap_schema_attributes to direct columns on this table.
-   *
    * Example return values:
    *
    * - For a Person provision (className = "People"):
@@ -238,18 +237,13 @@ class EduMemberSchemasTable extends Table {
   ): array {
     $ret = [];
 
-    // Standardized config resolution (ProvisioningTarget -> LdapProvisioner -> LdapSchema -> LdapSchemaAttributes)
-    $cfg = $this->resolveSchemaAttributeConfigForProvisioningTarget(
-      $provisioningTarget,
-      'LdapConnector.EduMemberSchemas',
-      $this->ldapObjectClass()
-    );
+    $schema = $this->resolveSchemaRecordForProvisioningTarget($provisioningTarget);
+    if (empty($schema)) {
+      return $ret;
+    }
 
-    $cfgByAttr = $cfg['cfgByAttr'];
-
-    // Short-circuit if nothing for this objectclass is enabled for export
-    $isMemberOfEnabled = $this->ldapSchemaAttributeEnabled($cfgByAttr['isMemberOf'] ?? null);
-    $hasMemberEnabled  = $this->ldapSchemaAttributeEnabled($cfgByAttr['hasMember'] ?? null);
+    $isMemberOfEnabled = !empty($schema->is_member_of);
+    $hasMemberEnabled  = !empty($schema->has_member_type_id);
 
     if (!$isMemberOfEnabled && !$hasMemberEnabled) {
       return $ret;
@@ -294,8 +288,7 @@ class EduMemberSchemasTable extends Table {
 
     // eduMember:hasMember (Groups) — member identifiers of configured type_id
     if ($hasMemberEnabled && $className === 'Groups' && $data instanceof Group) {
-      $typeId = $cfgByAttr['hasMember']['type_id'] ?? null;
-      $typeId = ($typeId !== null && $typeId !== '') ? (int)$typeId : null;
+      $typeId = !empty($schema->has_member_type_id) ? (int)$schema->has_member_type_id : null;
 
       $values = [];
 

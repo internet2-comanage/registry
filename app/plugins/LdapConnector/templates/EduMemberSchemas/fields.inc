@@ -30,7 +30,7 @@ $fields = [
   'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
   'is_member_of',
   'has_member_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
 ];
 

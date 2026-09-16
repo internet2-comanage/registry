@@ -157,8 +157,6 @@ class PersonSchemasTable extends Table {
   /**
    * Hook to assemble LDAP attributes for the "person" objectclass (People only).
    *
-   * @note TODO: Data provisioning needs attention following schema migration from ldap_schema_attributes to direct columns on this table.
-   *
    * Mapping:
    * - cn: derived from the Person's primary name (prefer full_name; fallback "." if blank/missing)
    * - sn: derived from the Person's primary name family (fallback "." if blank/missing)
@@ -201,22 +199,17 @@ class PersonSchemasTable extends Table {
       return $ret;
     }
 
+    $schema = $this->resolveSchemaRecordForProvisioningTarget($provisioningTarget);
+    if (empty($schema)) {
+      return $ret;
+    }
+
     $isModifyLike = ($op === 'modify' || $op === 'rename');
 
-    $cfg = $this->resolveSchemaAttributeConfigForProvisioningTarget(
-      $provisioningTarget,
-      'LdapConnector.PersonSchemas',
-      $this->ldapObjectClass()
-    );
-
-    $cfgByAttr = $cfg['cfgByAttr'];
-
-    $enabled = fn(?array $a): bool => $this->ldapSchemaAttributeEnabled($a);
-
-    $cnEnabled   = $enabled($cfgByAttr['cn'] ?? null);
-    $snEnabled   = $enabled($cfgByAttr['sn'] ?? null);
-    $pwEnabled   = $enabled($cfgByAttr['userPassword'] ?? null);
-    $lockEnabled = $enabled($cfgByAttr['pwdAccountLockedTime'] ?? null);
+    $cnEnabled   = !empty($schema->cn);
+    $snEnabled   = !empty($schema->sn);
+    $pwEnabled   = !empty($schema->user_password);
+    $lockEnabled = !empty($schema->pwd_account_locked_time);
 
     if (!$cnEnabled && !$snEnabled && !$pwEnabled && !$lockEnabled) {
       return $ret;

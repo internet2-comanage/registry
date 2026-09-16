@@ -145,17 +145,12 @@ class LdapPublicKeySchemasTable extends Table {
   /**
    * Hook to assemble LDAP attributes for this schema.
    *
-   * @note TODO: Data provisioning needs attention following schema migration from ldap_schema_attributes to direct columns on this table.
-   *
    * This method is called during provisioning while building the outbound LDAP
    * attribute set for an entry. Schema-specific implementations should:
    * - return only attributes that are enabled for export in the schema instance
    *   configuration (required OR export),
    * - optionally emit empty arrays (`attr => []`) on modify/rename to request
    *   attribute removal (deletion semantics depend on the caller).
-   *
-   * Stub behavior:
-   * - Returns an empty array (no attributes contributed by this schema).
    *
    * @param ProvisioningTarget $provisioningTarget Provisioning target being processed.
    * @param string $className Provisioned model name (eg: People, Groups).
@@ -178,18 +173,14 @@ class LdapPublicKeySchemasTable extends Table {
       return $ret;
     }
 
+    $schema = $this->resolveSchemaRecordForProvisioningTarget($provisioningTarget);
+    if (empty($schema)) {
+      return $ret;
+    }
+
     $isModifyLike = ($op === 'modify' || $op === 'rename');
 
-    // Resolve per-schema attribute export config (required OR export)
-    $cfg = $this->resolveSchemaAttributeConfigForProvisioningTarget(
-      $provisioningTarget,
-      'LdapConnector.LdapPublicKeySchemas',
-      $this->ldapObjectClass()
-    );
-
-    $cfgByAttr = $cfg['cfgByAttr'];
-
-    $sshPublicKeyEnabled = $this->ldapSchemaAttributeEnabled($cfgByAttr['sshPublicKey'] ?? null);
+    $sshPublicKeyEnabled = !empty($schema->ssh_public_key);
 
     if (!$sshPublicKeyEnabled) {
       return $ret;

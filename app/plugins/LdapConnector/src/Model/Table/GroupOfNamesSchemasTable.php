@@ -173,8 +173,6 @@ class GroupOfNamesSchemasTable extends Table {
   /**
    * Hook to assemble the attributes for this specific schema.
    *
-   * @note TODO: Data provisioning needs attention following schema migration from ldap_schema_attributes to direct columns on this table.
-   *
    * Best-effort mapping for groupOfNames (Groups only):
    * - objectClass: Always emitted when this schema contributes any attributes; includes this schema's objectclass.
    * - cn: Group name (fallback: description, then ".")
@@ -225,18 +223,15 @@ class GroupOfNamesSchemasTable extends Table {
       return $ret;
     }
 
-    $cfg = $this->resolveSchemaAttributeConfigForProvisioningTarget(
-      $provisioningTarget,
-      'LdapConnector.GroupOfNamesSchemas',
-      $this->ldapObjectClass()
-    );
+    $schema = $this->resolveSchemaRecordForProvisioningTarget($provisioningTarget);
+    if (empty($schema)) {
+      return $ret;
+    }
 
-    $cfgByAttr = $cfg['cfgByAttr'];
-
-    $cnEnabled          = $this->ldapSchemaAttributeEnabled($cfgByAttr['cn'] ?? null);
-    $descriptionEnabled = $this->ldapSchemaAttributeEnabled($cfgByAttr['description'] ?? null);
-    $memberEnabled      = $this->ldapSchemaAttributeEnabled($cfgByAttr['member'] ?? null);
-    $ownerEnabled       = $this->ldapSchemaAttributeEnabled($cfgByAttr['owner'] ?? null);
+    $cnEnabled          = !empty($schema->cn);
+    $descriptionEnabled = !empty($schema->description);
+    $memberEnabled      = !empty($schema->member);
+    $ownerEnabled       = !empty($schema->owner);
 
     if (!$cnEnabled && !$descriptionEnabled && !$memberEnabled && !$ownerEnabled) {
       return $ret;

@@ -245,17 +245,12 @@ class OrganizationalPersonSchemasTable extends Table
   /**
    * Hook to assemble LDAP attributes for this schema.
    *
-   * @note TODO: Data provisioning needs attention following schema migration from ldap_schema_attributes to direct columns on this table.
-   *
    * This method is called during provisioning while building the outbound LDAP
    * attribute set for an entry. Schema-specific implementations should:
    * - return only attributes that are enabled for export in the schema instance
    *   configuration (required OR export),
    * - optionally emit empty arrays (`attr => []`) on modify/rename to request
    *   attribute removal (deletion semantics depend on the caller).
-   *
-   * Stub behavior:
-   * - Returns an empty array (no attributes contributed by this schema).
    *
    * @param ProvisioningTarget $provisioningTarget Provisioning target being processed.
    * @param string $className Provisioned model name (eg: People, Groups).
@@ -289,27 +284,22 @@ class OrganizationalPersonSchemasTable extends Table
       return $ret;
     }
 
+    $schema = $this->resolveSchemaRecordForProvisioningTarget($provisioningTarget);
+    if (empty($schema)) {
+      return $ret;
+    }
+
     $isModifyLike = ($op === 'modify' || $op === 'rename');
-
-    $cfg = $this->resolveSchemaAttributeConfigForProvisioningTarget(
-      $provisioningTarget,
-      'LdapConnector.OrganizationalPersonSchemas',
-      $this->ldapObjectClass()
-    );
-
-    $cfgByAttr = $cfg['cfgByAttr'];
     $attropts = $this->attributeOptionsEnabled($provisioningTarget);
 
-    $enabled = fn(string $attr): bool => $this->ldapSchemaAttributeEnabled($cfgByAttr[$attr] ?? null);
-
-    $titleEnabled  = $enabled('title');
-    $ouEnabled     = $enabled('ou');
-    $telEnabled    = $enabled('telephoneNumber');
-    $faxEnabled    = $enabled('facsimileTelephoneNumber');
-    $streetEnabled = $enabled('street');
-    $lEnabled      = $enabled('l');
-    $stEnabled     = $enabled('st');
-    $pcEnabled     = $enabled('postalCode');
+    $titleEnabled  = !empty($schema->title);
+    $ouEnabled     = !empty($schema->ou);
+    $telEnabled    = !empty($schema->telephone_number_type_id);
+    $faxEnabled    = !empty($schema->facsimile_telephone_number_type_id);
+    $streetEnabled = !empty($schema->street);
+    $lEnabled      = !empty($schema->l);
+    $stEnabled     = !empty($schema->st);
+    $pcEnabled     = !empty($schema->postal_code);
 
     if (
       !$titleEnabled && !$ouEnabled && !$telEnabled && !$faxEnabled
@@ -352,7 +342,7 @@ class OrganizationalPersonSchemasTable extends Table
         $this->assembleRoleScopedTelephones(
           person: $data,
           baseAttr: 'telephoneNumber',
-          targetTypeId: $this->configuredTypeId($cfgByAttr, 'telephoneNumber'),
+          targetTypeId: !empty($schema->telephone_number_type_id) ? (int)$schema->telephone_number_type_id : null,
           attropts: $attropts,
           isModifyLike: $isModifyLike
         )
@@ -365,14 +355,14 @@ class OrganizationalPersonSchemasTable extends Table
         $this->assembleRoleScopedTelephones(
           person: $data,
           baseAttr: 'facsimileTelephoneNumber',
-          targetTypeId: $this->configuredTypeId($cfgByAttr, 'facsimileTelephoneNumber'),
+          targetTypeId: !empty($schema->facsimile_telephone_number_type_id) ? (int)$schema->facsimile_telephone_number_type_id : null,
           attropts: $attropts,
           isModifyLike: $isModifyLike
         )
       );
     }
 
-    $addressTypeId = $this->configuredAddressTypeId($cfgByAttr);
+    $addressTypeId = !empty($schema->address_type_id) ? (int)$schema->address_type_id : null;
 
     if ($streetEnabled) {
       $this->mergeAttributeMap(

@@ -37,10 +37,7 @@ use Cake\ORM\TableRegistry;
 trait LdapObjectClassSchemaTrait
 {
   /**
-   * Return the LDAP objectclass key used in ldap_schema_attributes.objectclass.
-   *
-   * Implementations should return the literal objectclass string stored in
-   * `ldap_schema_attributes.objectclass` (eg: 'person', 'eduPerson', 'voPerson').
+   * Return the LDAP objectclass key (eg: 'person', 'eduPerson', 'voPerson').
    *
    * @return string LDAP objectclass key
    * @throws \LogicException If the implementing class returns an empty string (implementation error)
@@ -82,40 +79,6 @@ trait LdapObjectClassSchemaTrait
 
     $ret['objectClass'] = array_values(array_unique([(string)$ret['objectClass'], $oc]));
   }
-
-  /**
-   * Build a contain() clause that loads LdapSchemas and filters its LdapSchemaAttributes
-   * to only the objectclass owned by the implementing schema table.
-   *
-   * This is intended for use with QueryModificationTrait's setViewContains(),
-   * setEditContains(), etc.
-   *
-   * Example return value:
-   * [
-   *   'LdapSchemas' => [
-   *     'LdapSchemaAttributes' => function($q) { ... }
-   *   ]
-   * ]
-   *
-   * @param string $alias Association alias for the attributes relation (default: 'LdapSchemaAttributes')
-   * @return array Contain clause suitable for Cake ORM Query::contain()
-   * @throws \LogicException If ldapObjectClass() returns an empty string
-   * @since  COmanage Registry v5.3.0
-   */
-  public function ldapSchemaAttributesContain(string $alias = 'LdapSchemaAttributes'): array
-  {
-    $oc = $this->ldapObjectClass();
-
-    return [
-      'LdapSchemas' => [
-        $alias => function ($q) use ($oc, $alias) {
-          return $q->where(["{$alias}.objectclass" => $oc])
-            ->orderBy(["{$alias}.ordr" => 'ASC', "{$alias}.attribute" => 'ASC']);
-        }
-      ]
-    ];
-  }
-
 
   /**
    * Whether this schema plugin can contribute attributes when provisioning People.

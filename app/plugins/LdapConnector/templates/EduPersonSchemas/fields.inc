@@ -29,24 +29,24 @@ $fields = [
   'status',
   'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
   'edu_person_affiliation_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
   'edu_person_entitlement',
   'edu_person_nickname_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
   'edu_person_orcid',
   'edu_person_principal_name_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
   'edu_person_principal_name_prior_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
   'edu_person_scoped_affiliation_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
   'edu_person_unique_id_type_id' => [
-    'empty' => true,
+    'empty' => __d('ldap_connector', 'disabled'),
   ],
 ];
 
