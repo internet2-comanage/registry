@@ -118,41 +118,19 @@ class PosixAccountSchemasTable extends Table {
   }
 
   /**
-   * Define the LDAP Schema attributes for POSIX Account.
+   * Default schema values for POSIX Account.
    *
-   * @return array Array of supported attributes
-   * @throws \Throwable
+   * Required attributes (uid_number, gid_number, home_directory) are enabled by default.
+   *
+   * @param int|null $coId CO ID for resolving default Types
+   * @return array<string, mixed> Column defaults
    * @since  COmanage Registry v5.3.0
    */
-  public function getAttributes(): array {
+  public function getDefaults(?int $coId = null): array {
     return [
-      'posixAccount' => [
-        'objectclass' => [
-          'required' => false
-        ],
-        'attributes' => [
-          'uidNumber' => [
-            'required' => true,
-            'multiple' => false
-          ],
-          'gidNumber' => [
-            'required' => true,
-            'multiple' => false
-          ],
-          'homeDirectory' => [
-            'required' => true,
-            'multiple' => false
-          ],
-          'loginShell' => [
-            'required' => false,
-            'multiple' => false
-          ],
-          'gecos' => [
-            'required' => false,
-            'multiple' => false
-          ]
-        ]
-      ]
+      'uid_number'     => true,
+      'gid_number'     => true,
+      'home_directory' => true,
     ];
   }
 

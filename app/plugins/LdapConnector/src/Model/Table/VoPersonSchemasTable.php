@@ -219,80 +219,15 @@ class VoPersonSchemasTable extends Table
   }
 
   /**
-   * Define the LDAP Schema attributes for voPerson.
+   * Default schema values for voPerson.
    *
-   * Notes:
-   * - v5 uses Types-backed `type_id` rather than v4's `extendedtype/defaulttype`.
-   * - We'll wire up the type pickers via `type_attribute` so the UI can render selectors,
-   *   and later map defaults (if desired) in getAttributes() similarly to eduPerson.
-   *
-   * @return array
+   * @param int|null $coId CO ID for resolving default Types
+   * @return array<string, mixed> Column defaults
    * @since  COmanage Registry v5.3.0
    */
-  public function getAttributes(): array
+  public function getDefaults(?int $coId = null): array
   {
-    return [
-      'voPerson' => [
-        'objectclass' => [
-          'required' => false,
-        ],
-        'attributes' => [
-          'voPersonAffiliation' => [
-            'required' => false,
-            'multiple' => true,
-          ],
-          'voPersonApplicationPassword' => [
-            'required' => false,
-            'multiple' => true,
-          ],
-          'voPersonApplicationUID' => [
-            'required'       => false,
-            'multiple'       => true,
-            'type_attribute' => 'Identifiers.type',
-          ],
-          'voPersonAuthorName' => [
-            'required'       => false,
-            'multiple'       => true,
-            'type_attribute' => 'Names.type',
-          ],
-          'voPersonCertificateDN' => [
-            'required' => false,
-            'multiple' => true,
-          ],
-          'voPersonCertificateIssuerDN' => [
-            'required' => false,
-            'multiple' => true,
-          ],
-          'voPersonExternalID' => [
-            'required'       => false,
-            'multiple'       => true,
-            'type_attribute' => 'Identifiers.type',
-          ],
-          'voPersonID' => [
-            'required'       => false,
-            'multiple'       => true,
-            'type_attribute' => 'Identifiers.type',
-          ],
-          'voPersonPolicyAgreement' => [
-            'required' => false,
-            'multiple' => true,
-          ],
-          'voPersonSoRID' => [
-            'required'       => false,
-            'multiple'       => true,
-            'type_attribute' => 'Identifiers.type',
-          ],
-          'voPersonStatus' => [
-            'required' => false,
-            'multiple' => true,
-          ],
-          'voPersonToken' => [
-            'required' => false,
-            'multiple' => true,
-          ],
-        ],
-      ],
-    ];
+    return [];
   }
 
   /**

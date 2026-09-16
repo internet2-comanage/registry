@@ -120,41 +120,19 @@ class VoPosixAccountSchemasTable extends Table {
   }
 
   /**
-   * Define the LDAP Schema attributes for voPosixAccount.
+   * Default schema values for voPosixAccount.
    *
-   * @return array Array of supported attributes
-   * @throws \Throwable
+   * Required attributes (vo_posix_account_uid_number, vo_posix_account_gid_number, vo_posix_account_home_directory) are enabled by default.
+   *
+   * @param int|null $coId CO ID for resolving default Types
+   * @return array<string, mixed> Column defaults
    * @since  COmanage Registry v5.3.0
    */
-  public function getAttributes(): array {
+  public function getDefaults(?int $coId = null): array {
     return [
-      'voPosixAccount' => [
-        'objectclass' => [
-          'required' => false
-        ],
-        'attributes' => [
-          'voPosixAccountUidNumber' => [
-            'required' => true,
-            'multiple' => true
-          ],
-          'voPosixAccountGidNumber' => [
-            'required' => true,
-            'multiple' => true
-          ],
-          'voPosixAccountHomeDirectory' => [
-            'required' => true,
-            'multiple' => true
-          ],
-          'voPosixAccountLoginShell' => [
-            'required' => false,
-            'multiple' => true
-          ],
-          'voPosixAccountGecos' => [
-            'required' => false,
-            'multiple' => true
-          ]
-        ]
-      ]
+      'vo_posix_account_uid_number'     => true,
+      'vo_posix_account_gid_number'     => true,
+      'vo_posix_account_home_directory' => true,
     ];
   }
 

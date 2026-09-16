@@ -134,33 +134,18 @@ class PosixGroupSchemasTable extends Table {
   }
 
   /**
-   * Define the LDAP Schema attributes for POSIX Group.
+   * Default schema values for POSIX Group.
    *
-   * @return array Array of supported attributes
-   * @throws \Throwable
+   * Required attributes (cn, gid_number) are enabled by default.
+   *
+   * @param int|null $coId CO ID for resolving default Types
+   * @return array<string, mixed> Column defaults
    * @since  COmanage Registry v5.3.0
    */
-  public function getAttributes(): array {
+  public function getDefaults(?int $coId = null): array {
     return [
-      'posixGroup' => [
-        'objectclass' => [
-          'required' => false
-        ],
-        'attributes' => [
-          'cn' => [
-            'required' => true,
-            'multiple' => false
-          ],
-          'gidNumber' => [
-            'required' => true,
-            'multiple' => false
-          ],
-          'memberUid' => [
-            'required' => false,
-            'multiple' => true
-          ]
-        ]
-      ]
+      'cn'         => true,
+      'gid_number' => true,
     ];
   }
 

@@ -125,6 +125,29 @@ trait LdapObjectClassSchemaTrait
   }
 
   /**
+   * Safe helper to resolve a default Type ID for a given CO and type attribute.
+   *
+   * @param int|null $coId CO ID
+   * @param string $attribute Attribute in Models.attribute form (eg: Names.type)
+   * @param string $value Type value (eg: official)
+   * @return int|null Resolved type ID, or null if not found
+   * @since COmanage Registry v5.3.0
+   */
+  public function resolveDefaultTypeId(?int $coId, string $attribute, string $value): ?int
+  {
+    if (empty($coId)) {
+      return null;
+    }
+
+    try {
+      $Types = TableRegistry::getTableLocator()->get('Types');
+      return $Types->getTypeId($coId, $attribute, $value);
+    } catch (\Throwable $e) {
+      return null;
+    }
+  }
+
+  /**
    * After saving a schema plugin entity, synchronize its status with the parent LdapSchemas record.
    *
    * @param EventInterface $event Event

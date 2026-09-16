@@ -152,47 +152,19 @@ class EduMemberSchemasTable extends Table {
   }
 
   /**
-   * Define the LDAP Schema attributes for eduMember.
+   * Default schema values for eduMember.
    *
-   * Notes:
-   * - "extendedtype" is not supported in v5.
-   * - For hasMember, we provide a database-backed default identifier Type via default_type_id.
-   *
-   * @return array Array of supported attributes
-   * @throws \Throwable
+   * @param int|null $coId CO ID for resolving default Types
+   * @return array<string, mixed> Column defaults
    * @since  COmanage Registry v5.3.0
    */
-  public function getAttributes(): array {
-    // Default identifier type is UID; resolve to Types.id if we have CO context.
-    $coId = !empty($this->curCoId) ? (int)$this->curCoId : null;
-    $uidTypeId = null;
+  public function getDefaults(?int $coId = null): array {
+    $coId = $coId ?? (!empty($this->curCoId) ? (int)$this->curCoId : null);
+    $defaults = [];
 
-    if (!empty($coId)) {
-      $Types = TableRegistry::getTableLocator()->get('Types');
-      // Type "value" is stored lower-case (eg "uid") in Registry defaults
-      $uidTypeId = $Types->getTypeId($coId, 'Identifiers.type', 'uid');
-    }
+    $defaults['has_member_type_id'] = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'uid');
 
-    return [
-      'eduMember' => [
-        'objectclass' => [
-          'required' => false
-        ],
-        'attributes' => [
-          'isMemberOf' => [
-            'required'    => false,
-            'multiple'    => true,
-            'description' => __d('ldap_connector', 'field.LdapConnector.eduMember.isMemberOf')
-          ],
-          'hasMember' => [
-            'required'         => false,
-            'multiple'         => true,
-            'default_type_id'  => $uidTypeId,
-            'description'      => __d('ldap_connector', 'field.LdapConnector.eduMember.hasMember')
-          ]
-        ]
-      ]
-    ];
+    return array_filter($defaults, static fn($v) => $v !== null);
   }
 
 

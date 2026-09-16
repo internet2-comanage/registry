@@ -136,37 +136,18 @@ class GroupOfNamesSchemasTable extends Table {
   }
 
   /**
-   * Define the LDAP Schema attributes for groupOfNames.
+   * Default schema values for groupOfNames.
    *
-   * @return array Array of supported attributes
-   * @throws \Throwable
+   * Required attributes (cn, member) are enabled by default.
+   *
+   * @param int|null $coId CO ID for resolving default Types
+   * @return array<string, mixed> Column defaults
    * @since  COmanage Registry v5.3.0
    */
-  public function getAttributes(): array {
+  public function getDefaults(?int $coId = null): array {
     return [
-      'groupOfNames' => [
-        'objectclass' => [
-          'required' => false
-        ],
-        'attributes' => [
-          'cn' => [
-            'required' => true,
-            'multiple' => false
-          ],
-          'member' => [
-            'required' => true,
-            'multiple' => true
-          ],
-          'owner' => [
-            'required' => false,
-            'multiple' => true
-          ],
-          'description' => [
-            'required' => false,
-            'multiple' => false
-          ]
-        ]
-      ]
+      'cn'     => true,
+      'member' => true,
     ];
   }
 

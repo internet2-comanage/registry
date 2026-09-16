@@ -120,25 +120,17 @@ class LdapPublicKeySchemasTable extends Table {
   }
 
   /**
-   * Define the LDAP Schema attributes for ldapPublicKey.
+   * Default schema values for ldapPublicKey.
    *
-   * @return array Array of supported attributes
-   * @throws \Throwable
+   * Required attribute (ssh_public_key) is enabled by default.
+   *
+   * @param int|null $coId CO ID for resolving default Types
+   * @return array<string, mixed> Column defaults
    * @since  COmanage Registry v5.3.0
    */
-  public function getAttributes(): array {
+  public function getDefaults(?int $coId = null): array {
     return [
-      'ldapPublicKey' => [
-        'objectclass' => [
-          'required' => false
-        ],
-        'attributes' => [
-          'sshPublicKey' => [
-            'required' => true,
-            'multiple' => true
-          ]
-        ]
-      ]
+      'ssh_public_key' => true,
     ];
   }
 

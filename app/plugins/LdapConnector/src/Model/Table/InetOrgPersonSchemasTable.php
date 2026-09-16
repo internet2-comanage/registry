@@ -288,109 +288,27 @@ class InetOrgPersonSchemasTable extends Table
   }
 
   /**
-   * Define the LDAP Schema attributes for inetOrgPerson.
+   * Default schema values for inetOrgPerson.
    *
-   * Notes:
-   * - "Extended attributes" are not used in v5; per-attribute types are handled via Types + type_id.
-   * - Default types are resolved via Types->getTypeId() (database-backed).
-   *
-   * @return array Array of supported attributes and metadata for UI/configuration.
-   * @throws \Throwable
-   * @since COmanage Registry v5.3.0
+   * @param int|null $coId CO ID for resolving default Types
+   * @return array<string, mixed> Column defaults
+   * @since  COmanage Registry v5.3.0
    */
-  public function getAttributes(): array
+  public function getDefaults(?int $coId = null): array
   {
-    $coId = !empty($this->curCoId) ? (int)$this->curCoId : null;
+    $coId = $coId ?? (!empty($this->curCoId) ? (int)$this->curCoId : null);
+    $defaults = [];
 
-    $Types = null;
-    if (!empty($coId)) {
-      $Types = TableRegistry::getTableLocator()->get('Types');
-    }
+    $defaults['given_name_type_id']      = $this->resolveDefaultTypeId($coId, 'Names.type', 'official');
+    $defaults['display_name_type_id']    = $this->resolveDefaultTypeId($coId, 'Names.type', 'preferred');
+    $defaults['labeled_uri_type_id']     = $this->resolveDefaultTypeId($coId, 'Urls.type', 'official');
+    $defaults['mail_type_id']            = $this->resolveDefaultTypeId($coId, 'EmailAddresses.type', 'official');
+    $defaults['mobile_type_id']          = $this->resolveDefaultTypeId($coId, 'TelephoneNumbers.type', 'mobile');
+    $defaults['employee_number_type_id'] = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'eppn');
+    $defaults['address_type_id']         = $this->resolveDefaultTypeId($coId, 'Addresses.type', 'office');
+    $defaults['uid_type_id']             = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'uid');
 
-    $officialNameTypeId  = (!empty($Types) ? $Types->getTypeId($coId, 'Names.type', 'official') : null);
-    $preferredNameTypeId = (!empty($Types) ? $Types->getTypeId($coId, 'Names.type', 'preferred') : null);
-
-    $officialEmailTypeId = (!empty($Types) ? $Types->getTypeId($coId, 'EmailAddresses.type', 'official') : null);
-    $officeAddrTypeId = (!empty($Types) ? $Types->getTypeId($coId, 'Addresses.type', 'official') : null);
-    $officialUrlTypeId   = (!empty($Types) ? $Types->getTypeId($coId, 'Urls.type', 'official') : null);
-
-    $mobileTelTypeId     = (!empty($Types) ? $Types->getTypeId($coId, 'TelephoneNumbers.type', 'mobile') : null);
-
-    $eppnIdentifierTypeId = (!empty($Types) ? $Types->getTypeId($coId, 'Identifiers.type', 'eppn') : null);
-    $uidIdentifierTypeId  = (!empty($Types) ? $Types->getTypeId($coId, 'Identifiers.type', 'uid') : null);
-
-    return [
-      'inetOrgPerson' => [
-        'objectclass' => [
-          'required' => true,
-        ],
-        'attributes' => [
-          'givenName' => [
-            'required'        => false,
-            'multiple'        => true,
-            'type_attribute'  => 'Names.type',
-            'default_type_id' => $officialNameTypeId,
-          ],
-          'displayName' => [
-            'required'        => false,
-            'multiple'        => false,
-            'type_attribute'  => 'Names.type',
-            'default_type_id' => $preferredNameTypeId,
-          ],
-          'o' => [
-            'required' => false,
-            'multiple' => true,
-          ],
-          'labeledURI' => [
-            'required'        => false,
-            'multiple'        => true,
-            'type_attribute'  => 'Urls.type',
-            'default_type_id' => $officialUrlTypeId,
-          ],
-          'mail' => [
-            'required'        => false,
-            'multiple'        => true,
-            'type_attribute'  => 'EmailAddresses.type',
-            'default_type_id' => $officialEmailTypeId,
-          ],
-          'mobile' => [
-            'required'        => false,
-            'multiple'        => true,
-            'type_attribute'  => 'TelephoneNumbers.type',
-            'default_type_id' => $mobileTelTypeId,
-          ],
-          'employeeNumber' => [
-            'required'        => false,
-            'multiple'        => false,
-            'type_attribute'  => 'Identifiers.type',
-            'default_type_id' => $eppnIdentifierTypeId,
-          ],
-          'employeeType' => [
-            'required' => false,
-            'multiple' => true,
-          ],
-          'roomNumber' => [
-            'required' => false,
-            'multiple' => true,
-            'grouping' => 'address',
-          ],
-          'uid' => [
-            'required'        => false,
-            'multiple'        => true,
-            'alloworgvalue'   => true,
-            'type_attribute'  => 'Identifiers.type',
-            'default_type_id' => $uidIdentifierTypeId,
-          ],
-        ],
-        'groupings' => [
-          'address' => [
-            'label'            => 'Address',
-            'multiple'         => true,
-            'default_type_id'  => $officeAddrTypeId,
-          ],
-        ],
-      ],
-    ];
+    return array_filter($defaults, static fn($v) => $v !== null);
   }
 
   /**

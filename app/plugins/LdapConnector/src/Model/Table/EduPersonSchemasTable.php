@@ -247,83 +247,23 @@ class EduPersonSchemasTable extends Table
   }
 
   /**
-   * Define the LDAP Schema attributes for eduPerson.
+   * Default schema values for eduPerson.
    *
-   * Resolves database-backed default type IDs (where available) based on the current CO context.
-   *
-   * @return array Array of supported attributes and metadata for UI/configuration.
-   * @throws \Throwable
-   * @since COmanage Registry v5.3.0
+   * @param int|null $coId CO ID for resolving default Types
+   * @return array<string, mixed> Column defaults
+   * @since  COmanage Registry v5.3.0
    */
-  public function getAttributes(): array
+  public function getDefaults(?int $coId = null): array
   {
-    $coId = !empty($this->curCoId) ? (int)$this->curCoId : null;
+    $coId = $coId ?? (!empty($this->curCoId) ? (int)$this->curCoId : null);
+    $defaults = [];
 
-    $Types = null;
-    if (!empty($coId)) {
-      $Types = TableRegistry::getTableLocator()->get('Types');
-    }
+    $defaults['edu_person_nickname_type_id']             = $this->resolveDefaultTypeId($coId, 'Names.type', 'preferred');
+    $defaults['edu_person_principal_name_type_id']       = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'eppn');
+    $defaults['edu_person_principal_name_prior_type_id'] = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'eppn');
+    $defaults['edu_person_unique_id_type_id']            = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'enterprise');
 
-    $preferredNameTypeId = (!empty($Types) ? $Types->getTypeId($coId, 'Names.type', 'preferred') : null);
-
-    $eppnIdentifierTypeId = (!empty($Types) ? $Types->getTypeId($coId, 'Identifiers.type', 'eppn') : null);
-    $enterpriseIdentifierTypeId = (!empty($Types) ? $Types->getTypeId($coId, 'Identifiers.type', 'enterprise') : null);
-
-    return [
-      'eduPerson' => [
-        'objectclass' => [
-          'required' => false
-        ],
-        'attributes' => [
-          'eduPersonAffiliation' => [
-            'required'       => false,
-            'multiple'       => true,
-            'type_attribute' => 'PersonRoles.affiliation_type'
-          ],
-          'eduPersonEntitlement' => [
-            'required' => false,
-            'multiple' => true
-          ],
-          'eduPersonNickname' => [
-            'required'        => false,
-            'multiple'        => true,
-            'type_attribute'  => 'Names.type',
-            'default_type_id' => $preferredNameTypeId
-          ],
-          'eduPersonOrcid' => [
-            'required'      => false,
-            'multiple'      => true,
-            'alloworgvalue' => true
-          ],
-          'eduPersonPrincipalName' => [
-            'required'        => false,
-            'multiple'        => false,
-            'alloworgvalue'   => true,
-            'type_attribute'  => 'Identifiers.type',
-            'default_type_id' => $eppnIdentifierTypeId
-          ],
-          'eduPersonPrincipalNamePrior' => [
-            'required'        => false,
-            'multiple'        => true,
-            'type_attribute'  => 'Identifiers.type',
-            'default_type_id' => $eppnIdentifierTypeId
-          ],
-          'eduPersonScopedAffiliation' => [
-            'required'       => false,
-            'multiple'       => true,
-            'requirescope'   => true,
-            'type_attribute' => 'PersonRoles.affiliation_type'
-          ],
-          'eduPersonUniqueId' => [
-            'required'        => false,
-            'multiple'        => false,
-            'requirescope'    => true,
-            'type_attribute'  => 'Identifiers.type',
-            'default_type_id' => $enterpriseIdentifierTypeId
-          ]
-        ]
-      ]
-    ];
+    return array_filter($defaults, static fn($v) => $v !== null);
   }
 
   /**

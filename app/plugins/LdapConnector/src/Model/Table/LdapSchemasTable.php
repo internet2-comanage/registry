@@ -123,7 +123,17 @@ class LdapSchemasTable extends Table {
     }
 
     $schemaTable = $this->getSchemaPluginTable((string)$entity->plugin);
-    $this->createSchemaPluginRow($schemaTable, (int)$entity->id, $entity->status ?? null);
+    $coId = null;
+    if (!empty($this->curCoId)) {
+      $coId = (int)$this->curCoId;
+    } else {
+      try {
+        $coId = $this->calculateCoForRecord($entity);
+      } catch (\Throwable $e) {
+        // best effort
+      }
+    }
+    $this->createSchemaPluginRow($schemaTable, (int)$entity->id, $entity->status ?? null, $coId);
 
     return true;
   }
@@ -146,12 +156,17 @@ class LdapSchemasTable extends Table {
    * @param \Cake\ORM\Table $schemaTable Schema plugin table
    * @param int $ldapSchemaId LdapSchemas.id
    * @param string|null $status Initial status to set (defaults to Active if null)
+   * @param int|null $coId CO ID for resolving default Types
    * @return void
    * @throws \Throwable
    * @since COmanage Registry v5.3.0
    */
-  protected function createSchemaPluginRow(\Cake\ORM\Table $schemaTable, int $ldapSchemaId, ?string $status = null): void
-  {
+  protected function createSchemaPluginRow(
+    \Cake\ORM\Table $schemaTable,
+    int $ldapSchemaId,
+    ?string $status = null,
+    ?int $coId = null
+  ): void {
     $data = ['ldap_schema_id' => $ldapSchemaId];
 
     $tableSchema = $schemaTable->getSchema();
@@ -159,48 +174,20 @@ class LdapSchemasTable extends Table {
       $data['status'] = $status ?? \App\Lib\Enum\SuspendableStatusEnum::Active;
     }
 
-    $defs = $this->getSchemaPluginAttributeDefinitions($schemaTable);
-    if (!empty($defs)) {
-      foreach ($defs as $objectClass => $ocCfg) {
-        $attrs = (array)($ocCfg['attributes'] ?? []);
-        foreach ($attrs as $attrName => $attrCfg) {
-          $colName = \Cake\Utility\Inflector::underscore($attrName);
-          $typeColName = $colName . '_type_id';
+    $defaults = [];
+    if (method_exists($schemaTable, 'getDefaults')) {
+      $defaults = (array)$schemaTable->getDefaults($coId);
+    }
 
-          if ($tableSchema->hasColumn($typeColName) && !empty($attrCfg['default_type_id'])) {
-            $data[$typeColName] = (int)$attrCfg['default_type_id'];
-          }
-          if ($tableSchema->hasColumn($colName) && !empty($attrCfg['required'])) {
-            $data[$colName] = true;
-          }
-        }
+    foreach ($defaults as $col => $val) {
+      if ($tableSchema->hasColumn($col) && $val !== null) {
+        $data[$col] = $val;
       }
     }
 
     $schemaRow = $schemaTable->newEntity($data);
 
     $schemaTable->saveOrFail($schemaRow, ['validate' => false, 'checkRules' => false]);
-  }
-
-  /**
-   * Fetch the schema plugin's attribute definitions.
-   *
-   * Convention: schema plugin table implements getAttributes(): array
-   *
-   * @param \Cake\ORM\Table $schemaTable Schema plugin table
-   * @return array<string, mixed> Objectclass keyed definitions
-   * @since COmanage Registry v5.3.0
-   */
-  protected function getSchemaPluginAttributeDefinitions(\Cake\ORM\Table $schemaTable): array
-  {
-    if (!method_exists($schemaTable, 'getAttributes')) {
-      return [];
-    }
-
-    /** @var array<string, mixed> $defs */
-    $defs = (array)$schemaTable->getAttributes();
-
-    return $defs;
   }
 
   /**

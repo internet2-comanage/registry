@@ -167,79 +167,22 @@ class OrganizationalPersonSchemasTable extends Table
   }
 
   /**
-   * Define the LDAP Schema attributes for OrganizationalPerson.
+   * Default schema values for OrganizationalPerson.
    *
-   * @return array
+   * @param int|null $coId CO ID for resolving default Types
+   * @return array<string, mixed> Column defaults
    * @since  COmanage Registry v5.3.0
    */
-  public function getAttributes(): array
+  public function getDefaults(?int $coId = null): array
   {
-    // Resolve database-backed default type IDs, if we have a CO context.
-    // Many Registry tables rely on $this->curCoId (populated by CoIdEventListener).
-    $coId = !empty($this->curCoId) ? (int)$this->curCoId : null;
+    $coId = $coId ?? (!empty($this->curCoId) ? (int)$this->curCoId : null);
+    $defaults = [];
 
-    $officeTelTypeId = null;
-    $faxTelTypeId = null;
-    $officeAddrTypeId = null;
+    $defaults['telephone_number_type_id']           = $this->resolveDefaultTypeId($coId, 'TelephoneNumbers.type', 'office');
+    $defaults['facsimile_telephone_number_type_id'] = $this->resolveDefaultTypeId($coId, 'TelephoneNumbers.type', 'fax');
+    $defaults['address_type_id']                    = $this->resolveDefaultTypeId($coId, 'Addresses.type', 'office');
 
-    if (!empty($coId)) {
-      $Types = TableRegistry::getTableLocator()->get('Types');
-
-      $officeTelTypeId  = $Types->getTypeId($coId, 'TelephoneNumbers.type', 'office');
-      $faxTelTypeId     = $Types->getTypeId($coId, 'TelephoneNumbers.type', 'fax');
-      $officeAddrTypeId = $Types->getTypeId($coId, 'Addresses.type', 'office');
-    }
-
-    return [
-      'organizationalPerson' => [
-        'objectclass' => [
-          'required' => true,
-        ],
-        'attributes' => [
-          'title' => [
-            'required' => false,
-            'multiple' => true,
-          ],
-          'ou' => [
-            'required' => false,
-            'multiple' => true,
-          ],
-          'telephoneNumber' => [
-            'required'         => false,
-            'multiple'         => true,
-            'default_type_id'  => $officeTelTypeId,
-          ],
-          'facsimileTelephoneNumber' => [
-            'required'         => false,
-            'multiple'         => true,
-            'default_type_id'  => $faxTelTypeId,
-          ],
-          'street' => [
-            'required'  => false,
-            'grouping'  => 'address',
-          ],
-          'l' => [
-            'required'  => false,
-            'grouping'  => 'address',
-          ],
-          'st' => [
-            'required'  => false,
-            'grouping'  => 'address',
-          ],
-          'postalCode' => [
-            'required'  => false,
-            'grouping'  => 'address',
-          ],
-        ],
-        'groupings' => [
-          'address' => [
-            'label'            => 'Address',
-            'multiple'         => true,
-            'default_type_id'  => $officeAddrTypeId,
-          ],
-        ],
-      ],
-    ];
+    return array_filter($defaults, static fn($v) => $v !== null);
   }
 
   /**
