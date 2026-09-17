@@ -209,7 +209,10 @@ class LdapSchemasTable extends Table {
 
     $validator->integer('ldap_provisioner_id')->requirePresence('ldap_provisioner_id', 'create');
     $this->registerStringValidation($validator, $schema, 'plugin', true);
-    $this->registerStringValidation($validator, $schema, 'status', true);
+    $validator->add('status', [
+      'content' => ['rule' => ['inList', \App\Lib\Enum\SuspendableStatusEnum::getConstValues()]]
+    ]);
+    $validator->notEmptyString('status');
     $this->registerStringValidation($validator, $schema, 'description', false);
 
     return $validator;

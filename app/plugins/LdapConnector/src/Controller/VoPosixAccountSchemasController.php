@@ -30,37 +30,13 @@ declare(strict_types=1);
 namespace LdapConnector\Controller;
 
 use App\Controller\StandardPluginController;
-use Cake\Event\EventInterface;
-use Cake\Http\Response;
 
 class VoPosixAccountSchemasController extends StandardPluginController {
-  use \LdapConnector\Lib\Traits\SchemaPluginCoIdTrait;
+  use \LdapConnector\Lib\Traits\SchemaPluginControllerTrait;
 
   protected array $paginate = [
     'order' => [
       'VoPosixAccountSchemas.id' => 'asc'
     ]
   ];
-
-  /**
-   * Callback run prior to the request render.
-   *
-   * @param EventInterface $event Cake Event
-   * @return Response|void|null
-   * @throws \Throwable
-   * @since  COmanage Registry v5.3.0
-   */
-  public function beforeRender(EventInterface $event) {
-    $link = $this->getPrimaryLink(true);
-
-    if(!empty($link->value)) {
-      $this->set('vv_bc_parent_obj', $this->VoPosixAccountSchemas->LdapSchemas->get($link->value));
-      $this->set('vv_bc_parent_displayfield', $this->VoPosixAccountSchemas->LdapSchemas->getDisplayField());
-      $this->set('vv_bc_parent_primarykey', $this->VoPosixAccountSchemas->LdapSchemas->getPrimaryKey());
-    }
-
-    $this->syncSchemaStatusForRender();
-
-    return parent::beforeRender($event);
-  }
 }

@@ -34,7 +34,6 @@ use App\Model\Entity\ProvisioningTarget;
 use App\Model\Entity\Person;
 use App\Model\Entity\Group;
 use Cake\Datasource\EntityInterface;
-use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
 use Cake\Validation\Validator;
@@ -52,7 +51,6 @@ class EduMemberSchemasTable extends Table {
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
   use \LdapConnector\Lib\Traits\LdapObjectClassSchemaTrait;
-  use \LdapConnector\Lib\Traits\LdapSchemaProvisioningConfigTrait;
 
   /**
    * Perform Cake model initialization.
@@ -134,21 +132,6 @@ class EduMemberSchemasTable extends Table {
   public function supportsGroups(): bool
   {
     return true;
-  }
-
-  /**
-   * Generates a display field for the given entity.
-   *
-   * @param EntityInterface $entity The entity being processed.
-   * @return string|null The generated display field, or null if unavailable.
-   * @since  COmanage Registry v5.3.0
-   */
-  public function generateDisplayField(EntityInterface $entity): ?string {
-    if (empty($entity->ldap_schema) || empty($entity->ldap_schema->description)) {
-      return null;
-    }
-
-    return (string)$entity->ldap_schema->description;
   }
 
   /**
@@ -395,27 +378,6 @@ class EduMemberSchemasTable extends Table {
     $validator->allowEmptyString('has_member_type_id');
 
     return $validator;
-  }
-
-  /**
-   * Build application integrity rules.
-   *
-   * @param RulesChecker $rules Rules checker to be modified.
-   * @return RulesChecker Modified rules checker with additional integrity rules.
-   * @throws \Throwable
-   * @since  COmanage Registry v5.3.0
-   */
-  public function buildRules(RulesChecker $rules): RulesChecker {
-    $rules->add(
-      $rules->isUnique(
-        ['ldap_schema_id'],
-        'Duplicate eduMember Schema definition for this LDAP Schema'
-      ),
-      'uniqueEduMemberSchemaPerSchema',
-      ['errorField' => 'ldap_schema_id']
-    );
-
-    return $rules;
   }
 
   /**

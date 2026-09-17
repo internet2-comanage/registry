@@ -32,7 +32,6 @@ namespace LdapConnector\Model\Table;
 use App\Model\Entity\Person;
 use App\Model\Entity\ProvisioningTarget;
 use Cake\Datasource\EntityInterface;
-use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
 use Cake\Validation\Validator;
@@ -50,7 +49,6 @@ class LdapPublicKeySchemasTable extends Table {
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
   use \LdapConnector\Lib\Traits\LdapObjectClassSchemaTrait;
-  use \LdapConnector\Lib\Traits\LdapSchemaProvisioningConfigTrait;
 
   /**
    * Perform Cake model initialization.
@@ -99,24 +97,6 @@ class LdapPublicKeySchemasTable extends Table {
         'deleted' => ['platformAdmin', 'coAdmin'],
       ]
     ]);
-  }
-
-  /**
-   * Generates a display field for the given entity.
-   *
-   * This method retrieves a description from the provisioning target
-   * if available and uses it as the display field.
-   *
-   * @param EntityInterface $entity The entity being processed.
-   * @return string|null The generated display field, or null if unavailable.
-   * @since  COmanage Registry v5.3.0
-   */
-  public function generateDisplayField(EntityInterface $entity): ?string {
-    if (empty($entity->ldap_schema) || empty($entity->ldap_schema->description)) {
-      return null;
-    }
-
-    return (string)$entity->ldap_schema->description;
   }
 
   /**
@@ -287,29 +267,6 @@ class LdapPublicKeySchemasTable extends Table {
     $validator->allowEmptyString('ssh_public_key');
 
     return $validator;
-  }
-
-  /**
-   * Build application integrity rules.
-   *
-   * Ensures that there are no duplicate LDAP Public Key Schema definitions for a given LDAP Schema.
-   *
-   * @param RulesChecker $rules Rules checker to be modified.
-   * @return RulesChecker Modified rules checker with additional integrity rules.
-   * @throws \Throwable
-   * @since  COmanage Registry v5.3.0
-   */
-  public function buildRules(RulesChecker $rules): RulesChecker {
-    $rules->add(
-      $rules->isUnique(
-        ['ldap_schema_id'],
-        'Duplicate LDAP Public Key Schema definition for this LDAP Schema'
-      ),
-      'uniqueLdapPublicKeySchemaPerSchema',
-      ['errorField' => 'ldap_schema_id']
-    );
-
-    return $rules;
   }
 
   /**

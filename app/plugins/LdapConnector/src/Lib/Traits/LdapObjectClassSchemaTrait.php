@@ -29,9 +29,12 @@ declare(strict_types=1);
 
 namespace LdapConnector\Lib\Traits;
 
+use App\Lib\Enum\SuspendableStatusEnum;
+use App\Model\Entity\ProvisioningTarget;
 use ArrayObject;
 use Cake\Datasource\EntityInterface;
 use Cake\Event\EventInterface;
+use Cake\ORM\RulesChecker;
 use Cake\ORM\TableRegistry;
 
 trait LdapObjectClassSchemaTrait
@@ -44,6 +47,57 @@ trait LdapObjectClassSchemaTrait
    * @since  COmanage Registry v5.3.0
    */
   abstract public function ldapObjectClass(): string;
+
+  /**
+   * Generates a display field for the given schema entity.
+   *
+   * @param EntityInterface $entity The entity being processed.
+   * @return string|null The generated display field, or null if unavailable.
+   * @since COmanage Registry v5.3.0
+   */
+  public function generateDisplayField(EntityInterface $entity): ?string
+  {
+    if (!empty($entity->ldap_schema) && !empty($entity->ldap_schema->description)) {
+      return (string)$entity->ldap_schema->description;
+    }
+
+    if (!empty($entity->ldap_schema_id)) {
+      try {
+        $LdapSchemas = TableRegistry::getTableLocator()->get('LdapConnector.LdapSchemas');
+        $schema = $LdapSchemas->get((int)$entity->ldap_schema_id);
+        if (!empty($schema->description)) {
+          return (string)$schema->description;
+        }
+      } catch (\Throwable $e) {
+        // Fallback to null
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * Build application integrity rules.
+   *
+   * Ensures that there are no duplicate schema definitions for a given LDAP Schema.
+   *
+   * @param RulesChecker $rules Rules checker to be modified.
+   * @return RulesChecker Modified rules checker with additional integrity rules.
+   * @since COmanage Registry v5.3.0
+   */
+  public function buildRules(RulesChecker $rules): RulesChecker
+  {
+    $rules->add(
+      $rules->isUnique(
+        ['ldap_schema_id'],
+        'Duplicate schema definition for this LDAP Schema'
+      ),
+      'uniqueSchemaPerLdapSchema',
+      ['errorField' => 'ldap_schema_id']
+    );
+
+    return $rules;
+  }
 
   /**
    * Ensure 'objectClass' includes this schema's objectclass when this schema emitted attributes.
@@ -170,5 +224,145 @@ trait LdapObjectClassSchemaTrait
     }
 
     return true;
+  }
+
+  /**
+   * Resolve the active schema record for a schema plugin model and provisioning target.
+   *
+   * @param ProvisioningTarget $provisioningTarget
+   * @param string|null $schemaPluginModel Eg "LdapConnector.EduMemberSchemas" (defaults to current table's registry alias)
+   * @return EntityInterface|null
+   * @throws \Throwable
+   * @since COmanage Registry v5.3.0
+   */
+  protected function resolveSchemaRecordForProvisioningTarget(
+    ProvisioningTarget $provisioningTarget,
+    ?string $schemaPluginModel = null
+  ): ?EntityInterface {
+    $ldapProvisionerId = $this->resolveLdapProvisionerIdForProvisioningTarget($provisioningTarget);
+    if (empty($ldapProvisionerId)) {
+      return null;
+    }
+
+    if ($schemaPluginModel === null) {
+      $schemaPluginModel = $this->getRegistryAlias();
+    }
+
+    $ldapSchemaId = $this->resolveActiveLdapSchemaId(
+      ldapProvisionerId: $ldapProvisionerId,
+      schemaPluginModel: $schemaPluginModel
+    );
+
+    if (empty($ldapSchemaId)) {
+      return null;
+    }
+
+    $record = $this->find()
+      ->where([
+        $this->aliasField('ldap_schema_id') => $ldapSchemaId,
+      ])
+      ->first();
+
+    if (empty($record)) {
+      return null;
+    }
+
+    if (isset($record->status) && $record->status !== SuspendableStatusEnum::Active) {
+      return null;
+    }
+
+    return $record;
+  }
+
+  /**
+   * Resolve ldap_provisioners.id for the given ProvisioningTarget.
+   *
+   * @param ProvisioningTarget $provisioningTarget Provisioning target entity
+   * @return int|null LdapProvisioners.id or null if not found / invalid
+   * @throws \Throwable
+   * @since COmanage Registry v5.3.0
+   */
+  protected function resolveLdapProvisionerIdForProvisioningTarget(
+    ProvisioningTarget $provisioningTarget
+  ): ?int {
+    $provisioningTargetId = (int)($provisioningTarget->id ?? 0);
+    if ($provisioningTargetId < 1) {
+      return null;
+    }
+
+    $LdapProvisioners = TableRegistry::getTableLocator()->get('LdapConnector.LdapProvisioners');
+
+    $ldapProvisioner = $LdapProvisioners->find()
+      ->select(['id'])
+      ->where(['LdapProvisioners.provisioning_target_id' => $provisioningTargetId])
+      ->orderBy(['LdapProvisioners.id' => 'ASC'])
+      ->first();
+
+    if (empty($ldapProvisioner) || empty($ldapProvisioner->id)) {
+      return null;
+    }
+
+    return (int)$ldapProvisioner->id;
+  }
+
+  /**
+   * Resolve the active ldap_schemas.id for a given ldap_provisioner_id and schema plugin model.
+   *
+   * @param int $ldapProvisionerId LdapProvisioners.id
+   * @param string $schemaPluginModel Eg "LdapConnector.EduMemberSchemas"
+   * @return int|null LdapSchemas.id or null if no active row exists
+   * @throws \Throwable
+   * @since COmanage Registry v5.3.0
+   */
+  protected function resolveActiveLdapSchemaId(int $ldapProvisionerId, string $schemaPluginModel): ?int
+  {
+    if ($ldapProvisionerId < 1 || $schemaPluginModel === '') {
+      return null;
+    }
+
+    $LdapSchemas = TableRegistry::getTableLocator()->get('LdapConnector.LdapSchemas');
+
+    $schema = $LdapSchemas->find()
+      ->select(['id'])
+      ->where([
+        'LdapSchemas.ldap_provisioner_id' => $ldapProvisionerId,
+        'LdapSchemas.plugin'             => $schemaPluginModel,
+        'LdapSchemas.status'             => SuspendableStatusEnum::Active,
+      ])
+      ->orderBy(['LdapSchemas.id' => 'ASC'])
+      ->first();
+
+    if (empty($schema) || empty($schema->id)) {
+      return null;
+    }
+
+    return (int)$schema->id;
+  }
+
+  /**
+   * Determine if "attribute options" are enabled.
+   *
+   * @param ProvisioningTarget $provisioningTarget
+   * @return bool
+   * @throws \Throwable
+   * @since COmanage Registry v5.3.0
+   */
+  protected function attributeOptionsEnabled(ProvisioningTarget $provisioningTarget): bool
+  {
+    if (!empty($provisioningTarget->ldap_provisioner) && is_object($provisioningTarget->ldap_provisioner)) {
+      return !empty($provisioningTarget->ldap_provisioner->attr_opts);
+    }
+
+    $ldapProvisionerId = $this->resolveLdapProvisionerIdForProvisioningTarget($provisioningTarget);
+    if (!empty($ldapProvisionerId)) {
+      $LdapProvisioners = TableRegistry::getTableLocator()->get('LdapConnector.LdapProvisioners');
+      $row = $LdapProvisioners->find()
+        ->select(['attr_opts'])
+        ->where(['LdapProvisioners.id' => $ldapProvisionerId])
+        ->first();
+      return !empty($row->attr_opts);
+    }
+
+    return false;
   }
 }

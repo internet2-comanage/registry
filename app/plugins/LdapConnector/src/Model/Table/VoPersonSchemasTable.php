@@ -32,7 +32,6 @@ namespace LdapConnector\Model\Table;
 use App\Model\Entity\ProvisioningTarget;
 use App\Model\Entity\Person;
 use Cake\Datasource\EntityInterface;
-use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
@@ -50,7 +49,6 @@ class VoPersonSchemasTable extends Table
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
   use \LdapConnector\Lib\Traits\LdapObjectClassSchemaTrait;
-  use \LdapConnector\Lib\Traits\LdapSchemaProvisioningConfigTrait;
 
   /**
    * Perform Cake model initialization.
@@ -200,22 +198,6 @@ class VoPersonSchemasTable extends Table
         'deleted' => ['platformAdmin', 'coAdmin'],
       ],
     ]);
-  }
-
-  /**
-   * Generates a display field for the given entity.
-   *
-   * @param EntityInterface $entity The entity being processed.
-   * @return string|null The generated display field, or null if unavailable.
-   * @since v5.3.0
-   */
-  public function generateDisplayField(EntityInterface $entity): ?string
-  {
-    if (empty($entity->ldap_schema) || empty($entity->ldap_schema->description)) {
-      return null;
-    }
-
-    return (string)$entity->ldap_schema->description;
   }
 
   /**
@@ -1147,27 +1129,6 @@ class VoPersonSchemasTable extends Table
     }
 
     return $validator;
-  }
-
-  /**
-   * Build application integrity rules.
-   *
-   * @param RulesChecker $rules Rules checker.
-   * @return RulesChecker
-   * @since  COmanage Registry v5.3.0
-   */
-  public function buildRules(RulesChecker $rules): RulesChecker
-  {
-    $rules->add(
-      $rules->isUnique(
-        ['ldap_schema_id'],
-        'Duplicate voPerson Schema definition for this LDAP Schema'
-      ),
-      'uniqueVoPersonSchemaPerSchema',
-      ['errorField' => 'ldap_schema_id']
-    );
-
-    return $rules;
   }
 
   /**

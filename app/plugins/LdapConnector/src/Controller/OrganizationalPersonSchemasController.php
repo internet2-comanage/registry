@@ -30,54 +30,14 @@ declare(strict_types=1);
 namespace LdapConnector\Controller;
 
 use App\Controller\StandardPluginController;
-use Cake\Event\EventInterface;
-use Cake\Http\Response;
 
 class OrganizationalPersonSchemasController extends StandardPluginController
 {
-  use \LdapConnector\Lib\Traits\SchemaPluginCoIdTrait;
+  use \LdapConnector\Lib\Traits\SchemaPluginControllerTrait;
 
   protected array $paginate = [
     'order' => [
       'OrganizationalPersonSchemas.id' => 'asc'
     ]
   ];
-
-  /**
-   * Callback run prior to the request render.
-   *
-   * @param EventInterface $event Cake Event
-   * @return Response|void|null
-   * @throws \Throwable
-   * @since  COmanage Registry v5.3.0
-   */
-  public function beforeRender(EventInterface $event)
-  {
-    $link = $this->getPrimaryLink(true);
-
-    if (!empty($link->value)) {
-      $this->set('vv_bc_parent_obj', $this->OrganizationalPersonSchemas->LdapSchemas->get($link->value));
-      $this->set('vv_bc_parent_displayfield', $this->OrganizationalPersonSchemas->LdapSchemas->getDisplayField());
-      $this->set('vv_bc_parent_primarykey', $this->OrganizationalPersonSchemas->LdapSchemas->getPrimaryKey());
-    }
-
-    $this->syncSchemaStatusForRender();
-
-    return parent::beforeRender($event);
-  }
-
-  /**
-   * Calculate the CO ID for the current request context.
-   *
-   * For /ldap-connector/organizational-person-schemas/edit/:id, derive CO via:
-   * OrganizationalPersonSchemas(id) -> LdapSchemas -> LdapProvisioners -> ProvisioningTargets -> co_id
-   *
-   * @return int|null CO ID if it can be determined, else null
-   * @throws \Throwable
-   * @since COmanage Registry v5.3.0
-   */
-  public function calculateRequestedCOID(): ?int
-  {
-    return $this->calculateRequestedCOIDForSchemaPluginEdit();
-  }
 }

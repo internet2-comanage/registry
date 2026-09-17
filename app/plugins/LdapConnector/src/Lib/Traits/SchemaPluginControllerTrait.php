@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry LDAP Connector Schema Plugin CO ID Resolution Trait
+ * COmanage Registry LDAP Connector Schema Plugin Controller Trait
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -29,10 +29,40 @@ declare(strict_types=1);
 
 namespace LdapConnector\Lib\Traits;
 
-trait SchemaPluginCoIdTrait
+use Cake\Datasource\EntityInterface;
+use Cake\Event\EventInterface;
+use Cake\Http\Response;
+
+trait SchemaPluginControllerTrait
 {
   /**
-   * Calculate the CO ID for the current request context for a schema plugin edit page.
+   * Callback run prior to the request render.
+   *
+   * Establishes the breadcrumb parent object (LdapSchema) and synchronizes status before render.
+   *
+   * @param EventInterface $event Cake Event.
+   * @return Response|void|null
+   * @throws \Throwable
+   * @since COmanage Registry v5.3.0
+   */
+  public function beforeRender(EventInterface $event)
+  {
+    $link = $this->getPrimaryLink(true);
+
+    if (!empty($link->value)) {
+      $ldapSchemasTable = $this->getCurrentTable()->LdapSchemas;
+      $this->set('vv_bc_parent_obj', $ldapSchemasTable->get($link->value));
+      $this->set('vv_bc_parent_displayfield', $ldapSchemasTable->getDisplayField());
+      $this->set('vv_bc_parent_primarykey', $ldapSchemasTable->getPrimaryKey());
+    }
+
+    $this->syncSchemaStatusForRender();
+
+    return parent::beforeRender($event);
+  }
+
+  /**
+   * Calculate the CO ID for the current request context for a schema plugin page.
    *
    * This helper resolves CO ID via:
    * SchemaPluginTable(id) -> LdapSchemas -> LdapProvisioners -> ProvisioningTargets -> co_id
@@ -40,16 +70,15 @@ trait SchemaPluginCoIdTrait
    * Intended for controllers like:
    * - /ldap-connector/*-schemas/edit/:id
    *
-   * @param string $actionName Controller action name to match (default: "edit").
    * @return int|null CO ID if it can be determined, else null.
    * @throws \Throwable
    * @since COmanage Registry v5.3.0
    */
-  protected function calculateRequestedCOIDForSchemaPluginEdit(string $actionName = 'edit'): ?int
+  public function calculateRequestedCOID(): ?int
   {
     $action = (string)$this->request->getParam('action');
 
-    if ($action !== $actionName) {
+    if ($action !== 'edit') {
       return null;
     }
 
@@ -63,13 +92,17 @@ trait SchemaPluginCoIdTrait
     // Works for any schema plugin controller because StandardPluginController provides getCurrentTable()
     $SchemaPluginTable = $this->getCurrentTable();
 
-    $row = $SchemaPluginTable->get($schemaPluginRowId, contain: [
-      'LdapSchemas' => [
-        'LdapProvisioners' => [
-          'ProvisioningTargets',
+    try {
+      $row = $SchemaPluginTable->get($schemaPluginRowId, contain: [
+        'LdapSchemas' => [
+          'LdapProvisioners' => [
+            'ProvisioningTargets',
+          ],
         ],
-      ],
-    ]);
+      ]);
+    } catch (\Cake\Datasource\Exception\RecordNotFoundException $e) {
+      return null;
+    }
 
     if (!empty($row->ldap_schema)
       && !empty($row->ldap_schema->ldap_provisioner)
@@ -82,11 +115,15 @@ trait SchemaPluginCoIdTrait
     if (!empty($row->ldap_schema_id)) {
       $LdapSchemas = $SchemaPluginTable->getAssociation('LdapSchemas')->getTarget();
 
-      $ldapSchema = $LdapSchemas->get((int)$row->ldap_schema_id, contain: [
-        'LdapProvisioners' => [
-          'ProvisioningTargets',
-        ],
-      ]);
+      try {
+        $ldapSchema = $LdapSchemas->get((int)$row->ldap_schema_id, contain: [
+          'LdapProvisioners' => [
+            'ProvisioningTargets',
+          ],
+        ]);
+      } catch (\Cake\Datasource\Exception\RecordNotFoundException $e) {
+        return null;
+      }
 
       if (!empty($ldapSchema->ldap_provisioner)
         && !empty($ldapSchema->ldap_provisioner->provisioning_target)
