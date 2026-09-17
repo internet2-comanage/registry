@@ -317,7 +317,7 @@ msgid "MostlyStaticPages.default.modify"
 msgstr "This page cannot be renamed, suspended, or given a different context"
 
 msgid "MostlyStaticPages.slug.invalid"
-msgstr "Slug contains invalid characters"
+msgstr "Slug may only contain lowercase alphanumeric characters, dashes, and periods."
 
 msgid "MostlyStaticResources.disabled"
 msgstr "This feature is not available"

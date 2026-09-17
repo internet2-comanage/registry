@@ -123,8 +123,8 @@ if($vv_action != 'add') {
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')  // Convert most accented characters to ascii.
       .toLowerCase()                                     // This aligns with backend validation.
       .trim()                                            // Trim any wrapping spaces.
-      .replace(/\s+/g, '-')                              // Convert all remaining spaces to hyphens.
-      .replace(/[^a-z0-9._\-]/g, '');                    // This aligns with backend validation.
+      .replace(/[\s_]+/g, '-')                           // Convert all remaining spaces and underscores to hyphens.
+      .replace(/[^a-z0-9.\-]/g, '');                     // This aligns with backend validation.
   }
 
   $(function() {
