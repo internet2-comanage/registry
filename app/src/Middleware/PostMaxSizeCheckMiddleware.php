@@ -42,7 +42,7 @@ class PostMaxSizeCheckMiddleware implements MiddlewareInterface {
   public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface {
     if ($request->is('post')) {
       $contentLength = (int)$request->getHeaderLine('Content-Length');
-      $postMaxBytes = $this->iniSizeToBytes(ini_get('post_max_size'));
+      $postMaxBytes = ini_parse_quantity(ini_get('post_max_size'));
 
       if ($contentLength > 0 && $postMaxBytes > 0 && $contentLength > $postMaxBytes) {
         // Route the user back to where they came from with an error message if possible.
@@ -64,25 +64,5 @@ class PostMaxSizeCheckMiddleware implements MiddlewareInterface {
     }
 
     return $handler->handle($request);
-  }
-
-  protected function iniSizeToBytes(string $val): int {
-    $val = trim($val);
-    if ($val === '') {
-      return 0;
-    }
-
-    $unit = strtolower($val[strlen($val) - 1]);
-    $num = (int)$val;
-
-    // Convert the value to bytes by letting it fall through the switch statement starting at
-    // the correct unit. If we start with "g", the value will be multiplied by 1024 three times.
-    switch ($unit) {
-      case 'g': $num *= 1024;
-      case 'm': $num *= 1024;
-      case 'k': $num *= 1024;
-    }
-
-    return $num;
   }
 }
