@@ -79,11 +79,11 @@ if($vv_action != 'add') {
         </div>
       </div>
     ';
-
-    $fields['HTML'] = [
-      'html' => $msrDisplay
-    ];
   }
+
+  $fields['HTML'] = [
+    'html' => $msrDisplay
+  ];
 }
 
 if($vv_action != 'view') {

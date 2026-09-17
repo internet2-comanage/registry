@@ -950,7 +950,7 @@ msgid "MostlyStaticResources.file_content"
 msgstr "File to Upload"
 
 msgid "MostlyStaticResources.image"
-msgstr "Resource Image"
+msgstr "Image"
 
 msgid "MostlyStaticResources.name"
 msgstr "Slug"
