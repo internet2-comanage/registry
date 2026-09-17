@@ -152,42 +152,73 @@ class GroupOfNamesSchemasTable extends Table {
   }
 
   /**
-   * Hook to assemble the attributes for this specific schema.
+   * Hook to assemble LDAP attributes for the groupOfNames schema.
    *
-   * Best-effort mapping for groupOfNames (Groups only):
-   * - objectClass: Always emitted when this schema contributes any attributes; includes this schema's objectclass.
-   * - cn: Group name (fallback: description, then ".")
-   * - description: Group description
-   * - member: Member DNs (resolved from LdapProvisionerDns for each active+valid member person_id)
-   * - owner: Owner DNs (best-effort; from $group->group_owners if present, else from owners_group_id membership)
+   * The groupOfNames structural objectclass (RFC 4519) represents a group entry in the directory
+   * (Groups only). Attributes are exported based on the direct column configuration of the schema entity:
    *
-   * Example return value (for a Group provision):
+   * Supported attributes and rationale:
+   * - cn (Common Name):
+   *   - Single-valued. Enabled via boolean flag `cn` (required by RFC 4519).
+   *   - Derived from the Group name (fallback: description, then '.').
+   *     Included as the mandatory naming attribute for the group entry.
+   * - description:
+   *   - Single-valued. Enabled via boolean flag `description`.
+   *   - Derived from the Group description. Included to publish the human-readable description.
+   * - member:
+   *   - Multi-valued. Enabled via boolean flag `member` (required by RFC 4519).
+   *   - Contains the full Distinguished Names (DNs) of the group's active, valid members,
+   *     resolved from `LdapProvisionerDns` for the current provisioner target.
+   *     Included as the mandatory membership list for groupOfNames entries.
+   *     Note: If enabled and no member DNs can be resolved, an UnderflowException('member') is
+   *     thrown to prevent creating an RFC-invalid entry in LDAP.
+   * - owner:
+   *   - Multi-valued. Enabled via boolean flag `owner`.
+   *   - Contains the Distinguished Names (DNs) of group owners, resolved from `LdapProvisionerDns`
+   *     via the group's designated owners group (`groups.owners_group_id`).
+   *     Included to publish administrative ownership of the group in LDAP.
    *
+   * Operation semantics:
+   * - On add ($op = 'add'): emits only attributes that have populated values.
+   * - On modify or rename ($op = 'modify' | 'rename'): for optional attributes like `owner`,
+   *   if configured but no owner DNs can be resolved, emits an empty array (`owner => []`)
+   *   to clear previously set values in LDAP.
+   * - Whenever attributes are contributed, ensures the `groupOfNames` objectclass is present in `objectClass`.
+   *
+   * Example (typical add for a Group):
+   * <code>
    * [
-   *   'objectClass'  => ['groupOfNames'],
-   *   'cn'           => 'A+ Parkour Club',
-   *   'description'  => 'we like to jump over things',
-   *   'member'       => [
-   *     'uid=rob,ou=people,dc=example,dc=org',
-   *     'uid=alice,ou=people,dc=example,dc=org',
+   *   'objectClass' => ['groupOfNames'],
+   *   'cn'          => 'Faculty Council',
+   *   'description' => 'Elected faculty governance committee',
+   *   'member'      => [
+   *     'uid=jdoe,ou=people,dc=example,dc=org',
+   *     'uid=asmith,ou=people,dc=example,dc=org'
    *   ],
-   *   'owner'        => [
-   *     'uid=rob,ou=people,dc=example,dc=org'
+   *   'owner'       => [
+   *     'uid=jdoe,ou=people,dc=example,dc=org'
    *   ]
    * ]
+   * </code>
    *
-   * Notes:
-   * - This method only returns attributes that are enabled for export (required OR export)
-   *   in the schema instance configuration.
-   * - Ggroup membership is re-evaluated as "active+valid" at assembly time
-   *   (People.status in {Active, GracePeriod}, validity window on GroupMembers).
-   * - If member is enabled but no member DNs can be resolved, this method throws UnderflowException('member')
+   * Example (modify/rename where owner group has no members and owner attribute is cleared):
+   * <code>
+   * [
+   *   'objectClass' => ['groupOfNames'],
+   *   'cn'          => 'Faculty Council',
+   *   'member'      => [
+   *     'uid=jdoe,ou=people,dc=example,dc=org'
+   *   ],
+   *   'owner'       => []
+   * ]
+   * </code>
    *
    * @param ProvisioningTarget $provisioningTarget The provisioning target being processed.
-   * @param string $className Name of the model being provisioned (eg: People, Groups).
-   * @param object $data Provisioned entity (Person or Group).
+   * @param string $className Name of the model being provisioned ('People' or 'Groups').
+   * @param object $data Provisioned entity (eg: Group).
    * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
-   * @return array<string,mixed> Assembled attributes
+   * @return array<string,mixed> Assembled LDAP attributes for this schema.
+   * @throws \UnderflowException If `member` is enabled but no member DNs can be resolved.
    * @throws \Throwable
    * @since COmanage Registry v5.3.0
    */

@@ -267,55 +267,62 @@ class EduPersonSchemasTable extends Table
   }
 
   /**
-   * Hook to assemble the attributes for this specific schema (eduPerson).
+   * Hook to assemble LDAP attributes for the eduPerson schema.
    *
-   * This method is invoked by the LDAP provisioning pipeline while building the outbound
-   * LDAP attribute set for an entry. It returns a plain PHP array suitable for passing
-   * to the LDAP server add/modify operations (eg `ldap_add` / `ldap_mod_replace`-style payloads).
+   * The eduPerson schema defines attributes for Higher Education and Research identity
+   * management (People only). Attributes are exported based on the direct column configuration
+   * of the schema entity:
    *
-   * Contract:
-   * - Only return attributes that are enabled in the schema instance configuration.
-   * - If this schema contributes any attributes, it MUST also ensure the schema objectclass
-   *   (`eduPerson`) is present in `objectClass` (see ensureSchemaObjectClass()).
+   * Supported attributes and rationale:
+   * - eduPersonAffiliation:
+   *   - Multi-valued. Enabled when `edu_person_affiliation_type_id` is configured.
+   *   - Derived from valid Person Roles matching the selected affiliation type.
+   *     Prefers the associated Type's `edupersonaffiliation` mapping; otherwise falls back to `value`.
+   *     Included to describe the person's relationship to the institution (eg 'faculty', 'staff', 'student').
+   * - eduPersonScopedAffiliation:
+   *   - Multi-valued. Enabled when `edu_person_scoped_affiliation_type_id` is configured.
+   *   - Derived from valid Person Roles matching the selected affiliation type, formatted with the
+   *     target scope suffix appended (eg 'staff@example.org').
+   *     Included to provide domain-scoped affiliation suitable for cross-realm federated access.
+   * - eduPersonEntitlement:
+   *   - Multi-valued. Enabled via boolean flag `edu_person_entitlement`.
+   *   - Derived from the Person's active, valid group memberships (eg 'CO:members:active').
+   *     Included to assert memberships and entitlements for federated authorization.
+   * - eduPersonNickname:
+   *   - Multi-valued. Enabled when `edu_person_nickname_type_id` is configured.
+   *   - Derived from Name records matching the selected name type (eg 'preferred'), rendered as
+   *     a common-name-like string (eg 'John Doe'). Included for preferred/informal name display.
+   * - eduPersonOrcid:
+   *   - Multi-valued. Enabled via boolean flag `edu_person_orcid`.
+   *   - Derived from Identifier records of type 'orcid' (eg 'https://orcid.org/0000-0002-1825-0097').
+   *     Included to link researcher identity with scholarly persistent identifiers.
+   * - eduPersonPrincipalName:
+   *   - Single-valued. Enabled when `edu_person_principal_name_type_id` is configured.
+   *   - Derived from the primary matching Identifier record (eg 'eppn', formatted as 'user@scope').
+   *     Included as the primary persistent, scoped identifier for federated authentication.
+   * - eduPersonPrincipalNamePrior:
+   *   - Multi-valued. Enabled when `edu_person_principal_name_prior_type_id` is configured.
+   *   - Derived from Identifier records matching the configured type.
+   *     Included to retain historical or superseded principal identifiers across account renames.
+   * - eduPersonUniqueId:
+   *   - Single-valued. Enabled when `edu_person_unique_id_type_id` is configured.
+   *   - Derived from the primary matching Identifier record (eg 'enterprise'), formatted with the
+   *     scope suffix appended. Included to provide an opaque, non-reassignable unique identifier.
    *
    * Operation semantics:
-   * - On {@see $op} = 'add': emit only attributes that have values.
-   * - On {@see $op} = 'modify' or 'rename': for any enabled attribute that cannot be populated,
-   *   emit an empty array (`attr => []`) to request removal of any previously provisioned values.
-   *   (Deletion semantics depend on the caller/LDAP server implementation.)
+   * - On add ($op = 'add'): emits only attributes that have populated values.
+   * - On modify or rename ($op = 'modify' | 'rename'): for any enabled attribute that cannot be
+   *   populated (e.g. nickname removed, affiliation expired), emits an empty array (`attr => []`)
+   *   to request attribute removal/clearing in LDAP.
+   * - Whenever attributes are contributed, ensures the `eduPerson` objectclass is present in `objectClass`.
    *
-   * Mapping summary (People only, eduPerson):
-   * - eduPersonAffiliation:
-   *   - From Person Roles affiliation type (best-effort). If the contained affiliation Type entity
-   *     provides an eduPerson mapping, that value is preferred; otherwise the Type's `value` is used.
-   * - eduPersonScopedAffiliation:
-   *   - Same as eduPersonAffiliation, but with a scope suffix appended (eg `staff@example.org`).
-   *   - Only emitted when a scope suffix is configured/available; on modify/rename may be cleared.
-   * - eduPersonEntitlement:
-   *   - Best-effort derived from group memberships (eg contained Group names) unless a dedicated
-   *     entitlement mapping service is available upstream.
-   * - eduPersonNickname:
-   *   - From Name records filtered by configured `type_id` (default: preferred), rendered as a
-   *     CN-like string (eg "John Doe").
-   * - eduPersonOrcid:
-   *   - From Identifier records of configured `type_id` (default: ORCID), optionally preferring
-   *     organizational identity values when `use_org_value` is enabled.
-   * - eduPersonPrincipalName:
-   *   - Single-valued identifier (default: eppn), optionally preferring organizational identity
-   *     values when `use_org_value` is enabled.
-   * - eduPersonPrincipalNamePrior:
-   *   - Multi-valued identifiers (default: eppn), optionally preferring organizational identity
-   *     values when `use_org_value` is enabled.
-   * - eduPersonUniqueId:
-   *   - Single-valued identifier (default: enterprise) with scope suffix appended; requires scope.
-   *
-   * Example (typical add for "John Doe" with scope "example.org"):
+   * Example (typical add for a Person with scope "example.org"):
    * <code>
    * [
    *   'objectClass'                 => ['eduPerson'],
    *   'eduPersonAffiliation'        => ['staff', 'member'],
    *   'eduPersonScopedAffiliation'  => ['staff@example.org', 'member@example.org'],
-   *   'eduPersonEntitlement'        => ['CO:members:active', 'Some Service Group'],
+   *   'eduPersonEntitlement'        => ['CO:members:active', 'CO:COU:Faculty:members:active'],
    *   'eduPersonNickname'           => ['John Doe'],
    *   'eduPersonOrcid'              => ['https://orcid.org/0000-0002-1825-0097'],
    *   'eduPersonPrincipalName'      => 'jdoe@example.org',
@@ -324,19 +331,19 @@ class EduPersonSchemasTable extends Table
    * ]
    * </code>
    *
-   * Example (modify/rename where enabled attributes are now absent and should be cleared):
+   * Example (modify/rename where previously set values are now absent and must be cleared in LDAP):
    * <code>
    * [
    *   'objectClass'                 => ['eduPerson'],
+   *   'eduPersonNickname'           => [],
    *   'eduPersonOrcid'              => [],
-   *   'eduPersonPrincipalNamePrior' => [],
-   *   'eduPersonNickname'           => []
+   *   'eduPersonPrincipalNamePrior' => []
    * ]
    * </code>
    *
    * @param ProvisioningTarget $provisioningTarget The provisioning target being processed.
-   * @param string $className Name of the model being provisioned (eg: People, Groups).
-   * @param object $data Provisioned entity (eg: Person or Group).
+   * @param string $className Name of the model being provisioned ('People' or 'Groups').
+   * @param object $data Provisioned entity (eg: Person).
    * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
    * @return array<string,mixed> LDAP attributes contributed by this schema (wire attribute names).
    * @throws \Throwable

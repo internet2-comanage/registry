@@ -186,18 +186,97 @@ class OrganizationalPersonSchemasTable extends Table
   }
 
   /**
-   * Hook to assemble LDAP attributes for this schema.
+   * Hook to assemble LDAP attributes for the organizationalPerson schema.
    *
-   * This method is called during provisioning while building the outbound LDAP
-   * attribute set for an entry. Schema-specific implementations should:
-   * - return only attributes that are enabled for export in the schema instance
-   *   configuration (required OR export),
-   * - optionally emit empty arrays (`attr => []`) on modify/rename to request
-   *   attribute removal (deletion semantics depend on the caller).
+   * The organizationalPerson structural objectclass (RFC 4519) represents organizational employees
+   * and members (People only). All attributes in this schema are scoped to the Person's valid Person Roles
+   * (`person_roles`).
+   *
+   * Supported attributes and rationale:
+   * - title:
+   *   - Multi-valued. Enabled via boolean flag `title`.
+   *   - Derived from `person_roles.title`. Included to publish job title or organizational role.
+   * - ou (Organizational Unit):
+   *   - Multi-valued. Enabled via boolean flag `ou`.
+   *   - Derived from `person_roles.department` (or associated COU name). Included to publish department or division.
+   * - telephoneNumber:
+   *   - Multi-valued. Enabled when `telephone_number_type_id` is configured.
+   *   - Derived from TelephoneNumber records attached to valid Person Roles matching the selected telephone type (eg 'office').
+   *     Included to publish role-specific office telephone numbers.
+   * - facsimileTelephoneNumber:
+   *   - Multi-valued. Enabled when `facsimile_telephone_number_type_id` is configured.
+   *   - Derived from TelephoneNumber records attached to valid Person Roles matching the selected fax type (eg 'fax').
+   *     Included to publish role-specific fax numbers.
+   * - street:
+   *   - Multi-valued. Enabled via boolean flag `street` with type filtering via `address_type_id`.
+   *   - Derived from Address records attached to valid Person Roles matching the selected address type (eg 'office'),
+   *     taking the `street` field. Included to publish office physical street address.
+   * - l (Locality):
+   *   - Multi-valued. Enabled via boolean flag `l` with type filtering via `address_type_id`.
+   *   - Derived from Address records on valid Person Roles taking the `locality` field.
+   *     Included to publish office city/locality.
+   * - st (State or Province):
+   *   - Multi-valued. Enabled via boolean flag `st` with type filtering via `address_type_id`.
+   *   - Derived from Address records on valid Person Roles taking the `state` field.
+   *     Included to publish office state or region.
+   * - postalCode:
+   *   - Multi-valued. Enabled via boolean flag `postal_code` with type filtering via `address_type_id`.
+   *   - Derived from Address records on valid Person Roles taking the `postal_code` field.
+   *     Included to publish office postal/ZIP code.
+   *
+   * Role Scoping and Attribute Options:
+   * - When attribute options are enabled on the provisioning target (`attr_opts = true`), each role's values
+   *   are tagged with the role identifier (eg `title;role-101`, `telephoneNumber;role-101`).
+   * - When attribute options are disabled, attributes are aggregated under their standard base name.
+   *
+   * Operation semantics:
+   * - On add ($op = 'add'): emits only attributes that have populated values.
+   * - On modify or rename ($op = 'modify' | 'rename'): for any enabled attribute where no active role
+   *   values exist, emits an empty array (`attr => []`) to request attribute removal/clearing in LDAP.
+   * - Whenever attributes are contributed, ensures the `organizationalPerson` objectclass is present in `objectClass`.
+   *
+   * Example (typical add with attribute options disabled):
+   * <code>
+   * [
+   *   'objectClass'              => ['organizationalPerson'],
+   *   'title'                    => ['Associate Professor'],
+   *   'ou'                       => ['Computer Science'],
+   *   'telephoneNumber'          => ['+1 555 0199'],
+   *   'facsimileTelephoneNumber' => ['+1 555 0198'],
+   *   'street'                   => ['200 Science Lab'],
+   *   'l'                        => ['Anytown'],
+   *   'st'                       => ['CA'],
+   *   'postalCode'               => ['90210']
+   * ]
+   * </code>
+   *
+   * Example (typical add with attribute options enabled for multi-role user):
+   * <code>
+   * [
+   *   'objectClass'                  => ['organizationalPerson'],
+   *   'title;role-701'               => ['Associate Professor'],
+   *   'ou;role-701'                  => ['Computer Science'],
+   *   'telephoneNumber;role-701'     => ['+1 555 0199'],
+   *   'street;role-701'              => ['200 Science Lab'],
+   *   'title;role-702'               => ['Lab Director'],
+   *   'ou;role-702'                  => ['Robotics Institute']
+   * ]
+   * </code>
+   *
+   * Example (modify/rename where role address was removed and must be cleared in LDAP):
+   * <code>
+   * [
+   *   'objectClass' => ['organizationalPerson'],
+   *   'street'      => [],
+   *   'l'           => [],
+   *   'st'          => [],
+   *   'postalCode'  => []
+   * ]
+   * </code>
    *
    * @param ProvisioningTarget $provisioningTarget Provisioning target being processed.
-   * @param string $className Provisioned model name (eg: People, Groups).
-   * @param object $data Provisioned entity (eg: Person or Group).
+   * @param string $className Provisioned model name ('People' or 'Groups').
+   * @param object $data Provisioned entity (eg: Person).
    * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
    * @return array<string,mixed> LDAP attributes contributed by this schema.
    * @throws \Throwable

@@ -231,8 +231,66 @@ class VoPersonSchemasTable extends Table
   }
 
   /**
-   * Hook to assemble LDAP attributes for this schema.
+   * Hook to assemble LDAP attributes for the voPerson schema.
    *
+   * The voPerson auxiliary objectclass (REFEDS voPerson specification) defines attributes
+   * for Virtual Organization (VO) identity management and research collaborations (People only).
+   * Attributes are exported based on the direct column configuration of the schema entity:
+   *
+   * Supported attributes and rationale:
+   * - voPersonAffiliation:
+   *   - Multi-valued. Enabled via boolean flag `vo_person_affiliation`.
+   *   - Derived from valid Person Roles `affiliation_type` (`edupersonaffiliation` or `value`).
+   *     Included to describe the person's affiliation roles within the Virtual Organization.
+   * - voPersonAuthorName:
+   *   - Multi-valued. Enabled when `vo_person_author_name_type_id` is configured.
+   *   - Derived from Name records matching the selected name type, rendered in bibliographic citation
+   *     format (eg 'J. Doe'). Included for publication attribution and scholarly author identification.
+   * - voPersonApplicationUID:
+   *   - Multi-valued, application-scoped (eg 'voPersonApplicationUID;app-globus').
+   *     Enabled when `vo_person_application_uid_type_id` is configured.
+   *   - Derived from Identifier records matching the selected identifier type.
+   *     Included for service-specific account logins and cluster usernames.
+   * - voPersonApplicationPassword:
+   *   - Multi-valued, application-scoped (eg 'voPersonApplicationPassword;app-vpn').
+   *     Enabled via boolean flag `vo_person_application_password`.
+   *   - Derived from PasswordAuthenticator credentials mapped to services.
+   *     Included for application-specific authentication credentials.
+   * - voPersonExternalID:
+   *   - Multi-valued. Enabled when `vo_person_external_id_type_id` is configured.
+   *   - Derived from Identifier records matching the configured type.
+   *     Included to link external federated identity provider identifiers.
+   * - voPersonID:
+   *   - Single-valued. Enabled when `vo_person_id_type_id` is configured.
+   *   - Derived from the primary Identifier record of the configured type.
+   *     Included as the persistent, unique VO identifier for the individual.
+   * - voPersonSoRID:
+   *   - Multi-valued. Enabled when `vo_person_sorid_type_id` is configured.
+   *   - Derived from Identifier records matching the configured type.
+   *     Included to publish System of Record (SoR) identifiers.
+   * - voPersonCertificateDN:
+   *   - Multi-valued. Enabled via boolean flag `vo_person_certificate_dn`.
+   *   - Derived from client certificate credentials. Included for X.509 / grid authentication subject DNs.
+   * - voPersonCertificateIssuerDN:
+   *   - Multi-valued. Enabled via boolean flag `vo_person_certificate_issuer_dn`.
+   *   - Derived from client certificate issuer information. Included to identify issuing Certificate Authorities.
+   * - voPersonPolicyAgreement:
+   *   - Multi-valued. Enabled via boolean flag `vo_person_policy_agreement`.
+   *   - Derived from accepted Terms and Conditions agreements (`$person->t_and_c_agreements`), resolving T&C URLs.
+   *     Included to assert compliance with VO acceptable use and data protection policies.
+   * - voPersonStatus:
+   *   - Single-valued. Enabled via boolean flag `vo_person_status`.
+   *   - Derived from the Person's status (eg 'active', 'suspended'). Included to assert VO membership status.
+   * - voPersonToken:
+   *   - Multi-valued. Enabled via boolean flag `vo_person_token`.
+   *   - Derived from active authentication tokens. Included for token-based credential mapping.
+   *
+   * Operation semantics:
+   * - On add ($op = 'add'): emits only attributes that have populated values.
+   * - On modify or rename ($op = 'modify' | 'rename'): for any enabled attribute that cannot be
+   *   populated (e.g. certificates revoked, policy agreements expired), emits an empty array (`attr => []`)
+   *   to request attribute removal/clearing in LDAP.
+   * - Whenever attributes are contributed, ensures the `voPerson` objectclass is present in `objectClass`.
    *
    * Example return (typical add; attribute options disabled):
    * <code>
@@ -243,11 +301,11 @@ class VoPersonSchemasTable extends Table
    *   'voPersonExternalID'        => ['epuid:12345'],
    *   'voPersonID'                => ['epuid:12345'],
    *   'voPersonSoRID'             => ['sorid:HR:998877'],
-   *   'voPersonPolicyAgreement'   => ['https://example.org/tc'],
+   *   'voPersonPolicyAgreement'   => ['https://example.org/tc/acceptable-use'],
    *   'voPersonCertificateDN'     => ['CN=John Doe,OU=People,O=Example'],
    *   'voPersonCertificateIssuerDN' => ['CN=Example CA,O=Example'],
    *   'voPersonStatus'            => 'active',
-   *   'voPersonToken'             => ['abcdef123456'],
+   *   'voPersonToken'             => ['abcdef123456']
    * ]
    * </code>
    *
@@ -261,46 +319,36 @@ class VoPersonSchemasTable extends Table
    *   'voPersonAffiliation;role-102' => ['staff'],
    *
    *   // Language-tagged name values
-   *   'voPersonAuthorName;lang-en' => ['John Doe'],
-   *   'voPersonAuthorName;lang-fr' => ['Jean Doe'],
+   *   'voPersonAuthorName;lang-en' => ['J. Doe'],
    *
-   *   // Application-scoped identifier values (derived via identifier-type -> service short_label mapping)
+   *   // Application-scoped identifier values
    *   'voPersonApplicationUID;app-globus' => ['jdoe'],
    *   'voPersonApplicationUID;app-k8s'    => ['jdoe'],
    *
-   *   // Application-scoped passwords (derived via password-authenticator -> service short_label mapping)
+   *   // Application-scoped passwords
    *   'voPersonApplicationPassword;app-vpn'    => ['{SSHA}...'],
    *   'voPersonApplicationPassword;app-gitlab' => ['(CRYPT)...'],
    *
-   *   // Scope-scoped certificate attributes (eg per certificate/credential record)
-   *   'voPersonCertificateDN;scope-55'       => ['CN=John Doe,OU=People,O=Example'],
-   *   'voPersonCertificateIssuerDN;scope-55' => ['CN=Example CA,O=Example'],
-   *
-   *   // Time-scoped policy agreements (eg one per acceptance timestamp)
-   *   'voPersonPolicyAgreement;time-1735689600' => ['https://example.org/tc'],
-   *
-   *   // Type-scoped tokens (eg TOTP serials)
-   *   'voPersonToken;type-totp' => ['abcdef123456'],
-   *
-   *   // Status (and optionally per-role status)
+   *   // Status
    *   'voPersonStatus'          => 'active',
    *   'voPersonStatus;role-101' => 'active',
-   *   'voPersonStatus;role-102' => 'active',
+   *   'voPersonStatus;role-102' => 'active'
    * ]
    * </code>
    *
-   * Example return (modify/rename clearing enabled-but-missing):
+   * Example return (modify/rename clearing enabled-but-missing attributes in LDAP):
    * <code>
    * [
    *   'objectClass'                 => ['voPerson'],
    *   'voPersonCertificateDN'       => [],
    *   'voPersonCertificateIssuerDN' => [],
+   *   'voPersonPolicyAgreement'     => []
    * ]
    * </code>
    *
    * @param ProvisioningTarget $provisioningTarget Provisioning target being processed.
-   * @param string $className Provisioned model name (eg: People, Groups).
-   * @param object $data Provisioned entity (eg: Person or Group).
+   * @param string $className Provisioned model name ('People' or 'Groups').
+   * @param object $data Provisioned entity (eg: Person).
    * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
    * @return array<string,mixed> LDAP attributes contributed by this schema.
    * @throws \Throwable

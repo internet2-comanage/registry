@@ -136,33 +136,72 @@ class PersonSchemasTable extends Table {
   }
 
   /**
-   * Hook to assemble LDAP attributes for the "person" objectclass (People only).
+   * Hook to assemble LDAP attributes for the person schema.
    *
-   * Mapping:
-   * - cn: derived from the Person's primary name (prefer full_name; fallback "." if blank/missing)
-   * - sn: derived from the Person's primary name family (fallback "." if blank/missing)
-   * - userPassword: exports only salted SHA1 hashes (password_type = "SH") as "{SSHA}{$hash}"
-   * - pwdAccountLockedTime: set to "000001010000Z" when Person status is Expired or Suspended;
-   *   on modify/rename, cleared with an empty array when not applicable
+   * The person structural objectclass (RFC 4519) represents human individuals in the directory
+   * (People only). Attributes are exported based on the direct column configuration of the schema entity:
    *
-   * Example (modify):
+   * Supported attributes and rationale:
+   * - cn (Common Name):
+   *   - Single-valued. Enabled via boolean flag `cn` (required by RFC 4519).
+   *   - Derived from the Person's primary name (prefers `full_name`; fallback to `given + ' ' + family`, then '.').
+   *     Included as the mandatory common name attribute for person entries.
+   * - sn (Surname):
+   *   - Single-valued. Enabled via boolean flag `sn` (required by RFC 4519).
+   *   - Derived from the Person's primary name family (fallback: '.').
+   *     Included as the mandatory surname attribute for person entries.
+   * - userPassword:
+   *   - Multi-valued. Enabled via boolean flag `user_password`.
+   *   - Derived from active password records (`$person->passwords`) provisioned via PasswordAuthenticator
+   *     matching SSHA type (`type = 'SH'`), formatted with `{SSHA}` prefix.
+   *     Included to support direct LDAP bind authentication.
+   * - pwdAccountLockedTime:
+   *   - Single-valued. Enabled via boolean flag `pwd_account_locked_time`.
+   *   - When the Person's status is Suspended or Expired, set to the permanent lock timestamp '000001010000Z'
+   *     (used by OpenLDAP slapo-ppolicy and compatible directory servers to prevent authentication).
+   *     On modify/rename, if the account is active/unlocked, emits an empty array (`pwdAccountLockedTime => []`)
+   *     to remove the lock attribute from the directory entry.
+   *
+   * Operation semantics:
+   * - On add ($op = 'add'): emits only attributes that have populated values.
+   * - On modify or rename ($op = 'modify' | 'rename'): for attributes like `userPassword` or
+   *   `pwdAccountLockedTime`, emits an empty array (`attr => []`) when clearing is required.
+   * - Whenever attributes are contributed, ensures the `person` objectclass is present in `objectClass`.
+   *
+   * Example (typical add for an active Person):
+   * <code>
+   * [
+   *   'objectClass'  => ['person'],
+   *   'cn'           => 'Robert Andrews',
+   *   'sn'           => 'Andrews',
+   *   'userPassword' => ['{SSHA}w9jG4r8...hash...']
+   * ]
+   * </code>
+   *
+   * Example (modify where a suspended Person is unlocked, and passwords removed):
    * <code>
    * [
    *   'objectClass'          => ['person'],
    *   'cn'                   => 'Robert Andrews',
    *   'sn'                   => 'Andrews',
-   *   'userPassword'         => ['{SSHA}...'],
-   *   'pwdAccountLockedTime' => [],
+   *   'userPassword'         => [],
+   *   'pwdAccountLockedTime' => []
    * ]
    * </code>
    *
-   * Notes:
-   * - When this schema contributes any attributes, it also ensures 'objectClass' includes
-   *   this schema's objectclass (eg 'person').
+   * Example (modify where an active Person is suspended/locked):
+   * <code>
+   * [
+   *   'objectClass'          => ['person'],
+   *   'cn'                   => 'Robert Andrews',
+   *   'sn'                   => 'Andrews',
+   *   'pwdAccountLockedTime' => '000001010000Z'
+   * ]
+   * </code>
    *
    * @param ProvisioningTarget $provisioningTarget Provisioning target being processed.
-   * @param string $className Provisioned model name (eg: People, Groups).
-   * @param object $data Provisioned entity.
+   * @param string $className Provisioned model name ('People' or 'Groups').
+   * @param object $data Provisioned entity (eg: Person).
    * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
    * @return array<string,mixed> LDAP attributes for this schema.
    * @throws \Throwable

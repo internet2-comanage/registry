@@ -1079,15 +1079,21 @@ class LdapProvisionersTable extends Table {
    *
    * Only schema instances that are Active are considered. Each schema plugin table
    * is expected to implement:
-   *   assemblePluginAttributes(ProvisioningTarget $provisioningTarget, string $className, object $data): array
+   *   assemblePluginAttributes(
+   *     ProvisioningTarget $provisioningTarget,
+   *     string $className,
+   *     object $data,
+   *     ?string $op = null
+   *   ): array
    *
    * Returned attributes from all enabled schemas are merged.
    *
-   * @param ProvisioningTarget $provisioningTarget
-   * @param int $ldapProvisionerId
+   * @param ProvisioningTarget $provisioningTarget Provisioning target being processed.
+   * @param int $ldapProvisionerId LDAP provisioner configuration ID.
    * @param string $className 'People'|'Groups'
-   * @param object $data Person|Group
-   * @return array<string,mixed>
+   * @param object $data Person|Group entity.
+   * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
+   * @return array<string,mixed> Merged LDAP attributes keyed by LDAP attribute name.
    * @throws \Throwable
    * @since  COmanage Registry v5.3.0
    */

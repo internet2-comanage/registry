@@ -150,21 +150,39 @@ class VoPosixGroupSchemasTable extends Table {
   }
 
   /**
-   * Hook to assemble LDAP attributes for this schema.
+   * Hook to assemble LDAP attributes for the voPosixGroup schema.
    *
-   * This method is called during provisioning while building the outbound LDAP
-   * attribute set for an entry. Schema-specific implementations should:
-   * - return only attributes that are enabled for export in the schema instance
-   *   configuration (required OR export),
-   * - optionally emit empty arrays (`attr => []`) on modify/rename to request
-   *   attribute removal (deletion semantics depend on the caller).
+   * The voPosixGroup structural objectclass represents Virtual Organization Unix/POSIX groups
+   * (Groups only). Attributes are enabled via the direct boolean columns of the schema configuration:
    *
-   * Stub behavior:
-   * - Returns an empty array (no attributes contributed by this schema).
+   * Supported attributes and rationale:
+   * - cn (Common Name):
+   *   - Single-valued. Enabled via boolean flag `cn` (required).
+   *   - Common name of the VO POSIX group used by operating system lookups (eg 'vo-researchers').
+   * - voPosixAccountGidNumber:
+   *   - Single-valued integer string. Enabled via boolean flag `vo_posix_account_gid_number` (required).
+   *   - Unique numeric identifier for the VO POSIX group.
+   * - memberUid:
+   *   - Multi-valued. Enabled via boolean flag `member_uid`.
+   *   - List of member login usernames (UIDs) belonging to this VO POSIX group.
+   *
+   * Implementation note:
+   * - VO POSIX group attribute assembly is currently a stub pending VO POSIX service integration.
+   *   It returns an empty array until active data source mapping is connected.
+   *
+   * Example (expected return format when populated for a Group):
+   * <code>
+   * [
+   *   'objectClass'             => ['voPosixGroup'],
+   *   'cn'                      => 'vo-researchers',
+   *   'voPosixAccountGidNumber' => '2000',
+   *   'memberUid'               => ['jdoe', 'asmith', 'bjones']
+   * ]
+   * </code>
    *
    * @param ProvisioningTarget $provisioningTarget Provisioning target being processed.
-   * @param string $className Provisioned model name (eg: People, Groups).
-   * @param object $data Provisioned entity (eg: Person or Group).
+   * @param string $className Provisioned model name ('People' or 'Groups').
+   * @param object $data Provisioned entity (eg: Group).
    * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
    * @return array<string,mixed> LDAP attributes contributed by this schema.
    * @throws \Throwable

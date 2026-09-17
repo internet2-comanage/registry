@@ -169,35 +169,68 @@ class EduMemberSchemasTable extends Table {
 
 
   /**
-   * Hook to assemble the attributes for this specific schema.
+   * Hook to assemble LDAP attributes for the eduMember schema.
+   *
+   * The eduMember objectclass publishes group membership semantics bidirectionally:
+   * 1. On Person entries (className = "People"): exports group names via the multi-valued
+   *    `isMemberOf` attribute when the boolean configuration `is_member_of` is enabled.
+   *    This allows LDAP clients to inspect group memberships directly on the user's entry.
+   * 2. On Group entries (className = "Groups"): exports member identifiers via the multi-valued
+   *    `hasMember` attribute when an identifier type is selected in `has_member_type_id`
+   *    (e.g., UID, ePPN). This allows LDAP clients to inspect member identity handles on the
+   *    group's entry without requiring full DN references.
+   *
+   * Operation semantics:
+   * - On add ($op = 'add'): emits only attributes that have populated values.
+   * - On modify or rename ($op = 'modify' | 'rename'): if `has_member_type_id` is configured but
+   *   no matching identifiers are found, emits an empty array (`hasMember => []`) to signal
+   *   removal/clearing of the attribute in LDAP.
+   * - Whenever attributes are contributed, ensures the `eduMember` objectclass is present in `objectClass`.
    *
    * Example return values:
    *
-   * - For a Person provision (className = "People"):
-   *   [
-   *     'objectClass' => ['eduMember'],
-   *     'isMemberOf'  => ['CO:members:active', 'CO:members:all']
+   * - Person entry add/modify (className = "People", with is_member_of enabled):
+   * <code>
+   * [
+   *   'objectClass' => ['eduMember'],
+   *   'isMemberOf'  => [
+   *     'CO:members:active',
+   *     'Faculty Council',
+   *     'Research Group A'
    *   ]
+   * ]
+   * </code>
    *
-   * - For a Group provision (className = "Groups"):
-   *   [
-   *     'objectClass' => ['eduMember'],
-   *     'hasMember'   => ['alice', 'bob', 'carol']
+   * - Group entry add (className = "Groups", with has_member_type_id configured for UID):
+   * <code>
+   * [
+   *   'objectClass' => ['eduMember'],
+   *   'hasMember'   => [
+   *     'jdoe',
+   *     'asmith',
+   *     'bjones'
    *   ]
+   * ]
+   * </code>
    *
-   * - If no attributes are enabled/exported for this schema instance, or the current
-   *   entity does not match the supported model for an attribute:
-   *   []
+   * - Group entry modify/rename when member identifiers are removed (clearing in LDAP):
+   * <code>
+   * [
+   *   'objectClass' => ['eduMember'],
+   *   'hasMember'   => []
+   * ]
+   * </code>
    *
-   * Notes:
-   * - When this schema contributes any attributes, it also ensures 'objectClass' includes
-   *   this schema's objectclass (eg 'eduMember').
+   * - When no attributes are enabled in the schema configuration or entity type does not match:
+   * <code>
+   * []
+   * </code>
    *
    * @param ProvisioningTarget $provisioningTarget The provisioning target being processed.
-   * @param string $className Name of the model being provisioned (eg: People, Groups).
+   * @param string $className Name of the model being provisioned ('People' or 'Groups').
    * @param object $data Provisioned entity (Person or Group).
    * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
-   * @return array<string,mixed> Assembled attributes
+   * @return array<string,mixed> Assembled LDAP attributes keyed by LDAP attribute name.
    * @throws \Throwable
    * @since  COmanage Registry v5.3.0
    */

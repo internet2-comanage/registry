@@ -313,47 +313,63 @@ class InetOrgPersonSchemasTable extends Table
   }
 
   /**
-   * Hook to assemble the attributes for this specific schema.
+   * Hook to assemble LDAP attributes for the inetOrgPerson schema.
    *
-   * This method is invoked by {@see \LdapConnector\Model\Table\LdapProvisionersTable}
-   * while building the LDAP attribute set for an entry. It returns a plain PHP array
-   * suitable for passing to {@see \CoreServer\Model\Table\LdapServersTable::addEntry()}
-   * / {@see \CoreServer\Model\Table\LdapServersTable::modReplace()}.
+   * The inetOrgPerson structural objectclass (RFC 2798) represents people in directory services
+   * (People only). Attributes are exported based on the direct column configuration of the schema entity:
+   *
+   * Supported attributes and rationale:
+   * - givenName:
+   *   - Multi-valued. Enabled when `given_name_type_id` is configured.
+   *   - Derived from Name records matching the selected name type (eg 'official', 'preferred').
+   *     Included to publish the person's given/first name.
+   * - displayName:
+   *   - Single-valued. Enabled when `display_name_type_id` is configured.
+   *   - Derived from Name records matching the selected type (fallback: primary name), rendered
+   *     as a full name string. Included to provide preferred display formatting in address books.
+   * - o (Organization):
+   *   - Multi-valued. Enabled via boolean flag `o`.
+   *   - Derived from valid Person Roles `organization` values.
+   *     Included to publish institutional or employing organization names.
+   * - labeledURI:
+   *   - Multi-valued. Enabled when `labeled_uri_type_id` is configured.
+   *   - Derived from Url records matching the selected URL type, formatted as RFC 2079
+   *     "URI [label]" (eg 'https://example.org/profile Profile').
+   *     Included to publish website or profile links with human-readable labels.
+   * - mail:
+   *   - Multi-valued. Enabled when `mail_type_id` is configured.
+   *   - Derived from EmailAddress records matching the selected email type (eg 'official').
+   *     Included to publish primary contact email addresses.
+   * - mobile:
+   *   - Multi-valued. Enabled when `mobile_type_id` is configured.
+   *   - Derived from TelephoneNumber records matching the selected telephone type (eg 'mobile'),
+   *     searched across Person and contained Person Roles.
+   *     Included to publish mobile/cellular phone numbers.
+   * - employeeNumber:
+   *   - Single-valued. Enabled when `employee_number_type_id` is configured.
+   *   - Derived from Identifier records matching the configured type (eg 'enterprise' or 'eppn').
+   *     Included to publish unique employee or institutional ID numbers.
+   * - employeeType:
+   *   - Multi-valued. Enabled via boolean flag `employee_type`.
+   *   - Derived from valid Person Roles `affiliation_type->value` (unmapped string, eg 'staff', 'faculty').
+   *     Included to publish employment classifications.
+   * - roomNumber:
+   *   - Multi-valued. Enabled via boolean flag `room_number` with type filtering via `address_type_id`.
+   *   - Derived from Address records matching the configured address type (taking the `room` field).
+   *     Included for physical office or room location routing.
+   * - uid:
+   *   - Multi-valued. Enabled when `uid_type_id` is configured.
+   *   - Derived from Identifier records matching the selected identifier type (eg 'uid').
+   *     Included as the user's primary login account username/handle in LDAP.
    *
    * Operation semantics:
-   * - On {@see $op} = 'add': emit only attributes with values.
-   * - On {@see $op} = 'modify' or 'rename': if an attribute is enabled for export but
-   *   cannot be populated, emit an empty array (`attr => []`) to request removal of
-   *   any previously provisioned values.
+   * - On add ($op = 'add'): emits only attributes that have populated values.
+   * - On modify or rename ($op = 'modify' | 'rename'): for any enabled attribute that cannot be
+   *   populated (e.g. mobile number deleted, room vacated), emits an empty array (`attr => []`)
+   *   to request attribute removal/clearing in LDAP.
+   * - Whenever attributes are contributed, ensures the `inetOrgPerson` objectclass is present in `objectClass`.
    *
-   * Mapping summary (People only, inetOrgPerson):
-   * - givenName:
-   *   - From the Person's primary name `given`.
-   * - displayName:
-   *   - From the first matching Name record by configured type_id (fallback: primary name),
-   *     rendered as a CN-like string (see renderName()).
-   * - o:
-   *   - Best-effort from contained Person Roles `organization` values.
-   * - labeledURI:
-   *   - From contained Url records of configured type_id; if a description is present,
-   *     append as "URL DESCRIPTION".
-   * - mail:
-   *   - From contained EmailAddress records of configured type_id.
-   * - mobile:
-   *   - From contained TelephoneNumber records of configured type_id, searched on the
-   *     Person and then on each contained Person Role.
-   * - employeeNumber:
-   *   - From the first matching Identifier record of configured type_id (single-valued).
-   * - employeeType:
-   *   - Best-effort from contained Person Role affiliation_type->value (unmapped).
-   * - roomNumber:
-   *   - Best-effort from contained Address.room values (Person then Roles), filtered by
-   *     configured/default address type (grouping semantics).
-   * - uid:
-   *   - From Identifier records of configured type_id; if use_org_value is enabled and
-   *     organizational identities are contained, prefer org identity identifiers first.
-   *
-   * Example (typical add):
+   * Example (typical add for a Person):
    * <code>
    * [
    *   'objectClass'    => ['inetOrgPerson'],
@@ -362,7 +378,7 @@ class InetOrgPersonSchemasTable extends Table
    *   'o'              => ['Example University'],
    *   'mail'           => ['robert.andrews@example.org'],
    *   'mobile'         => ['+1 555 0100'],
-   *   'employeeNumber' => 'robert.andrews@example.org',
+   *   'employeeNumber' => 'E1002345',
    *   'employeeType'   => ['staff'],
    *   'roomNumber'     => ['Bldg 1, Room 203'],
    *   'labeledURI'     => ['https://example.org/profile/ra Profile'],
@@ -370,7 +386,7 @@ class InetOrgPersonSchemasTable extends Table
    * ]
    * </code>
    *
-   * Example (modify/rename where some values are now absent and must be cleared):
+   * Example (modify/rename where previously set values are now absent and must be cleared in LDAP):
    * <code>
    * [
    *   'objectClass' => ['inetOrgPerson'],
@@ -380,18 +396,11 @@ class InetOrgPersonSchemasTable extends Table
    * ]
    * </code>
    *
-   * Notes:
-   * - This method only returns attributes that are enabled in the schema instance configuration.
-   * - When this schema contributes any attributes, it also ensures 'objectClass' includes
-   *   this schema's objectclass (eg 'inetOrgPerson').
-   * - Value normalization/deduplication is performed conservatively here (array_unique);
-   *   deeper normalization is handled by the LDAP server and/or upstream provisioning rules.
-   *
    * @param ProvisioningTarget $provisioningTarget The provisioning target being processed.
-   * @param string $className Name of the model being provisioned (eg: People, Groups).
-   * @param object $data Provisioned entity (Person or Group).
+   * @param string $className Name of the model being provisioned ('People' or 'Groups').
+   * @param object $data Provisioned entity (eg: Person).
    * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
-   * @return array<string,mixed> Assembled attributes
+   * @return array<string,mixed> LDAP attributes contributed by this schema (wire attribute names).
    * @throws \Throwable
    * @since COmanage Registry v5.3.0
    */

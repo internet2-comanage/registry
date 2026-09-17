@@ -135,18 +135,48 @@ class LdapPublicKeySchemasTable extends Table {
   }
 
   /**
-   * Hook to assemble LDAP attributes for this schema.
+   * Hook to assemble LDAP attributes for the ldapPublicKey schema.
    *
-   * This method is called during provisioning while building the outbound LDAP
-   * attribute set for an entry. Schema-specific implementations should:
-   * - return only attributes that are enabled for export in the schema instance
-   *   configuration (required OR export),
-   * - optionally emit empty arrays (`attr => []`) on modify/rename to request
-   *   attribute removal (deletion semantics depend on the caller).
+   * The ldapPublicKey auxiliary objectclass exports public SSH keys to directory entries
+   * for OpenSSH LDAP public-key authentication (People only).
+   *
+   * Supported attributes and rationale:
+   * - sshPublicKey:
+   *   - Multi-valued. Enabled via boolean flag `ssh_public_key` (enabled by default).
+   *   - Extracted from active, non-deleted SSH key records (`$person->ssh_keys`) provisioned
+   *     via the SshKeyAuthenticator plugin.
+   *   - Formatted in OpenSSH wire format: "{type} {skey} [comment]" (eg 'ssh-ed25519 AAAAC3... jdoe@laptop').
+   *   - Included to allow SSH servers configured with AuthorizedKeysCommand to look up user keys directly from LDAP.
+   *
+   * Operation semantics:
+   * - On add ($op = 'add'): emits only attributes that have populated values.
+   * - On modify or rename ($op = 'modify' | 'rename'): if `ssh_public_key` is enabled but no active
+   *   keys exist on the person, emits an empty array (`sshPublicKey => []`) to request removal
+   *   of previously provisioned keys in LDAP.
+   * - Whenever attributes are contributed, ensures the `ldapPublicKey` objectclass is present in `objectClass`.
+   *
+   * Example (typical add for a Person with two SSH keys):
+   * <code>
+   * [
+   *   'objectClass'  => ['ldapPublicKey'],
+   *   'sshPublicKey' => [
+   *     'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGx... jdoe@laptop',
+   *     'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC... jdoe@workstation'
+   *   ]
+   * ]
+   * </code>
+   *
+   * Example (modify/rename where all keys have been revoked and must be cleared in LDAP):
+   * <code>
+   * [
+   *   'objectClass'  => ['ldapPublicKey'],
+   *   'sshPublicKey' => []
+   * ]
+   * </code>
    *
    * @param ProvisioningTarget $provisioningTarget Provisioning target being processed.
-   * @param string $className Provisioned model name (eg: People, Groups).
-   * @param object $data Provisioned entity (eg: Person or Group).
+   * @param string $className Provisioned model name ('People' or 'Groups').
+   * @param object $data Provisioned entity (eg: Person).
    * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
    * @return array<string,mixed> LDAP attributes contributed by this schema.
    * @throws \Throwable

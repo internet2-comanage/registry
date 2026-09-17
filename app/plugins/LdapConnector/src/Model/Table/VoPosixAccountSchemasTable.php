@@ -137,21 +137,48 @@ class VoPosixAccountSchemasTable extends Table {
   }
 
   /**
-   * Hook to assemble LDAP attributes for this schema.
+   * Hook to assemble LDAP attributes for the voPosixAccount schema.
    *
-   * This method is called during provisioning while building the outbound LDAP
-   * attribute set for an entry. Schema-specific implementations should:
-   * - return only attributes that are enabled for export in the schema instance
-   *   configuration (required OR export),
-   * - optionally emit empty arrays (`attr => []`) on modify/rename to request
-   *   attribute removal (deletion semantics depend on the caller).
+   * The voPosixAccount auxiliary objectclass defines Unix/POSIX account attributes
+   * within a Virtual Organization context (People only). Attributes are enabled via the direct
+   * boolean columns of the schema configuration:
    *
-   * Stub behavior:
-   * - Returns an empty array (no attributes contributed by this schema).
+   * Supported attributes and rationale:
+   * - voPosixAccountUidNumber:
+   *   - Single-valued integer string. Enabled via boolean flag `vo_posix_account_uid_number` (required).
+   *   - VO-scoped numeric user ID for Unix/cluster access.
+   * - voPosixAccountGidNumber:
+   *   - Single-valued integer string. Enabled via boolean flag `vo_posix_account_gid_number` (required).
+   *   - VO-scoped primary numeric group ID.
+   * - voPosixAccountHomeDirectory:
+   *   - Single-valued. Enabled via boolean flag `vo_posix_account_home_directory` (required).
+   *   - Path to the user's home directory within the VO cluster environment (eg '/vo/home/jdoe').
+   * - voPosixAccountLoginShell:
+   *   - Single-valued. Enabled via boolean flag `vo_posix_account_login_shell`.
+   *   - Default login shell for VO POSIX sessions (eg '/bin/bash').
+   * - voPosixAccountGecos:
+   *   - Single-valued. Enabled via boolean flag `vo_posix_account_gecos`.
+   *   - User information string for VO POSIX systems.
+   *
+   * Implementation note:
+   * - VO POSIX account attribute assembly is currently a stub pending VO POSIX service integration.
+   *   It returns an empty array until active data source mapping is connected.
+   *
+   * Example (expected return format when populated for a Person):
+   * <code>
+   * [
+   *   'objectClass'                 => ['voPosixAccount'],
+   *   'voPosixAccountUidNumber'     => '20005',
+   *   'voPosixAccountGidNumber'     => '2000',
+   *   'voPosixAccountHomeDirectory' => '/vo/home/jdoe',
+   *   'voPosixAccountLoginShell'    => '/bin/bash',
+   *   'voPosixAccountGecos'         => 'Jane Doe [VO Project]'
+   * ]
+   * </code>
    *
    * @param ProvisioningTarget $provisioningTarget Provisioning target being processed.
-   * @param string $className Provisioned model name (eg: People, Groups).
-   * @param object $data Provisioned entity (eg: Person or Group).
+   * @param string $className Provisioned model name ('People' or 'Groups').
+   * @param object $data Provisioned entity (eg: Person).
    * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
    * @return array<string,mixed> LDAP attributes contributed by this schema.
    * @throws \Throwable

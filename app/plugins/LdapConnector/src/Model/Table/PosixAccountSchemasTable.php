@@ -135,21 +135,59 @@ class PosixAccountSchemasTable extends Table {
   }
 
   /**
-   * Hook to assemble LDAP attributes for this schema.
+   * Hook to assemble LDAP attributes for the posixAccount schema.
    *
-   * This method is called during provisioning while building the outbound LDAP
-   * attribute set for an entry. Schema-specific implementations should:
-   * - return only attributes that are enabled for export in the schema instance
-   *   configuration (required OR export),
-   * - optionally emit empty arrays (`attr => []`) on modify/rename to request
-   *   attribute removal (deletion semantics depend on the caller).
+   * The posixAccount auxiliary objectclass (RFC 2307) provides Unix/POSIX system account
+   * information for individuals (People only). Attributes are enabled via the direct boolean
+   * columns of the schema configuration:
    *
-   * Stub behavior:
-   * - Returns an empty array (no attributes contributed by this schema).
+   * Supported attributes and rationale:
+   * - cn (Common Name):
+   *   - Single-valued. Enabled via boolean flag `cn` (required by RFC 2307).
+   *   - User's common name for Unix account identification.
+   * - uid (User Login Name):
+   *   - Single-valued. Enabled via boolean flag `uid` (required by RFC 2307).
+   *   - Unix username used to authenticate and log into POSIX systems.
+   * - uidNumber (Numeric User ID):
+   *   - Single-valued integer string. Enabled via boolean flag `uid_number` (required by RFC 2307).
+   *   - Unique numeric identifier for the POSIX user account.
+   * - gidNumber (Numeric Primary Group ID):
+   *   - Single-valued integer string. Enabled via boolean flag `gid_number` (required by RFC 2307).
+   *   - Numeric identifier of the user's primary POSIX group.
+   * - homeDirectory:
+   *   - Single-valued. Enabled via boolean flag `home_directory` (required by RFC 2307).
+   *   - Absolute path to the user's home directory (eg '/home/jdoe').
+   * - loginShell:
+   *   - Single-valued. Enabled via boolean flag `login_shell`.
+   *   - Default Unix shell path (eg '/bin/bash').
+   * - gecos:
+   *   - Single-valued. Enabled via boolean flag `gecos`.
+   *   - General user account information string (full name, office, phone).
+   * - userPassword:
+   *   - Multi-valued. Enabled via boolean flag `user_password`.
+   *   - Password hash for Unix authentication.
+   *
+   * Implementation note:
+   * - POSIX account attribute assembly is currently a stub pending POSIX service / Unix cluster
+   *   integration. It returns an empty array until active data source mapping is connected.
+   *
+   * Example (expected return format when populated for a Person):
+   * <code>
+   * [
+   *   'objectClass'   => ['posixAccount'],
+   *   'cn'            => 'Robert Andrews',
+   *   'uid'           => 'randrews',
+   *   'uidNumber'     => '10001',
+   *   'gidNumber'     => '1000',
+   *   'homeDirectory' => '/home/randrews',
+   *   'loginShell'    => '/bin/bash',
+   *   'gecos'         => 'Robert Andrews,Bldg 1 Room 203'
+   * ]
+   * </code>
    *
    * @param ProvisioningTarget $provisioningTarget Provisioning target being processed.
-   * @param string $className Provisioned model name (eg: People, Groups).
-   * @param object $data Provisioned entity (eg: Person or Group).
+   * @param string $className Provisioned model name ('People' or 'Groups').
+   * @param object $data Provisioned entity (eg: Person).
    * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
    * @return array<string,mixed> LDAP attributes contributed by this schema.
    * @throws \Throwable
