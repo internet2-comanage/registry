@@ -29,7 +29,6 @@ declare(strict_types=1);
 
 namespace LdapConnector\Lib\Traits;
 
-use Cake\Datasource\EntityInterface;
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
 
@@ -38,7 +37,7 @@ trait SchemaPluginControllerTrait
   /**
    * Callback run prior to the request render.
    *
-   * Establishes the breadcrumb parent object (LdapSchema) and synchronizes status before render.
+   * Establishes the breadcrumb parent object (LdapSchema).
    *
    * @param EventInterface $event Cake Event.
    * @return Response|void|null
@@ -55,8 +54,6 @@ trait SchemaPluginControllerTrait
       $this->set('vv_bc_parent_displayfield', $ldapSchemasTable->getDisplayField());
       $this->set('vv_bc_parent_primarykey', $ldapSchemasTable->getPrimaryKey());
     }
-
-    $this->syncSchemaStatusForRender();
 
     return parent::beforeRender($event);
   }
@@ -133,21 +130,5 @@ trait SchemaPluginControllerTrait
     }
 
     return null;
-  }
-
-  /**
-   * Synchronize the schema object status with parent LdapSchemas on GET before render.
-   *
-   * @return void
-   * @since COmanage Registry v5.3.0
-   */
-  protected function syncSchemaStatusForRender(): void
-  {
-    $vv_obj = $this->viewBuilder()->getVar('vv_obj');
-    if ($vv_obj instanceof \Cake\Datasource\EntityInterface) {
-      if (!empty($vv_obj->ldap_schema) && isset($vv_obj->ldap_schema->status) && $this->request->is('get')) {
-        $vv_obj->status = $vv_obj->ldap_schema->status;
-      }
-    }
   }
 }
