@@ -29,12 +29,14 @@ declare(strict_types=1);
 
 namespace LdapConnector\Controller;
 
-use App\Controller\StandardPluggableController;
-use App\Lib\Util\StringUtilities;
+use App\Controller\StandardPluginController;
+use Cake\Core\Configure;
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
 
-class LdapSchemasController extends StandardPluggableController {
+class LdapSchemasController extends StandardPluginController {
+  use \App\Lib\Traits\PluggableControllerTrait;
+  use \App\Lib\Traits\LabeledLogTrait;
 
   protected array $paginate = [
     'order' => [
@@ -127,37 +129,6 @@ class LdapSchemasController extends StandardPluggableController {
   }
 
   /**
-   * Redirect into the edit view of the instantiated plugin.
-   *
-   * @param object $obj Pluggable object (LdapSchema entity)
-   * @return Response|null
-   * @throws \Throwable
-   * @since  COmanage Registry v5.3.0
-   */
-  protected function instantiatePlugin(object $obj)
-  {
-    $table = $this->getCurrentTable();
-    $pTable = $this->getTableLocator()->get($obj->plugin);
-    $foreignKey = StringUtilities::tableToForeignKey($table);
-
-    // Look for the row created by LdapSchemasTable::localAfterSave()
-    $pluginObj = $pTable->find()
-                        ->where([$foreignKey => $obj->id])
-                        ->first();
-
-    if (!empty($pluginObj)) {
-      return $this->redirect([
-        'plugin'     => StringUtilities::pluginPlugin($obj->plugin),
-        'controller' => StringUtilities::pluginModel($obj->plugin),
-        'action'     => 'edit',
-        $pluginObj->id
-      ]);
-    }
-
-    return parent::instantiatePlugin($obj);
-  }
-
-  /**
    * Calculate the CO ID for the current request context.
    *
    * For /ldap-connector/ldap-schemas/configure/:id, derive CO via:
@@ -183,28 +154,38 @@ class LdapSchemasController extends StandardPluggableController {
       return null;
     }
 
-    // LdapSchemas belongsTo LdapProvisioners; LdapProvisioners belongsTo ProvisioningTargets
-    $ldapSchema = $this->LdapSchemas->get($ldapSchemaId, contain: [
-      'LdapProvisioners' => [
-        'ProvisioningTargets'
-      ]
-    ]);
-
-    if (!empty($ldapSchema->ldap_provisioner)
-      && !empty($ldapSchema->ldap_provisioner->provisioning_target)
-      && !empty($ldapSchema->ldap_provisioner->provisioning_target->co_id)) {
-      return (int)$ldapSchema->ldap_provisioner->provisioning_target->co_id;
-    }
-
-    // Fallback: if contain didn’t hydrate for some reason but FK is present
-    if (!empty($ldapSchema->ldap_provisioner_id)) {
-      $prov = $this->LdapSchemas->LdapProvisioners->get((int)$ldapSchema->ldap_provisioner_id, contain: [
-        'ProvisioningTargets'
+    try {
+      // LdapSchemas belongsTo LdapProvisioners; LdapProvisioners belongsTo ProvisioningTargets
+      $ldapSchema = $this->LdapSchemas->get($ldapSchemaId, contain: [
+        'LdapProvisioners' => [
+          'ProvisioningTargets'
+        ]
       ]);
 
-      if (!empty($prov->provisioning_target) && !empty($prov->provisioning_target->co_id)) {
-        return (int)$prov->provisioning_target->co_id;
+      if (!empty($ldapSchema->ldap_provisioner)
+        && !empty($ldapSchema->ldap_provisioner->provisioning_target)
+        && !empty($ldapSchema->ldap_provisioner->provisioning_target->co_id)) {
+        return (int)$ldapSchema->ldap_provisioner->provisioning_target->co_id;
       }
+
+      // Fallback: if contain didn’t hydrate for some reason but FK is present
+      if (!empty($ldapSchema->ldap_provisioner_id)) {
+        $prov = $this->LdapSchemas->LdapProvisioners->get((int)$ldapSchema->ldap_provisioner_id, contain: [
+          'ProvisioningTargets'
+        ]);
+
+        if (!empty($prov->provisioning_target) && !empty($prov->provisioning_target->co_id)) {
+          return (int)$prov->provisioning_target->co_id;
+        }
+      }
+    } catch (\Throwable $e) {
+      // We will rethrow here to facilitate debugging
+      if (Configure::read('debug')) {
+        throw $e;
+      }
+
+      $this->llog('error', $e->getMessage());
+      return null;
     }
 
     return null;

@@ -732,11 +732,11 @@ class StringUtilities {
 
       if (count($named) === 1) {
         $target = $named[0]->getTarget();
-          $alias = (string)$target->getRegistryAlias();
+        $alias = (string)$target->getRegistryAlias();
 
-          if ($alias !== '') {
-            return $alias;
-          }
+        if ($alias !== '') {
+          return $alias;
+        }
 
         throw new \RuntimeException(
           "Unable to determine registry alias for association target '$requesterModel -> $modelName'"

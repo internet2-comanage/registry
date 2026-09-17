@@ -240,6 +240,7 @@ class LdapPublicKeySchemasTable extends Table {
 
     return $isModifyLike ? [] : null;
   }
+
   /**
    * Default validation rules.
    *
