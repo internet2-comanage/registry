@@ -132,6 +132,17 @@ class MVEAController extends StandardController {
     }
 
     if (!empty($mveaBreadcrumb)) {
+      // Disambiguate External Identity crumb when displayed alongside Person breadcrumbs
+      foreach ($vv_bc_parents as $key => &$crumb) {
+        if (str_starts_with((string)$key, 'external_identities:')) {
+          $eiLabel = StringUtilities::localizeController('ExternalIdentities', null, false);
+          if (!str_starts_with($crumb['label'], $eiLabel)) {
+            $crumb['label'] = sprintf('%s (%s)', $eiLabel, $crumb['label']);
+          }
+        }
+      }
+      unset($crumb);
+
       $this->set('vv_bc_parents', [...$mveaBreadcrumb, ...$vv_bc_parents]);
     }
 
