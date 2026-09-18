@@ -132,7 +132,19 @@ class MVEAController extends StandardController {
     }
 
     if (!empty($mveaBreadcrumb)) {
-      // Disambiguate External Identity crumb when displayed alongside Person breadcrumbs
+      $vv_bc_parents = [...$mveaBreadcrumb, ...$vv_bc_parents];
+    }
+
+    // Disambiguate External Identity crumb when displayed alongside Person breadcrumbs
+    $hasPersonCrumb = false;
+    foreach ($vv_bc_parents as $key => $crumb) {
+      if (str_starts_with((string)$key, 'people:') || str_starts_with((string)$key, 'cos:')) {
+        $hasPersonCrumb = true;
+        break;
+      }
+    }
+
+    if ($hasPersonCrumb) {
       foreach ($vv_bc_parents as $key => &$crumb) {
         if (str_starts_with((string)$key, 'external_identities:')) {
           $eiLabel = StringUtilities::localizeController('ExternalIdentities', null, false);
@@ -142,9 +154,9 @@ class MVEAController extends StandardController {
         }
       }
       unset($crumb);
-
-      $this->set('vv_bc_parents', [...$mveaBreadcrumb, ...$vv_bc_parents]);
     }
+
+    $this->set('vv_bc_parents', $vv_bc_parents);
 
     return parent::beforeRender($event);
   }

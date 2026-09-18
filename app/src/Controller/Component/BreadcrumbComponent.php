@@ -320,7 +320,7 @@ class BreadcrumbComponent extends Component {
       // We intentionally generate two crumbs because the label and the target differ:
       // - plural label should go to index/list
       // - specific display label should go to edit/view of the parent record
-      if ($index && !($controller instanceof \App\Controller\MVEAController) && method_exists($linkTable, 'findPrimaryLink')) {
+      if ($index && method_exists($linkTable, 'findPrimaryLink')) {
         $parentLink = $linkTable->findPrimaryLink($linkedEntity->id);
 
         // CASE A: Parent link is NOT co_id (ie: parent is another entity, via an FK like provisioning_target_id).
@@ -409,7 +409,11 @@ class BreadcrumbComponent extends Component {
         // Example:
         //   "Email Addresses" -> /email-addresses?co_id=2
         else {
-          $this->injectParents[strtolower($linkModelFqn) . ':index'] = [
+          $linkIndexKey = ($linkModelFqn === 'People' && !empty($parentLink->value))
+            ? 'cos:' . (int)$parentLink->value
+            : strtolower($linkModelFqn) . ':index';
+
+          $this->injectParents[$linkIndexKey] = [
             'target' => [
               'plugin'      => $parentLink->plugin ?? StringUtilities::blankToNull(StringUtilities::pluginPlugin($linkModelFqn)) ?? null,
               'controller'  => StringUtilities::pluginModel($linkModelFqn),
