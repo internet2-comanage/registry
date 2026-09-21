@@ -260,6 +260,8 @@
                         "foreignkey": { "table": "ldap_schemas", "column": "id" }
                     },
                     "status": {},
+                    "cn": { "type": "boolean" },
+                    "uid": { "type": "boolean" },
                     "uid_number": { "type": "boolean" },
                     "gid_number": { "type": "boolean" },
                     "home_directory": { "type": "boolean" },
@@ -341,6 +343,8 @@
                         "foreignkey": { "table": "ldap_schemas", "column": "id" }
                     },
                     "status": {},
+                    "cn": { "type": "boolean" },
+                    "uid": { "type": "boolean" },
                     "vo_posix_account_uid_number": { "type": "boolean" },
                     "vo_posix_account_gid_number": { "type": "boolean" },
                     "vo_posix_account_home_directory": { "type": "boolean" },

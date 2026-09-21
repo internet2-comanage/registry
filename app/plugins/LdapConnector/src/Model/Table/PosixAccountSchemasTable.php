@@ -100,7 +100,7 @@ class PosixAccountSchemasTable extends Table {
   /**
    * Default schema values for POSIX Account.
    *
-   * Required attributes (uid_number, gid_number, home_directory) are enabled by default.
+   * Required attributes (cn, uid, uid_number, gid_number, home_directory) are enabled by default.
    *
    * @param int|null $coId CO ID for resolving default Types
    * @return array<string, mixed> Column defaults
@@ -108,6 +108,8 @@ class PosixAccountSchemasTable extends Table {
    */
   public function getDefaults(?int $coId = null): array {
     return [
+      'cn'             => true,
+      'uid'            => true,
       'uid_number'     => true,
       'gid_number'     => true,
       'home_directory' => true,

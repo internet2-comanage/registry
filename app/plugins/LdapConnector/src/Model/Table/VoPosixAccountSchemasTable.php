@@ -102,7 +102,7 @@ class VoPosixAccountSchemasTable extends Table {
   /**
    * Default schema values for voPosixAccount.
    *
-   * Required attributes (vo_posix_account_uid_number, vo_posix_account_gid_number, vo_posix_account_home_directory) are enabled by default.
+   * Required attributes (cn, uid, vo_posix_account_uid_number, vo_posix_account_gid_number, vo_posix_account_home_directory) are enabled by default.
    *
    * @param int|null $coId CO ID for resolving default Types
    * @return array<string, mixed> Column defaults
@@ -110,6 +110,8 @@ class VoPosixAccountSchemasTable extends Table {
    */
   public function getDefaults(?int $coId = null): array {
     return [
+      'cn'                              => true,
+      'uid'                             => true,
       'vo_posix_account_uid_number'     => true,
       'vo_posix_account_gid_number'     => true,
       'vo_posix_account_home_directory' => true,
@@ -124,6 +126,12 @@ class VoPosixAccountSchemasTable extends Table {
    * boolean columns of the schema configuration:
    *
    * Supported attributes and rationale:
+   * - cn (Common Name):
+   *   - Single-valued. Enabled via boolean flag `cn` (required).
+   *   - User's common name for POSIX account identification.
+   * - uid (User Login Name):
+   *   - Single-valued. Enabled via boolean flag `uid` (required).
+   *   - Unix username used to authenticate and log into POSIX systems.
    * - voPosixAccountUidNumber:
    *   - Single-valued integer string. Enabled via boolean flag `vo_posix_account_uid_number` (required).
    *   - VO-scoped numeric user ID for Unix/cluster access.
@@ -200,6 +208,8 @@ class VoPosixAccountSchemasTable extends Table {
     $validator->notEmptyString('status');
 
     foreach ([
+      'cn',
+      'uid',
       'vo_posix_account_uid_number',
       'vo_posix_account_gid_number',
       'vo_posix_account_home_directory',

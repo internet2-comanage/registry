@@ -260,6 +260,12 @@ msgid "field.PosixGroupSchemas.member_uid"
 msgstr "Member UID"
 
 # PosixAccountSchemas
+msgid "field.PosixAccountSchemas.cn"
+msgstr "Common Name"
+
+msgid "field.PosixAccountSchemas.uid"
+msgstr "UID"
+
 msgid "field.PosixAccountSchemas.uid_number"
 msgstr "UID Number"
 
@@ -303,6 +309,12 @@ msgid "field.VoPosixGroupSchemas.member_uid"
 msgstr "Member UID"
 
 # VoPosixAccountSchemas
+msgid "field.VoPosixAccountSchemas.cn"
+msgstr "Common Name"
+
+msgid "field.VoPosixAccountSchemas.uid"
+msgstr "UID"
+
 msgid "field.VoPosixAccountSchemas.vo_posix_account_uid_number"
 msgstr "VO POSIX Account UID Number"
 

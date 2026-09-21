@@ -28,6 +28,14 @@
 $fields = [
   'status',
   'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
+  'cn' => [
+    'checked' => true,
+    'readonly' => true,
+  ],
+  'uid' => [
+    'checked' => true,
+    'readonly' => true,
+  ],
   'vo_posix_account_uid_number' => [
     'checked' => true,
     'readonly' => true,
@@ -45,6 +53,8 @@ $fields = [
 ];
 
 $hidden = [
+  'cn' => 1,
+  'uid' => 1,
   'vo_posix_account_uid_number' => 1,
   'vo_posix_account_gid_number' => 1,
   'vo_posix_account_home_directory' => 1,
