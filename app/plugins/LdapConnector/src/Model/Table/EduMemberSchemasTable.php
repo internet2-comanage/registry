@@ -98,10 +98,6 @@ class EduMemberSchemasTable extends Table {
 
     // For attribute-level type selection (eg hasMember identifier type)
     $this->setAutoViewVars([
-      'statuses' => [
-        'type'  => 'enum',
-        'class' => 'SuspendableStatusEnum'
-      ],
       'hasMemberTypes' => [
         'type' => 'type',
         'attribute' => 'Identifiers.type'
@@ -361,11 +357,6 @@ class EduMemberSchemasTable extends Table {
       'content' => ['rule' => 'isInteger']
     ]);
     $validator->notEmptyString('ldap_schema_id');
-
-    $validator->add('status', [
-      'content' => ['rule' => ['inList', \App\Lib\Enum\SuspendableStatusEnum::getConstValues()]]
-    ]);
-    $validator->notEmptyString('status');
 
     $validator->add('is_member_of', [
       'content' => ['rule' => 'boolean']

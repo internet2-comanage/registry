@@ -26,8 +26,6 @@
  */
 
 $fields = [
-  'status',
-  'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
   'edu_person_affiliation',
   'edu_person_scoped_affiliation',
   'edu_person_entitlement',
@@ -67,8 +65,9 @@ $fields = [
 ];
 
 $subnav = [
-  'tabs' => ['LdapConnector.EduPersonSchemas'],
+  'tabs' => ['LdapConnector.LdapSchemas', 'LdapConnector.EduPersonSchemas'],
   'action' => [
+    'LdapConnector.LdapSchemas' => ['edit'],
     'LdapConnector.EduPersonSchemas' => ['edit'],
   ],
 ];

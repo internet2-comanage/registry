@@ -26,8 +26,6 @@
  */
 
 $fields = [
-  'status',
-  'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
   'cn' => [
     'checked' => true,
     'readonly' => true,
@@ -46,8 +44,9 @@ $hidden = [
 ];
 
 $subnav = [
-  'tabs' => ['LdapConnector.PersonSchemas'],
+  'tabs' => ['LdapConnector.LdapSchemas', 'LdapConnector.PersonSchemas'],
   'action' => [
+    'LdapConnector.LdapSchemas' => ['edit'],
     'LdapConnector.PersonSchemas' => ['edit'],
   ],
 ];

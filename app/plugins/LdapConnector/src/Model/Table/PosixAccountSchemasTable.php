@@ -76,13 +76,6 @@ class PosixAccountSchemasTable extends Table {
     $this->setRedirectGoal('self');
     $this->setRedirectGoal(action: 'delete', goal: 'deleted');
 
-    $this->setAutoViewVars([
-      'statuses' => [
-        'type'  => 'enum',
-        'class' => 'SuspendableStatusEnum'
-      ]
-    ]);
-
     $this->setPermissions([
       'entity' => [
         'delete' => ['platformAdmin', 'coAdmin'],
@@ -205,13 +198,7 @@ class PosixAccountSchemasTable extends Table {
     ]);
     $validator->notEmptyString('ldap_schema_id');
 
-    $validator->add('status', [
-      'content' => ['rule' => ['inList', \App\Lib\Enum\SuspendableStatusEnum::getConstValues()]]
-    ]);
-    $validator->notEmptyString('status');
-
     foreach ([
-      'uid',
       'cn',
       'uid_number',
       'gid_number',

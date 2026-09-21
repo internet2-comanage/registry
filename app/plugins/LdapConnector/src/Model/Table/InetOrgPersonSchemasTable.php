@@ -195,10 +195,6 @@ class InetOrgPersonSchemasTable extends Table
 
     // View vars for type pickers (Types-backed).
     $this->setAutoViewVars([
-      'statuses' => [
-        'type'  => 'enum',
-        'class' => 'SuspendableStatusEnum'
-      ],
       'givenNameTypes' => [
         'type' => 'type',
         'attribute' => 'Names.type',
@@ -929,11 +925,6 @@ class InetOrgPersonSchemasTable extends Table
       'content' => ['rule' => 'isInteger'],
     ]);
     $validator->notEmptyString('ldap_schema_id');
-
-    $validator->add('status', [
-      'content' => ['rule' => ['inList', \App\Lib\Enum\SuspendableStatusEnum::getConstValues()]]
-    ]);
-    $validator->notEmptyString('status');
 
     foreach (['given_name', 'o', 'labeled_uri', 'mail', 'mobile', 'employee_type', 'room_number'] as $f) {
       $validator->add($f, [

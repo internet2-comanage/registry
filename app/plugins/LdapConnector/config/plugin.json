@@ -92,7 +92,6 @@
                         "type": "integer",
                         "foreignkey": { "table": "ldap_schemas", "column": "id" }
                     },
-                    "status": {},
                     "cn": { "type": "boolean" },
                     "sn": { "type": "boolean" },
                     "user_password": { "type": "boolean" },
@@ -113,7 +112,6 @@
                         "type": "integer",
                         "foreignkey": { "table": "ldap_schemas", "column": "id" }
                     },
-                    "status": {},
                     "title": { "type": "boolean" },
                     "ou": { "type": "boolean" },
                     "telephone_number": { "type": "boolean" },
@@ -159,7 +157,6 @@
                         "type": "integer",
                         "foreignkey": { "table": "ldap_schemas", "column": "id" }
                     },
-                    "status": {},
                     "given_name": { "type": "boolean" },
                     "given_name_type_id": {
                         "type": "integer",
@@ -239,7 +236,6 @@
                         "type": "integer",
                         "foreignkey": { "table": "ldap_schemas", "column": "id" }
                     },
-                    "status": {},
                     "cn": { "type": "boolean" },
                     "gid_number": { "type": "boolean" },
                     "member_uid": { "type": "boolean" }
@@ -259,7 +255,6 @@
                         "type": "integer",
                         "foreignkey": { "table": "ldap_schemas", "column": "id" }
                     },
-                    "status": {},
                     "cn": { "type": "boolean" },
                     "uid": { "type": "boolean" },
                     "uid_number": { "type": "boolean" },
@@ -283,7 +278,6 @@
                         "type": "integer",
                         "foreignkey": { "table": "ldap_schemas", "column": "id" }
                     },
-                    "status": {},
                     "ssh_public_key": { "type": "boolean" }
                 },
                 "indexes": {
@@ -301,7 +295,6 @@
                         "type": "integer",
                         "foreignkey": { "table": "ldap_schemas", "column": "id" }
                     },
-                    "status": {},
                     "cn": { "type": "boolean" },
                     "member": { "type": "boolean" },
                     "owner": { "type": "boolean" },
@@ -322,7 +315,6 @@
                         "type": "integer",
                         "foreignkey": { "table": "ldap_schemas", "column": "id" }
                     },
-                    "status": {},
                     "cn": { "type": "boolean" },
                     "vo_posix_account_gid_number": { "type": "boolean" },
                     "member_uid": { "type": "boolean" }
@@ -342,7 +334,6 @@
                         "type": "integer",
                         "foreignkey": { "table": "ldap_schemas", "column": "id" }
                     },
-                    "status": {},
                     "cn": { "type": "boolean" },
                     "uid": { "type": "boolean" },
                     "vo_posix_account_uid_number": { "type": "boolean" },
@@ -366,7 +357,6 @@
                         "type": "integer",
                         "foreignkey": { "table": "ldap_schemas", "column": "id" }
                     },
-                    "status": {},
                     "is_member_of": { "type": "boolean" },
                     "has_member_type_id": {
                         "type": "integer",
@@ -391,7 +381,6 @@
                         "type": "integer",
                         "foreignkey": { "table": "ldap_schemas", "column": "id" }
                     },
-                    "status": {},
                     "edu_person_affiliation": { "type": "boolean" },
                     "edu_person_entitlement": { "type": "boolean" },
                     "edu_person_nickname": { "type": "boolean" },
@@ -442,7 +431,6 @@
                         "type": "integer",
                         "foreignkey": { "table": "ldap_schemas", "column": "id" }
                     },
-                    "status": {},
                     "vo_person_affiliation": { "type": "boolean" },
                     "vo_person_application_password": { "type": "boolean" },
                     "vo_person_application_uid_type_id": {

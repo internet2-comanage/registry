@@ -26,8 +26,6 @@
  */
 
 $fields = [
-  'status',
-  'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
   'given_name' => [
     'labelIsTextOnly' => true,
     'groupedControls' => [
@@ -109,8 +107,9 @@ $fields = [
 ];
 
 $subnav = [
-  'tabs' => ['LdapConnector.InetOrgPersonSchemas'],
+  'tabs' => ['LdapConnector.LdapSchemas', 'LdapConnector.InetOrgPersonSchemas'],
   'action' => [
+    'LdapConnector.LdapSchemas' => ['edit'],
     'LdapConnector.InetOrgPersonSchemas' => ['edit'],
   ],
 ];

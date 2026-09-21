@@ -31,9 +31,7 @@ namespace LdapConnector\Lib\Traits;
 
 use App\Lib\Enum\SuspendableStatusEnum;
 use App\Model\Entity\ProvisioningTarget;
-use ArrayObject;
 use Cake\Datasource\EntityInterface;
-use Cake\Event\EventInterface;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\TableRegistry;
 
@@ -201,30 +199,6 @@ trait LdapObjectClassSchemaTrait
     }
   }
 
-  /**
-   * After saving a schema plugin entity, synchronize its status with the parent LdapSchemas record.
-   *
-   * @param EventInterface $event Event
-   * @param EntityInterface $entity Entity
-   * @param ArrayObject $options Save options
-   * @return bool
-   * @since COmanage Registry v5.3.0
-   */
-  public function localAfterSave(
-    EventInterface $event,
-    EntityInterface $entity,
-    ArrayObject $options
-  ): bool {
-    if (!empty($entity->ldap_schema_id) && isset($entity->status)) {
-      $ldapSchemasTable = TableRegistry::getTableLocator()->get('LdapConnector.LdapSchemas');
-      $ldapSchemasTable->updateAll(
-        ['status' => $entity->status],
-        ['id' => $entity->ldap_schema_id]
-      );
-    }
-
-    return true;
-  }
 
   /**
    * Resolve the active schema record for a schema plugin model and provisioning target.

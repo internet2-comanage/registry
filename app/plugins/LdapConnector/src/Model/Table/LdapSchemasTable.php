@@ -111,14 +111,6 @@ class LdapSchemasTable extends Table {
     \ArrayObject $options
   ): bool {
     if (!$entity->isNew() || empty($entity->plugin)) {
-      if (!empty($entity->plugin) && isset($entity->status)) {
-        $schemaTable = $this->getSchemaPluginTable((string)$entity->plugin);
-        $foreignKey = StringUtilities::tableToForeignKey($this);
-        $schemaTable->updateAll(
-          ['status' => $entity->status],
-          [$foreignKey => $entity->id]
-        );
-      }
       return true;
     }
 
@@ -133,7 +125,7 @@ class LdapSchemasTable extends Table {
         // best effort
       }
     }
-    $this->createSchemaPluginRow($schemaTable, (int)$entity->id, $entity->status ?? null, $coId);
+    $this->createSchemaPluginRow($schemaTable, (int)$entity->id, $coId);
 
     return true;
   }
@@ -155,7 +147,6 @@ class LdapSchemasTable extends Table {
    *
    * @param \Cake\ORM\Table $schemaTable Schema plugin table
    * @param int $ldapSchemaId LdapSchemas.id
-   * @param string|null $status Initial status to set (defaults to Active if null)
    * @param int|null $coId CO ID for resolving default Types
    * @return void
    * @throws \Throwable
@@ -164,15 +155,11 @@ class LdapSchemasTable extends Table {
   protected function createSchemaPluginRow(
     \Cake\ORM\Table $schemaTable,
     int $ldapSchemaId,
-    ?string $status = null,
     ?int $coId = null
   ): void {
     $data = ['ldap_schema_id' => $ldapSchemaId];
 
     $tableSchema = $schemaTable->getSchema();
-    if ($tableSchema->hasColumn('status')) {
-      $data['status'] = $status ?? \App\Lib\Enum\SuspendableStatusEnum::Active;
-    }
 
     $defaults = [];
     if (method_exists($schemaTable, 'getDefaults')) {

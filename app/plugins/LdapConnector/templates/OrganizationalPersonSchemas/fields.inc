@@ -26,8 +26,6 @@
  */
 
 $fields = [
-  'status',
-  'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
   'title',
   'ou',
   'telephone_number' => [
@@ -86,8 +84,9 @@ $fields = [
 ];
 
 $subnav = [
-  'tabs' => ['LdapConnector.OrganizationalPersonSchemas'],
+  'tabs' => ['LdapConnector.LdapSchemas', 'LdapConnector.OrganizationalPersonSchemas'],
   'action' => [
+    'LdapConnector.LdapSchemas' => ['edit'],
     'LdapConnector.OrganizationalPersonSchemas' => ['edit'],
   ],
 ];

@@ -116,10 +116,6 @@ class OrganizationalPersonSchemasTable extends Table
     $this->setRedirectGoal(action: 'delete', goal: 'deleted');
 
     $this->setAutoViewVars([
-      'statuses' => [
-        'type'  => 'enum',
-        'class' => 'SuspendableStatusEnum'
-      ],
       'telephoneNumberTypes' => [
         'type' => 'type',
         'attribute' => 'TelephoneNumbers.type'
@@ -672,11 +668,6 @@ class OrganizationalPersonSchemasTable extends Table
       'content' => ['rule' => 'isInteger'],
     ]);
     $validator->notEmptyString('ldap_schema_id');
-
-    $validator->add('status', [
-      'content' => ['rule' => ['inList', \App\Lib\Enum\SuspendableStatusEnum::getConstValues()]]
-    ]);
-    $validator->notEmptyString('status');
 
     foreach (['title', 'ou', 'telephone_number', 'facsimile_telephone_number', 'street', 'l', 'st', 'postal_code'] as $f) {
       $validator->add($f, [

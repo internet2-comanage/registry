@@ -26,8 +26,6 @@
  */
 
 $fields = [
-  'status',
-  'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
   'ssh_public_key' => [
     'checked' => true,
     'readonly' => true,
@@ -39,8 +37,9 @@ $hidden = [
 ];
 
 $subnav = [
-  'tabs' => ['LdapConnector.LdapPublicKeySchemas'],
+  'tabs' => ['LdapConnector.LdapSchemas', 'LdapConnector.LdapPublicKeySchemas'],
   'action' => [
+    'LdapConnector.LdapSchemas' => ['edit'],
     'LdapConnector.LdapPublicKeySchemas' => ['edit'],
   ],
 ];

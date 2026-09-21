@@ -26,8 +26,6 @@
  */
 
 $fields = [
-  'status',
-  'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
   'is_member_of',
   'has_member_type_id' => [
     'empty' => __d('ldap_connector', 'disabled'),
@@ -35,8 +33,9 @@ $fields = [
 ];
 
 $subnav = [
-  'tabs' => ['LdapConnector.EduMemberSchemas'],
+  'tabs' => ['LdapConnector.LdapSchemas', 'LdapConnector.EduMemberSchemas'],
   'action' => [
+    'LdapConnector.LdapSchemas' => ['edit'],
     'LdapConnector.EduMemberSchemas' => ['edit'],
   ],
 ];

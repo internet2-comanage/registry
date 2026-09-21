@@ -152,10 +152,6 @@ class VoPersonSchemasTable extends Table
 
     // View vars for type pickers (Types-backed)
     $this->setAutoViewVars([
-      'statuses' => [
-        'type'  => 'enum',
-        'class' => 'SuspendableStatusEnum'
-      ],
       'voPersonApplicationUidTypes' => [
         'type' => 'type',
         'attribute' => 'Identifiers.type',
@@ -1099,11 +1095,6 @@ class VoPersonSchemasTable extends Table
       'content' => ['rule' => 'isInteger'],
     ]);
     $validator->notEmptyString('ldap_schema_id');
-
-    $validator->add('status', [
-      'content' => ['rule' => ['inList', \App\Lib\Enum\SuspendableStatusEnum::getConstValues()]]
-    ]);
-    $validator->notEmptyString('status');
 
     foreach ([
       'vo_person_affiliation',

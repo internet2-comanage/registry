@@ -26,8 +26,6 @@
  */
 
 $fields = [
-  'status',
-  'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
   'vo_person_affiliation',
   'vo_person_application_password',
   'vo_person_application_uid_type_id' => [
@@ -83,8 +81,9 @@ $fields = [
 ];
 
 $subnav = [
-  'tabs' => ['LdapConnector.VoPersonSchemas'],
+  'tabs' => ['LdapConnector.LdapSchemas', 'LdapConnector.VoPersonSchemas'],
   'action' => [
+    'LdapConnector.LdapSchemas' => ['edit'],
     'LdapConnector.VoPersonSchemas' => ['edit'],
   ],
 ];
