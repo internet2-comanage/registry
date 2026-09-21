@@ -209,7 +209,11 @@ class VoPersonSchemasTable extends Table
    */
   public function getDefaults(?int $coId = null): array
   {
-    return [];
+    return [
+      'vo_person_author_name' => true,
+      'vo_person_external_id' => true,
+      'vo_person_id'          => true,
+    ];
   }
 
   /**
@@ -362,8 +366,9 @@ class VoPersonSchemasTable extends Table
       }
     }
 
-    if (!empty($schema->vo_person_author_name_type_id)) {
-      $val = $this->assembleVoPersonAuthorName($data, (int)$schema->vo_person_author_name_type_id, $isModifyLike);
+    if (empty($schema->vo_person_author_name)) {
+      $typeId = !empty($schema->vo_person_author_name_type_id) ? (int)$schema->vo_person_author_name_type_id : null;
+      $val = $this->assembleVoPersonAuthorName($data, $typeId, $isModifyLike);
       if ($val !== null) {
         $ret['voPersonAuthorName'] = $val;
       }
@@ -379,15 +384,17 @@ class VoPersonSchemasTable extends Table
       $ret = array_merge($ret, $assembled);
     }
 
-    if (!empty($schema->vo_person_external_id_type_id)) {
-      $val = $this->assembleVoPersonExternalId($data, (int)$schema->vo_person_external_id_type_id, $isModifyLike);
+    if (empty($schema->vo_person_external_id)) {
+      $typeId = !empty($schema->vo_person_external_id_type_id) ? (int)$schema->vo_person_external_id_type_id : null;
+      $val = $this->assembleVoPersonExternalId($data, $typeId, $isModifyLike);
       if ($val !== null) {
         $ret['voPersonExternalID'] = $val;
       }
     }
 
-    if (!empty($schema->vo_person_id_type_id)) {
-      $val = $this->assembleVoPersonId($data, (int)$schema->vo_person_id_type_id, $isModifyLike);
+    if (empty($schema->vo_person_id)) {
+      $typeId = !empty($schema->vo_person_id_type_id) ? (int)$schema->vo_person_id_type_id : null;
+      $val = $this->assembleVoPersonId($data, $typeId, $isModifyLike);
       if ($val !== null) {
         $ret['voPersonID'] = $val;
       }
@@ -598,10 +605,6 @@ class VoPersonSchemasTable extends Table
    */
   protected function assembleIdentifierByTypeId(Person $person, ?int $targetTypeId, bool $isModifyLike): ?array
   {
-    if (empty($targetTypeId)) {
-      return null;
-    }
-
     $vals = [];
 
     foreach (($person->identifiers ?? []) as $id) {
@@ -609,9 +612,11 @@ class VoPersonSchemasTable extends Table
         continue;
       }
 
-      $idTypeId = !empty($id->type_id) ? (int)$id->type_id : null;
-      if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
-        continue;
+      if (!empty($targetTypeId)) {
+        $idTypeId = !empty($id->type_id) ? (int)$id->type_id : null;
+        if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
+          continue;
+        }
       }
 
       $v = (string)($id->identifier ?? '');
@@ -1103,8 +1108,11 @@ class VoPersonSchemasTable extends Table
     foreach ([
       'vo_person_affiliation',
       'vo_person_application_password',
+      'vo_person_author_name',
       'vo_person_certificate_dn',
       'vo_person_certificate_issuer_dn',
+      'vo_person_external_id',
+      'vo_person_id',
       'vo_person_policy_agreement',
       'vo_person_status',
       'vo_person_token'

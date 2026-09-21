@@ -161,7 +161,9 @@ class OrganizationalPersonSchemasTable extends Table
     $defaults = [];
 
     $defaults['telephone_number_type_id']           = $this->resolveDefaultTypeId($coId, 'TelephoneNumbers.type', 'office');
+    $defaults['telephone_number']                   = false;
     $defaults['facsimile_telephone_number_type_id'] = $this->resolveDefaultTypeId($coId, 'TelephoneNumbers.type', 'fax');
+    $defaults['facsimile_telephone_number']         = false;
     $defaults['address_type_id']                    = $this->resolveDefaultTypeId($coId, 'Addresses.type', 'office');
 
     return array_filter($defaults, static fn($v) => $v !== null);
@@ -317,18 +319,20 @@ class OrganizationalPersonSchemasTable extends Table
     }
 
     $telephoneFields = [
-      'telephone_number_type_id'           => 'telephoneNumber',
-      'facsimile_telephone_number_type_id' => 'facsimileTelephoneNumber',
+      'telephone_number'           => ['attr' => 'telephoneNumber',          'typeCol' => 'telephone_number_type_id'],
+      'facsimile_telephone_number' => ['attr' => 'facsimileTelephoneNumber', 'typeCol' => 'facsimile_telephone_number_type_id'],
     ];
 
-    foreach ($telephoneFields as $col => $attr) {
-      if (!empty($schema->$col)) {
+    foreach ($telephoneFields as $flag => $cfg) {
+      if (empty($schema->$flag)) {
+        $typeCol = $cfg['typeCol'];
+        $targetTypeId = !empty($schema->$typeCol) ? (int)$schema->$typeCol : null;
         $this->mergeAttributeMap(
           $ret,
           $this->assembleRoleScopedTelephones(
             person: $data,
-            baseAttr: $attr,
-            targetTypeId: (int)$schema->$col,
+            baseAttr: $cfg['attr'],
+            targetTypeId: $targetTypeId,
             attropts: $attropts,
             isModifyLike: $isModifyLike
           )
@@ -479,7 +483,7 @@ class OrganizationalPersonSchemasTable extends Table
           continue;
         }
 
-        if ($tn->type_id != $targetTypeId) {
+        if ($targetTypeId !== null && $tn->type_id != $targetTypeId) {
           continue;
         }
 
@@ -531,7 +535,7 @@ class OrganizationalPersonSchemasTable extends Table
           continue;
         }
 
-        if ($addr->type_id != $targetTypeId) {
+        if ($targetTypeId !== null && $addr->type_id != $targetTypeId) {
           continue;
         }
 
@@ -674,7 +678,7 @@ class OrganizationalPersonSchemasTable extends Table
     ]);
     $validator->notEmptyString('status');
 
-    foreach (['title', 'ou', 'street', 'l', 'st', 'postal_code'] as $f) {
+    foreach (['title', 'ou', 'telephone_number', 'facsimile_telephone_number', 'street', 'l', 'st', 'postal_code'] as $f) {
       $validator->add($f, [
         'content' => ['rule' => 'boolean']
       ]);

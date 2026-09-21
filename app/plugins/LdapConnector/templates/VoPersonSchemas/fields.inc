@@ -33,16 +33,46 @@ $fields = [
   'vo_person_application_uid_type_id' => [
     'empty' => __d('ldap_connector', 'disabled'),
   ],
-  'vo_person_author_name_type_id' => [
-    'empty' => __d('ldap_connector', 'disabled'),
+  'vo_person_author_name' => [
+    'labelIsTextOnly' => true,
+    'groupedControls' => [
+      'vo_person_author_name_type_id' => [
+        'empty' => '(' . __d('operation', 'all') . ')',
+      ],
+      'vo_person_author_name' => [
+        'type' => 'checkbox',
+        'singleRowItem' => true,
+        'label' => __d('ldap_connector', 'field.VoPersonSchemas.vo_person_author_name.disable'),
+      ],
+    ],
   ],
   'vo_person_certificate_dn',
   'vo_person_certificate_issuer_dn',
-  'vo_person_external_id_type_id' => [
-    'empty' => __d('ldap_connector', 'disabled'),
+  'vo_person_external_id' => [
+    'labelIsTextOnly' => true,
+    'groupedControls' => [
+      'vo_person_external_id_type_id' => [
+        'empty' => '(' . __d('operation', 'all') . ')',
+      ],
+      'vo_person_external_id' => [
+        'type' => 'checkbox',
+        'singleRowItem' => true,
+        'label' => __d('ldap_connector', 'field.VoPersonSchemas.vo_person_external_id.disable'),
+      ],
+    ],
   ],
-  'vo_person_id_type_id' => [
-    'empty' => __d('ldap_connector', 'disabled'),
+  'vo_person_id' => [
+    'labelIsTextOnly' => true,
+    'groupedControls' => [
+      'vo_person_id_type_id' => [
+        'empty' => '(' . __d('operation', 'all') . ')',
+      ],
+      'vo_person_id' => [
+        'type' => 'checkbox',
+        'singleRowItem' => true,
+        'label' => __d('ldap_connector', 'field.VoPersonSchemas.vo_person_id.disable'),
+      ],
+    ],
   ],
   'vo_person_policy_agreement',
   'vo_person_sorid_type_id' => [

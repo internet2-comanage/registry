@@ -30,11 +30,31 @@ $fields = [
   'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
   'title',
   'ou',
-  'telephone_number_type_id' => [
-    'empty' => __d('ldap_connector', 'disabled'),
+  'telephone_number' => [
+    'labelIsTextOnly' => true,
+    'groupedControls' => [
+      'telephone_number_type_id' => [
+        'empty' => '(' . __d('operation', 'all') . ')',
+      ],
+      'telephone_number' => [
+        'type' => 'checkbox',
+        'singleRowItem' => true,
+        'label' => __d('ldap_connector', 'field.OrganizationalPersonSchemas.telephone_number.disable'),
+      ],
+    ],
   ],
-  'facsimile_telephone_number_type_id' => [
-    'empty' => __d('ldap_connector', 'disabled'),
+  'facsimile_telephone_number' => [
+    'labelIsTextOnly' => true,
+    'groupedControls' => [
+      'facsimile_telephone_number_type_id' => [
+        'empty' => '(' . __d('operation', 'all') . ')',
+      ],
+      'facsimile_telephone_number' => [
+        'type' => 'checkbox',
+        'singleRowItem' => true,
+        'label' => __d('ldap_connector', 'field.OrganizationalPersonSchemas.facsimile_telephone_number.disable'),
+      ],
+    ],
   ],
   'address' => [
     'fieldLabel' => __d('field', 'Address'),
@@ -42,7 +62,7 @@ $fields = [
     'groupedControls' => [
       'address_type_id' => [
         'label' => __d('ldap_connector', 'field.address_type_id'),
-        'empty' => __d('ldap_connector', 'disabled'),
+        'empty' => '(' . __d('operation', 'all') . ')',
         'singleRowItem' => true,
       ],
       'street' => [

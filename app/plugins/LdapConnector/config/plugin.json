@@ -116,10 +116,12 @@
                     "status": {},
                     "title": { "type": "boolean" },
                     "ou": { "type": "boolean" },
+                    "telephone_number": { "type": "boolean" },
                     "telephone_number_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
                     },
+                    "facsimile_telephone_number": { "type": "boolean" },
                     "facsimile_telephone_number_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
@@ -158,6 +160,7 @@
                         "foreignkey": { "table": "ldap_schemas", "column": "id" }
                     },
                     "status": {},
+                    "given_name": { "type": "boolean" },
                     "given_name_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
@@ -167,14 +170,17 @@
                         "foreignkey": { "table": "types", "column": "id" }
                     },
                     "o": { "type": "boolean" },
+                    "labeled_uri": { "type": "boolean" },
                     "labeled_uri_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
                     },
+                    "mail": { "type": "boolean" },
                     "mail_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
                     },
+                    "mobile": { "type": "boolean" },
                     "mobile_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
@@ -382,11 +388,13 @@
                         "foreignkey": { "table": "ldap_schemas", "column": "id" }
                     },
                     "status": {},
+                    "edu_person_affiliation": { "type": "boolean" },
                     "edu_person_affiliation_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
                     },
                     "edu_person_entitlement": { "type": "boolean" },
+                    "edu_person_nickname": { "type": "boolean" },
                     "edu_person_nickname_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
@@ -396,10 +404,12 @@
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
                     },
+                    "edu_person_principal_name_prior": { "type": "boolean" },
                     "edu_person_principal_name_prior_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
                     },
+                    "edu_person_scoped_affiliation": { "type": "boolean" },
                     "edu_person_scoped_affiliation_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
@@ -449,16 +459,19 @@
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
                     },
+                    "vo_person_author_name": { "type": "boolean" },
                     "vo_person_author_name_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
                     },
                     "vo_person_certificate_dn": { "type": "boolean" },
                     "vo_person_certificate_issuer_dn": { "type": "boolean" },
+                    "vo_person_external_id": { "type": "boolean" },
                     "vo_person_external_id_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
                     },
+                    "vo_person_id": { "type": "boolean" },
                     "vo_person_id_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }

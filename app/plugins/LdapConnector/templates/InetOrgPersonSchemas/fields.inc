@@ -28,21 +28,61 @@
 $fields = [
   'status',
   'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
-  'given_name_type_id' => [
-    'empty' => __d('ldap_connector', 'disabled'),
+  'given_name' => [
+    'labelIsTextOnly' => true,
+    'groupedControls' => [
+      'given_name_type_id' => [
+        'empty' => '(' . __d('operation', 'all') . ')',
+      ],
+      'given_name' => [
+        'type' => 'checkbox',
+        'singleRowItem' => true,
+        'label' => __d('ldap_connector', 'field.InetOrgPersonSchemas.given_name.disable'),
+      ],
+    ],
   ],
   'display_name_type_id' => [
     'empty' => __d('ldap_connector', 'disabled'),
   ],
   'o',
-  'labeled_uri_type_id' => [
-    'empty' => __d('ldap_connector', 'disabled'),
+  'labeled_uri' => [
+    'labelIsTextOnly' => true,
+    'groupedControls' => [
+      'labeled_uri_type_id' => [
+        'empty' => '(' . __d('operation', 'all') . ')',
+      ],
+      'labeled_uri' => [
+        'type' => 'checkbox',
+        'singleRowItem' => true,
+        'label' => __d('ldap_connector', 'field.InetOrgPersonSchemas.labeled_uri.disable'),
+      ],
+    ],
   ],
-  'mail_type_id' => [
-    'empty' => __d('ldap_connector', 'disabled'),
+  'mail' => [
+    'labelIsTextOnly' => true,
+    'groupedControls' => [
+      'mail_type_id' => [
+        'empty' => '(' . __d('operation', 'all') . ')',
+      ],
+      'mail' => [
+        'type' => 'checkbox',
+        'singleRowItem' => true,
+        'label' => __d('ldap_connector', 'field.InetOrgPersonSchemas.mail.disable'),
+      ],
+    ],
   ],
-  'mobile_type_id' => [
-    'empty' => __d('ldap_connector', 'disabled'),
+  'mobile' => [
+    'labelIsTextOnly' => true,
+    'groupedControls' => [
+      'mobile_type_id' => [
+        'empty' => '(' . __d('operation', 'all') . ')',
+      ],
+      'mobile' => [
+        'type' => 'checkbox',
+        'singleRowItem' => true,
+        'label' => __d('ldap_connector', 'field.InetOrgPersonSchemas.mobile.disable'),
+      ],
+    ],
   ],
   'employee_number_type_id' => [
     'empty' => __d('ldap_connector', 'disabled'),
@@ -54,7 +94,7 @@ $fields = [
     'groupedControls' => [
       'address_type_id' => [
         'label' => __d('ldap_connector', 'field.address_type_id'),
-        'empty' => __d('ldap_connector', 'disabled'),
+        'empty' => '(' . __d('operation', 'all') . ')',
         'singleRowItem' => true,
       ],
       'room_number' => [

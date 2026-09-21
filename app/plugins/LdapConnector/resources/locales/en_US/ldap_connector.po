@@ -56,10 +56,10 @@ msgid "types.all"
 msgstr "All Types"
 
 msgid "disabled"
-msgstr "Disabled"
+msgstr "(Disabled)"
 
 msgid "option.disabled"
-msgstr "Disabled"
+msgstr "(Disabled)"
 
 msgid "field.LdapConnector.address_type_id"
 msgstr "Address Type"
@@ -158,11 +158,23 @@ msgstr "Title"
 msgid "field.OrganizationalPersonSchemas.ou"
 msgstr "Organizational Unit"
 
-msgid "field.OrganizationalPersonSchemas.telephone_number_type_id"
+msgid "field.OrganizationalPersonSchemas.telephone_number"
 msgstr "Telephone Number"
 
-msgid "field.OrganizationalPersonSchemas.facsimile_telephone_number_type_id"
+msgid "field.OrganizationalPersonSchemas.telephone_number.disable"
+msgstr "Disable Telephone Number Export"
+
+msgid "field.OrganizationalPersonSchemas.telephone_number_type_id"
+msgstr "Telephone Number Type"
+
+msgid "field.OrganizationalPersonSchemas.facsimile_telephone_number"
 msgstr "Facsimile Telephone Number"
+
+msgid "field.OrganizationalPersonSchemas.facsimile_telephone_number.disable"
+msgstr "Disable Facsimile Telephone Number Export"
+
+msgid "field.OrganizationalPersonSchemas.facsimile_telephone_number_type_id"
+msgstr "Facsimile Telephone Number Type"
 
 msgid "field.OrganizationalPersonSchemas.address_type_id"
 msgstr "Address Type"
@@ -180,8 +192,14 @@ msgid "field.OrganizationalPersonSchemas.postal_code"
 msgstr "Postal Code"
 
 # InetOrgPersonSchemas
-msgid "field.InetOrgPersonSchemas.given_name_type_id"
+msgid "field.InetOrgPersonSchemas.given_name"
 msgstr "Given Name"
+
+msgid "field.InetOrgPersonSchemas.given_name.disable"
+msgstr "Disable Given Name Export"
+
+msgid "field.InetOrgPersonSchemas.given_name_type_id"
+msgstr "Given Name Type"
 
 msgid "field.InetOrgPersonSchemas.display_name_type_id"
 msgstr "Display Name"
@@ -189,14 +207,32 @@ msgstr "Display Name"
 msgid "field.InetOrgPersonSchemas.o"
 msgstr "Organization"
 
-msgid "field.InetOrgPersonSchemas.labeled_uri_type_id"
+msgid "field.InetOrgPersonSchemas.labeled_uri"
 msgstr "Labeled URI"
 
-msgid "field.InetOrgPersonSchemas.mail_type_id"
+msgid "field.InetOrgPersonSchemas.labeled_uri.disable"
+msgstr "Disable Labeled URI Export"
+
+msgid "field.InetOrgPersonSchemas.labeled_uri_type_id"
+msgstr "Labeled URI Type"
+
+msgid "field.InetOrgPersonSchemas.mail"
 msgstr "Mail"
 
-msgid "field.InetOrgPersonSchemas.mobile_type_id"
+msgid "field.InetOrgPersonSchemas.mail.disable"
+msgstr "Disable Mail Export"
+
+msgid "field.InetOrgPersonSchemas.mail_type_id"
+msgstr "Mail Type"
+
+msgid "field.InetOrgPersonSchemas.mobile"
 msgstr "Mobile"
+
+msgid "field.InetOrgPersonSchemas.mobile.disable"
+msgstr "Disable Mobile Export"
+
+msgid "field.InetOrgPersonSchemas.mobile_type_id"
+msgstr "Mobile Type"
 
 msgid "field.InetOrgPersonSchemas.employee_number_type_id"
 msgstr "Employee Number"
@@ -296,14 +332,26 @@ msgid "field.EduMemberSchemas.has_member_type_id.desc"
 msgstr "Applies to Group"
 
 # EduPersonSchemas
-msgid "field.EduPersonSchemas.edu_person_affiliation_type_id"
+msgid "field.EduPersonSchemas.edu_person_affiliation"
 msgstr "Edu Person Affiliation"
+
+msgid "field.EduPersonSchemas.edu_person_affiliation.disable"
+msgstr "Disable Edu Person Affiliation Export"
+
+msgid "field.EduPersonSchemas.edu_person_affiliation_type_id"
+msgstr "Edu Person Affiliation Type"
 
 msgid "field.EduPersonSchemas.edu_person_entitlement"
 msgstr "Edu Person Entitlement"
 
-msgid "field.EduPersonSchemas.edu_person_nickname_type_id"
+msgid "field.EduPersonSchemas.edu_person_nickname"
 msgstr "Edu Person Nickname"
+
+msgid "field.EduPersonSchemas.edu_person_nickname.disable"
+msgstr "Disable Edu Person Nickname Export"
+
+msgid "field.EduPersonSchemas.edu_person_nickname_type_id"
+msgstr "Edu Person Nickname Type"
 
 msgid "field.EduPersonSchemas.edu_person_orcid"
 msgstr "Edu Person ORCID"
@@ -311,11 +359,23 @@ msgstr "Edu Person ORCID"
 msgid "field.EduPersonSchemas.edu_person_principal_name_type_id"
 msgstr "Edu Person Principal Name"
 
-msgid "field.EduPersonSchemas.edu_person_principal_name_prior_type_id"
+msgid "field.EduPersonSchemas.edu_person_principal_name_prior"
 msgstr "Edu Person Principal Name Prior"
 
-msgid "field.EduPersonSchemas.edu_person_scoped_affiliation_type_id"
+msgid "field.EduPersonSchemas.edu_person_principal_name_prior.disable"
+msgstr "Disable Edu Person Principal Name Prior Export"
+
+msgid "field.EduPersonSchemas.edu_person_principal_name_prior_type_id"
+msgstr "Edu Person Principal Name Prior Type"
+
+msgid "field.EduPersonSchemas.edu_person_scoped_affiliation"
 msgstr "Edu Person Scoped Affiliation"
+
+msgid "field.EduPersonSchemas.edu_person_scoped_affiliation.disable"
+msgstr "Disable Edu Person Scoped Affiliation Export"
+
+msgid "field.EduPersonSchemas.edu_person_scoped_affiliation_type_id"
+msgstr "Edu Person Scoped Affiliation Type"
 
 msgid "field.EduPersonSchemas.edu_person_unique_id_type_id"
 msgstr "Edu Person Unique ID"
@@ -330,8 +390,14 @@ msgstr "VO Person Application Password"
 msgid "field.VoPersonSchemas.vo_person_application_uid_type_id"
 msgstr "VO Person Application UID"
 
-msgid "field.VoPersonSchemas.vo_person_author_name_type_id"
+msgid "field.VoPersonSchemas.vo_person_author_name"
 msgstr "VO Person Author Name"
+
+msgid "field.VoPersonSchemas.vo_person_author_name.disable"
+msgstr "Disable VO Person Author Name Export"
+
+msgid "field.VoPersonSchemas.vo_person_author_name_type_id"
+msgstr "VO Person Author Name Type"
 
 msgid "field.VoPersonSchemas.vo_person_certificate_dn"
 msgstr "VO Person Certificate DN"
@@ -339,11 +405,23 @@ msgstr "VO Person Certificate DN"
 msgid "field.VoPersonSchemas.vo_person_certificate_issuer_dn"
 msgstr "VO Person Certificate Issuer DN"
 
-msgid "field.VoPersonSchemas.vo_person_external_id_type_id"
+msgid "field.VoPersonSchemas.vo_person_external_id"
 msgstr "VO Person External ID"
 
-msgid "field.VoPersonSchemas.vo_person_id_type_id"
+msgid "field.VoPersonSchemas.vo_person_external_id.disable"
+msgstr "Disable VO Person External ID Export"
+
+msgid "field.VoPersonSchemas.vo_person_external_id_type_id"
+msgstr "VO Person External ID Type"
+
+msgid "field.VoPersonSchemas.vo_person_id"
 msgstr "VO Person ID"
+
+msgid "field.VoPersonSchemas.vo_person_id.disable"
+msgstr "Disable VO Person ID Export"
+
+msgid "field.VoPersonSchemas.vo_person_id_type_id"
+msgstr "VO Person ID Type"
 
 msgid "field.VoPersonSchemas.vo_person_policy_agreement"
 msgstr "VO Person Policy Agreement"

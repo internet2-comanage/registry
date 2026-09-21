@@ -237,9 +237,13 @@ class EduPersonSchemasTable extends Table
     $coId = $coId ?? (!empty($this->curCoId) ? (int)$this->curCoId : null);
     $defaults = [];
 
+    $defaults['edu_person_affiliation']                  = false;
+    $defaults['edu_person_scoped_affiliation']           = false;
     $defaults['edu_person_nickname_type_id']             = $this->resolveDefaultTypeId($coId, 'Names.type', 'preferred');
+    $defaults['edu_person_nickname']                     = false;
     $defaults['edu_person_principal_name_type_id']       = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'eppn');
     $defaults['edu_person_principal_name_prior_type_id'] = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'eppn');
+    $defaults['edu_person_principal_name_prior']         = false;
     $defaults['edu_person_unique_id_type_id']            = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'enterprise');
 
     return array_filter($defaults, static fn($v) => $v !== null);
@@ -352,15 +356,17 @@ class EduPersonSchemasTable extends Table
     $scopeSuffix = $this->resolveScopeSuffix($provisioningTarget);
     $scope = (!empty($scopeSuffix) ? ('@' . $scopeSuffix) : '');
 
-    if (!empty($schema->edu_person_affiliation_type_id)) {
-      $val = $this->assembleEduPersonAffiliation($data, (int)$schema->edu_person_affiliation_type_id, $isModifyLike);
+    if (empty($schema->edu_person_affiliation)) {
+      $typeId = !empty($schema->edu_person_affiliation_type_id) ? (int)$schema->edu_person_affiliation_type_id : null;
+      $val = $this->assembleEduPersonAffiliation($data, $typeId, $isModifyLike);
       if ($val !== null) {
         $ret['eduPersonAffiliation'] = $val;
       }
     }
 
-    if (!empty($schema->edu_person_scoped_affiliation_type_id)) {
-      $val = $this->assembleEduPersonScopedAffiliation($data, (int)$schema->edu_person_scoped_affiliation_type_id, $scope, $isModifyLike);
+    if (empty($schema->edu_person_scoped_affiliation)) {
+      $typeId = !empty($schema->edu_person_scoped_affiliation_type_id) ? (int)$schema->edu_person_scoped_affiliation_type_id : null;
+      $val = $this->assembleEduPersonScopedAffiliation($data, $typeId, $scope, $isModifyLike);
       if ($val !== null) {
         $ret['eduPersonScopedAffiliation'] = $val;
       }
@@ -373,8 +379,9 @@ class EduPersonSchemasTable extends Table
       }
     }
 
-    if (!empty($schema->edu_person_nickname_type_id)) {
-      $val = $this->assembleEduPersonNickname($data, (int)$schema->edu_person_nickname_type_id, $coId, $isModifyLike);
+    if (empty($schema->edu_person_nickname)) {
+      $typeId = !empty($schema->edu_person_nickname_type_id) ? (int)$schema->edu_person_nickname_type_id : null;
+      $val = $this->assembleEduPersonNickname($data, $typeId, $coId, $isModifyLike);
       if ($val !== null) {
         $ret['eduPersonNickname'] = $val;
       }
@@ -394,8 +401,9 @@ class EduPersonSchemasTable extends Table
       }
     }
 
-    if (!empty($schema->edu_person_principal_name_prior_type_id)) {
-      $val = $this->assembleEduPersonPrincipalNamePrior($data, (int)$schema->edu_person_principal_name_prior_type_id, $coId, $isModifyLike);
+    if (empty($schema->edu_person_principal_name_prior)) {
+      $typeId = !empty($schema->edu_person_principal_name_prior_type_id) ? (int)$schema->edu_person_principal_name_prior_type_id : null;
+      $val = $this->assembleEduPersonPrincipalNamePrior($data, $typeId, $coId, $isModifyLike);
       if ($val !== null) {
         $ret['eduPersonPrincipalNamePrior'] = $val;
       }
@@ -553,10 +561,6 @@ class EduPersonSchemasTable extends Table
    */
   protected function assembleEduPersonNickname(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): ?array
   {
-    if (empty($targetTypeId)) {
-      $targetTypeId = $this->resolveTypeId($coId, 'Names.type', 'preferred');
-    }
-
     $vals = [];
 
     foreach (($person->names ?? []) as $n) {
@@ -675,10 +679,6 @@ class EduPersonSchemasTable extends Table
    */
   protected function assembleEduPersonPrincipalNamePrior(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): ?array
   {
-    if (empty($targetTypeId)) {
-      $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'eppn');
-    }
-
     $vals = [];
 
     foreach (($person->identifiers ?? []) as $id) {
@@ -850,8 +850,12 @@ class EduPersonSchemasTable extends Table
     $validator->notEmptyString('status');
 
     foreach ([
+      'edu_person_affiliation',
       'edu_person_entitlement',
-      'edu_person_orcid'
+      'edu_person_nickname',
+      'edu_person_orcid',
+      'edu_person_principal_name_prior',
+      'edu_person_scoped_affiliation'
     ] as $f) {
       $validator->add($f, [
         'content' => ['rule' => 'boolean']

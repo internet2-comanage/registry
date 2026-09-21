@@ -487,6 +487,9 @@ class FieldHelper extends Helper {
     // Checkbox labels need special handling
     if($fieldType == 'boolean') {
       [$cbLabel] = $this->calculateLabelAndDescription($fieldName);
+      if(empty($fieldLabel) && !empty($fieldOptions['label'])) {
+        $fieldLabel = $fieldOptions['label'];
+      }
       $fieldLabel = $fieldLabel ?? $cbLabel;
     }
     

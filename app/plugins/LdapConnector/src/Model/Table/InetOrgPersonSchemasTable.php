@@ -280,10 +280,14 @@ class InetOrgPersonSchemasTable extends Table
     $defaults = [];
 
     $defaults['given_name_type_id']      = $this->resolveDefaultTypeId($coId, 'Names.type', 'official');
+    $defaults['given_name']              = false;
     $defaults['display_name_type_id']    = $this->resolveDefaultTypeId($coId, 'Names.type', 'preferred');
     $defaults['labeled_uri_type_id']     = $this->resolveDefaultTypeId($coId, 'Urls.type', 'official');
+    $defaults['labeled_uri']              = false;
     $defaults['mail_type_id']            = $this->resolveDefaultTypeId($coId, 'EmailAddresses.type', 'official');
+    $defaults['mail']                    = false;
     $defaults['mobile_type_id']          = $this->resolveDefaultTypeId($coId, 'TelephoneNumbers.type', 'mobile');
+    $defaults['mobile']                  = false;
     $defaults['employee_number_type_id'] = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'eppn');
     $defaults['address_type_id']         = $this->resolveDefaultTypeId($coId, 'Addresses.type', 'office');
     $defaults['uid_type_id']             = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'uid');
@@ -404,8 +408,9 @@ class InetOrgPersonSchemasTable extends Table
     $isModifyLike = ($op === 'modify' || $op === 'rename');
     $coId = !empty($data->co_id) ? (int)$data->co_id : null;
 
-    if (!empty($schema->given_name_type_id)) {
-      $val = $this->assembleGivenName($data, (int)$schema->given_name_type_id, $isModifyLike);
+    if (empty($schema->given_name)) {
+      $typeId = !empty($schema->given_name_type_id) ? (int)$schema->given_name_type_id : null;
+      $val = $this->assembleGivenName($data, $typeId, $isModifyLike);
       if ($val !== null) {
         $ret['givenName'] = $val;
       }
@@ -425,22 +430,25 @@ class InetOrgPersonSchemasTable extends Table
       }
     }
 
-    if (!empty($schema->labeled_uri_type_id)) {
-      $val = $this->assembleLabeledUri($data, (int)$schema->labeled_uri_type_id, $coId, $isModifyLike);
+    if (empty($schema->labeled_uri)) {
+      $typeId = !empty($schema->labeled_uri_type_id) ? (int)$schema->labeled_uri_type_id : null;
+      $val = $this->assembleLabeledUri($data, $typeId, $coId, $isModifyLike);
       if ($val !== null) {
         $ret['labeledURI'] = $val;
       }
     }
 
-    if (!empty($schema->mail_type_id)) {
-      $val = $this->assembleMail($data, (int)$schema->mail_type_id, $coId, $isModifyLike);
+    if (empty($schema->mail)) {
+      $typeId = !empty($schema->mail_type_id) ? (int)$schema->mail_type_id : null;
+      $val = $this->assembleMail($data, $typeId, $coId, $isModifyLike);
       if ($val !== null) {
         $ret['mail'] = $val;
       }
     }
 
-    if (!empty($schema->mobile_type_id)) {
-      $val = $this->assembleMobile($data, (int)$schema->mobile_type_id, $coId, $isModifyLike);
+    if (empty($schema->mobile)) {
+      $typeId = !empty($schema->mobile_type_id) ? (int)$schema->mobile_type_id : null;
+      $val = $this->assembleMobile($data, $typeId, $coId, $isModifyLike);
       if ($val !== null) {
         $ret['mobile'] = $val;
       }
@@ -490,10 +498,10 @@ class InetOrgPersonSchemasTable extends Table
    */
   protected function assembleGivenName(Person $person, ?int $targetTypeId, bool $isModifyLike): ?array
   {
-    $chosen = null;
+    $vals = [];
 
     foreach (($person->names ?? []) as $n) {
-      if (!is_object($n)) {
+      if (!is_object($n) || empty($n->given)) {
         continue;
       }
 
@@ -504,16 +512,17 @@ class InetOrgPersonSchemasTable extends Table
         }
       }
 
-      $chosen = $n;
-      break;
+      $vals[] = (string)$n->given;
     }
 
-    if ($chosen === null && is_object($person->primary_name ?? null)) {
-      $chosen = $person->primary_name;
+    if (empty($vals) && is_object($person->primary_name ?? null) && !empty($person->primary_name->given)) {
+      $vals[] = (string)$person->primary_name->given;
     }
 
-    if ($chosen !== null && !empty($chosen->given)) {
-      return [(string)$chosen->given];
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
     }
 
     return $isModifyLike ? [] : null;
@@ -608,10 +617,6 @@ class InetOrgPersonSchemasTable extends Table
    */
   protected function assembleLabeledUri(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): ?array
   {
-    if (empty($targetTypeId)) {
-      $targetTypeId = $this->resolveTypeId($coId, 'Urls.type', 'official');
-    }
-
     $vals = [];
 
     foreach (($person->urls ?? []) as $u) {
@@ -657,10 +662,6 @@ class InetOrgPersonSchemasTable extends Table
    */
   protected function assembleMail(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): ?array
   {
-    if (empty($targetTypeId)) {
-      $targetTypeId = $this->resolveTypeId($coId, 'EmailAddresses.type', 'official');
-    }
-
     $vals = [];
 
     foreach (($person->email_addresses ?? []) as $em) {
@@ -698,10 +699,6 @@ class InetOrgPersonSchemasTable extends Table
    */
   protected function assembleMobile(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): ?array
   {
-    if (empty($targetTypeId)) {
-      $targetTypeId = $this->resolveTypeId($coId, 'TelephoneNumbers.type', 'mobile');
-    }
-
     $vals = [];
 
     $consumeTelList = static function (array $tels) use (&$vals, $targetTypeId): void {
@@ -828,10 +825,6 @@ class InetOrgPersonSchemasTable extends Table
    */
   protected function assembleRoomNumber(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): ?array
   {
-    if (empty($targetTypeId)) {
-      $targetTypeId = $this->resolveTypeId($coId, 'Addresses.type', 'official');
-    }
-
     $vals = [];
 
     $consumeAddrList = static function (array $addrs) use (&$vals, $targetTypeId): void {
@@ -886,6 +879,10 @@ class InetOrgPersonSchemasTable extends Table
       $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'uid');
     }
 
+    if (empty($targetTypeId)) {
+      return $isModifyLike ? [] : null;
+    }
+
     $vals = [];
 
     $consumeIdentifierList = static function (array $idents) use (&$vals, $targetTypeId): void {
@@ -938,7 +935,7 @@ class InetOrgPersonSchemasTable extends Table
     ]);
     $validator->notEmptyString('status');
 
-    foreach (['o', 'employee_type', 'room_number'] as $f) {
+    foreach (['given_name', 'o', 'labeled_uri', 'mail', 'mobile', 'employee_type', 'room_number'] as $f) {
       $validator->add($f, [
         'content' => ['rule' => 'boolean']
       ]);
