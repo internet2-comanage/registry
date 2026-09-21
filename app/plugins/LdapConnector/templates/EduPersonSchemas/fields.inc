@@ -28,19 +28,8 @@
 $fields = [
   'status',
   'SUBTITLE' => ['subtitle' => __d('ldap_connector', 'schema.attributes')],
-  'edu_person_affiliation' => [
-    'labelIsTextOnly' => true,
-    'groupedControls' => [
-      'edu_person_affiliation_type_id' => [
-        'empty' => '(' . __d('operation', 'all') . ')',
-      ],
-      'edu_person_affiliation' => [
-        'type' => 'checkbox',
-        'singleRowItem' => true,
-        'label' => __d('ldap_connector', 'field.EduPersonSchemas.edu_person_affiliation.disable'),
-      ],
-    ],
-  ],
+  'edu_person_affiliation',
+  'edu_person_scoped_affiliation',
   'edu_person_entitlement',
   'edu_person_nickname' => [
     'labelIsTextOnly' => true,
@@ -69,19 +58,6 @@ $fields = [
         'type' => 'checkbox',
         'singleRowItem' => true,
         'label' => __d('ldap_connector', 'field.EduPersonSchemas.edu_person_principal_name_prior.disable'),
-      ],
-    ],
-  ],
-  'edu_person_scoped_affiliation' => [
-    'labelIsTextOnly' => true,
-    'groupedControls' => [
-      'edu_person_scoped_affiliation_type_id' => [
-        'empty' => '(' . __d('operation', 'all') . ')',
-      ],
-      'edu_person_scoped_affiliation' => [
-        'type' => 'checkbox',
-        'singleRowItem' => true,
-        'label' => __d('ldap_connector', 'field.EduPersonSchemas.edu_person_scoped_affiliation.disable'),
       ],
     ],
   ],

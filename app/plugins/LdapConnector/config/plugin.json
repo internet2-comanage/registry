@@ -393,10 +393,6 @@
                     },
                     "status": {},
                     "edu_person_affiliation": { "type": "boolean" },
-                    "edu_person_affiliation_type_id": {
-                        "type": "integer",
-                        "foreignkey": { "table": "types", "column": "id" }
-                    },
                     "edu_person_entitlement": { "type": "boolean" },
                     "edu_person_nickname": { "type": "boolean" },
                     "edu_person_nickname_type_id": {
@@ -414,10 +410,6 @@
                         "foreignkey": { "table": "types", "column": "id" }
                     },
                     "edu_person_scoped_affiliation": { "type": "boolean" },
-                    "edu_person_scoped_affiliation_type_id": {
-                        "type": "integer",
-                        "foreignkey": { "table": "types", "column": "id" }
-                    },
                     "edu_person_unique_id_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
@@ -428,21 +420,15 @@
                         "columns": [ "ldap_schema_id" ]
                     },
                     "edu_person_schemas_i2": {
-                        "columns": [ "edu_person_affiliation_type_id" ]
-                    },
-                    "edu_person_schemas_i3": {
                         "columns": [ "edu_person_nickname_type_id" ]
                     },
-                    "edu_person_schemas_i4": {
+                    "edu_person_schemas_i3": {
                         "columns": [ "edu_person_principal_name_type_id" ]
                     },
-                    "edu_person_schemas_i5": {
+                    "edu_person_schemas_i4": {
                         "columns": [ "edu_person_principal_name_prior_type_id" ]
                     },
-                    "edu_person_schemas_i6": {
-                        "columns": [ "edu_person_scoped_affiliation_type_id" ]
-                    },
-                    "edu_person_schemas_i7": {
+                    "edu_person_schemas_i5": {
                         "columns": [ "edu_person_unique_id_type_id" ]
                     }
                 }

@@ -347,12 +347,6 @@ msgstr "Applies to Group"
 msgid "field.EduPersonSchemas.edu_person_affiliation"
 msgstr "Edu Person Affiliation"
 
-msgid "field.EduPersonSchemas.edu_person_affiliation.disable"
-msgstr "Disable Edu Person Affiliation Export"
-
-msgid "field.EduPersonSchemas.edu_person_affiliation_type_id"
-msgstr "Edu Person Affiliation Type"
-
 msgid "field.EduPersonSchemas.edu_person_entitlement"
 msgstr "Edu Person Entitlement"
 
@@ -382,12 +376,6 @@ msgstr "Edu Person Principal Name Prior Type"
 
 msgid "field.EduPersonSchemas.edu_person_scoped_affiliation"
 msgstr "Edu Person Scoped Affiliation"
-
-msgid "field.EduPersonSchemas.edu_person_scoped_affiliation.disable"
-msgstr "Disable Edu Person Scoped Affiliation Export"
-
-msgid "field.EduPersonSchemas.edu_person_scoped_affiliation_type_id"
-msgstr "Edu Person Scoped Affiliation Type"
 
 msgid "field.EduPersonSchemas.edu_person_unique_id_type_id"
 msgstr "Edu Person Unique ID"

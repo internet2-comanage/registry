@@ -71,10 +71,6 @@ class EduPersonSchemasTable extends Table
     $this->addBehavior('Timestamp');
 
     $this->belongsTo('LdapConnector.LdapSchemas');
-    $this->belongsTo('EduPersonAffiliationTypes')
-      ->setClassName('Types')
-      ->setForeignKey('edu_person_affiliation_type_id')
-      ->setProperty('edu_person_affiliation_type');
     $this->belongsTo('EduPersonNicknameTypes')
       ->setClassName('Types')
       ->setForeignKey('edu_person_nickname_type_id')
@@ -87,10 +83,6 @@ class EduPersonSchemasTable extends Table
       ->setClassName('Types')
       ->setForeignKey('edu_person_principal_name_prior_type_id')
       ->setProperty('edu_person_principal_name_prior_type');
-    $this->belongsTo('EduPersonScopedAffiliationTypes')
-      ->setClassName('Types')
-      ->setForeignKey('edu_person_scoped_affiliation_type_id')
-      ->setProperty('edu_person_scoped_affiliation_type');
     $this->belongsTo('EduPersonUniqueIdTypes')
       ->setClassName('Types')
       ->setForeignKey('edu_person_unique_id_type_id')
@@ -98,13 +90,6 @@ class EduPersonSchemasTable extends Table
 
     $this->hasManyPlugins([
       'Types' => [
-        [
-          'alias' => 'EduPersonAffiliationTypes',
-          'targetModel' => 'LdapConnector.EduPersonSchemas',
-          'config' => [
-            'foreignKey' => 'edu_person_affiliation_type_id'
-          ]
-        ],
         [
           'alias' => 'EduPersonNicknameTypes',
           'targetModel' => 'LdapConnector.EduPersonSchemas',
@@ -127,13 +112,6 @@ class EduPersonSchemasTable extends Table
           ]
         ],
         [
-          'alias' => 'EduPersonScopedAffiliationTypes',
-          'targetModel' => 'LdapConnector.EduPersonSchemas',
-          'config' => [
-            'foreignKey' => 'edu_person_scoped_affiliation_type_id'
-          ]
-        ],
-        [
           'alias' => 'EduPersonUniqueIdTypes',
           'targetModel' => 'LdapConnector.EduPersonSchemas',
           'config' => [
@@ -147,20 +125,16 @@ class EduPersonSchemasTable extends Table
 
     $this->setViewContains([
       'LdapSchemas',
-      'EduPersonAffiliationTypes',
       'EduPersonNicknameTypes',
       'EduPersonPrincipalNameTypes',
       'EduPersonPrincipalNamePriorTypes',
-      'EduPersonScopedAffiliationTypes',
       'EduPersonUniqueIdTypes'
     ]);
     $this->setEditContains([
       'LdapSchemas',
-      'EduPersonAffiliationTypes',
       'EduPersonNicknameTypes',
       'EduPersonPrincipalNameTypes',
       'EduPersonPrincipalNamePriorTypes',
-      'EduPersonScopedAffiliationTypes',
       'EduPersonUniqueIdTypes'
     ]);
     $this->setIndexContains(['LdapSchemas']);
@@ -172,10 +146,6 @@ class EduPersonSchemasTable extends Table
       'statuses' => [
         'type'  => 'enum',
         'class' => 'SuspendableStatusEnum'
-      ],
-      'eduPersonAffiliationTypes' => [
-        'type' => 'type',
-        'attribute' => 'PersonRoles.affiliation_type'
       ],
       'eduPersonNicknameTypes' => [
         'type' => 'type',
@@ -189,25 +159,9 @@ class EduPersonSchemasTable extends Table
         'type' => 'type',
         'attribute' => 'Identifiers.type'
       ],
-      'eduPersonScopedAffiliationTypes' => [
-        'type' => 'type',
-        'attribute' => 'PersonRoles.affiliation_type'
-      ],
       'eduPersonUniqueIdTypes' => [
         'type' => 'type',
         'attribute' => 'Identifiers.type'
-      ],
-      'identifierTypes' => [
-        'type' => 'type',
-        'attribute' => 'Identifiers.type'
-      ],
-      'nameTypes' => [
-        'type' => 'type',
-        'attribute' => 'Names.type'
-      ],
-      'affiliationTypes' => [
-        'type' => 'type',
-        'attribute' => 'PersonRoles.affiliation_type'
       ],
     ]);
 
@@ -237,8 +191,8 @@ class EduPersonSchemasTable extends Table
     $coId = $coId ?? (!empty($this->curCoId) ? (int)$this->curCoId : null);
     $defaults = [];
 
-    $defaults['edu_person_affiliation']                  = false;
-    $defaults['edu_person_scoped_affiliation']           = false;
+    $defaults['edu_person_affiliation']                  = true;
+    $defaults['edu_person_scoped_affiliation']           = true;
     $defaults['edu_person_nickname_type_id']             = $this->resolveDefaultTypeId($coId, 'Names.type', 'preferred');
     $defaults['edu_person_nickname']                     = false;
     $defaults['edu_person_principal_name_type_id']       = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'eppn');
@@ -258,15 +212,15 @@ class EduPersonSchemasTable extends Table
    *
    * Supported attributes and rationale:
    * - eduPersonAffiliation:
-   *   - Multi-valued. Enabled when `edu_person_affiliation_type_id` is configured.
-   *   - Derived from valid Person Roles matching the selected affiliation type.
-   *     Prefers the associated Type's `edupersonaffiliation` mapping; otherwise falls back to `value`.
-   *     Included to describe the person's relationship to the institution (eg 'faculty', 'staff', 'student').
+   *   - Multi-valued. Enabled via boolean flag `edu_person_affiliation`.
+   *   - Derived from valid Person Roles, mapping `affiliation_type` to `edupersonaffiliation`
+   *     (or falling back to `value`). Included to describe the person's relationship to the
+   *     institution (eg 'faculty', 'staff', 'student').
    * - eduPersonScopedAffiliation:
-   *   - Multi-valued. Enabled when `edu_person_scoped_affiliation_type_id` is configured.
-   *   - Derived from valid Person Roles matching the selected affiliation type, formatted with the
-   *     target scope suffix appended (eg 'staff@example.org').
-   *     Included to provide domain-scoped affiliation suitable for cross-realm federated access.
+   *   - Multi-valued. Enabled via boolean flag `edu_person_scoped_affiliation`.
+   *   - Derived from valid Person Roles, mapping `affiliation_type` to `edupersonaffiliation`
+   *     (or falling back to `value`), formatted with the target scope suffix appended
+   *     (eg 'staff@example.org'). Included to provide domain-scoped affiliation suitable for cross-realm federated access.
    * - eduPersonEntitlement:
    *   - Multi-valued. Enabled via boolean flag `edu_person_entitlement`.
    *   - Derived from the Person's active, valid group memberships (eg 'CO:members:active').
@@ -356,17 +310,15 @@ class EduPersonSchemasTable extends Table
     $scopeSuffix = $this->resolveScopeSuffix($provisioningTarget);
     $scope = (!empty($scopeSuffix) ? ('@' . $scopeSuffix) : '');
 
-    if (empty($schema->edu_person_affiliation)) {
-      $typeId = !empty($schema->edu_person_affiliation_type_id) ? (int)$schema->edu_person_affiliation_type_id : null;
-      $val = $this->assembleEduPersonAffiliation($data, $typeId, $isModifyLike);
+    if (!empty($schema->edu_person_affiliation)) {
+      $val = $this->assembleEduPersonAffiliation($data, $isModifyLike);
       if ($val !== null) {
         $ret['eduPersonAffiliation'] = $val;
       }
     }
 
-    if (empty($schema->edu_person_scoped_affiliation)) {
-      $typeId = !empty($schema->edu_person_scoped_affiliation_type_id) ? (int)$schema->edu_person_scoped_affiliation_type_id : null;
-      $val = $this->assembleEduPersonScopedAffiliation($data, $typeId, $scope, $isModifyLike);
+    if (!empty($schema->edu_person_scoped_affiliation)) {
+      $val = $this->assembleEduPersonScopedAffiliation($data, $scope, $isModifyLike);
       if ($val !== null) {
         $ret['eduPersonScopedAffiliation'] = $val;
       }
@@ -425,24 +377,16 @@ class EduPersonSchemasTable extends Table
    * Assemble eduPersonAffiliation attribute.
    *
    * @param Person $person Provisioned Person entity.
-   * @param int|null $targetTypeId Target Affiliation type ID.
    * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
    * @return array<string>|null
    */
-  protected function assembleEduPersonAffiliation(Person $person, ?int $targetTypeId, bool $isModifyLike): ?array
+  protected function assembleEduPersonAffiliation(Person $person, bool $isModifyLike): ?array
   {
     $vals = [];
 
     foreach (($person->person_roles ?? []) as $pr) {
       if (!is_object($pr)) {
         continue;
-      }
-
-      if (!empty($targetTypeId)) {
-        $prTypeId = !empty($pr->affiliation_type_id) ? (int)$pr->affiliation_type_id : null;
-        if (empty($prTypeId) || $prTypeId !== $targetTypeId) {
-          continue;
-        }
       }
 
       $v = null;
@@ -473,12 +417,11 @@ class EduPersonSchemasTable extends Table
    * Assemble eduPersonScopedAffiliation attribute.
    *
    * @param Person $person Provisioned Person entity.
-   * @param int|null $targetTypeId Target Affiliation type ID.
    * @param string $scope Configured scope suffix with "@" prefix.
    * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
    * @return array<string>|null
    */
-  protected function assembleEduPersonScopedAffiliation(Person $person, ?int $targetTypeId, string $scope, bool $isModifyLike): ?array
+  protected function assembleEduPersonScopedAffiliation(Person $person, string $scope, bool $isModifyLike): ?array
   {
     $vals = [];
 
@@ -486,13 +429,6 @@ class EduPersonSchemasTable extends Table
       foreach (($person->person_roles ?? []) as $pr) {
         if (!is_object($pr)) {
           continue;
-        }
-
-        if (!empty($targetTypeId)) {
-          $prTypeId = !empty($pr->affiliation_type_id) ? (int)$pr->affiliation_type_id : null;
-          if (empty($prTypeId) || $prTypeId !== $targetTypeId) {
-            continue;
-          }
         }
 
         $v = null;
@@ -864,11 +800,9 @@ class EduPersonSchemasTable extends Table
     }
 
     foreach ([
-      'edu_person_affiliation_type_id',
       'edu_person_nickname_type_id',
       'edu_person_principal_name_type_id',
       'edu_person_principal_name_prior_type_id',
-      'edu_person_scoped_affiliation_type_id',
       'edu_person_unique_id_type_id'
     ] as $f) {
       $validator->add($f, [
