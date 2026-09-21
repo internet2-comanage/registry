@@ -98,15 +98,24 @@ class LdapServersTable extends Table {
    * On failure, this method logs server-side LDAP diagnostics (when available)
    * and throws a RuntimeException whose message includes those diagnostics.
    *
-   * @param int $serverId Server ID.
+   * @param int|null $serverId Server ID.
    * @return bool True if connected and bound successfully.
-   * @throws \InvalidArgumentException If the server is inactive/invalid.
+   * @throws \InvalidArgumentException If the server is inactive/invalid or missing.
    * @throws \RuntimeException If the connection or bind fails.
    * @since COmanage Registry v5.3.0
    */
-  protected function connect(int $serverId): bool
+  protected function connect(?int $serverId): bool
   {
-    $server = $this->Servers->get($serverId, contain: ['LdapServers']);
+    if(empty($serverId)) {
+      throw new \InvalidArgumentException(__d('error', 'notfound', [__d('controller', 'Servers', [1])]));
+    }
+
+    try {
+      $server = $this->Servers->get($serverId, contain: ['LdapServers']);
+    }
+    catch(\Cake\Datasource\Exception\RecordNotFoundException $e) {
+      throw new \InvalidArgumentException(__d('error', 'notfound', [__d('controller', 'Servers', [1])]), 0, $e);
+    }
 
     if($server->status != SuspendableStatusEnum::Active) {
       throw new \InvalidArgumentException(__d('error', 'inactive', [__d('controller', 'Servers', [1]), $serverId]));
@@ -166,14 +175,18 @@ class LdapServersTable extends Table {
    * connection is currently cached, it will attempt to connect and bind by invoking
    * connect($serverId), which is expected to populate the internal connection cache.
    *
-   * @param int $serverId Server ID
+   * @param int|null $serverId Server ID
    * @return \LDAP\Connection The LDAP connection object on success, or false if not connected.
    * @throws \InvalidArgumentException If the server is not active or is otherwise invalid.
    * @throws \RuntimeException If the connection or bind fails.
    * @since COmanage Registry v5.3.0
    */
-  public function getLdapConnection(int $serverId): \LDAP\Connection
+  public function getLdapConnection(?int $serverId): \LDAP\Connection
   {
+    if(empty($serverId)) {
+      throw new \InvalidArgumentException(__d('error', 'notfound', [__d('controller', 'Servers', [1])]));
+    }
+
     if (empty($this->cxnByServerId[$serverId])) {
       $this->connect($serverId);
     }

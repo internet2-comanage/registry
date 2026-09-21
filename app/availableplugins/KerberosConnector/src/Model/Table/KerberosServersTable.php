@@ -88,15 +88,25 @@ class KerberosServersTable extends Table {
    * Establish a connection to the specified Kerberos server.
    *
    * @since  COmanage Registry v5.2.0
-   * @param  int    $serverId Server ID (NOT KerberosServer ID)
-   * @param  bool   $admin    If true, establish a kadmin connetion using the Admin Principal and Keytab
-   * @return mixed            KADM5 object if $admin is true
-   * @throws Exception
+   * @param  int|null $serverId Server ID (NOT KerberosServer ID)
+   * @param  bool     $admin    If true, establish a kadmin connection using the Admin Principal and Keytab
+   * @return mixed              KADM5 object if $admin is true
+   * @throws \InvalidArgumentException If server ID is missing, inactive, or not found
+   * @throws \Exception
    */
 
-  public function connect(int $serverId, bool $admin): \KADM5 {
+  public function connect(?int $serverId, bool $admin): \KADM5 {
+    if(empty($serverId)) {
+      throw new \InvalidArgumentException(__d('error', 'notfound', [__d('controller', 'Servers', [1])]));
+    }
+
     // Pull our configuration via the parent Server object.
-    $server = $this->Servers->get($serverId, contain: ['KerberosServers']);
+    try {
+      $server = $this->Servers->get($serverId, contain: ['KerberosServers']);
+    }
+    catch(\Cake\Datasource\Exception\RecordNotFoundException $e) {
+      throw new \InvalidArgumentException(__d('error', 'notfound', [__d('controller', 'Servers', [1])]), 0, $e);
+    }
 
     if($server->status != SuspendableStatusEnum::Active) {
       throw new \InvalidArgumentException(__d('error', 'inactive', [__d('controller', 'Servers', [1]), $serverId]));
