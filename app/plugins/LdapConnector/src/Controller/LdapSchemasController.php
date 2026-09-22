@@ -131,8 +131,7 @@ class LdapSchemasController extends StandardPluginController {
   /**
    * Calculate the CO ID for the current request context.
    *
-   * For /ldap-connector/ldap-schemas/configure/:id, derive CO via:
-   * LdapSchemas(id) -> LdapProvisioners -> ProvisioningTargets -> co_id
+   * For /ldap-connector/ldap-schemas/configure/:id, derive CO via primary link traversal.
    *
    * @return int|null CO ID if it can be determined, else null
    * @throws \Throwable
@@ -155,29 +154,9 @@ class LdapSchemasController extends StandardPluginController {
     }
 
     try {
-      // LdapSchemas belongsTo LdapProvisioners; LdapProvisioners belongsTo ProvisioningTargets
-      $ldapSchema = $this->LdapSchemas->get($ldapSchemaId, contain: [
-        'LdapProvisioners' => [
-          'ProvisioningTargets'
-        ]
-      ]);
+      $ldapSchema = $this->LdapSchemas->get($ldapSchemaId);
 
-      if (!empty($ldapSchema->ldap_provisioner)
-        && !empty($ldapSchema->ldap_provisioner->provisioning_target)
-        && !empty($ldapSchema->ldap_provisioner->provisioning_target->co_id)) {
-        return (int)$ldapSchema->ldap_provisioner->provisioning_target->co_id;
-      }
-
-      // Fallback: if contain didn’t hydrate for some reason but FK is present
-      if (!empty($ldapSchema->ldap_provisioner_id)) {
-        $prov = $this->LdapSchemas->LdapProvisioners->get((int)$ldapSchema->ldap_provisioner_id, contain: [
-          'ProvisioningTargets'
-        ]);
-
-        if (!empty($prov->provisioning_target) && !empty($prov->provisioning_target->co_id)) {
-          return (int)$prov->provisioning_target->co_id;
-        }
-      }
+      return $this->LdapSchemas->calculateCoForRecord($ldapSchema);
     } catch (\Throwable $e) {
       // We will rethrow here to facilitate debugging
       if (Configure::read('debug')) {
@@ -187,7 +166,5 @@ class LdapSchemasController extends StandardPluginController {
       $this->llog('error', $e->getMessage());
       return null;
     }
-
-    return null;
   }
 }

@@ -58,12 +58,6 @@ msgstr "All Types"
 msgid "disabled"
 msgstr "(Disabled)"
 
-msgid "option.disabled"
-msgstr "(Disabled)"
-
-msgid "field.LdapConnector.address_type_id"
-msgstr "Address Type"
-
 # Common schema fields
 msgid "field.address_type_id"
 msgstr "Address Type"
