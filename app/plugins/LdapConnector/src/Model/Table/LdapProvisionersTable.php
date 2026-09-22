@@ -699,30 +699,12 @@ class LdapProvisionersTable extends Table {
 
     $ldapProvisionerId = (int)($provisioningTarget->ldap_provisioner->id ?? 0);
     if ($ldapProvisionerId < 1) {
-      return [
-        'result' => $resultFactory(
-          \App\Lib\Enum\ProvisioningStatusEnum::Unknown,
-          __d('ldap_connector', 'Missing ldap_provisioner configuration on provisioning target'),
-          null
-        ),
-        'eligibilityValue' => $eligibilityValue,
-        'ldapProvisionerId' => 0,
-        'serverId' => 0,
-      ];
+      throw new \InvalidArgumentException(__d('error', 'notfound', [__d('controller', 'LdapProvisioners', [1])]));
     }
 
     $serverId = (int)($provisioningTarget->ldap_provisioner->server_id ?? 0);
     if ($serverId < 1) {
-      return [
-        'result' => $resultFactory(
-          \App\Lib\Enum\ProvisioningStatusEnum::Unknown,
-          __d('ldap_connector', 'Missing server_id for LDAP provisioner'),
-          null
-        ),
-        'eligibilityValue' => $eligibilityValue,
-        'ldapProvisionerId' => $ldapProvisionerId,
-        'serverId' => 0,
-      ];
+      throw new \InvalidArgumentException(__d('error', 'notfound', [__d('controller', 'Servers', [1])]));
     }
 
     return [
@@ -948,6 +930,14 @@ class LdapProvisionersTable extends Table {
     ?int $groupId,
     ?int $personId
   ): array {
+    if (empty($cfg->ldap_provisioner->server_id)) {
+      return [
+        'status'    => ProvisioningStatusEnum::NotProvisioned,
+        'timestamp' => null,
+        'comment'   => __d('error', 'notfound', [__d('controller', 'Servers', [1])])
+      ];
+    }
+
     $serverId = (int)$cfg->ldap_provisioner->server_id;
 
     $dn = $this->fetchProvisionedDn($cfg, $groupId, $personId);
@@ -963,7 +953,16 @@ class LdapProvisionersTable extends Table {
 
     $CoreLdapServers = TableRegistry::getTableLocator()->get('CoreServer.LdapServers');
 
-    $cxn = $CoreLdapServers->getLdapConnection($serverId);
+    try {
+      $cxn = $CoreLdapServers->getLdapConnection($serverId);
+    } catch (\Throwable $e) {
+      return [
+        'status'    => ProvisioningStatusEnum::Unknown,
+        'timestamp' => null,
+        'comment'   => $e->getMessage()
+      ];
+    }
+
     if (!$cxn) {
       return [
         'status'    => ProvisioningStatusEnum::Unknown,

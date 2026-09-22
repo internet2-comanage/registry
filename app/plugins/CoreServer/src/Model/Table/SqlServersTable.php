@@ -115,30 +115,20 @@ class SqlServersTable extends Table {
    * Establish a connection (via Cake's ConnectionManager) to the specified SQL server.
    *
    * @since  COmanage Registry v5.0.0
-   * @param  int|null $serverId Server ID (NOT SqlServer ID)
-   * @param  string   $name     Connection name, used for subsequent access via Models
-   * @return bool     true on success
-   * @throws \InvalidArgumentException If server ID is missing, inactive, or not found
-   * @throws \Exception
+   * @param  int    $serverId Server ID (NOT SqlServer ID)
+   * @param  string $name     Connection name, used for subsequent access via Models
+   * @return bool   true on success
+   * @throws Exception
    */
   
-  public function connect(?int $serverId, string $name): bool {
+  public function connect(int $serverId, string $name): bool {
     // Note if you're looking to add support for tablePrefix here (eg: "cm_")
     // Cake basically dropped support for that in v3. As an alternate,
     // individual models can be configured to use alternate table names,
     // which is basically what the SQL Provisioner does.
 
-    if(empty($serverId)) {
-      throw new \InvalidArgumentException(__d('error', 'notfound', [__d('controller', 'Servers', [1])]));
-    }
-
     // Pull our configuration via the parent Server object.
-    try {
-      $server = $this->Servers->get($serverId, contain: ['SqlServers']);
-    }
-    catch(\Cake\Datasource\Exception\RecordNotFoundException $e) {
-      throw new \InvalidArgumentException(__d('error', 'notfound', [__d('controller', 'Servers', [1])]), 0, $e);
-    }
+    $server = $this->Servers->get($serverId, contain: ['SqlServers']);
 
     if($server->status != SuspendableStatusEnum::Active) {
       throw new \InvalidArgumentException(__d('error', 'inactive', [__d('controller', 'Servers', [1]), $serverId]));
