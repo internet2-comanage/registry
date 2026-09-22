@@ -287,6 +287,7 @@ class InetOrgPersonSchemasTable extends Table
     $defaults['employee_number_type_id'] = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'eppn');
     $defaults['address_type_id']         = $this->resolveDefaultTypeId($coId, 'Addresses.type', 'office');
     $defaults['uid_type_id']             = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'uid');
+    $defaults['uid']                     = false;
 
     return array_filter($defaults, static fn($v) => $v !== null);
   }
@@ -337,7 +338,7 @@ class InetOrgPersonSchemasTable extends Table
    *   - Derived from Address records matching the configured address type (taking the `room` field).
    *     Included for physical office or room location routing.
    * - uid:
-   *   - Multi-valued. Enabled when `uid_type_id` is configured.
+   *   - Multi-valued. Enabled unless `uid` disable flag is set; filtered by `uid_type_id` (or all if unselected).
    *   - Derived from Identifier records matching the selected identifier type (eg 'uid').
    *     Included as the user's primary login account username/handle in LDAP.
    *
@@ -472,8 +473,9 @@ class InetOrgPersonSchemasTable extends Table
       }
     }
 
-    if (!empty($schema->uid_type_id)) {
-      $val = $this->assembleUid($data, (int)$schema->uid_type_id, $coId, $isModifyLike);
+    if (empty($schema->uid)) {
+      $typeId = !empty($schema->uid_type_id) ? (int)$schema->uid_type_id : null;
+      $val = $this->assembleUid($data, $typeId, $coId, $isModifyLike);
       if ($val !== null) {
         $ret['uid'] = $val;
       }
@@ -871,14 +873,6 @@ class InetOrgPersonSchemasTable extends Table
    */
   protected function assembleUid(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): ?array
   {
-    if (empty($targetTypeId)) {
-      $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'uid');
-    }
-
-    if (empty($targetTypeId)) {
-      return $isModifyLike ? [] : null;
-    }
-
     $vals = [];
 
     $consumeIdentifierList = static function (array $idents) use (&$vals, $targetTypeId): void {
@@ -926,7 +920,7 @@ class InetOrgPersonSchemasTable extends Table
     ]);
     $validator->notEmptyString('ldap_schema_id');
 
-    foreach (['given_name', 'o', 'labeled_uri', 'mail', 'mobile', 'employee_type', 'room_number'] as $f) {
+    foreach (['given_name', 'o', 'labeled_uri', 'mail', 'mobile', 'employee_type', 'room_number', 'uid'] as $f) {
       $validator->add($f, [
         'content' => ['rule' => 'boolean']
       ]);

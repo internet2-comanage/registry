@@ -206,9 +206,11 @@ class VoPersonSchemasTable extends Table
   public function getDefaults(?int $coId = null): array
   {
     return [
-      'vo_person_author_name' => true,
-      'vo_person_external_id' => true,
-      'vo_person_id'          => true,
+      'vo_person_application_uid'    => true,
+      'vo_person_author_name'        => true,
+      'vo_person_external_id_export' => true,
+      'vo_person_id_export'          => true,
+      'vo_person_sorid'              => true,
     ];
   }
 
@@ -230,8 +232,8 @@ class VoPersonSchemasTable extends Table
    *     format (eg 'J. Doe'). Included for publication attribution and scholarly author identification.
    * - voPersonApplicationUID:
    *   - Multi-valued, application-scoped (eg 'voPersonApplicationUID;app-globus').
-   *     Enabled when `vo_person_application_uid_type_id` is configured.
-   *   - Derived from Identifier records matching the selected identifier type.
+   *     Enabled unless `vo_person_application_uid` disable flag is set; filtered by `vo_person_application_uid_type_id`.
+   *   - Derived from Identifier records matching the selected identifier type (or all if unselected).
    *     Included for service-specific account logins and cluster usernames.
    * - voPersonApplicationPassword:
    *   - Multi-valued, application-scoped (eg 'voPersonApplicationPassword;app-vpn').
@@ -239,16 +241,16 @@ class VoPersonSchemasTable extends Table
    *   - Derived from PasswordAuthenticator credentials mapped to services.
    *     Included for application-specific authentication credentials.
    * - voPersonExternalID:
-   *   - Multi-valued. Enabled when `vo_person_external_id_type_id` is configured.
-   *   - Derived from Identifier records matching the configured type.
+   *   - Multi-valued. Enabled unless `vo_person_external_id_export` disable flag is set; filtered by `vo_person_external_id_type_id`.
+   *   - Derived from Identifier records matching the configured type (or all if unselected).
    *     Included to link external federated identity provider identifiers.
    * - voPersonID:
-   *   - Single-valued. Enabled when `vo_person_id_type_id` is configured.
-   *   - Derived from the primary Identifier record of the configured type.
+   *   - Multi-valued. Enabled unless `vo_person_id_export` disable flag is set; filtered by `vo_person_id_type_id`.
+   *   - Derived from Identifier records matching the configured type (or all if unselected).
    *     Included as the persistent, unique VO identifier for the individual.
    * - voPersonSoRID:
-   *   - Multi-valued. Enabled when `vo_person_sorid_type_id` is configured.
-   *   - Derived from Identifier records matching the configured type.
+   *   - Multi-valued. Enabled unless `vo_person_sorid` disable flag is set; filtered by `vo_person_sorid_type_id`.
+   *   - Derived from Identifier records matching the configured type (or all if unselected).
    *     Included to publish System of Record (SoR) identifiers.
    * - voPersonCertificateDN:
    *   - Multi-valued. Enabled via boolean flag `vo_person_certificate_dn`.
@@ -370,17 +372,18 @@ class VoPersonSchemasTable extends Table
       }
     }
 
-    if (!empty($schema->vo_person_application_uid_type_id)) {
+    if (empty($schema->vo_person_application_uid)) {
+      $typeId = !empty($schema->vo_person_application_uid_type_id) ? (int)$schema->vo_person_application_uid_type_id : null;
       $assembled = $this->assembleVoPersonApplicationUid(
         $provisioningTarget,
         $data,
-        (int)$schema->vo_person_application_uid_type_id,
+        $typeId,
         $isModifyLike
       );
       $ret = array_merge($ret, $assembled);
     }
 
-    if (empty($schema->vo_person_external_id)) {
+    if (empty($schema->vo_person_external_id_export)) {
       $typeId = !empty($schema->vo_person_external_id_type_id) ? (int)$schema->vo_person_external_id_type_id : null;
       $val = $this->assembleVoPersonExternalId($data, $typeId, $isModifyLike);
       if ($val !== null) {
@@ -388,7 +391,7 @@ class VoPersonSchemasTable extends Table
       }
     }
 
-    if (empty($schema->vo_person_id)) {
+    if (empty($schema->vo_person_id_export)) {
       $typeId = !empty($schema->vo_person_id_type_id) ? (int)$schema->vo_person_id_type_id : null;
       $val = $this->assembleVoPersonId($data, $typeId, $isModifyLike);
       if ($val !== null) {
@@ -396,8 +399,9 @@ class VoPersonSchemasTable extends Table
       }
     }
 
-    if (!empty($schema->vo_person_sorid_type_id)) {
-      $val = $this->assembleVoPersonSorid($data, (int)$schema->vo_person_sorid_type_id, $isModifyLike);
+    if (empty($schema->vo_person_sorid)) {
+      $typeId = !empty($schema->vo_person_sorid_type_id) ? (int)$schema->vo_person_sorid_type_id : null;
+      $val = $this->assembleVoPersonSorid($data, $typeId, $isModifyLike);
       if ($val !== null) {
         $ret['voPersonSoRID'] = $val;
       }
@@ -1099,12 +1103,14 @@ class VoPersonSchemasTable extends Table
     foreach ([
       'vo_person_affiliation',
       'vo_person_application_password',
+      'vo_person_application_uid',
       'vo_person_author_name',
       'vo_person_certificate_dn',
       'vo_person_certificate_issuer_dn',
-      'vo_person_external_id',
-      'vo_person_id',
+      'vo_person_external_id_export',
+      'vo_person_id_export',
       'vo_person_policy_agreement',
+      'vo_person_sorid',
       'vo_person_status',
       'vo_person_token'
     ] as $f) {

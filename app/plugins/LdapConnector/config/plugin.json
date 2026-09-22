@@ -192,6 +192,7 @@
                         "foreignkey": { "table": "types", "column": "id" }
                     },
                     "room_number": { "type": "boolean" },
+                    "uid": { "type": "boolean" },
                     "uid_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
@@ -433,6 +434,7 @@
                     },
                     "vo_person_affiliation": { "type": "boolean" },
                     "vo_person_application_password": { "type": "boolean" },
+                    "vo_person_application_uid": { "type": "boolean" },
                     "vo_person_application_uid_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
@@ -444,17 +446,18 @@
                     },
                     "vo_person_certificate_dn": { "type": "boolean" },
                     "vo_person_certificate_issuer_dn": { "type": "boolean" },
-                    "vo_person_external_id": { "type": "boolean" },
+                    "vo_person_external_id_export": { "type": "boolean" },
                     "vo_person_external_id_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
                     },
-                    "vo_person_id": { "type": "boolean" },
+                    "vo_person_id_export": { "type": "boolean" },
                     "vo_person_id_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
                     },
                     "vo_person_policy_agreement": { "type": "boolean" },
+                    "vo_person_sorid": { "type": "boolean" },
                     "vo_person_sorid_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }

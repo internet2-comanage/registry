@@ -28,8 +28,18 @@
 $fields = [
   'vo_person_affiliation',
   'vo_person_application_password',
-  'vo_person_application_uid_type_id' => [
-    'empty' => __d('ldap_connector', 'disabled'),
+  'vo_person_application_uid' => [
+    'labelIsTextOnly' => true,
+    'groupedControls' => [
+      'vo_person_application_uid_type_id' => [
+        'empty' => '(' . __d('operation', 'all') . ')',
+      ],
+      'vo_person_application_uid' => [
+        'type' => 'checkbox',
+        'singleRowItem' => true,
+        'label' => __d('ldap_connector', 'field.VoPersonSchemas.vo_person_application_uid.disable'),
+      ],
+    ],
   ],
   'vo_person_author_name' => [
     'labelIsTextOnly' => true,
@@ -47,12 +57,13 @@ $fields = [
   'vo_person_certificate_dn',
   'vo_person_certificate_issuer_dn',
   'vo_person_external_id' => [
+    'fieldLabel' => __d('ldap_connector', 'field.VoPersonSchemas.vo_person_external_id'),
     'labelIsTextOnly' => true,
     'groupedControls' => [
       'vo_person_external_id_type_id' => [
         'empty' => '(' . __d('operation', 'all') . ')',
       ],
-      'vo_person_external_id' => [
+      'vo_person_external_id_export' => [
         'type' => 'checkbox',
         'singleRowItem' => true,
         'label' => __d('ldap_connector', 'field.VoPersonSchemas.vo_person_external_id.disable'),
@@ -60,12 +71,13 @@ $fields = [
     ],
   ],
   'vo_person_id' => [
+    'fieldLabel' => __d('ldap_connector', 'field.VoPersonSchemas.vo_person_id'),
     'labelIsTextOnly' => true,
     'groupedControls' => [
       'vo_person_id_type_id' => [
         'empty' => '(' . __d('operation', 'all') . ')',
       ],
-      'vo_person_id' => [
+      'vo_person_id_export' => [
         'type' => 'checkbox',
         'singleRowItem' => true,
         'label' => __d('ldap_connector', 'field.VoPersonSchemas.vo_person_id.disable'),
@@ -73,8 +85,18 @@ $fields = [
     ],
   ],
   'vo_person_policy_agreement',
-  'vo_person_sorid_type_id' => [
-    'empty' => __d('ldap_connector', 'disabled'),
+  'vo_person_sorid' => [
+    'labelIsTextOnly' => true,
+    'groupedControls' => [
+      'vo_person_sorid_type_id' => [
+        'empty' => '(' . __d('operation', 'all') . ')',
+      ],
+      'vo_person_sorid' => [
+        'type' => 'checkbox',
+        'singleRowItem' => true,
+        'label' => __d('ldap_connector', 'field.VoPersonSchemas.vo_person_sorid.disable'),
+      ],
+    ],
   ],
   'vo_person_status',
   'vo_person_token',

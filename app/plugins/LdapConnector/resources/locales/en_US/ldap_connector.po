@@ -240,8 +240,14 @@ msgstr "Address Type"
 msgid "field.InetOrgPersonSchemas.room_number"
 msgstr "Room Number"
 
-msgid "field.InetOrgPersonSchemas.uid_type_id"
+msgid "field.InetOrgPersonSchemas.uid"
 msgstr "UID"
+
+msgid "field.InetOrgPersonSchemas.uid.disable"
+msgstr "Disable UID Export"
+
+msgid "field.InetOrgPersonSchemas.uid_type_id"
+msgstr "UID Type"
 
 # PosixGroupSchemas
 msgid "field.PosixGroupSchemas.cn"
@@ -381,8 +387,14 @@ msgstr "VO Person Affiliation"
 msgid "field.VoPersonSchemas.vo_person_application_password"
 msgstr "VO Person Application Password"
 
-msgid "field.VoPersonSchemas.vo_person_application_uid_type_id"
+msgid "field.VoPersonSchemas.vo_person_application_uid"
 msgstr "VO Person Application UID"
+
+msgid "field.VoPersonSchemas.vo_person_application_uid.disable"
+msgstr "Disable VO Person Application UID Export"
+
+msgid "field.VoPersonSchemas.vo_person_application_uid_type_id"
+msgstr "VO Person Application UID Type"
 
 msgid "field.VoPersonSchemas.vo_person_author_name"
 msgstr "VO Person Author Name"
@@ -402,6 +414,9 @@ msgstr "VO Person Certificate Issuer DN"
 msgid "field.VoPersonSchemas.vo_person_external_id"
 msgstr "VO Person External ID"
 
+msgid "field.VoPersonSchemas.vo_person_external_id_export"
+msgstr "VO Person External ID"
+
 msgid "field.VoPersonSchemas.vo_person_external_id.disable"
 msgstr "Disable VO Person External ID Export"
 
@@ -409,6 +424,9 @@ msgid "field.VoPersonSchemas.vo_person_external_id_type_id"
 msgstr "VO Person External ID Type"
 
 msgid "field.VoPersonSchemas.vo_person_id"
+msgstr "VO Person ID"
+
+msgid "field.VoPersonSchemas.vo_person_id_export"
 msgstr "VO Person ID"
 
 msgid "field.VoPersonSchemas.vo_person_id.disable"
@@ -420,8 +438,14 @@ msgstr "VO Person ID Type"
 msgid "field.VoPersonSchemas.vo_person_policy_agreement"
 msgstr "VO Person Policy Agreement"
 
-msgid "field.VoPersonSchemas.vo_person_sorid_type_id"
+msgid "field.VoPersonSchemas.vo_person_sorid"
 msgstr "VO Person SoRID"
+
+msgid "field.VoPersonSchemas.vo_person_sorid.disable"
+msgstr "Disable VO Person SoRID Export"
+
+msgid "field.VoPersonSchemas.vo_person_sorid_type_id"
+msgstr "VO Person SoRID Type"
 
 msgid "field.VoPersonSchemas.vo_person_status"
 msgstr "VO Person Status"

@@ -101,8 +101,18 @@ $fields = [
       ],
     ],
   ],
-  'uid_type_id' => [
-    'empty' => __d('ldap_connector', 'disabled'),
+  'uid' => [
+    'labelIsTextOnly' => true,
+    'groupedControls' => [
+      'uid_type_id' => [
+        'empty' => '(' . __d('operation', 'all') . ')',
+      ],
+      'uid' => [
+        'type' => 'checkbox',
+        'singleRowItem' => true,
+        'label' => __d('ldap_connector', 'field.InetOrgPersonSchemas.uid.disable'),
+      ],
+    ],
   ],
 ];
 
