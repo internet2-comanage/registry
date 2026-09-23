@@ -37,7 +37,7 @@ $fields = [
       'vo_person_application_uid' => [
         'type' => 'checkbox',
         'singleRowItem' => true,
-        'label' => __d('ldap_connector', 'field.VoPersonSchemas.vo_person_application_uid.disable'),
+        'label' => __d('ldap_connector', 'checkbox.disable', [__d('ldap_connector', 'field.VoPersonSchemas.vo_person_application_uid')]),
       ],
     ],
   ],
@@ -50,7 +50,7 @@ $fields = [
       'vo_person_author_name' => [
         'type' => 'checkbox',
         'singleRowItem' => true,
-        'label' => __d('ldap_connector', 'field.VoPersonSchemas.vo_person_author_name.disable'),
+        'label' => __d('ldap_connector', 'checkbox.disable', [__d('ldap_connector', 'field.VoPersonSchemas.vo_person_author_name')]),
       ],
     ],
   ],
@@ -66,7 +66,7 @@ $fields = [
       'vo_person_external_id_export' => [
         'type' => 'checkbox',
         'singleRowItem' => true,
-        'label' => __d('ldap_connector', 'field.VoPersonSchemas.vo_person_external_id.disable'),
+        'label' => __d('ldap_connector', 'checkbox.disable', [__d('ldap_connector', 'field.VoPersonSchemas.vo_person_external_id')]),
       ],
     ],
   ],
@@ -80,7 +80,7 @@ $fields = [
       'vo_person_id_export' => [
         'type' => 'checkbox',
         'singleRowItem' => true,
-        'label' => __d('ldap_connector', 'field.VoPersonSchemas.vo_person_id.disable'),
+        'label' => __d('ldap_connector', 'checkbox.disable', [__d('ldap_connector', 'field.VoPersonSchemas.vo_person_id')]),
       ],
     ],
   ],
@@ -94,7 +94,7 @@ $fields = [
       'vo_person_sorid' => [
         'type' => 'checkbox',
         'singleRowItem' => true,
-        'label' => __d('ldap_connector', 'field.VoPersonSchemas.vo_person_sorid.disable'),
+        'label' => __d('ldap_connector', 'checkbox.disable', [__d('ldap_connector', 'field.VoPersonSchemas.vo_person_sorid')]),
       ],
     ],
   ],

@@ -37,7 +37,7 @@ $fields = [
       'telephone_number' => [
         'type' => 'checkbox',
         'singleRowItem' => true,
-        'label' => __d('ldap_connector', 'field.OrganizationalPersonSchemas.telephone_number.disable'),
+        'label' => __d('ldap_connector', 'checkbox.disable', [__d('ldap_connector', 'field.OrganizationalPersonSchemas.telephone_number')]),
       ],
     ],
   ],
@@ -50,7 +50,7 @@ $fields = [
       'facsimile_telephone_number' => [
         'type' => 'checkbox',
         'singleRowItem' => true,
-        'label' => __d('ldap_connector', 'field.OrganizationalPersonSchemas.facsimile_telephone_number.disable'),
+        'label' => __d('ldap_connector', 'checkbox.disable', [__d('ldap_connector', 'field.OrganizationalPersonSchemas.facsimile_telephone_number')]),
       ],
     ],
   ],

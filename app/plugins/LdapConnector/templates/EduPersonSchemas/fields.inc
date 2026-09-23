@@ -38,7 +38,7 @@ $fields = [
       'edu_person_nickname' => [
         'type' => 'checkbox',
         'singleRowItem' => true,
-        'label' => __d('ldap_connector', 'field.EduPersonSchemas.edu_person_nickname.disable'),
+        'label' => __d('ldap_connector', 'checkbox.disable', [__d('ldap_connector', 'field.EduPersonSchemas.edu_person_nickname')]),
       ],
     ],
   ],
@@ -55,7 +55,7 @@ $fields = [
       'edu_person_principal_name_prior' => [
         'type' => 'checkbox',
         'singleRowItem' => true,
-        'label' => __d('ldap_connector', 'field.EduPersonSchemas.edu_person_principal_name_prior.disable'),
+        'label' => __d('ldap_connector', 'checkbox.disable', [__d('ldap_connector', 'field.EduPersonSchemas.edu_person_principal_name_prior')]),
       ],
     ],
   ],

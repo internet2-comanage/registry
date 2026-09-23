@@ -35,7 +35,7 @@ $fields = [
       'given_name' => [
         'type' => 'checkbox',
         'singleRowItem' => true,
-        'label' => __d('ldap_connector', 'field.InetOrgPersonSchemas.given_name.disable'),
+        'label' => __d('ldap_connector', 'checkbox.disable', [__d('ldap_connector', 'field.InetOrgPersonSchemas.given_name')]),
       ],
     ],
   ],
@@ -52,7 +52,7 @@ $fields = [
       'labeled_uri' => [
         'type' => 'checkbox',
         'singleRowItem' => true,
-        'label' => __d('ldap_connector', 'field.InetOrgPersonSchemas.labeled_uri.disable'),
+        'label' => __d('ldap_connector', 'checkbox.disable', [__d('ldap_connector', 'field.InetOrgPersonSchemas.labeled_uri')]),
       ],
     ],
   ],
@@ -65,7 +65,7 @@ $fields = [
       'mail' => [
         'type' => 'checkbox',
         'singleRowItem' => true,
-        'label' => __d('ldap_connector', 'field.InetOrgPersonSchemas.mail.disable'),
+        'label' => __d('ldap_connector', 'checkbox.disable', [__d('ldap_connector', 'field.InetOrgPersonSchemas.mail')]),
       ],
     ],
   ],
@@ -78,7 +78,7 @@ $fields = [
       'mobile' => [
         'type' => 'checkbox',
         'singleRowItem' => true,
-        'label' => __d('ldap_connector', 'field.InetOrgPersonSchemas.mobile.disable'),
+        'label' => __d('ldap_connector', 'checkbox.disable', [__d('ldap_connector', 'field.InetOrgPersonSchemas.mobile')]),
       ],
     ],
   ],
@@ -110,7 +110,7 @@ $fields = [
       'uid' => [
         'type' => 'checkbox',
         'singleRowItem' => true,
-        'label' => __d('ldap_connector', 'field.InetOrgPersonSchemas.uid.disable'),
+        'label' => __d('ldap_connector', 'checkbox.disable', [__d('ldap_connector', 'field.InetOrgPersonSchemas.uid')]),
       ],
     ],
   ],
