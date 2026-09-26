@@ -30,7 +30,6 @@ declare(strict_types=1);
 namespace LdapConnector\Model\Table;
 
 use App\Model\Entity\Group;
-use App\Model\Entity\ProvisioningTarget;
 use Cake\Datasource\EntityInterface;
 use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
@@ -187,7 +186,7 @@ class GroupOfNamesSchemasTable extends Table {
    * </code>
    *
    * @param EntityInterface $schema Active groupOfNames schema configuration entity.
-   * @param ProvisioningTarget $provisioningTarget The provisioning target being processed.
+   * @param EntityInterface $ldapProvisioner The LDAP provisioner configuration entity.
    * @param string $className Name of the model being provisioned ('People' or 'Groups').
    * @param object $data Provisioned entity (eg: Group).
    * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
@@ -198,7 +197,7 @@ class GroupOfNamesSchemasTable extends Table {
    */
   public function assemblePluginAttributes(
     EntityInterface $schema,
-    ProvisioningTarget $provisioningTarget,
+    EntityInterface $ldapProvisioner,
     string $className,
     object $data,
     ?string $op = null
@@ -220,7 +219,7 @@ class GroupOfNamesSchemasTable extends Table {
       }
     }
 
-    $ldapProvisionerId = $this->resolveLdapProvisionerIdForProvisioningTarget($provisioningTarget);
+    $ldapProvisionerId = (int)($ldapProvisioner->id ?? 0);
     if (!empty($ldapProvisionerId)) {
       if (!empty($schema->member)) {
         $ret['member'] = $this->assembleMember($data, $ldapProvisionerId);

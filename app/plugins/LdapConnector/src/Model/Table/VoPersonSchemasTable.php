@@ -29,7 +29,6 @@ declare(strict_types=1);
 
 namespace LdapConnector\Model\Table;
 
-use App\Model\Entity\ProvisioningTarget;
 use App\Model\Entity\Person;
 use Cake\Datasource\EntityInterface;
 use Cake\ORM\Table;
@@ -331,7 +330,7 @@ class VoPersonSchemasTable extends Table
    * </code>
    *
    * @param EntityInterface $schema Active voPerson schema configuration entity.
-   * @param ProvisioningTarget $provisioningTarget Provisioning target being processed.
+   * @param EntityInterface $ldapProvisioner The LDAP provisioner configuration entity.
    * @param string $className Provisioned model name ('People' or 'Groups').
    * @param object $data Provisioned entity (eg: Person).
    * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
@@ -341,7 +340,7 @@ class VoPersonSchemasTable extends Table
    */
   public function assemblePluginAttributes(
     EntityInterface $schema,
-    ProvisioningTarget $provisioningTarget,
+    EntityInterface $ldapProvisioner,
     string $className,
     object $data,
     ?string $op = null
@@ -372,7 +371,7 @@ class VoPersonSchemasTable extends Table
     if (empty($schema->vo_person_application_uid)) {
       $typeId = !empty($schema->vo_person_application_uid_type_id) ? (int)$schema->vo_person_application_uid_type_id : null;
       $assembled = $this->assembleVoPersonApplicationUid(
-        $provisioningTarget,
+        $ldapProvisioner,
         $data,
         $typeId,
         $isModifyLike
@@ -406,7 +405,7 @@ class VoPersonSchemasTable extends Table
 
     if (!empty($schema->vo_person_application_password)) {
       $assembled = $this->assembleVoPersonApplicationPassword(
-        $provisioningTarget,
+        $ldapProvisioner,
         $data,
         $isModifyLike
       );
@@ -533,20 +532,20 @@ class VoPersonSchemasTable extends Table
   /**
    * Assemble voPersonApplicationUID attribute (including option-tagged attributes).
    *
-   * @param ProvisioningTarget $provisioningTarget
+   * @param EntityInterface $ldapProvisioner
    * @param Person $person
    * @param int|null $targetTypeId
    * @param bool $isModifyLike
    * @return array<string,mixed>
    */
   protected function assembleVoPersonApplicationUid(
-    ProvisioningTarget $provisioningTarget,
+    EntityInterface $ldapProvisioner,
     Person $person,
     ?int $targetTypeId,
     bool $isModifyLike
   ): array {
     return $this->assembleVoPersonApplicationUidAttribute(
-      provisioningTarget: $provisioningTarget,
+      ldapProvisioner: $ldapProvisioner,
       person: $person,
       typeId: $targetTypeId,
       isModifyLike: $isModifyLike
@@ -634,18 +633,18 @@ class VoPersonSchemasTable extends Table
   /**
    * Assemble voPersonApplicationPassword attribute (including option-tagged attributes).
    *
-   * @param ProvisioningTarget $provisioningTarget
+   * @param EntityInterface $ldapProvisioner
    * @param Person $person
    * @param bool $isModifyLike
    * @return array<string,mixed>
    */
   protected function assembleVoPersonApplicationPassword(
-    ProvisioningTarget $provisioningTarget,
+    EntityInterface $ldapProvisioner,
     Person $person,
     bool $isModifyLike
   ): array {
     return $this->assembleVoPersonApplicationPasswordAttribute(
-      provisioningTarget: $provisioningTarget,
+      ldapProvisioner: $ldapProvisioner,
       person: $person,
       isModifyLike: $isModifyLike
     );
@@ -877,7 +876,7 @@ class VoPersonSchemasTable extends Table
    * ]
    * </code>
    *
-   * @param ProvisioningTarget $provisioningTarget
+   * @param EntityInterface $ldapProvisioner
    * @param Person $person
    * @param int|null $typeId
    * @param bool $isModifyLike
@@ -885,7 +884,7 @@ class VoPersonSchemasTable extends Table
    * @since COmanage Registry v5.3.0
    */
   protected function assembleVoPersonApplicationUidAttribute(
-    ProvisioningTarget $provisioningTarget,
+    EntityInterface $ldapProvisioner,
     Person $person,
     ?int $typeId,
     bool $isModifyLike
@@ -913,7 +912,7 @@ class VoPersonSchemasTable extends Table
 
     $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
 
-    $attropts = $this->attributeOptionsEnabled($provisioningTarget);
+    $attropts = $this->attributeOptionsEnabled($ldapProvisioner);
 
     if (!$attropts) {
       if (!empty($vals)) {
@@ -964,20 +963,20 @@ class VoPersonSchemasTable extends Table
    * ]
    * </code>
    *
-   * @param ProvisioningTarget $provisioningTarget
+   * @param EntityInterface $ldapProvisioner
    * @param Person $person
    * @param bool $isModifyLike
    * @return array<string,mixed>
    * @since COmanage Registry v5.3.0
    */
   protected function assembleVoPersonApplicationPasswordAttribute(
-    ProvisioningTarget $provisioningTarget,
+    EntityInterface $ldapProvisioner,
     Person $person,
     bool $isModifyLike
   ): array {
     $ret = [];
 
-    $attropts = $this->attributeOptionsEnabled($provisioningTarget);
+    $attropts = $this->attributeOptionsEnabled($ldapProvisioner);
 
     if (!$attropts) {
       if ($isModifyLike) {

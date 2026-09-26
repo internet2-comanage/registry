@@ -616,14 +616,11 @@ class LdapProvisionersTable extends Table {
     }
 
     // Assemble attributes once, based on the operation hint.
-    $ldapProvisionerId = (int)($provisioningTarget->ldap_provisioner->id ?? 0);
-
     $attributes = $this->assembleAttributesFromEnabledSchemas(
-      provisioningTarget: $provisioningTarget,
-      ldapProvisionerId:  $ldapProvisionerId,
-      className:          'People',
-      data:               $data,
-      op:                 $opHint
+      ldapProvisioner: $provisioningTarget->ldap_provisioner,
+      className:       'People',
+      data:            $data,
+      op:              $opHint
     );
 
     // Guard: if no schemas contribute anything, do not touch LDAP.
@@ -840,14 +837,11 @@ class LdapProvisionersTable extends Table {
     // Assemble attributes once, based on the operation hint.
     // Keep legacy parity: GroupOfNamesSchemasTable may throw UnderflowException('member').
     try {
-      $ldapProvisionerId = (int)($provisioningTarget->ldap_provisioner->id ?? 0);
-
       $attributes = $this->assembleAttributesFromEnabledSchemas(
-        provisioningTarget: $provisioningTarget,
-        ldapProvisionerId:  $ldapProvisionerId,
-        className:          'Groups',
-        data:               $data,
-        op:                 $opHint
+        ldapProvisioner: $provisioningTarget->ldap_provisioner,
+        className:       'Groups',
+        data:            $data,
+        op:              $opHint
       );
     } catch (\UnderflowException $e) {
       // Legacy parity: groupOfNames requires at least one member -> deprovision the group in LDAP.
@@ -1080,7 +1074,7 @@ class LdapProvisionersTable extends Table {
    * is expected to implement:
    *   assemblePluginAttributes(
    *     EntityInterface $schema,
-   *     ProvisioningTarget $provisioningTarget,
+   *     EntityInterface $ldapProvisioner,
    *     string $className,
    *     object $data,
    *     ?string $op = null
@@ -1088,8 +1082,7 @@ class LdapProvisionersTable extends Table {
    *
    * Returned attributes from all enabled schemas are merged.
    *
-   * @param ProvisioningTarget $provisioningTarget Provisioning target being processed.
-   * @param int $ldapProvisionerId LDAP provisioner configuration ID.
+   * @param EntityInterface $ldapProvisioner LDAP provisioner configuration entity.
    * @param string $className 'People'|'Groups'
    * @param object $data Person|Group entity.
    * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
@@ -1098,12 +1091,12 @@ class LdapProvisionersTable extends Table {
    * @since  COmanage Registry v5.3.0
    */
   protected function assembleAttributesFromEnabledSchemas(
-    ProvisioningTarget $provisioningTarget,
-    int                $ldapProvisionerId,
+    EntityInterface    $ldapProvisioner,
     string             $className,
     object             $data,
     ?string            $op = null
   ): array {
+    $ldapProvisionerId = (int)($ldapProvisioner->id ?? 0);
     if ($ldapProvisionerId < 1) {
       return [];
     }
@@ -1156,11 +1149,11 @@ class LdapProvisionersTable extends Table {
       }
 
       $schemaAttrs = (array)$SchemaTable->assemblePluginAttributes(
-        schema:             $schema->$prop,
-        provisioningTarget: $provisioningTarget,
-        className:          $className,
-        data:               $data,
-        op:                 $op
+        schema:          $schema->$prop,
+        ldapProvisioner: $ldapProvisioner,
+        className:       $className,
+        data:            $data,
+        op:              $op
       );
       
       $this->llog('debug', "pluginModel=" . $pluginModel . " returned attrs=" . json_encode($schemaAttrs));

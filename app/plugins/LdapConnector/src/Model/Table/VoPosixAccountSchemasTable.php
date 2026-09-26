@@ -31,7 +31,6 @@ declare(strict_types=1);
 
 namespace LdapConnector\Model\Table;
 
-use App\Model\Entity\ProvisioningTarget;
 use Cake\Datasource\EntityInterface;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -158,7 +157,7 @@ class VoPosixAccountSchemasTable extends Table {
    * </code>
    *
    * @param EntityInterface $schema Active voPosixAccount schema configuration entity.
-   * @param ProvisioningTarget $provisioningTarget Provisioning target being processed.
+   * @param EntityInterface $ldapProvisioner The LDAP provisioner configuration entity.
    * @param string $className Provisioned model name ('People' or 'Groups').
    * @param object $data Provisioned entity (eg: Person).
    * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
@@ -168,7 +167,7 @@ class VoPosixAccountSchemasTable extends Table {
    */
   public function assemblePluginAttributes(
     EntityInterface $schema,
-    ProvisioningTarget $provisioningTarget,
+    EntityInterface $ldapProvisioner,
     string $className,
     object $data,
     ?string $op = null

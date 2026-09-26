@@ -30,7 +30,6 @@ declare(strict_types=1);
 namespace LdapConnector\Model\Table;
 
 use App\Model\Entity\Person;
-use App\Model\Entity\ProvisioningTarget;
 use Cake\Datasource\EntityInterface;
 use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
@@ -275,7 +274,7 @@ class EduPersonSchemasTable extends Table
    * </code>
    *
    * @param EntityInterface $schema Active eduPerson schema configuration entity.
-   * @param ProvisioningTarget $provisioningTarget The provisioning target being processed.
+   * @param EntityInterface $ldapProvisioner The LDAP provisioner configuration entity.
    * @param string $className Name of the model being provisioned ('People' or 'Groups').
    * @param object $data Provisioned entity (eg: Person).
    * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
@@ -285,7 +284,7 @@ class EduPersonSchemasTable extends Table
    */
   public function assemblePluginAttributes(
     EntityInterface $schema,
-    ProvisioningTarget $provisioningTarget,
+    EntityInterface $ldapProvisioner,
     string $className,
     object $data,
     ?string $op = null
@@ -300,7 +299,7 @@ class EduPersonSchemasTable extends Table
     $isModifyLike = ($op === 'modify' || $op === 'rename');
     $coId = !empty($data->co_id) ? (int)$data->co_id : null;
 
-    $scopeSuffix = $this->resolveScopeSuffix($provisioningTarget);
+    $scopeSuffix = $this->resolveScopeSuffix($ldapProvisioner);
     $scope = (!empty($scopeSuffix) ? ('@' . $scopeSuffix) : '');
 
     if (!empty($schema->edu_person_affiliation)) {
@@ -741,19 +740,14 @@ class EduPersonSchemasTable extends Table
   /**
    * Helper: resolve scope suffix for scoped eduPerson attributes (if configured).
    *
-   * @param ProvisioningTarget $provisioningTarget
+   * @param EntityInterface $ldapProvisioner The LDAP provisioner configuration entity.
    * @return string|null Scope suffix (without leading "@"), or null if not configured.
    */
-  protected function resolveScopeSuffix(ProvisioningTarget $provisioningTarget): ?string
+  protected function resolveScopeSuffix(EntityInterface $ldapProvisioner): ?string
   {
-    if (!empty($provisioningTarget->ldap_provisioner) && is_object($provisioningTarget->ldap_provisioner)) {
-      $v = $provisioningTarget->ldap_provisioner->scope_suffix ?? null;
-
-      $v = ($v !== null ? trim((string)$v) : '');
-      return ($v !== '' ? $v : null);
-    }
-
-    return null;
+    $v = $ldapProvisioner->scope_suffix ?? null;
+    $v = ($v !== null ? trim((string)$v) : '');
+    return ($v !== '' ? $v : null);
   }
 
   /**

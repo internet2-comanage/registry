@@ -29,7 +29,6 @@ declare(strict_types=1);
 
 namespace LdapConnector\Lib\Traits;
 
-use App\Model\Entity\ProvisioningTarget;
 use Cake\Datasource\EntityInterface;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\TableRegistry;
@@ -200,64 +199,14 @@ trait LdapObjectClassSchemaTrait
 
 
   /**
-   * Resolve ldap_provisioners.id for the given ProvisioningTarget.
+   * Determine if "attribute options" are enabled for the given LDAP provisioner.
    *
-   * @param ProvisioningTarget $provisioningTarget Provisioning target entity
-   * @return int|null LdapProvisioners.id or null if not found / invalid
-   * @throws \Throwable
-   * @since COmanage Registry v5.3.0
-   */
-  protected function resolveLdapProvisionerIdForProvisioningTarget(
-    ProvisioningTarget $provisioningTarget
-  ): ?int {
-    if (!empty($provisioningTarget->ldap_provisioner->id)) {
-      return (int)$provisioningTarget->ldap_provisioner->id;
-    }
-
-    $provisioningTargetId = (int)($provisioningTarget->id ?? 0);
-    if ($provisioningTargetId < 1) {
-      return null;
-    }
-
-    $LdapProvisioners = TableRegistry::getTableLocator()->get('LdapConnector.LdapProvisioners');
-
-    $ldapProvisioner = $LdapProvisioners->find()
-      ->select(['id'])
-      ->where(['LdapProvisioners.provisioning_target_id' => $provisioningTargetId])
-      ->orderBy(['LdapProvisioners.id' => 'ASC'])
-      ->first();
-
-    if (empty($ldapProvisioner) || empty($ldapProvisioner->id)) {
-      return null;
-    }
-
-    return (int)$ldapProvisioner->id;
-  }
-
-  /**
-   * Determine if "attribute options" are enabled.
-   *
-   * @param ProvisioningTarget $provisioningTarget
+   * @param EntityInterface $ldapProvisioner LDAP provisioner entity.
    * @return bool
-   * @throws \Throwable
    * @since COmanage Registry v5.3.0
    */
-  protected function attributeOptionsEnabled(ProvisioningTarget $provisioningTarget): bool
+  protected function attributeOptionsEnabled(EntityInterface $ldapProvisioner): bool
   {
-    if (!empty($provisioningTarget->ldap_provisioner) && is_object($provisioningTarget->ldap_provisioner)) {
-      return !empty($provisioningTarget->ldap_provisioner->attr_opts);
-    }
-
-    $ldapProvisionerId = $this->resolveLdapProvisionerIdForProvisioningTarget($provisioningTarget);
-    if (!empty($ldapProvisionerId)) {
-      $LdapProvisioners = TableRegistry::getTableLocator()->get('LdapConnector.LdapProvisioners');
-      $row = $LdapProvisioners->find()
-        ->select(['attr_opts'])
-        ->where(['LdapProvisioners.id' => $ldapProvisionerId])
-        ->first();
-      return !empty($row->attr_opts);
-    }
-
-    return false;
+    return !empty($ldapProvisioner->attr_opts);
   }
 }
