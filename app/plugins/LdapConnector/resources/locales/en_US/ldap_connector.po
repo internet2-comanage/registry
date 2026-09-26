@@ -353,8 +353,14 @@ msgstr "Edu Person Principal Name Prior Type"
 msgid "field.EduPersonSchemas.edu_person_scoped_affiliation"
 msgstr "Edu Person Scoped Affiliation"
 
-msgid "field.EduPersonSchemas.edu_person_unique_id_type_id"
+msgid "field.EduPersonSchemas.edu_person_unique_id"
 msgstr "Edu Person Unique ID"
+
+msgid "field.EduPersonSchemas.edu_person_unique_id_export"
+msgstr "Edu Person Unique ID"
+
+msgid "field.EduPersonSchemas.edu_person_unique_id_type_id"
+msgstr "Edu Person Unique ID Type"
 
 # VoPersonSchemas
 msgid "field.VoPersonSchemas.vo_person_affiliation"

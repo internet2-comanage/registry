@@ -59,8 +59,19 @@ $fields = [
       ],
     ],
   ],
-  'edu_person_unique_id_type_id' => [
-    'empty' => __d('ldap_connector', 'disabled'),
+  'edu_person_unique_id' => [
+    'fieldLabel' => __d('ldap_connector', 'field.EduPersonSchemas.edu_person_unique_id'),
+    'labelIsTextOnly' => true,
+    'groupedControls' => [
+      'edu_person_unique_id_type_id' => [
+        'empty' => '(' . __d('operation', 'all') . ')',
+      ],
+      'edu_person_unique_id_export' => [
+        'type' => 'checkbox',
+        'singleRowItem' => true,
+        'label' => __d('ldap_connector', 'checkbox.disable', [__d('ldap_connector', 'field.EduPersonSchemas.edu_person_unique_id')]),
+      ],
+    ],
   ],
 ];
 

@@ -187,6 +187,7 @@ class EduPersonSchemasTable extends Table
     return [
       'edu_person_nickname'             => true,
       'edu_person_principal_name_prior' => true,
+      'edu_person_unique_id_export'     => true,
     ];
   }
 
@@ -229,8 +230,8 @@ class EduPersonSchemasTable extends Table
    *   - Derived from Identifier records matching the configured type.
    *     Included to retain historical or superseded principal identifiers across account renames.
    * - eduPersonUniqueId:
-   *   - Single-valued. Enabled when `edu_person_unique_id_type_id` is configured.
-   *   - Derived from the primary matching Identifier record (eg 'enterprise'), formatted with the
+   *   - Multi-valued. Enabled unless `edu_person_unique_id_export` disable flag is set; filtered by `edu_person_unique_id_type_id`.
+   *   - Derived from Identifier records matching the configured type (or all if unselected), formatted with the
    *     scope suffix appended. Included to provide an opaque, non-reassignable unique identifier.
    *
    * Operation semantics:
@@ -251,7 +252,7 @@ class EduPersonSchemasTable extends Table
    *   'eduPersonOrcid'              => ['https://orcid.org/0000-0002-1825-0097'],
    *   'eduPersonPrincipalName'      => 'jdoe@example.org',
    *   'eduPersonPrincipalNamePrior' => ['john.doe@example.org'],
-   *   'eduPersonUniqueId'           => '12345678@example.org'
+   *   'eduPersonUniqueId'           => ['12345678@example.org']
    * ]
    * </code>
    *
@@ -261,7 +262,8 @@ class EduPersonSchemasTable extends Table
    *   'objectClass'                 => ['eduPerson'],
    *   'eduPersonNickname'           => [],
    *   'eduPersonOrcid'              => [],
-   *   'eduPersonPrincipalNamePrior' => []
+   *   'eduPersonPrincipalNamePrior' => [],
+   *   'eduPersonUniqueId'           => []
    * ]
    * </code>
    *
@@ -345,8 +347,9 @@ class EduPersonSchemasTable extends Table
       }
     }
 
-    if (!empty($schema->edu_person_unique_id_type_id)) {
-      $val = $this->assembleEduPersonUniqueId($data, (int)$schema->edu_person_unique_id_type_id, $scope, $coId, $isModifyLike);
+    if (empty($schema->edu_person_unique_id_export)) {
+      $typeId = !empty($schema->edu_person_unique_id_type_id) ? (int)$schema->edu_person_unique_id_type_id : null;
+      $val = $this->assembleEduPersonUniqueId($data, $typeId, $scope, $coId, $isModifyLike);
       if ($val !== null) {
         $ret['eduPersonUniqueId'] = $val;
       }
@@ -633,24 +636,22 @@ class EduPersonSchemasTable extends Table
    * @param string $scope Configured scope suffix with "@" prefix.
    * @param int|null $coId CO ID for fallback type resolution.
    * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
-   * @return string|array<mixed>|null
+   * @return array<string>|null
    */
-  protected function assembleEduPersonUniqueId(Person $person, ?int $targetTypeId, string $scope, ?int $coId, bool $isModifyLike): string|array|null
+  protected function assembleEduPersonUniqueId(Person $person, ?int $targetTypeId, string $scope, ?int $coId, bool $isModifyLike): ?array
   {
-    if (empty($targetTypeId)) {
-      return $isModifyLike ? [] : null;
-    }
-
-    $val = null;
+    $vals = [];
 
     foreach (($person->identifiers ?? []) as $id) {
       if (!is_object($id) || empty($id->identifier)) {
         continue;
       }
 
-      $idTypeId = (!empty($id->type_id) ? (int)$id->type_id : null);
-      if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
-        continue;
+      if (!empty($targetTypeId)) {
+        $idTypeId = (!empty($id->type_id) ? (int)$id->type_id : null);
+        if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
+          continue;
+        }
       }
 
       $identifierValue = trim((string)$id->identifier);
@@ -660,22 +661,21 @@ class EduPersonSchemasTable extends Table
 
       // If the identifier already includes a scope (contains "@"), use it as-is.
       if (str_contains($identifierValue, '@')) {
-        $val = $identifierValue;
-        break;
+        $vals[] = $identifierValue;
+        continue;
       }
 
       // Otherwise, append the configured scope (if available).
       if (!empty($scope)) {
-        $val = $identifierValue . $scope;
-        break;
+        $vals[] = $identifierValue . $scope;
+        continue;
       }
-
-      // No scope available and none embedded in the identifier -> cannot emit.
-      break;
     }
 
-    if (!empty($val)) {
-      return $val;
+    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+
+    if (!empty($vals)) {
+      return $vals;
     }
 
     return $isModifyLike ? [] : null;
@@ -728,7 +728,8 @@ class EduPersonSchemasTable extends Table
       'edu_person_nickname',
       'edu_person_orcid',
       'edu_person_principal_name_prior',
-      'edu_person_scoped_affiliation'
+      'edu_person_scoped_affiliation',
+      'edu_person_unique_id_export'
     ] as $f) {
       $validator->add($f, [
         'content' => ['rule' => 'boolean']

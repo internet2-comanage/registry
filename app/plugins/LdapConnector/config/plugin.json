@@ -400,6 +400,7 @@
                         "foreignkey": { "table": "types", "column": "id" }
                     },
                     "edu_person_scoped_affiliation": { "type": "boolean" },
+                    "edu_person_unique_id_export": { "type": "boolean" },
                     "edu_person_unique_id_type_id": {
                         "type": "integer",
                         "foreignkey": { "table": "types", "column": "id" }
