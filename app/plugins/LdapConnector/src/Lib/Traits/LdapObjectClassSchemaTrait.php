@@ -147,8 +147,7 @@ trait LdapObjectClassSchemaTrait
   /**
    * Whether this schema plugin can contribute attributes when provisioning Groups.
    *
-   * Default is true for backward compatibility; override in schema tables that
-   * only apply to People.
+   * Default is false; override in schema tables that apply to Groups.
    *
    * @return bool
    * @since COmanage Registry v5.3.0
