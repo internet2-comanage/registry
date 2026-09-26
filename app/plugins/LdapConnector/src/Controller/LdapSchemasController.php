@@ -30,13 +30,11 @@ declare(strict_types=1);
 namespace LdapConnector\Controller;
 
 use App\Controller\StandardPluginController;
-use Cake\Core\Configure;
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
 
 class LdapSchemasController extends StandardPluginController {
   use \App\Lib\Traits\PluggableControllerTrait;
-  use \App\Lib\Traits\LabeledLogTrait;
 
   protected array $paginate = [
     'order' => [
@@ -126,45 +124,5 @@ class LdapSchemasController extends StandardPluginController {
     }
 
     return parent::beforeRender($event);
-  }
-
-  /**
-   * Calculate the CO ID for the current request context.
-   *
-   * For /ldap-connector/ldap-schemas/configure/:id, derive CO via primary link traversal.
-   *
-   * @return int|null CO ID if it can be determined, else null
-   * @throws \Throwable
-   * @since COmanage Registry v5.3.0
-   */
-  public function calculateRequestedCOID(): ?int
-  {
-    $action = (string)$this->request->getParam('action');
-
-    // We only implement what we need right now. Other actions can fall back to default behavior.
-    if ($action !== 'configure') {
-      return null;
-    }
-
-    $passed = (array)$this->request->getParam('pass');
-    $ldapSchemaId = !empty($passed[0]) ? (int)$passed[0] : null;
-
-    if (empty($ldapSchemaId)) {
-      return null;
-    }
-
-    try {
-      $ldapSchema = $this->LdapSchemas->get($ldapSchemaId);
-
-      return $this->LdapSchemas->calculateCoForRecord($ldapSchema);
-    } catch (\Throwable $e) {
-      // We will rethrow here to facilitate debugging
-      if (Configure::read('debug')) {
-        throw $e;
-      }
-
-      $this->llog('error', $e->getMessage());
-      return null;
-    }
   }
 }

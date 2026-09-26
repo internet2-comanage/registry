@@ -165,6 +165,7 @@ class InetOrgPersonSchemasTable extends Table
     ]);
 
     $this->setPrimaryLink(['LdapConnector.ldap_schema_id']);
+    $this->setRequiresCO(true);
 
     $this->setViewContains([
       'LdapSchemas',

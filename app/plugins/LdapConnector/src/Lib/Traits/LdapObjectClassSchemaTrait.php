@@ -45,6 +45,26 @@ trait LdapObjectClassSchemaTrait
   abstract public function ldapObjectClass(): string;
 
   /**
+   * Assemble LDAP attributes contributed by this schema for the given entity.
+   *
+   * @param EntityInterface $schema Active schema configuration entity.
+   * @param EntityInterface $ldapProvisioner The LDAP provisioner configuration entity.
+   * @param string $className Name of the model being provisioned ('People' or 'Groups').
+   * @param object $data Provisioned entity (eg: Person or Group).
+   * @param string $op Provisioning operation: 'add', 'modify', or 'rename'.
+   * @return array<string,mixed> LDAP attributes contributed by this schema.
+   * @throws \Throwable
+   * @since COmanage Registry v5.3.0
+   */
+  abstract public function assemblePluginAttributes(
+    EntityInterface $schema,
+    EntityInterface $ldapProvisioner,
+    string $className,
+    object $data,
+    string $op
+  ): array;
+
+  /**
    * Generates a display field for the given schema entity.
    *
    * @param EntityInterface $entity The entity being processed.

@@ -106,6 +106,7 @@ class OrganizationalPersonSchemasTable extends Table
     ]);
 
     $this->setPrimaryLink(['LdapConnector.ldap_schema_id']);
+    $this->setRequiresCO(true);
 
     $this->setViewContains(['LdapSchemas', 'TelephoneNumberTypes', 'FacsimileTelephoneNumberTypes', 'AddressTypes']);
     $this->setEditContains(['LdapSchemas', 'TelephoneNumberTypes', 'FacsimileTelephoneNumberTypes', 'AddressTypes']);

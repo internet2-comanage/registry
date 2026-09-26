@@ -69,6 +69,7 @@ class LdapPublicKeySchemasTable extends Table {
     $this->belongsTo('LdapConnector.LdapSchemas');
 
     $this->setPrimaryLink(['LdapConnector.ldap_schema_id']);
+    $this->setRequiresCO(true);
 
     $this->setViewContains(['LdapSchemas']);
     $this->setEditContains(['LdapSchemas']);
