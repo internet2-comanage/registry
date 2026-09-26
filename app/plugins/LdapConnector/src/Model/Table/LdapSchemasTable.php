@@ -218,7 +218,7 @@ class LdapSchemasTable extends Table {
     $rules->add(
       $rules->isUnique(
         ['ldap_provisioner_id', 'plugin'],
-        'This LDAP Schema is already configured for this Provisioning Target'
+        __d('ldap_connector', 'error.LdapSchemas.plugin.exists')
       ),
       'uniquePluginPerProvisioner',
       ['errorField' => 'plugin']

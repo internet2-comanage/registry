@@ -86,7 +86,7 @@ trait LdapObjectClassSchemaTrait
     $rules->add(
       $rules->isUnique(
         ['ldap_schema_id'],
-        'Duplicate schema definition for this LDAP Schema'
+        __d('ldap_connector', 'error.schema.duplicate')
       ),
       'uniqueSchemaPerLdapSchema',
       ['errorField' => 'ldap_schema_id']

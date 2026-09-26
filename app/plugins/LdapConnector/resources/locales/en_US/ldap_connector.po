@@ -491,3 +491,19 @@ msgstr "Enable LDAP Attribute Options"
 
 msgid "field.LdapProvisioners.attr_opts.desc"
 msgstr "When enabled, the LDAP provisioner may emit attribute option variants (eg ;lang-, ;role-, ;scope-, ;time-, ;type-, ;app-). Your LDAP server must be configured to accept attribute options. Used by schemas such as voPerson where applicable."
+
+# Validation and rule error messages
+msgid "error.schema.duplicate"
+msgstr "Duplicate schema definition for this LDAP Schema"
+
+msgid "error.LdapSchemas.plugin.exists"
+msgstr "This LDAP Schema is already configured for this Provisioning Target"
+
+msgid "error.LdapProvisionerDns.person_xor_group"
+msgstr "Exactly one of person_id or group_id must be provided"
+
+msgid "error.LdapProvisionerDns.person.exists"
+msgstr "DN mapping already exists for this person and provisioner"
+
+msgid "error.LdapProvisionerDns.group.exists"
+msgstr "DN mapping already exists for this group and provisioner"

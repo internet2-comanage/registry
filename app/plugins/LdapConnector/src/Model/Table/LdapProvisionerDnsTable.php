@@ -149,7 +149,7 @@ class LdapProvisionerDnsTable extends Table
 
         return ($hasPerson xor $hasGroup);
       },
-      'message' => 'Exactly one of person_id or group_id must be provided',
+      'message' => __d('ldap_connector', 'error.LdapProvisionerDns.person_xor_group'),
     ]);
 
     // Changelog-safe uniqueness.
@@ -168,7 +168,7 @@ class LdapProvisionerDnsTable extends Table
         ['scope' => ['ldap_provisioner_id', 'person_id', 'revision', 'ldap_provisioner_dn_id']]
       ],
       'provider' => 'table',
-      'message' => 'DN mapping already exists for this person and provisioner'
+      'message' => __d('ldap_connector', 'error.LdapProvisionerDns.person.exists'),
     ]);
 
     $validator->add('group_id', 'uniqueGroupPerProvisionerCurrentRow', [
@@ -177,7 +177,7 @@ class LdapProvisionerDnsTable extends Table
         ['scope' => ['ldap_provisioner_id', 'group_id', 'revision', 'ldap_provisioner_dn_id']]
       ],
       'provider' => 'table',
-      'message' => 'DN mapping already exists for this group and provisioner'
+      'message' => __d('ldap_connector', 'error.LdapProvisionerDns.group.exists'),
     ]);
 
     return $validator;
@@ -202,7 +202,7 @@ class LdapProvisionerDnsTable extends Table
     $rules->add(
       $rules->isUnique(
         ['ldap_provisioner_id', 'person_id', 'revision', 'ldap_provisioner_dn_id'],
-        'DN mapping already exists for this person and provisioner'
+        __d('ldap_connector', 'error.LdapProvisionerDns.person.exists')
       ),
       'uniquePersonPerProvisionerCurrentRow',
       ['errorField' => 'person_id']
@@ -211,7 +211,7 @@ class LdapProvisionerDnsTable extends Table
     $rules->add(
       $rules->isUnique(
         ['ldap_provisioner_id', 'group_id', 'revision', 'ldap_provisioner_dn_id'],
-        'DN mapping already exists for this group and provisioner'
+        __d('ldap_connector', 'error.LdapProvisionerDns.group.exists')
       ),
       'uniqueGroupPerProvisionerCurrentRow',
       ['errorField' => 'group_id']
