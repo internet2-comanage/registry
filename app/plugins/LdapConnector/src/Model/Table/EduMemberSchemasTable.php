@@ -205,6 +205,7 @@ class EduMemberSchemasTable extends Table {
    * []
    * </code>
    *
+   * @param EntityInterface $schema Active eduMember schema configuration entity.
    * @param ProvisioningTarget $provisioningTarget The provisioning target being processed.
    * @param string $className Name of the model being provisioned ('People' or 'Groups').
    * @param object $data Provisioned entity (Person or Group).
@@ -214,17 +215,13 @@ class EduMemberSchemasTable extends Table {
    * @since  COmanage Registry v5.3.0
    */
   public function assemblePluginAttributes(
+    EntityInterface $schema,
     ProvisioningTarget $provisioningTarget,
     string $className,
     object $data,
     ?string $op = null
   ): array {
     $ret = [];
-
-    $schema = $this->resolveSchemaRecordForProvisioningTarget($provisioningTarget);
-    if (empty($schema)) {
-      return $ret;
-    }
 
     $isModifyLike = ($op === 'modify' || $op === 'rename');
 

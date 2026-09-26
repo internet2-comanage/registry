@@ -153,6 +153,7 @@ class VoPosixGroupSchemasTable extends Table {
    * ]
    * </code>
    *
+   * @param EntityInterface $schema Active voPosixGroup schema configuration entity.
    * @param ProvisioningTarget $provisioningTarget Provisioning target being processed.
    * @param string $className Provisioned model name ('People' or 'Groups').
    * @param object $data Provisioned entity (eg: Group).
@@ -162,16 +163,12 @@ class VoPosixGroupSchemasTable extends Table {
    * @since COmanage Registry v5.3.0
    */
   public function assemblePluginAttributes(
+    EntityInterface $schema,
     ProvisioningTarget $provisioningTarget,
     string $className,
     object $data,
     ?string $op = null
   ): array {
-    $schema = $this->resolveSchemaRecordForProvisioningTarget($provisioningTarget);
-    if (empty($schema)) {
-      return [];
-    }
-
     return [];
   }
 

@@ -33,7 +33,6 @@ use App\Model\Entity\Person;
 use App\Model\Entity\ProvisioningTarget;
 use Cake\Datasource\EntityInterface;
 use Cake\ORM\Table;
-use Cake\ORM\TableRegistry;
 use Cake\Validation\Validator;
 
 class OrganizationalPersonSchemasTable extends Table
@@ -254,6 +253,7 @@ class OrganizationalPersonSchemasTable extends Table
    * ]
    * </code>
    *
+   * @param EntityInterface $schema Active organizationalPerson schema configuration entity.
    * @param ProvisioningTarget $provisioningTarget Provisioning target being processed.
    * @param string $className Provisioned model name ('People' or 'Groups').
    * @param object $data Provisioned entity (eg: Person).
@@ -263,6 +263,7 @@ class OrganizationalPersonSchemasTable extends Table
    * @since COmanage Registry v5.3.0
    */
   public function assemblePluginAttributes(
+    EntityInterface $schema,
     ProvisioningTarget $provisioningTarget,
     string $className,
     object $data,
@@ -283,11 +284,6 @@ class OrganizationalPersonSchemasTable extends Table
     );
 
     if ($rolesEmpty) {
-      return $ret;
-    }
-
-    $schema = $this->resolveSchemaRecordForProvisioningTarget($provisioningTarget);
-    if (empty($schema)) {
       return $ret;
     }
 

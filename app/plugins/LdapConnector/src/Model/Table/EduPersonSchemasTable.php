@@ -274,6 +274,7 @@ class EduPersonSchemasTable extends Table
    * ]
    * </code>
    *
+   * @param EntityInterface $schema Active eduPerson schema configuration entity.
    * @param ProvisioningTarget $provisioningTarget The provisioning target being processed.
    * @param string $className Name of the model being provisioned ('People' or 'Groups').
    * @param object $data Provisioned entity (eg: Person).
@@ -283,6 +284,7 @@ class EduPersonSchemasTable extends Table
    * @since COmanage Registry v5.3.0
    */
   public function assemblePluginAttributes(
+    EntityInterface $schema,
     ProvisioningTarget $provisioningTarget,
     string $className,
     object $data,
@@ -292,11 +294,6 @@ class EduPersonSchemasTable extends Table
 
     // eduPerson only applies to People provisions
     if ($className !== 'People' || !($data instanceof Person)) {
-      return $ret;
-    }
-
-    $schema = $this->resolveSchemaRecordForProvisioningTarget($provisioningTarget);
-    if (empty($schema)) {
       return $ret;
     }
 

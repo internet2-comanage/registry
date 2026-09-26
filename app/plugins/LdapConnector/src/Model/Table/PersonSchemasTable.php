@@ -172,6 +172,7 @@ class PersonSchemasTable extends Table {
    * ]
    * </code>
    *
+   * @param EntityInterface $schema Active person schema configuration entity.
    * @param ProvisioningTarget $provisioningTarget Provisioning target being processed.
    * @param string $className Provisioned model name ('People' or 'Groups').
    * @param object $data Provisioned entity (eg: Person).
@@ -181,6 +182,7 @@ class PersonSchemasTable extends Table {
    * @since COmanage Registry v5.3.0
    */
   public function assemblePluginAttributes(
+    EntityInterface $schema,
     ProvisioningTarget $provisioningTarget,
     string $className,
     object $data,
@@ -189,11 +191,6 @@ class PersonSchemasTable extends Table {
     $ret = [];
 
     if ($className !== 'People' || !($data instanceof Person)) {
-      return $ret;
-    }
-
-    $schema = $this->resolveSchemaRecordForProvisioningTarget($provisioningTarget);
-    if (empty($schema)) {
       return $ret;
     }
 

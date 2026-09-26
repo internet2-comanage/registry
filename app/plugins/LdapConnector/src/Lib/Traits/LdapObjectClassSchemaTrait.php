@@ -29,7 +29,6 @@ declare(strict_types=1);
 
 namespace LdapConnector\Lib\Traits;
 
-use App\Lib\Enum\SuspendableStatusEnum;
 use App\Model\Entity\ProvisioningTarget;
 use Cake\Datasource\EntityInterface;
 use Cake\ORM\RulesChecker;
@@ -201,54 +200,6 @@ trait LdapObjectClassSchemaTrait
 
 
   /**
-   * Resolve the active schema record for a schema plugin model and provisioning target.
-   *
-   * @param ProvisioningTarget $provisioningTarget
-   * @param string|null $schemaPluginModel Eg "LdapConnector.EduMemberSchemas" (defaults to current table's registry alias)
-   * @return EntityInterface|null
-   * @throws \Throwable
-   * @since COmanage Registry v5.3.0
-   */
-  protected function resolveSchemaRecordForProvisioningTarget(
-    ProvisioningTarget $provisioningTarget,
-    ?string $schemaPluginModel = null
-  ): ?EntityInterface {
-    $ldapProvisionerId = $this->resolveLdapProvisionerIdForProvisioningTarget($provisioningTarget);
-    if (empty($ldapProvisionerId)) {
-      return null;
-    }
-
-    if ($schemaPluginModel === null) {
-      $schemaPluginModel = $this->getRegistryAlias();
-    }
-
-    $ldapSchemaId = $this->resolveActiveLdapSchemaId(
-      ldapProvisionerId: $ldapProvisionerId,
-      schemaPluginModel: $schemaPluginModel
-    );
-
-    if (empty($ldapSchemaId)) {
-      return null;
-    }
-
-    $record = $this->find()
-      ->where([
-        $this->aliasField('ldap_schema_id') => $ldapSchemaId,
-      ])
-      ->first();
-
-    if (empty($record)) {
-      return null;
-    }
-
-    if (isset($record->status) && $record->status !== SuspendableStatusEnum::Active) {
-      return null;
-    }
-
-    return $record;
-  }
-
-  /**
    * Resolve ldap_provisioners.id for the given ProvisioningTarget.
    *
    * @param ProvisioningTarget $provisioningTarget Provisioning target entity
@@ -259,6 +210,10 @@ trait LdapObjectClassSchemaTrait
   protected function resolveLdapProvisionerIdForProvisioningTarget(
     ProvisioningTarget $provisioningTarget
   ): ?int {
+    if (!empty($provisioningTarget->ldap_provisioner->id)) {
+      return (int)$provisioningTarget->ldap_provisioner->id;
+    }
+
     $provisioningTargetId = (int)($provisioningTarget->id ?? 0);
     if ($provisioningTargetId < 1) {
       return null;
@@ -277,40 +232,6 @@ trait LdapObjectClassSchemaTrait
     }
 
     return (int)$ldapProvisioner->id;
-  }
-
-  /**
-   * Resolve the active ldap_schemas.id for a given ldap_provisioner_id and schema plugin model.
-   *
-   * @param int $ldapProvisionerId LdapProvisioners.id
-   * @param string $schemaPluginModel Eg "LdapConnector.EduMemberSchemas"
-   * @return int|null LdapSchemas.id or null if no active row exists
-   * @throws \Throwable
-   * @since COmanage Registry v5.3.0
-   */
-  protected function resolveActiveLdapSchemaId(int $ldapProvisionerId, string $schemaPluginModel): ?int
-  {
-    if ($ldapProvisionerId < 1 || $schemaPluginModel === '') {
-      return null;
-    }
-
-    $LdapSchemas = TableRegistry::getTableLocator()->get('LdapConnector.LdapSchemas');
-
-    $schema = $LdapSchemas->find()
-      ->select(['id'])
-      ->where([
-        'LdapSchemas.ldap_provisioner_id' => $ldapProvisionerId,
-        'LdapSchemas.plugin'             => $schemaPluginModel,
-        'LdapSchemas.status'             => SuspendableStatusEnum::Active,
-      ])
-      ->orderBy(['LdapSchemas.id' => 'ASC'])
-      ->first();
-
-    if (empty($schema) || empty($schema->id)) {
-      return null;
-    }
-
-    return (int)$schema->id;
   }
 
   /**

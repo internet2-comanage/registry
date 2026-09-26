@@ -186,6 +186,7 @@ class GroupOfNamesSchemasTable extends Table {
    * ]
    * </code>
    *
+   * @param EntityInterface $schema Active groupOfNames schema configuration entity.
    * @param ProvisioningTarget $provisioningTarget The provisioning target being processed.
    * @param string $className Name of the model being provisioned ('People' or 'Groups').
    * @param object $data Provisioned entity (eg: Group).
@@ -196,6 +197,7 @@ class GroupOfNamesSchemasTable extends Table {
    * @since COmanage Registry v5.3.0
    */
   public function assemblePluginAttributes(
+    EntityInterface $schema,
     ProvisioningTarget $provisioningTarget,
     string $className,
     object $data,
@@ -204,11 +206,6 @@ class GroupOfNamesSchemasTable extends Table {
     $ret = [];
 
     if ($className !== 'Groups' || !($data instanceof Group)) {
-      return $ret;
-    }
-
-    $schema = $this->resolveSchemaRecordForProvisioningTarget($provisioningTarget);
-    if (empty($schema)) {
       return $ret;
     }
 

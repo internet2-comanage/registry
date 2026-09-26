@@ -1079,6 +1079,7 @@ class LdapProvisionersTable extends Table {
    * Only schema instances that are Active are considered. Each schema plugin table
    * is expected to implement:
    *   assemblePluginAttributes(
+   *     EntityInterface $schema,
    *     ProvisioningTarget $provisioningTarget,
    *     string $className,
    *     object $data,
@@ -1110,12 +1111,12 @@ class LdapProvisionersTable extends Table {
     $LdapSchemas = TableRegistry::getTableLocator()->get('LdapConnector.LdapSchemas');
 
     $schemas = $LdapSchemas->find()
-      ->select(['id', 'plugin', 'status'])
       ->where([
         'LdapSchemas.ldap_provisioner_id' => $ldapProvisionerId,
         'LdapSchemas.status' => SuspendableStatusEnum::Active,
       ])
       ->orderBy(['LdapSchemas.id' => 'ASC'])
+      ->contain($LdapSchemas->getPluginRelations())
       ->all();
       
     $this->llog('debug', "Found " . $schemas->count() . " active schemas for ldapProvisionerId=" . $ldapProvisionerId);
@@ -1146,7 +1147,16 @@ class LdapProvisionersTable extends Table {
         continue;
       }
 
+      $modelAlias = StringUtilities::pluginModel($pluginModel);
+      $prop = Inflector::underscore(Inflector::singularize($modelAlias));
+
+      if (empty($schema->$prop)) {
+        $this->llog('debug', "pluginModel=" . $pluginModel . " has no configuration row for schema id " . $schema->id);
+        continue;
+      }
+
       $schemaAttrs = (array)$SchemaTable->assemblePluginAttributes(
+        schema:             $schema->$prop,
         provisioningTarget: $provisioningTarget,
         className:          $className,
         data:               $data,
