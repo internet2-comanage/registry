@@ -189,7 +189,7 @@ class GroupOfNamesSchemasTable extends Table {
    * @param EntityInterface $ldapProvisioner The LDAP provisioner configuration entity.
    * @param string $className Name of the model being provisioned ('People' or 'Groups').
    * @param object $data Provisioned entity (eg: Group).
-   * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
+   * @param string $op Provisioning operation: 'add', 'modify', or 'rename'.
    * @return array<string,mixed> Assembled LDAP attributes for this schema.
    * @throws \UnderflowException If `member` is enabled but no member DNs can be resolved.
    * @throws \Throwable
@@ -200,7 +200,7 @@ class GroupOfNamesSchemasTable extends Table {
     EntityInterface $ldapProvisioner,
     string $className,
     object $data,
-    ?string $op = null
+    string $op
   ): array {
     $ret = [];
 

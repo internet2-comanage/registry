@@ -175,7 +175,7 @@ class PersonSchemasTable extends Table {
    * @param EntityInterface $ldapProvisioner The LDAP provisioner configuration entity.
    * @param string $className Provisioned model name ('People' or 'Groups').
    * @param object $data Provisioned entity (eg: Person).
-   * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
+   * @param string $op Provisioning operation: 'add', 'modify', or 'rename'.
    * @return array<string,mixed> LDAP attributes for this schema.
    * @throws \Throwable
    * @since COmanage Registry v5.3.0
@@ -185,7 +185,7 @@ class PersonSchemasTable extends Table {
     EntityInterface $ldapProvisioner,
     string $className,
     object $data,
-    ?string $op = null
+    string $op
   ): array {
     $ret = [];
 

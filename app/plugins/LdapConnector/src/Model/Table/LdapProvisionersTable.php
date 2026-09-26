@@ -1077,7 +1077,7 @@ class LdapProvisionersTable extends Table {
    *     EntityInterface $ldapProvisioner,
    *     string $className,
    *     object $data,
-   *     ?string $op = null
+   *     string $op
    *   ): array
    *
    * Returned attributes from all enabled schemas are merged.
@@ -1085,7 +1085,7 @@ class LdapProvisionersTable extends Table {
    * @param EntityInterface $ldapProvisioner LDAP provisioner configuration entity.
    * @param string $className 'People'|'Groups'
    * @param object $data Person|Group entity.
-   * @param string|null $op Provisioning operation: 'add', 'modify', or 'rename' (may be null).
+   * @param string $op Provisioning operation: 'add', 'modify', or 'rename'.
    * @return array<string,mixed> Merged LDAP attributes keyed by LDAP attribute name.
    * @throws \Throwable
    * @since  COmanage Registry v5.3.0
@@ -1094,7 +1094,7 @@ class LdapProvisionersTable extends Table {
     EntityInterface    $ldapProvisioner,
     string             $className,
     object             $data,
-    ?string            $op = null
+    string             $op
   ): array {
     $ldapProvisionerId = (int)($ldapProvisioner->id ?? 0);
     if ($ldapProvisionerId < 1) {
