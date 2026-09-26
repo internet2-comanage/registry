@@ -112,11 +112,10 @@ class GroupOfNamesSchemasTable extends Table {
    *
    * Required attributes (cn, member) are enabled by default.
    *
-   * @param int|null $coId CO ID for resolving default Types
    * @return array<string, mixed> Column defaults
    * @since  COmanage Registry v5.3.0
    */
-  public function getDefaults(?int $coId = null): array {
+  public function getDefaults(): array {
     return [
       'cn'     => true,
       'member' => true,
@@ -247,15 +246,7 @@ class GroupOfNamesSchemasTable extends Table {
    */
   protected function assembleCn(Group $group): string
   {
-    if (!empty($group->name)) {
-      return (string)$group->name;
-    }
-
-    if (!empty($group->description)) {
-      return (string)$group->description;
-    }
-
-    return '.';
+    return (string)($group->name ?? '');
   }
 
   /**

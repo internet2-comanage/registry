@@ -115,17 +115,7 @@ class LdapSchemasTable extends Table {
     }
 
     $schemaTable = $this->getSchemaPluginTable((string)$entity->plugin);
-    $coId = null;
-    if (!empty($this->curCoId)) {
-      $coId = (int)$this->curCoId;
-    } else {
-      try {
-        $coId = $this->calculateCoForRecord($entity);
-      } catch (\Throwable $e) {
-        // best effort
-      }
-    }
-    $this->createSchemaPluginRow($schemaTable, (int)$entity->id, $coId);
+    $this->createSchemaPluginRow($schemaTable, (int)$entity->id);
 
     return true;
   }
@@ -147,15 +137,13 @@ class LdapSchemasTable extends Table {
    *
    * @param \Cake\ORM\Table $schemaTable Schema plugin table
    * @param int $ldapSchemaId LdapSchemas.id
-   * @param int|null $coId CO ID for resolving default Types
    * @return void
    * @throws \Throwable
    * @since COmanage Registry v5.3.0
    */
   protected function createSchemaPluginRow(
     \Cake\ORM\Table $schemaTable,
-    int $ldapSchemaId,
-    ?int $coId = null
+    int $ldapSchemaId
   ): void {
     $data = ['ldap_schema_id' => $ldapSchemaId];
 
@@ -163,7 +151,7 @@ class LdapSchemasTable extends Table {
 
     $defaults = [];
     if (method_exists($schemaTable, 'getDefaults')) {
-      $defaults = (array)$schemaTable->getDefaults($coId);
+      $defaults = (array)$schemaTable->getDefaults();
     }
 
     foreach ($defaults as $col => $val) {

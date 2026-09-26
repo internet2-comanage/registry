@@ -198,11 +198,10 @@ class VoPersonSchemasTable extends Table
   /**
    * Default schema values for voPerson.
    *
-   * @param int|null $coId CO ID for resolving default Types
    * @return array<string, mixed> Column defaults
    * @since  COmanage Registry v5.3.0
    */
-  public function getDefaults(?int $coId = null): array
+  public function getDefaults(): array
   {
     return [
       'vo_person_application_uid'    => true,

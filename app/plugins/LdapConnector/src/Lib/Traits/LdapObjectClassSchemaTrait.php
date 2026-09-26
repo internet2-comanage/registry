@@ -73,6 +73,16 @@ trait LdapObjectClassSchemaTrait
   }
 
   /**
+   * Default schema values for schema plugins.
+   *
+   * @return array<string, mixed> Column defaults
+   * @since  COmanage Registry v5.3.0
+   */
+  public function getDefaults(): array {
+    return [];
+  }
+
+  /**
    * Build application integrity rules.
    *
    * Ensures that there are no duplicate schema definitions for a given LDAP Schema.
@@ -172,30 +182,6 @@ trait LdapObjectClassSchemaTrait
       default  => false,
     };
   }
-
-  /**
-   * Safe helper to resolve a default Type ID for a given CO and type attribute.
-   *
-   * @param int|null $coId CO ID
-   * @param string $attribute Attribute in Models.attribute form (eg: Names.type)
-   * @param string $value Type value (eg: official)
-   * @return int|null Resolved type ID, or null if not found
-   * @since COmanage Registry v5.3.0
-   */
-  public function resolveDefaultTypeId(?int $coId, string $attribute, string $value): ?int
-  {
-    if (empty($coId)) {
-      return null;
-    }
-
-    try {
-      $Types = TableRegistry::getTableLocator()->get('Types');
-      return $Types->getTypeId($coId, $attribute, $value);
-    } catch (\Throwable $e) {
-      return null;
-    }
-  }
-
 
   /**
    * Determine if "attribute options" are enabled for the given LDAP provisioner.

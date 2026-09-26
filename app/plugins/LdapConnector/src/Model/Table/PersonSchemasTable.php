@@ -96,11 +96,10 @@ class PersonSchemasTable extends Table {
    *
    * Required attributes (cn, sn) are enabled by default.
    *
-   * @param int|null $coId CO ID for resolving default Types
    * @return array<string, mixed> Column defaults
    * @since  COmanage Registry v5.3.0
    */
-  public function getDefaults(?int $coId = null): array {
+  public function getDefaults(): array {
     return [
       'cn' => true,
       'sn' => true,
@@ -226,27 +225,17 @@ class PersonSchemasTable extends Table {
    * Assemble the cn (Common Name) attribute from the Person's primary name.
    *
    * @param Person $person Provisioned Person entity.
-   * @return string Common name, or '.' if missing/blank.
+   * @return string Common name.
    */
   protected function assembleCn(Person $person): string
   {
     $primaryName = $person->primary_name ?? null;
 
     if (is_object($primaryName)) {
-      if (isset($primaryName->full_name) && (string)$primaryName->full_name !== '') {
-        return (string)$primaryName->full_name;
-      }
-
-      $given  = !empty($primaryName->given) ? (string)$primaryName->given : '';
-      $family = !empty($primaryName->family) ? (string)$primaryName->family : '';
-      $cn = trim($given . ' ' . $family);
-
-      if ($cn !== '') {
-        return $cn;
-      }
+      return (string)($primaryName->full_name ?? '');
     }
 
-    return '.';
+    return '';
   }
 
   /**

@@ -177,25 +177,17 @@ class EduPersonSchemasTable extends Table
   /**
    * Default schema values for eduPerson.
    *
-   * @param int|null $coId CO ID for resolving default Types
+   * Optional multi-valued attributes initialize with disable toggles set to true (disabled).
+   *
    * @return array<string, mixed> Column defaults
    * @since  COmanage Registry v5.3.0
    */
-  public function getDefaults(?int $coId = null): array
+  public function getDefaults(): array
   {
-    $coId = $coId ?? (!empty($this->curCoId) ? (int)$this->curCoId : null);
-    $defaults = [];
-
-    $defaults['edu_person_affiliation']                  = true;
-    $defaults['edu_person_scoped_affiliation']           = true;
-    $defaults['edu_person_nickname_type_id']             = $this->resolveDefaultTypeId($coId, 'Names.type', 'preferred');
-    $defaults['edu_person_nickname']                     = false;
-    $defaults['edu_person_principal_name_type_id']       = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'eppn');
-    $defaults['edu_person_principal_name_prior_type_id'] = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'eppn');
-    $defaults['edu_person_principal_name_prior']         = false;
-    $defaults['edu_person_unique_id_type_id']            = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'enterprise');
-
-    return array_filter($defaults, static fn($v) => $v !== null);
+    return [
+      'edu_person_nickname'             => true,
+      'edu_person_principal_name_prior' => true,
+    ];
   }
 
   /**
@@ -646,7 +638,7 @@ class EduPersonSchemasTable extends Table
   protected function assembleEduPersonUniqueId(Person $person, ?int $targetTypeId, string $scope, ?int $coId, bool $isModifyLike): string|array|null
   {
     if (empty($targetTypeId)) {
-      $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'enterprise');
+      return $isModifyLike ? [] : null;
     }
 
     $val = null;
@@ -656,11 +648,9 @@ class EduPersonSchemasTable extends Table
         continue;
       }
 
-      if (!empty($targetTypeId)) {
-        $idTypeId = (!empty($id->type_id) ? (int)$id->type_id : null);
-        if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
-          continue;
-        }
+      $idTypeId = (!empty($id->type_id) ? (int)$id->type_id : null);
+      if (empty($idTypeId) || $idTypeId !== $targetTypeId) {
+        continue;
       }
 
       $identifierValue = trim((string)$id->identifier);
@@ -692,49 +682,14 @@ class EduPersonSchemasTable extends Table
   }
 
   /**
-   * Helper: resolve default Types.id for a type "value".
-   *
-   * @param int|null $coId
-   * @param string $attribute Eg: 'Identifiers.type'
-   * @param string $value Eg: 'eppn'
-   * @return int|null
-   */
-  protected function resolveTypeId(?int $coId, string $attribute, string $value): ?int
-  {
-    if (empty($coId)) {
-      return null;
-    }
-
-    try {
-      $Types = TableRegistry::getTableLocator()->get('Types');
-      $id = $Types->getTypeId($coId, $attribute, $value);
-
-      return (!empty($id) ? (int)$id : null);
-    } catch (\Throwable $e) {
-      return null;
-    }
-  }
-
-  /**
-   * Helper: render a "CN-like" string from a Name(-like) entity.
+   * Helper: render a name string from a Name(-like) entity.
    *
    * @param object $name
    * @return string
    */
   protected function renderName(object $name): string
   {
-    if (isset($name->full_name) && (string)$name->full_name !== '') {
-      return (string)$name->full_name;
-    }
-
-    $given  = !empty($name->given) ? (string)$name->given : '';
-    $middle = !empty($name->middle) ? (string)$name->middle : '';
-    $family = !empty($name->family) ? (string)$name->family : '';
-
-    $s = trim($given . ' ' . $middle . ' ' . $family);
-
-    $collapsed = ($s !== '' ? preg_replace('/\s+/', ' ', $s) : '.');
-    return ($collapsed !== null ? $collapsed : '.');
+    return (string)($name->full_name ?? '');
   }
 
   /**

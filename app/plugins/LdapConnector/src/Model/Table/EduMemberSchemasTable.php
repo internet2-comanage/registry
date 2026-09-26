@@ -129,22 +129,6 @@ class EduMemberSchemasTable extends Table {
     return true;
   }
 
-  /**
-   * Default schema values for eduMember.
-   *
-   * @param int|null $coId CO ID for resolving default Types
-   * @return array<string, mixed> Column defaults
-   * @since  COmanage Registry v5.3.0
-   */
-  public function getDefaults(?int $coId = null): array {
-    $coId = $coId ?? (!empty($this->curCoId) ? (int)$this->curCoId : null);
-    $defaults = [];
-
-    $defaults['has_member_type_id'] = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'uid');
-
-    return array_filter($defaults, static fn($v) => $v !== null);
-  }
-
 
   /**
    * Hook to assemble LDAP attributes for the eduMember schema.

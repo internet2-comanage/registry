@@ -265,30 +265,20 @@ class InetOrgPersonSchemasTable extends Table
   /**
    * Default schema values for inetOrgPerson.
    *
-   * @param int|null $coId CO ID for resolving default Types
+   * Optional multi-valued attributes initialize with disable toggles set to true (disabled).
+   *
    * @return array<string, mixed> Column defaults
    * @since  COmanage Registry v5.3.0
    */
-  public function getDefaults(?int $coId = null): array
+  public function getDefaults(): array
   {
-    $coId = $coId ?? (!empty($this->curCoId) ? (int)$this->curCoId : null);
-    $defaults = [];
-
-    $defaults['given_name_type_id']      = $this->resolveDefaultTypeId($coId, 'Names.type', 'official');
-    $defaults['given_name']              = false;
-    $defaults['display_name_type_id']    = $this->resolveDefaultTypeId($coId, 'Names.type', 'preferred');
-    $defaults['labeled_uri_type_id']     = $this->resolveDefaultTypeId($coId, 'Urls.type', 'official');
-    $defaults['labeled_uri']              = false;
-    $defaults['mail_type_id']            = $this->resolveDefaultTypeId($coId, 'EmailAddresses.type', 'official');
-    $defaults['mail']                    = false;
-    $defaults['mobile_type_id']          = $this->resolveDefaultTypeId($coId, 'TelephoneNumbers.type', 'mobile');
-    $defaults['mobile']                  = false;
-    $defaults['employee_number_type_id'] = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'eppn');
-    $defaults['address_type_id']         = $this->resolveDefaultTypeId($coId, 'Addresses.type', 'office');
-    $defaults['uid_type_id']             = $this->resolveDefaultTypeId($coId, 'Identifiers.type', 'uid');
-    $defaults['uid']                     = false;
-
-    return array_filter($defaults, static fn($v) => $v !== null);
+    return [
+      'given_name'  => true,
+      'labeled_uri' => true,
+      'mail'        => true,
+      'mobile'      => true,
+      'uid'         => true,
+    ];
   }
 
   /**
@@ -534,7 +524,7 @@ class InetOrgPersonSchemasTable extends Table
   protected function assembleDisplayName(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): string|array|null
   {
     if (empty($targetTypeId)) {
-      $targetTypeId = $this->resolveTypeId($coId, 'Names.type', 'preferred');
+      return $isModifyLike ? [] : null;
     }
 
     $chosen = null;
@@ -742,7 +732,7 @@ class InetOrgPersonSchemasTable extends Table
   protected function assembleEmployeeNumber(Person $person, ?int $targetTypeId, ?int $coId, bool $isModifyLike): string|array|null
   {
     if (empty($targetTypeId)) {
-      $targetTypeId = $this->resolveTypeId($coId, 'Identifiers.type', 'eppn');
+      return $isModifyLike ? [] : null;
     }
 
     $val = null;
@@ -955,48 +945,13 @@ class InetOrgPersonSchemasTable extends Table
   }
 
   /**
-   * Helper: resolve default Types.id for a type "value".
-   *
-   * @param int|null $coId
-   * @param string $attribute Eg: 'Names.type'
-   * @param string $value Eg: 'official'
-   * @return int|null
-   */
-  private function resolveTypeId(?int $coId, string $attribute, string $value): ?int
-  {
-    if (empty($coId)) {
-      return null;
-    }
-
-    try {
-      $Types = TableRegistry::getTableLocator()->get('Types');
-      $id = $Types->getTypeId($coId, $attribute, $value);
-
-      return (!empty($id) ? (int)$id : null);
-    } catch (\Throwable $e) {
-      return null;
-    }
-  }
-
-  /**
-   * Helper: render a "CN-like" string from a Name(-like) entity.
+   * Helper: render a name string from a Name(-like) entity.
    *
    * @param object $name
    * @return string
    */
   private function renderName(object $name): string
   {
-    if (isset($name->full_name) && (string)$name->full_name !== '') {
-      return (string)$name->full_name;
-    }
-
-    $given  = !empty($name->given) ? (string)$name->given : '';
-    $middle = !empty($name->middle) ? (string)$name->middle : '';
-    $family = !empty($name->family) ? (string)$name->family : '';
-
-    $s = trim($given . ' ' . $middle . ' ' . $family);
-
-    $collapsed = ($s !== '' ? preg_replace('/\s+/', ' ', $s) : '.');
-    return ($collapsed !== null ? $collapsed : '.');
+    return (string)($name->full_name ?? '');
   }
 }

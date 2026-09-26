@@ -145,22 +145,17 @@ class OrganizationalPersonSchemasTable extends Table
   /**
    * Default schema values for OrganizationalPerson.
    *
-   * @param int|null $coId CO ID for resolving default Types
+   * Optional multi-valued attributes initialize with disable toggles set to true (disabled).
+   *
    * @return array<string, mixed> Column defaults
    * @since  COmanage Registry v5.3.0
    */
-  public function getDefaults(?int $coId = null): array
+  public function getDefaults(): array
   {
-    $coId = $coId ?? (!empty($this->curCoId) ? (int)$this->curCoId : null);
-    $defaults = [];
-
-    $defaults['telephone_number_type_id']           = $this->resolveDefaultTypeId($coId, 'TelephoneNumbers.type', 'office');
-    $defaults['telephone_number']                   = false;
-    $defaults['facsimile_telephone_number_type_id'] = $this->resolveDefaultTypeId($coId, 'TelephoneNumbers.type', 'fax');
-    $defaults['facsimile_telephone_number']         = false;
-    $defaults['address_type_id']                    = $this->resolveDefaultTypeId($coId, 'Addresses.type', 'office');
-
-    return array_filter($defaults, static fn($v) => $v !== null);
+    return [
+      'telephone_number'           => true,
+      'facsimile_telephone_number' => true,
+    ];
   }
 
   /**
