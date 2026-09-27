@@ -62,6 +62,24 @@ class LdapProvisionersController extends StandardPluginController {
   }
 
   /**
+   * Edit an LDAP Provisioner configuration.
+   *
+   * @param string $id LdapProvisioner ID
+   * @return \Cake\Http\Response|void|null
+   * @since  COmanage Registry v5.3.0
+   */
+  public function edit(string $id) {
+    try {
+      $LdapSchemas = $this->getTableLocator()->get('LdapConnector.LdapSchemas');
+      $LdapSchemas->syncLdapSchemasIndex((int)$id);
+    } catch (\Throwable $e) {
+      $this->Flash->error($e->getMessage());
+    }
+
+    return parent::edit($id);
+  }
+
+  /**
    * Callback run prior to the request render.
    *
    * @param EventInterface $event Cake Event

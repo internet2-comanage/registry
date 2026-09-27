@@ -187,9 +187,9 @@ class LdapProvisionersTable extends Table {
    * After saving a new LdapProvisioner, auto-create one LdapSchema row
    * per available ldap_schema plugin so they are ready to be enabled.
    *
-   * @param EventInterface $event Event
-   * @param EntityInterface $entity Entity (ie: Co)
-   * @param ArrayObject $options Save options
+   * @param \Cake\Event\EventInterface $event Event
+   * @param \Cake\Datasource\EntityInterface $entity Entity (ie: Co)
+   * @param \ArrayObject $options Save options
    * @return bool                     True on success
    * @since COmanage Registry v5.3.0
    */
@@ -200,33 +200,31 @@ class LdapProvisionersTable extends Table {
     }
 
     $LdapSchemas = TableRegistry::getTableLocator()->get('LdapConnector.LdapSchemas');
-    $Plugins = TableRegistry::getTableLocator()->get('Plugins');
-
-    // These schemas are always active — they are RFC-required objectclasses
-    $alwaysActive = ['PersonSchemas', 'OrganizationalPersonSchemas', 'InetOrgPersonSchemas'];
-
-    // Get all active ldap_schema plugin models
-    $availableSchemas = $Plugins->getActivePluginModels('ldap_schema');
-
-    foreach ($availableSchemas as $pluginName) {
-      $modelName = StringUtilities::pluginModel($pluginName);
-      $humanReadable = Inflector::humanize(Inflector::underscore($modelName));
-
-      $status = in_array($modelName, $alwaysActive, true)
-        ? SuspendableStatusEnum::Active
-        : SuspendableStatusEnum::Suspended;
-
-      $schemaEntity = $LdapSchemas->newEntity([
-        'ldap_provisioner_id' => $entity->id,
-        'plugin'              => $pluginName,
-        'status'              => $status,
-        'description'         => $humanReadable . ' for Provisioner #' . $entity->id,
-      ]);
-
-      $LdapSchemas->save($schemaEntity, ['validate' => false, 'checkRules' => false]);
-    }
+    $LdapSchemas->syncLdapSchemasIndex((int)$entity->id);
 
     return true;
+  }
+
+  /**
+   * Sync LDAP Schemas for the requested LDAP Provisioner.
+   *
+   * @since  COmanage Registry v5.3.0
+   * @param  int   $ldapProvisionerId LDAP Provisioner ID to sync schemas for
+   * @param  bool  $active            If true, optional new Plugins will be set to Active status
+   * @param  array $alwaysActive      Schema model names that are always active
+   * @throws \Throwable
+   */
+  public function syncLdapSchemasIndex(
+    int $ldapProvisionerId,
+    bool $active = false,
+    array $alwaysActive = ['PersonSchemas', 'OrganizationalPersonSchemas', 'InetOrgPersonSchemas']
+  ): void {
+    $LdapSchemas = TableRegistry::getTableLocator()->get('LdapConnector.LdapSchemas');
+    $LdapSchemas->syncLdapSchemasIndex(
+      ldapProvisionerId: $ldapProvisionerId,
+      active: $active,
+      alwaysActive: $alwaysActive
+    );
   }
 
 

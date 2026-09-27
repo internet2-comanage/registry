@@ -82,17 +82,69 @@ class LdapSchemasTable extends Table {
     $this->setPermissions([
       'entity' => [
         'configure' => ['platformAdmin', 'coAdmin'],
-        'delete' => ['platformAdmin', 'coAdmin'],
+        'delete' => false,
         'edit' => ['platformAdmin', 'coAdmin'],
         'view' => ['platformAdmin', 'coAdmin']
       ],
       'table' => [
-        'add' => ['platformAdmin', 'coAdmin'],
+        'add' => false,
         'index'   => ['platformAdmin', 'coAdmin'],
         'save'    => ['platformAdmin', 'coAdmin'],
         'deleted' => ['platformAdmin', 'coAdmin'],
       ]
     ]);
+  }
+
+  /**
+   * Sync LDAP Schemas for the requested LDAP Provisioner.
+   *
+   * @since  COmanage Registry v5.3.0
+   * @param  int   $ldapProvisionerId LDAP Provisioner ID to sync schemas for
+   * @param  bool  $active            If true, optional new Plugins will be set to Active status
+   * @param  array $alwaysActive      Schema model names that are always active
+   * @throws \Throwable
+   */
+  public function syncLdapSchemasIndex(
+    int $ldapProvisionerId,
+    bool $active = false,
+    array $alwaysActive = ['PersonSchemas', 'OrganizationalPersonSchemas', 'InetOrgPersonSchemas']
+  ): void {
+    $Plugins = TableRegistry::getTableLocator()->get('Plugins');
+    $availableSchemas = $Plugins->getActivePluginModels('ldap_schema');
+
+    foreach (array_keys($availableSchemas) as $plugin) {
+      $count = $this->find()
+        ->where([
+          'ldap_provisioner_id' => $ldapProvisionerId,
+          'plugin'              => $plugin,
+        ])
+        ->count();
+
+      if ($count == 0) {
+        $modelName = StringUtilities::pluginModel($plugin);
+        $humanReadable = \Cake\Utility\Inflector::humanize(\Cake\Utility\Inflector::underscore($modelName));
+
+        $status = in_array($modelName, $alwaysActive, true)
+          ? \App\Lib\Enum\SuspendableStatusEnum::Active
+          : ($active ? \App\Lib\Enum\SuspendableStatusEnum::Active : \App\Lib\Enum\SuspendableStatusEnum::Suspended);
+
+        $schemaEntity = $this->newEntity([
+          'ldap_provisioner_id' => $ldapProvisionerId,
+          'plugin'              => $plugin,
+          'status'              => $status,
+          'description'         => $humanReadable . ' for Provisioner #' . $ldapProvisionerId,
+        ]);
+
+        try {
+          $this->saveOrFail($schemaEntity);
+        } catch (\Throwable $e) {
+          if (!empty($schemaEntity->id)) {
+            $this->delete($schemaEntity);
+          }
+          throw $e;
+        }
+      }
+    }
   }
 
   /**

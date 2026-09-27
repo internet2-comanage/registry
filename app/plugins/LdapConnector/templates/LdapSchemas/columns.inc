@@ -28,6 +28,7 @@
 $indexColumns = [
   'description' => [
     'type' => 'link',
+    'action' => 'configure',
     'sortable' => true,
     'class' => 'cm-modal-link nospin',
     'dataAttrs' => [
