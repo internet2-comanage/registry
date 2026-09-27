@@ -1,4 +1,5 @@
 {
+    "_comment": "TODO: Add PosixGroupSchemas, PosixAccountSchemas, VoPosixGroupSchemas, and VoPosixAccountSchemas to types.ldap_schema after the Unix Cluster Plugin is implemented.",
     "types": {
         "provisioning_target": [
             "LdapProvisioners"
@@ -7,12 +8,8 @@
             "PersonSchemas",
             "OrganizationalPersonSchemas",
             "InetOrgPersonSchemas",
-            "PosixGroupSchemas",
-            "PosixAccountSchemas",
             "LdapPublicKeySchemas",
             "GroupOfNamesSchemas",
-            "VoPosixGroupSchemas",
-            "VoPosixAccountSchemas",
             "EduMemberSchemas",
             "EduPersonSchemas",
             "VoPersonSchemas"
