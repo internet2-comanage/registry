@@ -265,6 +265,7 @@ class LdapServersTable extends Table {
    * @param string $dn DN of the entry to create.
    * @param array<string,mixed> $attributes LDAP attributes to set on the new entry.
    * @return void
+   * @throws \InvalidArgumentException On LDAP object class violation/modification prohibited.
    * @throws \RuntimeException On LDAP add failure.
    * @since COmanage Registry v5.3.0
    */
@@ -277,6 +278,15 @@ class LdapServersTable extends Table {
     error_reporting($currentErrorReporting);
 
     if (!$ok) {
+      $errno = ldap_errno($cxn);
+
+      if (
+        $errno === LdapCommonCodesEnum::LDAP_OBJECT_CLASS_MODS_PROHIBITED
+        || $errno === LdapCommonCodesEnum::LDAP_OBJECT_CLASS_VIOLATION
+      ) {
+        $this->handleObjectClassError($cxn, 'ldap_add', $dn, $attributes, $errno);
+      }
+
       $this->logLdapError($cxn, 'ldap_add', [
         'dn' => $dn,
         'attribute_keys' => $attrKeys,
@@ -358,6 +368,7 @@ class LdapServersTable extends Table {
    * @param string $dn DN of the entry to modify.
    * @param array<string,mixed> $attributes LDAP attributes to replace.
    * @return void
+   * @throws \InvalidArgumentException On LDAP object class violation/modification prohibited.
    * @throws \RuntimeException On LDAP modify failure.
    * @since COmanage Registry v5.3.0
    */
@@ -367,6 +378,15 @@ class LdapServersTable extends Table {
     error_reporting($currentErrorReporting);
 
     if (!$ok) {
+      $errno = ldap_errno($cxn);
+
+      if (
+        $errno === LdapCommonCodesEnum::LDAP_OBJECT_CLASS_MODS_PROHIBITED
+        || $errno === LdapCommonCodesEnum::LDAP_OBJECT_CLASS_VIOLATION
+      ) {
+        $this->handleObjectClassError($cxn, 'ldap_mod_replace', $dn, $attributes, $errno);
+      }
+
       $attrKeys = array_keys($attributes);
 
       $this->logLdapError($cxn, 'ldap_mod_replace', [
@@ -584,6 +604,50 @@ class LdapServersTable extends Table {
     $this->alog('error', [
         'message' => __METHOD__ . "::LDAP error during $functionName"
       ] + $context);
+  }
+
+  /**
+   * Handle object class violation or modification prohibited errors.
+   *
+   * Logs detailed failure information with full stack trace, then throws an
+   * InvalidArgumentException with a meaningful diagnostic message for the UI.
+   *
+   * @param \LDAP\Connection $cxn Active LDAP connection.
+   * @param string $operation Operation label (e.g., 'ldap_mod_replace' or 'ldap_add').
+   * @param string $dn Target DN.
+   * @param array<string,mixed> $attributes Attributes payload.
+   * @param int $errno LDAP error code.
+   * @return void
+   * @throws \InvalidArgumentException
+   * @since COmanage Registry v5.3.0
+   */
+  protected function handleObjectClassError(
+    \LDAP\Connection $cxn,
+    string           $operation,
+    string           $dn,
+    array            $attributes,
+    int              $errno
+  ): void {
+    $attrKeys = array_keys($attributes);
+    $trace = (new \Exception())->getTraceAsString();
+
+    $this->logLdapError($cxn, $operation, [
+      'dn' => $dn,
+      'attribute_keys' => $attrKeys,
+      'attributes' => $attributes,
+      'stack_trace' => $trace,
+    ]);
+
+    $this->llog('error', $this->formatLdapFailure($cxn, $operation, ['dn' => $dn]) . "\nStack Trace:\n" . $trace);
+
+    $diag = '';
+    ldap_get_option($cxn, LDAP_OPT_DIAGNOSTIC_MESSAGE, $diag);
+    $diag = is_string($diag) ? trim($diag) : '';
+    $serverMsg = ldap_error($cxn);
+
+    $meaningfulComment = !empty($diag) ? "$serverMsg: $diag" : "$serverMsg (code $errno)";
+
+    throw new \InvalidArgumentException($meaningfulComment, $errno);
   }
 
   /**
