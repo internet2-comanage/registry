@@ -284,6 +284,7 @@ class LdapServersTable extends Table {
         $errno === LdapCommonCodesEnum::LDAP_OBJECT_CLASS_MODS_PROHIBITED
         || $errno === LdapCommonCodesEnum::LDAP_OBJECT_CLASS_VIOLATION
       ) {
+        // The handler will log the error and throw an exception. Execution stops here.
         $this->handleObjectClassError($cxn, 'ldap_add', $dn, $attributes, $errno);
       }
 
@@ -631,6 +632,7 @@ class LdapServersTable extends Table {
     $attrKeys = array_keys($attributes);
     $trace = (new \Exception())->getTraceAsString();
 
+    // Single structured log containing full payload and stack trace
     $this->logLdapError($cxn, $operation, [
       'dn' => $dn,
       'attribute_keys' => $attrKeys,
@@ -638,8 +640,7 @@ class LdapServersTable extends Table {
       'stack_trace' => $trace,
     ]);
 
-    $this->llog('error', $this->formatLdapFailure($cxn, $operation, ['dn' => $dn]) . "\nStack Trace:\n" . $trace);
-
+    // Extract human-readable diagnostics for UI provisioning comment
     $diag = '';
     ldap_get_option($cxn, LDAP_OPT_DIAGNOSTIC_MESSAGE, $diag);
     $diag = is_string($diag) ? trim($diag) : '';
