@@ -161,6 +161,18 @@ trait LdapObjectClassSchemaTrait
   }
 
   /**
+   * Render a Name(-like) object into a string.
+   *
+   * @param object $name
+   * @return string
+   * @since COmanage Registry v5.3.0
+   */
+  protected function renderName(object $name): string
+  {
+    return (string)($name->full_name ?? '');
+  }
+
+  /**
    * Whether this schema plugin can contribute attributes when provisioning People.
    *
    * Default is true for backward compatibility; override in schema tables that

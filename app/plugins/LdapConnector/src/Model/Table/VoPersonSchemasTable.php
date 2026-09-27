@@ -514,7 +514,7 @@ class VoPersonSchemasTable extends Table
         }
       }
 
-      $rendered = $this->renderNameCnLike($n);
+      $rendered = $this->renderName($n);
       if ($rendered !== '') {
         $vals[] = $rendered;
       }
@@ -1053,30 +1053,6 @@ class VoPersonSchemasTable extends Table
     $typeId = ($typeId !== null && $typeId !== '') ? (int)$typeId : null;
 
     return (!empty($typeId) ? $typeId : null);
-  }
-
-  /**
-   * Render a Name(-like) object into a CN-like string.
-   *
-   * @param object $name
-   * @return string
-   * @since COmanage Registry v5.3.0
-   */
-  private function renderNameCnLike(object $name): string
-  {
-    if (isset($name->full_name) && (string)$name->full_name !== '') {
-      return (string)$name->full_name;
-    }
-
-    $given  = !empty($name->given) ? (string)$name->given : '';
-    $middle = !empty($name->middle) ? (string)$name->middle : '';
-    $family = !empty($name->family) ? (string)$name->family : '';
-
-    $s = trim($given . ' ' . $middle . ' ' . $family);
-
-    $collapsed = ($s !== '' ? preg_replace('/\s+/', ' ', $s) : '.');
-
-    return ($collapsed !== null ? $collapsed : '.');
   }
 
   /**

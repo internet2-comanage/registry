@@ -32,7 +32,6 @@ namespace LdapConnector\Model\Table;
 use App\Model\Entity\Person;
 use Cake\Datasource\EntityInterface;
 use Cake\ORM\Table;
-use Cake\ORM\TableRegistry;
 use Cake\Validation\Validator;
 
 class InetOrgPersonSchemasTable extends Table
@@ -943,16 +942,5 @@ class InetOrgPersonSchemasTable extends Table
   public function ldapObjectClass(): string
   {
     return 'inetOrgPerson';
-  }
-
-  /**
-   * Helper: render a name string from a Name(-like) entity.
-   *
-   * @param object $name
-   * @return string
-   */
-  private function renderName(object $name): string
-  {
-    return (string)($name->full_name ?? '');
   }
 }

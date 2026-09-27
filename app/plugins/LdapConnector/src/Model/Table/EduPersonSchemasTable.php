@@ -683,17 +683,6 @@ class EduPersonSchemasTable extends Table
   }
 
   /**
-   * Helper: render a name string from a Name(-like) entity.
-   *
-   * @param object $name
-   * @return string
-   */
-  protected function renderName(object $name): string
-  {
-    return (string)($name->full_name ?? '');
-  }
-
-  /**
    * Helper: resolve scope suffix for scoped eduPerson attributes (if configured).
    *
    * @param EntityInterface $ldapProvisioner The LDAP provisioner configuration entity.
