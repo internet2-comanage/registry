@@ -113,7 +113,6 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
         array (
             'League\\Uri\\' => 11,
             'League\\Container\\' => 17,
-            'LdapConnector\\' => 14,
             'Laminas\\HttpHandlerRunner\\' => 26,
             'Laminas\\Diactoros\\' => 18,
         ),
@@ -373,10 +372,6 @@ class ComposerStaticInitb25f76eec921984aa94dcf4015a4846e
         'League\\Container\\' =>
         array (
             0 => __DIR__ . '/..' . '/league/container/src',
-        ),
-        'LdapConnector\\' =>
-        array (
-            0 => __DIR__ . '/../..' . '/plugins/LdapConnector/src',
         ),
         'Laminas\\HttpHandlerRunner\\' =>
         array (

@@ -54,7 +54,6 @@ return array(
     'M1\\Env\\' => array($vendorDir . '/m1/env/src'),
     'League\\Uri\\' => array($vendorDir . '/league/uri', $vendorDir . '/league/uri-interfaces'),
     'League\\Container\\' => array($vendorDir . '/league/container/src'),
-    'LdapConnector\\' => array($baseDir . '/plugins/LdapConnector/src'),
     'Laminas\\HttpHandlerRunner\\' => array($vendorDir . '/laminas/laminas-httphandlerrunner/src'),
     'Laminas\\Diactoros\\' => array($vendorDir . '/laminas/laminas-diactoros/src'),
     'JsonSchema\\' => array($vendorDir . '/justinrainbow/json-schema/src/JsonSchema'),
