@@ -259,15 +259,6 @@ class LdapProvisionersTable extends Table {
     $this->registerStringValidation($validator, $schema, 'scope_suffix', false);
     $validator->boolean('attr_opts')->allowEmptyString('attr_opts');
 
-//    $validator->add('cluster_id', [
-//      'content' => ['rule' => 'isInteger']
-//    ]);
-//    $validator->allowEmptyString('cluster_id');
-//
-//    $this->registerStringValidation($validator, $schema, 'unconf_attr_mode', true);
-//
-//
-
     return $validator;
   }
 
