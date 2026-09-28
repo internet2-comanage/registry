@@ -30,6 +30,7 @@ declare(strict_types = 1);
 namespace App\Controller;
 
 // XXX not doing anything with Log yet
+use App\Lib\Util\StringUtilities;
 use Cake\Log\Log;
 use Cake\ORM\TableRegistry;
 use Cake\Utility\Hash;
@@ -98,6 +99,23 @@ class TermsAndConditionsController extends StandardController {
 
     $this->Flash->success(__d('result', 'TermsAndConditions.recorded'));
     return $this->redirect(['action' => 'review', '?' => ['co_id' => $this->getCOID()]]);
+  }
+
+  /**
+   * Callback run prior to the request render.
+   *
+   * @since  COmanage Registry v5.1.0
+   * @param  EventInterface $event Cake Event
+   * @return \Cake\Http\Response   HTTP Response
+   */
+
+  public function beforeRender(\Cake\Event\EventInterface $event) {
+    $this->set('vv_base_url', \Cake\Routing\Router::url(
+      url: StringUtilities::pagesUrl($this->getCOID(), ""),
+      full: true
+    ));
+
+    return parent::beforeRender($event);
   }
 
 
