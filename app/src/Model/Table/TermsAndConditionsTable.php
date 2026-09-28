@@ -185,7 +185,7 @@ class TermsAndConditionsTable extends Table {
   /**
    * Application Rule to determine if a T&C document was specified.
    *
-   * @since  COmanage Registyr v5.2.0
+   * @since  COmanage Registry v5.2.0
    * @param  Entity  $entity  Entity to be validated
    * @param  array   $options Application rule options
    * @return boolean          true if the Rule check passes, false otherwise
