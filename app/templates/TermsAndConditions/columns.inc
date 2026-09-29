@@ -53,7 +53,7 @@ $rowActions = [
       // There should always be either a Mostly Static Page or a URL to reference. 
       if(!empty($entity->mostly_static_page->name)) {
         // The T&C is a mostly static page. Provide a link to it.
-        return $vv_base_url . '/pages/' . $entity->mostly_static_page->name;
+        return $vv_base_url . $entity->mostly_static_page->name;
       }
       return $entity->document_url;
     }
