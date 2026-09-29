@@ -536,6 +536,24 @@ class ApiV2Controller extends AppController {
       }
     }
 
+      $actorPersonId = (int)$json['actorPersonId'];
+      $subjectPersonId = (int)$json['personId'];
+      $identifier = $json['identifier'];
+    } else {
+      // For use with the AJAX API, if the current user is a CO Admin the subject may be
+      // specified. Otherwise nothing may be specified.
+
+      $identifier = $this->RegistryAuth->getAuthenticatedUser();
+      $actorPersonId = $this->RegistryAuth->getPersonID($coId);
+
+      if($this->RegistryAuth->isCoAdmin($coId) && !empty($json['personId'])) {
+        // Only CO Admins may agree on behalf of other People
+        $subjectPersonId = (int)$json['personId'];
+      } else {
+        $subjectPersonId = $actorPersonId;
+      }
+    }
+
     $TAndCAgreements = TableRegistry::getTableLocator()->get('TAndCAgreements');
     $TAndCs = TableRegistry::getTableLocator()->get('TermsAndConditions');
 
