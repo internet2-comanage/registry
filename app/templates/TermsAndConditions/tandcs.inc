@@ -27,6 +27,9 @@
 
   declare(strict_types = 1);
 
+  use App\Lib\Enum\TAndCAgreementModeEnum;
+  use App\Lib\Enum\TAndCStatusEnum;
+
   print $this->element('flash', []);
 
   // Make the Form fields editable
@@ -124,9 +127,9 @@
                   [
                     'id' => 'tc'.$tc['id'],
                     'class' => 'form-check-input tc-agree-checkbox',
-                    'checked' => !empty($vv_tandc_statuses) && $vv_tandc_statuses[$i]['status'] === 'Y' ? true : false,
+                    'checked' => !empty($vv_tandc_statuses) && $vv_tandc_statuses[$i]['status'] === TAndCStatusEnum::Agreed ? true : false,
                     'data-id' => $tc['id'],
-                    'data-status' => !empty($vv_tandc_statuses) && $vv_tandc_statuses[$i]['status'] === 'Y' ? 'Y' : 'N',
+                    'data-status' => !empty($vv_tandc_statuses) && $vv_tandc_statuses[$i]['status'] === TAndCStatusEnum::Agreed ? TAndCStatusEnum::Agreed : TAndCStatusEnum::NotAgreed,
                     'data-coid' => !empty($vv_cur_co) ? $vv_cur_co?->id : -1
                   ]
                 ) .
@@ -154,7 +157,7 @@
     $('.tc-agree-checkbox').each(function() {
       if(!$(this).prop('checked')) {
         allAgreed = false;
-        if(mode == 'EC') {
+        if(mode === '<?= TAndCAgreementModeEnum::ExplicitConsent ?>') {
           // We're in Explicit Consent mode, so disable 
           // the current checkbox; its T&C must be reviewed.
           $(this).prop('disabled', true);

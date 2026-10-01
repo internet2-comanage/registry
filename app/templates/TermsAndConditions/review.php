@@ -115,7 +115,7 @@
       const requests = [];
       $('input.tc-agree-checkbox').each(function(){
         const status = $(this).data('status');
-        if(status === 'N') {
+        if(status === '<?= TAndCStatusEnum::NotAgreed ?>') {
           // Send agreements for those not currently agreed (status 'N').
           const id = $(this).data('id');
           const co_id = $(this).data('coid');
