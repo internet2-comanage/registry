@@ -319,7 +319,7 @@ class TermsAndConditionsTable extends Table {
             break;
           // Because of the Cake inflection bug in the find(), the related model
           // is available via the incorrect property name
-          } elseif($a->terms_and_condition->terms_and_conditions_id == $t->id) {
+          } elseif($a->terms_and_condition?->terms_and_conditions_id == $t->id) {
             // Agreement is to a previous version of the current T&C. Whether this is
             // sufficient or not depends on the configuration on the _current_ T&C.
 

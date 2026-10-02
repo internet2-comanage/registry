@@ -687,4 +687,21 @@ class ApiV2Controller extends AppController {
     // Apply standard behavior
     return $mode;
   }
+
+  /* AJAX-SPECIFIC ACTIONS */
+  /* The following actions share a common purpose with the regular REST API actions above but require CoMember access 
+     and must therefore only be exposed over ajax routes (within the user interface, using csrf tokens).
+     By convention, we prefix these actions with "x". */
+  
+  /**
+   * Record a Terms and Conditions Agreement (via AJAX for CoMember).
+   *
+   * @since  COmange Registry v5.3.0
+   * @param  string $id       Terms And Conditions ID
+   * @param  bool   $trusted  If true, allow the request to assert Actor and Subject
+   */
+
+  public function xRecordTAndC(string $id, bool $trusted=false) {
+    $this->recordTAndC($id, $trusted);
+  }
 }
