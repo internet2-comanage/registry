@@ -29,10 +29,13 @@ declare(strict_types = 1);
 
 namespace CoreJob\Lib\Jobs;
 
+use App\Model\Entity\Job;
+use App\Model\Table\JobHistoryRecordsTable;
+use App\Model\Table\JobsTable;
 use Cake\ORM\TableRegistry;
 use \App\Lib\Enum\JobStatusEnum;
 use \App\Lib\Enum\SyncModeEnum;
-use \App\Lib\Util\TableUtilities;
+use Cake\I18n\DateTime;
 
 class SyncJob {
   use \App\Lib\Traits\LabeledLogTrait;
@@ -383,24 +386,22 @@ class SyncJob {
     $lastRun = $LastRunTable->find()
                             ->where(['external_identity_source_id' => $this->runContext->eis->id])
                             ->first();
-    
+
+    $startTime = DateTime::createFromTimestamp($curStart);
+
     if($lastRun) {
       // Update the existing row
-      $lastRun->start_time = $curStart;
+      $lastRun->start_time = $startTime;
     } else {
       $lastRun = $LastRunTable->newEntity([
         'external_identity_source_id' => $this->runContext->eis->id,
         'job_id'                      => $this->runContext->job->id,
-        'start_time'                  => $curStart
+        'start_time'                  => $startTime
       ]);
     }
 
-    // SyncJobLastRuns table save triggers the ruleValidateCO integrity rule for external_identity_source_id.
-    // ruleValidateCO expects a belongsTo association named external_identity_source (derived from the _id field),
-    // but SyncJobLastRuns has no such association (autovivified table / missing Table class).
-    //This causes the job (and tests) to fail with “Missing association … in ruleValidateCO”.
-    // As a result we need to disable the ruleValidateCO integrity rule for SyncJobLastRuns.
-    $LastRunTable->save($lastRun, ['checkRules' => false]);
+    // Save the last run
+    $LastRunTable->saveOrFail($lastRun);
 
     // Call the plugin if it has anything it wants to do
 
@@ -597,7 +598,11 @@ class SyncJob {
     } else {
       // Maybe update % complete
 
-      $processed = $this->runContext->created + $this->runContext->unchanged + $this->runContext->updated + $this->runContext->errors;
+      $processed = $this->runContext->created
+        + $this->runContext->unchanged
+        + $this->runContext->updated
+        + $this->runContext->errors;
+
       $newPct = ($this->runContext->count > 0
                  ? (int)round(($processed * 100) / $this->runContext->count)
                  : 0);
