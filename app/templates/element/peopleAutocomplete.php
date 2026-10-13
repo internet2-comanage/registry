@@ -159,6 +159,9 @@
               <?php if(!empty($isRequired)): ?>
               required: true,
               <?php endif; ?>
+              <?php if($type === 'field'): ?>
+              'aria-describedby': '<?= $htmlId ?>-desc',
+              <?php endif; ?>
             },
             personRecord: <?= json_encode($personRecord ?? [])?>,
             canvasUrl: '<?= $canvasUrl ?? '' ?>'

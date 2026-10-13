@@ -394,7 +394,7 @@ export default {
       </div>
       <div v-if="this.options.type == 'field'" class="field-desc field-autocomplete-desc">
         <span class="material-symbols-outlined" aria-hidden="true">info</span>
-        <span>{{ this.txt['operation.autocomplete.people.field.desc'] }}</span>
+        <span :id="this.options.htmlId + '-desc'">{{ this.txt['operation.autocomplete.people.field.desc'] }}</span>
       </div>
     </div>
   `
