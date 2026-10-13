@@ -53,6 +53,7 @@
     // Used by the SearchFilter Configuration
     $personType = $personType ?? 'person';
     $htmlId = $htmlId ?? 'person-id-picker';
+    $targetId = $targetId ?? ($htmlId === $fieldName ? $fieldName . '-target' : $fieldName);
     // Does it have a value already. Default or stored
     // CAKEPHP automatically generates a select element if the value is an integer. This is not helpful here.
     $inputValue = $inputValue ?? $vv_field_arguments["fieldOptions"]["default"] ?? $vv_field_arguments["fieldOptions"]["value"] ?? '';
@@ -88,11 +89,9 @@
     $searchPeople = $this->request->getAttribute('webroot') . 'api/ajax/v2/people/pick?' . $targetKey . '=' . $targetValue;
 
     // This is the actual field that will be submitted.
-    print $this->Form->control($fieldName, [
-        'id' => $fieldName,
+    print $this->Form->hidden($fieldName, [
+        'id' => $targetId,
         'value' => '',
-        'type' => 'text',
-        'class' => 'visually-hidden'
       ]
     );
   }
@@ -129,7 +128,8 @@
         return {
           autocompleteOptions: {
             label: '<?= $label ?>',
-            fieldName: '<?= $fieldName ?>', // This property hold the form input id
+            fieldName: '<?= $fieldName ?>', // This property holds the form input name
+            targetId: '<?= $targetId ?>', // This property holds the hidden input id
             type: '<?= $type ?>',
             personType: '<?= $personType ?>',
             // XXX probably should be set by config, note the backend (ApiV2Controller::pick)
