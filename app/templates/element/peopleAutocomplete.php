@@ -53,6 +53,13 @@
     // Used by the SearchFilter Configuration
     $personType = $personType ?? 'person';
     $htmlId = $htmlId ?? 'person-id-picker';
+
+    // DOM ID and Form Name separation:
+    // - Display Label: Assigned for="field-3" (matching $htmlId).
+    // - Interactive AutoComplete Input: Assigned id="field-3" (via $htmlId). Clicking the visible label natively
+    //   focuses the interactive AutoComplete input, satisfying browser accessibility standards with zero ambiguity.
+    // - Hidden Submission Input: Assigned id="field-3-target" (via $targetId).
+    // Result: Every ID in the DOM is globally unique.
     $targetId = $targetId ?? ($htmlId === $fieldName ? $fieldName . '-target' : $fieldName);
     // Does it have a value already. Default or stored
     // CAKEPHP automatically generates a select element if the value is an integer. This is not helpful here.
@@ -88,7 +95,11 @@
 
     $searchPeople = $this->request->getAttribute('webroot') . 'api/ajax/v2/people/pick?' . $targetKey . '=' . $targetValue;
 
-    // This is the actual field that will be submitted.
+    // Form Submission name Attributes:
+    // - Hidden Submission Input: Rendered as <input type="hidden" name="field-3" id="field-3-target" value="...">
+    //   This is the actual field that will be submitted on form POST.
+    // - Interactive AutoComplete Input: Rendered without a native form name="field-3" attribute (it uses internal
+    //   Vue props and dataName), preventing duplicate/conflicting payload submissions.
     print $this->Form->hidden($fieldName, [
         'id' => $targetId,
         'value' => '',

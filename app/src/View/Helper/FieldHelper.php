@@ -264,6 +264,8 @@ class FieldHelper extends Helper {
 
     if(!empty($matchesId[0][1]) && !empty($matchesName[0][1])) {
       $vueElementProperties = [
+        // htmlId matches CakePHP's label 'for' attribute (e.g. 'field-3') so clicking
+        // the visible label natively focuses the interactive AutoComplete search input.
         'htmlId' => $matchesId[0][1],
         'fieldName' => $matchesName[0][1],
         'containerClasses' => $matchesClass[0][1],
