@@ -274,6 +274,12 @@ class FieldHelper extends Helper {
         'label' => ''
       ];
 
+      // Parse the Required attribute
+      $regexRequired = '/\brequired(=["\']?required["\']?)?/i';
+      if(preg_match($regexRequired, $element)) {
+        $vueElementProperties['isRequired'] = true;
+      }
+
       if (isset($matchesValue[0][1])) {
         $vueElementProperties['inputValue'] = $matchesValue[0][1];
       }

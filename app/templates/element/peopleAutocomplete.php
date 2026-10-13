@@ -61,6 +61,7 @@
     // - Hidden Submission Input: Assigned id="field-3-target" (via $targetId).
     // Result: Every ID in the DOM is globally unique.
     $targetId = $targetId ?? ($htmlId === $fieldName ? $fieldName . '-target' : $fieldName);
+    $isRequired = $isRequired ?? $vv_field_arguments["fieldOptions"]["required"] ?? $vv_field_arguments["required"] ?? false;
     // Does it have a value already. Default or stored
     // CAKEPHP automatically generates a select element if the value is an integer. This is not helpful here.
     $inputValue = $inputValue ?? $vv_field_arguments["fieldOptions"]["default"] ?? $vv_field_arguments["fieldOptions"]["value"] ?? '';
@@ -154,7 +155,10 @@
               //name: '<?php //= $htmlId ?>//',
               dataName: '<?= $htmlId ?>',
               // This is not translated to data-personid but to datapersonid.
-              dataPersonid: '<?= $inputValue ?>'
+              dataPersonid: '<?= $inputValue ?>',
+              <?php if(!empty($isRequired)): ?>
+              required: true,
+              <?php endif; ?>
             },
             personRecord: <?= json_encode($personRecord ?? [])?>,
             canvasUrl: '<?= $canvasUrl ?? '' ?>'
