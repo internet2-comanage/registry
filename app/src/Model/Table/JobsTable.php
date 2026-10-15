@@ -50,6 +50,8 @@ class JobsTable extends Table {
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
   use \App\Lib\Traits\SearchFilterTrait;
+
+  public const ENTRY_POINT_PATH = '\Lib\Jobs';
   
   /**
    * Perform Cake Model initialization.
@@ -496,7 +498,7 @@ class JobsTable extends Table {
     }
 
     // First create an instance of the Entry Point Model
-    $pClass = $this->instantiatePluginModel($job->plugin, '\Lib\Jobs');
+    $pClass = $this->instantiatePluginModel($job->plugin, self::ENTRY_POINT_PATH);
 
     $JobHistoryRecords = TableRegistry::getTableLocator()->get('JobHistoryRecords');
 
@@ -732,7 +734,7 @@ class JobsTable extends Table {
   protected function validateJobParameters(string $plugin, int $coId, array $params): array {
     $ret = [];
 
-    $pClass = $this->instantiatePluginModel($plugin, '\Lib\Jobs');
+    $pClass = $this->instantiatePluginModel($plugin, self::ENTRY_POINT_PATH);
 
     // Validate each provided parameter
 

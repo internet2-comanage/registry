@@ -7,9 +7,6 @@
       "NesterJob",
       "ProvisionerJob",
       "SyncJob"
-    ],
-    "meta": [
-      "SyncJobLastRuns"
     ]
   },
   "schema": {

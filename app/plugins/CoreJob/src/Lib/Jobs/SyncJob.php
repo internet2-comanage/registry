@@ -78,6 +78,30 @@ class SyncJob {
   }
 
   /**
+   * Obtain the hasMany relations this Entry Point Model declares from core models
+   * to plugin tables, used by TableMetaTrait::bindPluginRelations().
+   *
+   * @since  COmanage Registry v5.3.0
+   * @param  string  $modelName  Target core model name
+   * @return array               Array of plugin relation definitions
+   */
+
+  public static function getHasManyPluginRelations(string $modelName): array {
+    $relations = [
+      'ExternalIdentitySources' => [[
+        'targetModel' => 'CoreJob.SyncJobLastRuns',
+        'config' => ['dependent' => true, 'cascadeCallbacks' => true]
+      ]],
+      'Jobs' => [[
+        'targetModel' => 'CoreJob.SyncJobLastRuns',
+        'config' => ['dependent' => true, 'cascadeCallbacks' => true]
+      ]]
+    ];
+
+    return $relations[$modelName] ?? [];
+  }
+
+  /**
    * Perform a full sync (Full or Update modes) of an External Identity Source.
    * 
    * @since  COmanage Registry v5.0.0
@@ -314,7 +338,6 @@ class SyncJob {
   protected function lastStart(
     int $eisId
   ): int {
-    // There's no formal model, but autovivification should suffice
     $LastRunTable = TableRegistry::getTableLocator()->get('CoreJob.SyncJobLastRuns');
 
     $lastRun = $LastRunTable->find()

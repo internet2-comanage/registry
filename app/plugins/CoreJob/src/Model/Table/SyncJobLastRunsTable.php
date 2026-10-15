@@ -34,7 +34,6 @@ use Cake\Validation\Validator;
 
 class SyncJobLastRunsTable extends Table {
   use \App\Lib\Traits\CoLinkTrait;
-  use \App\Lib\Traits\PermissionsTrait;
   use \App\Lib\Traits\PrimaryLinkTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
@@ -55,41 +54,8 @@ class SyncJobLastRunsTable extends Table {
     $this->belongsTo('ExternalIdentitySources');
     $this->belongsTo('Jobs');
 
-    $this->hasManyPlugins([
-      'ExternalIdentitySources' => [
-        [
-          'targetModel' => 'CoreJob.SyncJobLastRuns',
-          'config' => [
-            'dependent' => true,
-            'cascadeCallbacks' => true
-          ]
-        ]
-      ],
-      'Jobs' => [
-        [
-          'targetModel' => 'CoreJob.SyncJobLastRuns',
-          'config' => [
-            'dependent' => true,
-            'cascadeCallbacks' => true
-          ]
-        ]
-      ]
-    ]);
-
-    $this->setPrimaryLink(['external_identity_source_id', 'job_id']);
+    $this->setPrimaryLink('external_identity_source_id');
     $this->setRequiresCO(true);
-
-    $this->setPermissions([
-      'entity' => [
-        'delete' => false,
-        'edit'   => false,
-        'view'   => ['platformAdmin', 'coAdmin']
-      ],
-      'table' => [
-        'add'   => false,
-        'index' => ['platformAdmin', 'coAdmin']
-      ]
-    ]);
   }
 
   /**
