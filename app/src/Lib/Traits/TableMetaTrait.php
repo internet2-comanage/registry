@@ -88,7 +88,7 @@ trait TableMetaTrait {
       // Non-Table Entry Points (Jobs) may declare relations via a static method,
       // so we don't instantiate them here.
       $jobClass = '\\' . StringUtilities::pluginPlugin($entryPointModelName)
-        . \App\Model\Table\JobsTable::ENTRY_POINT_PATH . '\\'
+        . \App\Model\Table\JobsTable::ENTRY_POINT_NAMESPACE . '\\'
         . StringUtilities::pluginModel($entryPointModelName);
 
       if(class_exists($jobClass) && method_exists($jobClass, 'getHasManyPluginRelations')) {
