@@ -29,7 +29,24 @@ module.exports = defineConfig({
   },
   projects: [
     {
-      name: 'chromium',
+      name: 'smoke',
+      testMatch: /saml-login\.spec\.js/,
+      use: {
+        ...devices['Desktop Chrome'],
+        launchOptions: {
+          args: [
+            '--no-sandbox',
+            '--disable-setuid-sandbox',
+            '--ignore-certificate-errors',
+            '--allow-insecure-localhost',
+          ],
+        },
+      },
+    },
+    {
+      name: 'flow',
+      dependencies: ['smoke'],
+      testMatch: /saml-enrollment\.spec\.js/,
       use: {
         ...devices['Desktop Chrome'],
         launchOptions: {

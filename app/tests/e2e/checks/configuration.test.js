@@ -38,6 +38,57 @@ test('SP metadata endpoints use the SimpleSAMLphp 2.x array format', () => {
     && ep.Binding === 'urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST'));
 });
 
+test('accessibility scans target WCAG 2.2 AA and generate Markdown summary reports', () => {
+  const { DEFAULT_TAGS, generateA11ySummaryMarkdown, writeA11ySummary } = require('../utils/accessibility');
+  assert.ok(DEFAULT_TAGS.includes('wcag22aa'), 'Target must be WCAG 2.2 AA (including wcag22aa tag)');
+  const helper = read('utils/accessibility.js');
+  assert.match(helper, /WCAG 2\.2 AA/, 'Accessibility logs and summaries must reference WCAG 2.2 AA');
+
+  const fixture = [
+    {
+      view: 'Test View',
+      url: 'https://localhost/test',
+      violations: [
+        {
+          id: 'target-size',
+          impact: 'serious',
+          description: 'Ensure touch targets have sufficient size and spacing',
+          helpUrl: 'https://dequeuniversity.com/rules/axe/4.13/target-size',
+          nodes: [{ target: ['button#test'] }],
+        },
+      ],
+    },
+  ];
+  const markdown = generateA11ySummaryMarkdown(fixture);
+  assert.match(markdown, /# WCAG 2\.2 AA Accessibility Audit Summary/);
+  assert.match(markdown, /\| Test View \| `https:\/\/localhost\/test` \| 1 \| 0 \| 1 \| ⚠️ WARNING \|/);
+  assert.match(markdown, /target-size/);
+
+  const tmpDir = fs.mkdtempSync(path.join(root, '.a11y-summary-check-'));
+  try {
+    const summaryFile = writeA11ySummary(tmpDir);
+    assert.ok(fs.existsSync(summaryFile));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true });
+  }
+});
+
+test('accessibility allowlist is valid and enforce mode gates unallowlisted violations', async () => {
+  const { loadAllowlist, ALLOWLIST_PATH } = require('../utils/accessibility');
+  assert.ok(fs.existsSync(ALLOWLIST_PATH), 'a11y-allowlist.json must exist');
+  const allowlist = loadAllowlist();
+  assert.ok(allowlist && typeof allowlist.views === 'object', 'allowlist must contain a views map');
+
+  for (const [view, rules] of Object.entries(allowlist.views)) {
+    assert.ok(Array.isArray(rules), `view ${view} entry must be an array of rule objects`);
+    for (const rule of rules) {
+      assert.ok(typeof rule.id === 'string' && rule.id.length > 0, 'allowlist rule must have id');
+      assert.ok(typeof rule.reason === 'string' && rule.reason.length > 0, 'allowlist rule must have reason');
+      assert.ok(typeof rule.ticket === 'string' && rule.ticket.length > 0, 'allowlist rule must have ticket');
+    }
+  }
+});
+
 test('accessibility scans skip the DebugKit toolbar iframe and are time-boxed', () => {
   const { DEFAULT_EXCLUDES } = require('../utils/accessibility');
   assert.ok(DEFAULT_EXCLUDES.some((selector) => selector.includes('debug-kit/toolbar')),

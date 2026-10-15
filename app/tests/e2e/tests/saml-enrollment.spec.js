@@ -96,60 +96,103 @@ test('completes SAML authentication and all seeded enrollment steps', async ({ p
   });
   logVisitedViews(page, documents);
 
+  let petitionId = null;
+
   try {
-    const response = await page.goto(seedData.full_start_url, { waitUntil: 'domcontentloaded' });
-    expect(response?.ok(), `Enrollment navigation returned HTTP ${response?.status()} at ${page.url()}`).toBe(true);
-    await requireView(page, /^https:\/\/(localhost|127\.0\.0\.1):8080\/simplesaml\//, 'SimpleSAMLphp login');
-    const username = page.locator('input[name="username"]');
-    await expect(username).toBeVisible();
-    await username.fill(seedData.test_user.username);
-    await page.locator('input[name="password"]').fill(seedData.test_user.password);
-    await submitForm(page, page.locator('form').filter({ has: username }));
+    await test.step('Start enrollment and authenticate at SimpleSAMLphp IdP', async () => {
+      const response = await page.goto(seedData.full_start_url, { waitUntil: 'domcontentloaded' });
+      expect(response?.ok(), `Enrollment navigation returned HTTP ${response?.status()} at ${page.url()}`).toBe(true);
+      await requireView(page, /^https:\/\/(localhost|127\.0\.0\.1):8080\/simplesaml\//, 'SimpleSAMLphp login');
+      const username = page.locator('input[name="username"]');
+      await expect(username).toBeVisible();
+      await username.fill(seedData.test_user.username);
+      await page.locator('input[name="password"]').fill(seedData.test_user.password);
+      await submitForm(page, page.locator('form').filter({ has: username }));
+    });
 
-    // IdentifierCollector runs automatically; its result is checked by PHP below.
-    await requireView(page, /\/core-enroller\/attribute-collectors\/dispatch\//, 'Attribute collector');
-    const petitionId = new URL(page.url()).searchParams.get('petition_id');
-    expect(petitionId, 'Collector URL must identify the current petition').toMatch(/^\d+$/);
-    const fields = seedData.attribute_fields;
-    const email = await requireControl(page, fields.emailAddress, 'Attribute collector');
-    await email.fill(seedData.test_user.email);
-    const cou = await requireControl(page, fields.cou_id, 'Attribute collector');
-    await cou.selectOption(String(seedData.cou_id));
-    await submitForm(page, page.locator('form').filter({ has: email }));
+    await test.step('Collect enrollment attributes (AttributeCollector)', async () => {
+      // IdentifierCollector runs automatically; its result is checked by PHP below.
+      await requireView(page, /\/core-enroller\/attribute-collectors\/dispatch\//, 'Attribute collector');
+      petitionId = new URL(page.url()).searchParams.get('petition_id');
+      expect(petitionId, 'Collector URL must identify the current petition').toMatch(/^\d+$/);
+      const fields = seedData.attribute_fields;
+      const email = await requireControl(page, fields.emailAddress, 'Attribute collector');
+      await email.fill(seedData.test_user.email);
+      const cou = await requireControl(page, fields.cou_id, 'Attribute collector');
+      await cou.selectOption(String(seedData.cou_id));
+      await submitForm(page, page.locator('form').filter({ has: email }));
+    });
 
-    await requireView(page, /\/core-enroller\/email-verifiers\/dispatch\//, 'Email verification address list');
-    const addressRow = page.locator('#verifications-table tr').filter({ hasText: seedData.test_user.email });
-    const verifyLink = addressRow.locator('a[href*="op=verify"]');
-    await expect(verifyLink).toBeVisible();
-    await Promise.all([
-      page.waitForNavigation({ waitUntil: 'domcontentloaded' }),
-      verifyLink.click(),
-    ]);
-    const codeInput = page.locator('input[name="code"]');
-    await expect(codeInput).toBeVisible();
-    await assertWcagCompliance(page, 'Verification code entry');
-    const verificationCode = fetchVerificationCode(petitionId);
-    expect(verificationCode).toMatch(/^[A-Za-z0-9]{8}$/);
-    await codeInput.fill(verificationCode);
-    await submitForm(page, page.locator('form').filter({ has: codeInput }));
+    await test.step('View email verification address list and select verify', async () => {
+      await requireView(page, /\/core-enroller\/email-verifiers\/dispatch\//, 'Email verification address list');
+      const addressRow = page.locator('#verifications-table tr').filter({ hasText: seedData.test_user.email });
+      const verifyLink = addressRow.locator('a[href*="op=verify"]');
+      await expect(verifyLink).toBeVisible();
+      await Promise.all([
+        page.waitForNavigation({ waitUntil: 'domcontentloaded' }),
+        verifyLink.click(),
+      ]);
+    });
 
-    const finish = page.locator('input[name="op"][value="finish"]');
-    await expect(finish).toHaveCount(1);
-    await assertWcagCompliance(page, 'Verified email address list');
-    await submitForm(page, page.locator('form').filter({ has: finish }));
+    await test.step('Enter and submit verification code', async () => {
+      const codeInput = page.locator('input[name="code"]');
+      await expect(codeInput).toBeVisible();
+      const html = await withTimeout(page.content());
+      if (html !== null) {
+        await testInfo.attach('view-verification-code-entry', { body: html, contentType: 'text/html' });
+      }
+      await assertWcagCompliance(page, 'Verification code entry');
+      const verificationCode = fetchVerificationCode(petitionId);
+      expect(verificationCode).toMatch(/^[A-Za-z0-9]{8}$/);
+      await codeInput.fill(verificationCode);
+      await submitForm(page, page.locator('form').filter({ has: codeInput }));
+    });
 
-    // EnvSource and finalization are automatic redirects in this seeded flow.
-    await requireView(page, new RegExp(`/registry/${seedData.co_id}/pages/petition-complete(?:[?#]|$)`), 'Enrollment completion');
-    expect(documents.some(({ url }) => url.includes('/env-source/env-source-collectors/dispatch/')),
-      'The browser must pass through EnvSource').toBe(true);
-    expect(documents.filter(({ status }) => status >= 400), 'No enrollment document may return an HTTP error').toEqual([]);
+    await test.step('Confirm verified email address list and finish verification', async () => {
+      const finish = page.locator('input[name="op"][value="finish"]');
+      await expect(finish).toHaveCount(1);
+      const html = await withTimeout(page.content());
+      if (html !== null) {
+        await testInfo.attach('view-verified-email-address-list', { body: html, contentType: 'text/html' });
+      }
+      await assertWcagCompliance(page, 'Verified email address list');
+      await submitForm(page, page.locator('form').filter({ has: finish }));
+    });
 
-    const result = execFileSync('php', [
-      path.resolve(__dirname, '../enrollmentflows/scripts/check-enrollment.php'),
-      String(petitionId),
-    ], { encoding: 'utf8', timeout: 15000 });
-    await testInfo.attach('enrollment-state', { body: result, contentType: 'application/json' });
-    console.log(`[E2E] Petition ${petitionId} finalized; all four steps and provisioned identity verified.`);
+    await test.step('Process EnvSource redirect and reach petition completion view', async () => {
+      // EnvSource and finalization are automatic redirects in this seeded flow.
+      await requireView(page, new RegExp(`/registry/${seedData.co_id}/pages/petition-complete(?:[?#]|$)`), 'Enrollment completion');
+      expect(documents.some(({ url }) => url.includes('/env-source/env-source-collectors/dispatch/')),
+        'The browser must pass through EnvSource').toBe(true);
+      expect(documents.filter(({ status }) => status >= 400), 'No enrollment document may return an HTTP error').toEqual([]);
+    });
+
+    await test.step('Optionally verify delivery in Mailpit', async () => {
+      const mailpitHost = process.env.MAILPIT_API_HOST || 'localhost';
+      try {
+        const res = await fetch(`http://${mailpitHost}:8025/api/v1/messages`);
+        if (res.ok) {
+          const data = await res.json();
+          await testInfo.attach('mailpit-messages', { body: JSON.stringify(data, null, 2), contentType: 'application/json' });
+          const delivered = data.messages?.some((msg) =>
+            msg.To?.some((to) => to.Address === seedData.test_user.email));
+          if (delivered) {
+            console.log(`[E2E] Verification email delivery confirmed in Mailpit for ${seedData.test_user.email}`);
+          }
+        }
+      } catch {
+        // Mailpit API optional outside CI/containerized service
+      }
+    });
+
+    await test.step('Validate finalized enrollment state via backend check', async () => {
+      const result = execFileSync('php', [
+        path.resolve(__dirname, '../enrollmentflows/scripts/check-enrollment.php'),
+        String(petitionId),
+      ], { encoding: 'utf8', timeout: 15000 });
+      await testInfo.attach('enrollment-state', { body: result, contentType: 'application/json' });
+      console.log(`[E2E] Petition ${petitionId} finalized; all four steps and provisioned identity verified.`);
+    });
   } finally {
     await testInfo.attach('document-responses', {
       body: JSON.stringify(documents, null, 2), contentType: 'application/json',

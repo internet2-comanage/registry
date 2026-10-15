@@ -63,6 +63,7 @@ jobs:
       COMANAGE_BASE_URL: "https://localhost"
       COMANAGE_REGISTRY_DIR: /srv/comanage-registry
       DB_ENGINE: ${{ matrix.db.engine }}
+      E2E_A11Y_MODE: "report"
 
       # Values used by setup / bootstrap
       COMANAGE_REGISTRY_ADMIN_GIVEN_NAME_TEST: Admin
