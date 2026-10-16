@@ -32,21 +32,53 @@ namespace App\Test\Support;
 use App\Application;
 use Cake\Console\CommandRunner;
 use Cake\Console\ConsoleIo;
+use Cake\Event\EventManager;
+use Cake\ORM\Locator\TableLocator;
+use Cake\ORM\TableRegistry;
 
 final class CommandInvoker
 {
   /**
    * Run a Cake command in-process (no shell).
    *
+   * A real `bin/cake` invocation starts in a fresh PHP process with an empty
+   * global EventManager, so only the listeners the core registers for the CLI
+   * path (Application/plugin bootstrap, the Command itself, etc.) are active.
+   * Listeners attached by earlier HTTP requests in the same test (eg
+   * AppController's ActorEventListener and RuleBuilderEventListener) must not
+   * leak into the command, or the test would exercise behavior that never
+   * happens in production. We therefore swap in an empty global EventManager
+   * for the duration of the command (without registering any listeners
+   * ourselves) and restore the caller's EventManager afterwards.
+   *
+   * For the same reason we also swap in a fresh TableLocator (as created by
+   * the ORM bootstrap in a new process), so the command builds its own Table
+   * instances instead of reusing ones cached by earlier HTTP requests (along
+   * with their behaviors, per-table event managers and runtime state). The
+   * caller's TableLocator is restored afterwards, so Tables (and locator
+   * settings such as allowFallbackClass) created by the command don't leak
+   * back into the test either.
+   *
    * @param list<string> $argv e.g. ['bin/cake', 'job', '-c', '2', ...]
    */
   public static function run(array $argv): int
   {
-    $app = new Application(dirname(__DIR__, 2) . '/config');
+    $callerEventManager = EventManager::instance();
+    $callerTableLocator = TableRegistry::getTableLocator();
 
-    $runner = new CommandRunner($app, 'cake');
-    $io = new ConsoleIo();
+    EventManager::instance(new EventManager());
+    TableRegistry::setTableLocator(new TableLocator());
 
-    return $runner->run($argv, $io);
+    try {
+      $app = new Application(dirname(__DIR__, 2) . '/config');
+
+      $runner = new CommandRunner($app, 'cake');
+      $io = new ConsoleIo();
+
+      return $runner->run($argv, $io);
+    } finally {
+      TableRegistry::setTableLocator($callerTableLocator);
+      EventManager::instance($callerEventManager);
+    }
   }
 }
