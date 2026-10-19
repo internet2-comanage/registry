@@ -196,6 +196,24 @@ class EnrollmentAttributesTable extends Table {
   }
 
   /**
+   * Callback before data is marshaled into an entity.
+   *
+   * @since  COmanage Registry v5.2.0
+   * @param  EventInterface $event   beforeMarshal event
+   * @param  ArrayObject    $data    Entity data
+   * @param  ArrayObject    $options Callback options
+   */
+
+  public function beforeMarshal(EventInterface $event, \ArrayObject $data, \ArrayObject $options)
+  {
+    // valid_from uses default_value_datetime for its default. Clear any default_value
+    // so it can't take precedence over the configured date when the petition form is rendered.
+    if(($data['attribute'] ?? null) === 'valid_from') {
+      $data['default_value'] = null;
+    }
+  }
+
+  /**
    * Obtain the set of supported attributes.
    * 
    * @since  COmanage Registry v5.0.0
@@ -420,6 +438,15 @@ class EnrollmentAttributesTable extends Table {
     $validator->allowEmptyString('ordr');
 
     $this->registerStringValidation($validator, $schema, 'default_value', false);
+
+    // For valid_through, default_value is the number of days after finalization
+    $validator->add('default_value', [
+      'validThroughDays' => [
+        'rule'    => ['naturalNumber', true],
+        'on'      => fn(array $context): bool => ($context['data']['attribute'] ?? null) === 'valid_through',
+        'message' => __d('core_enroller', 'error.EnrollmentAttributes.valid_through.default_value')
+      ]
+    ]);
 
     $validator->allowEmptyString('default_value_datetime');
     

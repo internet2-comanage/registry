@@ -331,9 +331,11 @@ class FieldHelper extends Helper {
       // filtering block
       !empty($queryParams[$fieldName])                                   => FrozenTime::parse($queryParams[$fieldName]),
       // Petition View/ Value saved as string
-      isset($fieldArgs['default']) && is_string($fieldArgs['default'])   => FrozenTime::parse($fieldArgs['default']),
-      // Petition View/ Value saved as FrozenTime or DateTime
-      isset($fieldArgs['default'])
+      !empty($fieldArgs['default'])
+      && is_string($fieldArgs['default'])
+      && trim($fieldArgs['default']) !== ''                              => FrozenTime::parse($fieldArgs['default']),
+      // Petition View/ Value saved a FrozenTime
+      !empty($fieldArgs['default'])
       && ($fieldArgs['default'] instanceof \DateTimeInterface || is_a($fieldArgs['default'], 'Cake\I18n\FrozenTime')) => $fieldArgs['default'],
       // Table record/ Retrieve it from the Entity object
       default                                                            => $this->getEntity()?->$fieldName,

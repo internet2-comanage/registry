@@ -45,7 +45,13 @@ $tz = $this->get('vv_tz') ?? new \DateTimeZone(date_default_timezone_get());
 //
 // NOTE: name/address/telephoneNumber are MVEAs and are rendered as grouped sub-fields.
 // Their per-component defaults must be applied at the sub-field level, not here.
+//
+// NOTE: for valid_through, default_value is an offset in days after finalization,
+// not a value. It is applied server side at finalization (see PersonRolesTable).
+$isOffsetDefault = ($attr->attribute === 'valid_through');
+
 $options['default'] = match(true) {
+  $isOffsetDefault                                     => '',
   $attr->attribute === 'valid_from' && !empty($attr->default_value_datetime)
     => $attr->default_value_datetime,
   $attr->attribute === 'valid_from' && empty($attr->default_value_datetime)
@@ -82,6 +88,14 @@ $formArguments = [
   'fieldDescription' => $attr->description,
   'fieldNameAlias'   => $attr->attribute  // the field name to its enrollment attribute field name
 ];
+
+// Explain to the enrollee what happens if the valid_through field is left blank
+if($isOffsetDefault && is_numeric($attr->default_value ?? null)) {
+  $formArguments['fieldDescription'] = trim(
+    ($attr->description ?? '') . ' '
+    . __d('core_enroller', 'field.AttributeCollectors.valid_through.default.after.hint', [(int)$attr->default_value])
+  );
+}
 
 
 /*

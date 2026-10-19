@@ -747,8 +747,6 @@ class PersonRolesTable extends Table {
    */
   public function saveAttributeCollectorPetitionAttributes(int $personId, array $fields): PersonRole
   {
-    $dateFormat = 'yyyy-MM-dd HH:mm:ss';
-
     $role = [
       'person_id'     => $personId,
     ];
@@ -756,16 +754,65 @@ class PersonRolesTable extends Table {
     foreach($fields as $fld) {
       $attribute = $fld->enrollment_attribute->attribute;
       $value = $fld->value;
-      if(
-        ($attribute === 'valid_from' || $attribute === 'valid_through')
-        && is_string($value)
-      ) {
-        $dob =  FrozenTime::parse($value);
-        $value = $dob->i18nFormat($dateFormat);
+      if($attribute === 'valid_from' || $attribute === 'valid_through') {
+        $value = $this->resolveValidityDate($attribute, $value, $fld->enrollment_attribute);
       }
       $role[$attribute] = $value;
     }
 
     return $this->saveOrFail($this->newEntity($role));
+  }
+
+  /**
+   * Resolve a valid_from/valid_through Petition Attribute value into a database
+   * datetime string. For valid_through, the Enrollment Attribute default_value
+   * is an offset in days after finalization, applied when no value was provided
+   * or when the field is not modifiable by the enrollee (read only or hidden).
+   *
+   * @param  string      $attribute           Attribute name (valid_from or valid_through)
+   * @param  mixed       $value               Petition Attribute value
+   * @param  Entity|null $enrollmentAttribute Enrollment Attribute configuration
+   * @return string|null                      Datetime string, or null if no date applies
+   * @since  COmanage Registry v5.4.0
+   */
+
+  public function resolveValidityDate(
+    string $attribute,
+    mixed $value,
+    ?Entity $enrollmentAttribute
+  ): ?string {
+    $dateFormat = 'yyyy-MM-dd HH:mm:ss';
+
+    $isEmpty = ($value === null || (is_string($value) && trim($value) === ''));
+
+    // valid_through: determine days-after-finalization offset if configured
+    $offsetDays = null;
+    if($attribute === 'valid_through'
+       && $enrollmentAttribute !== null
+       && is_numeric($enrollmentAttribute->default_value ?? null)) {
+      $offsetDays = (int)$enrollmentAttribute->default_value;
+    }
+
+    $isLocked = $enrollmentAttribute !== null
+                && ((isset($enrollmentAttribute->modifiable) && !$enrollmentAttribute->modifiable)
+                    || !empty($enrollmentAttribute->hidden));
+
+    // valid_through: apply offset from finalization time when field is blank or locked (read-only/hidden)
+    if($offsetDays !== null && ($isEmpty || $isLocked)) {
+      $now = FrozenTime::now();
+      return $now->addDays($offsetDays)->i18nFormat($dateFormat);
+    }
+
+    // valid_from & valid_through: an empty value means no date applies (null, not "now")
+    if($isEmpty) {
+      return null;
+    }
+
+    // valid_from & valid_through: format explicit datetime value entered or provided
+    if($value instanceof \DateTimeInterface) {
+      return FrozenTime::instance($value)->i18nFormat($dateFormat);
+    }
+
+    return FrozenTime::parse((string)$value)->i18nFormat($dateFormat);
   }
 }
