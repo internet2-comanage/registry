@@ -28,15 +28,6 @@ msgstr "{0,plural,=1{T&C Agreement Collector} other{T&C Agreement Collectors}}"
 msgid "controller.PetitionAgreements"
 msgstr "{0,plural,=1{Petition T&C Agreement} other{Petition T&C Agreements}}"
 
-msgid "enumeration.TAndCEnrollmentModeEnum.EC"
-msgstr "Explicit Consent"
-
-msgid "enumeration.TAndCEnrollmentModeEnum.X"
-msgstr "Ignore"
-
-msgid "enumeration.TAndCEnrollmentModeEnum.IC"
-msgstr "Implied Consent"
-
 msgid "field.AgreementCollectors.t_and_c_mode"
 msgstr "Terms and Conditions Mode"
 

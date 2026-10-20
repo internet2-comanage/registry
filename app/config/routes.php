@@ -144,18 +144,10 @@ $routes->scope('/api/ajax/v2',
     '/people/pick',
     ['controller' => 'ApiV2', 'action' => 'pick', 'model' => 'people']);
   $builder->post(
-    '/api_users/generate/{id}',
-    ['controller' => 'ApiV2', 'action' => 'generateApiKey', 'model' => 'api_users'])
-    ->setPass(['id'])
-    ->setPatterns(['id' => '[0-9]+']);
-  $builder->post(
     '/terms_and_conditions/record/{id}',
-    ['controller' => 'ApiV2', 'action' => 'xRecordTAndC', 'model' => 'terms_and_conditions'])
+    ['controller' => 'ApiV2', 'action' => 'recordTAndC', 'model' => 'terms_and_conditions'])
     ->setPass(['id'])
     ->setPatterns(['id' => '[0-9]+']);
-  $builder->get(
-    '/people/pick',
-    ['controller' => 'ApiV2', 'action' => 'pick', 'model' => 'people']);
   // These establish the usual CRUD options on all models:
   $builder->delete(
     '/{model}/{id}', ['controller' => 'ApiV2', 'action' => 'delete'])
