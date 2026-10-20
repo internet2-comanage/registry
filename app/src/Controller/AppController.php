@@ -221,7 +221,6 @@ class AppController extends Controller {
         $this->RegistryAuth->isAuthenticatedUser()
         && !$this->RegistryAuth->isApiUser()
         && $this->getCOID() !== null
-        && !$this->request->is('ajax')
       ) {
         $this->set('vv_person_id', $this->RegistryAuth->getPersonId($this->getCOID()));
         
