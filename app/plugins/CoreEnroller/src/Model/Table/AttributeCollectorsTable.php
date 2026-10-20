@@ -257,6 +257,12 @@ class AttributeCollectorsTable extends Table {
         ['EnrollmentAttributes' => ['AttributeTypes']]
       )->toArray();
 
+    // A multi-valued attribute (email, phone, ad hoc, ...) collected again by a later
+    // Attribute Collector of this Petition is superseded by the later value, so that
+    // finalization creates only one record. The Petition Attributes in the database
+    // are the shared state between the per-step hydrate() calls.
+    $attributes = $this->removeSupersededMveaAttributes($cfg, $petition, $attributes);
+
     // Get the collection object
     $attributesCollection = new Collection($attributes);
 
@@ -370,6 +376,84 @@ class AttributeCollectorsTable extends Table {
     $cxn->commit();
 
     return true;
+  }
+
+  /**
+   * Remove the multi-valued Petition Attributes of an Attribute Collector that are
+   * superseded by the same kind of attribute (attribute, type, parent, tag, language)
+   * collected by a later Attribute Collector (by Enrollment Flow Step order) of the Petition.
+   *
+   * @since  COmanage Registry v5.3.0
+   * @param  \CoreEnroller\Model\Entity\AttributeCollector $cfg  Current Attribute Collector
+   * @param  \App\Model\Entity\Petition $petition                Petition
+   * @param  array                       $attributes              Petition Attributes of the current collector
+   * @return array                                                Remaining Petition Attributes
+   */
+
+  protected function removeSupersededMveaAttributes($cfg, \App\Model\Entity\Petition $petition, array $attributes): array {
+    $mveaAttributes = array_keys(array_filter(
+      $this->EnrollmentAttributes->supportedAttributes(),
+      fn($a) => isset($a['mveaModel'])
+    ));
+
+    $keyOf = function($ea) {
+      return implode('|', [
+        $ea->attribute,
+        $ea->attribute_type,
+        $ea->attribute_mvea_parent,
+        $ea->attribute_tag,
+        $ea->attribute_language
+      ]);
+    };
+
+    // Order of every Attribute Collector in the flow
+    $order = [];
+    $collectors = $this->find()
+                       ->contain(['EnrollmentFlowSteps'])
+                       ->where(['EnrollmentFlowSteps.enrollment_flow_id' => $this->EnrollmentFlowSteps->get($cfg->enrollment_flow_step_id)->enrollment_flow_id])
+                       ->toArray();
+    foreach($collectors as $c) {
+      $order[(int)$c->id] = [(int)$c->enrollment_flow_step->ordr, (int)$c->id];
+    }
+
+    if(!isset($order[(int)$cfg->id])) {
+      return $attributes;
+    }
+
+    // Keys collected by later Attribute Collectors
+    $others = $this->EnrollmentAttributes
+                   ->PetitionAttributes
+                   ->find()
+                   ->where(['PetitionAttributes.petition_id' => $petition->id])
+                   ->matching('EnrollmentAttributes', function($q) use ($cfg) {
+                     return $q->where(['EnrollmentAttributes.attribute_collector_id !=' => $cfg->id]);
+                   })
+                   ->contain(['EnrollmentAttributes'])
+                   ->toArray();
+
+    $later = [];
+    foreach($others as $pa) {
+      $ea = $pa->enrollment_attribute;
+      $acId = (int)$ea->attribute_collector_id;
+
+      if(!in_array($ea->attribute, $mveaAttributes, true) || !isset($order[$acId])) {
+        continue;
+      }
+
+      if($order[$acId] > $order[(int)$cfg->id]) {
+        $later[$keyOf($ea)] = true;
+      }
+    }
+
+    if(empty($later)) {
+      return $attributes;
+    }
+
+    return array_values(array_filter($attributes, function($pa) use ($later, $keyOf, $mveaAttributes) {
+      $ea = $pa->enrollment_attribute;
+
+      return !(in_array($ea->attribute, $mveaAttributes, true) && isset($later[$keyOf($ea)]));
+    }));
   }
 
   /**

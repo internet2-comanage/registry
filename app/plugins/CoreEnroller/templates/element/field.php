@@ -70,7 +70,15 @@ if(!empty($vv_petition_attributes)) {
   $curEntity = $vv_petition_attributes->firstMatch(['enrollment_attribute_id' => $attr->id]);
 
   if(empty($curEntity)) {
-    $curEntity = $vv_petition_attributes->firstMatch(['enrollment_attribute.attribute' => $attr->attribute]);
+    // Pre-populate from another step only when it collects the same kind of value
+    // (eg an official email is not pre-filled from a forwarded one)
+    $curEntity = $vv_petition_attributes->firstMatch([
+      'enrollment_attribute.attribute' => $attr->attribute,
+      'enrollment_attribute.attribute_type' => $attr->attribute_type,
+      'enrollment_attribute.attribute_mvea_parent' => $attr->attribute_mvea_parent,
+      'enrollment_attribute.attribute_tag' => $attr->attribute_tag,
+      'enrollment_attribute.attribute_language' => $attr->attribute_language
+    ]);
   }
 
   if(!empty($curEntity->value)) {
@@ -90,19 +98,16 @@ $formArguments = [
 ];
 
 // Explain to the enrollee what happens with the valid_through field.
-// A required field can't be left blank, so there is nothing to explain when it is editable.
 if($isOffsetDefault && is_numeric($attr->default_value ?? null)) {
   $isEditable = !isset($attr->modifiable) || $attr->modifiable;
   $hintKey = $isEditable
     ? 'field.AttributeCollectors.valid_through.default.after.hint.editable'
     : 'field.AttributeCollectors.valid_through.default.after.hint';
 
-  if(!$isEditable || empty($attr->required)) {
-    $formArguments['fieldDescription'] = trim(
-      ($attr->description ?? '') . ' '
-      . __d('core_enroller', $hintKey, [(int)$attr->default_value])
-    );
-  }
+  $formArguments['fieldDescription'] = trim(
+    ($attr->description ?? '') . ' '
+    . __d('core_enroller', $hintKey, [(int)$attr->default_value])
+  );
 }
 
 /*
