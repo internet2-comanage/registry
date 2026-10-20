@@ -47,7 +47,7 @@ $tz = $this->get('vv_tz') ?? new \DateTimeZone(date_default_timezone_get());
 // Their per-component defaults must be applied at the sub-field level, not here.
 //
 // NOTE: for valid_through, default_value is an offset in days after finalization,
-// not a value. It is applied server side at finalization (see PersonRolesTable).
+// not a value. It is applied server side at finalization (see EnrollmentAttributesTable::resolveValidityDate()).
 $isOffsetDefault = ($attr->attribute === 'valid_through');
 
 $options['default'] = match(true) {
@@ -56,10 +56,6 @@ $options['default'] = match(true) {
     => $attr->default_value_datetime,
   $attr->attribute === 'valid_from' && empty($attr->default_value_datetime)
     => \Cake\I18n\FrozenTime::now($tz)->startOfDay(),
-  $attr->attribute === 'valid_through' && !empty($attr->default_value) && is_numeric($attr->default_value)
-    => \Cake\I18n\FrozenTime::now($tz)->addDays((int)$attr->default_value)->setTime(23, 59, 59),
-  $attr->attribute === 'valid_through' && empty($attr->default_value)
-    => \Cake\I18n\FrozenTime::now($tz)->setTime(23, 59, 59),
   isset($attr->default_value)                          => $attr->default_value,
   isset($attr->default_value_env_name)
   && $attr->attribute !== 'name'
