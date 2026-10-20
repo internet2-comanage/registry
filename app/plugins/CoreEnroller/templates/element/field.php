@@ -89,17 +89,21 @@ $formArguments = [
   'fieldNameAlias'   => $attr->attribute  // the field name to its enrollment attribute field name
 ];
 
-// Explain to the enrollee what happens if the valid_through field is left blank.
-// A required field can't be left blank, so the hint would be misleading there.
-if($isOffsetDefault
-   && is_numeric($attr->default_value ?? null)
-   && empty($attr->required)) {
-  $formArguments['fieldDescription'] = trim(
-    ($attr->description ?? '') . ' '
-    . __d('core_enroller', 'field.AttributeCollectors.valid_through.default.after.hint', [(int)$attr->default_value])
-  );
-}
+// Explain to the enrollee what happens with the valid_through field.
+// A required field can't be left blank, so there is nothing to explain when it is editable.
+if($isOffsetDefault && is_numeric($attr->default_value ?? null)) {
+  $isEditable = !isset($attr->modifiable) || $attr->modifiable;
+  $hintKey = $isEditable
+    ? 'field.AttributeCollectors.valid_through.default.after.hint.editable'
+    : 'field.AttributeCollectors.valid_through.default.after.hint';
 
+  if(!$isEditable || empty($attr->required)) {
+    $formArguments['fieldDescription'] = trim(
+      ($attr->description ?? '') . ' '
+      . __d('core_enroller', $hintKey, [(int)$attr->default_value])
+    );
+  }
+}
 
 /*
  * Get the values for the attributes ending with _id

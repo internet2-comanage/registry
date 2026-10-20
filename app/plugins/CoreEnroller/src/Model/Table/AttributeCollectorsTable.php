@@ -54,6 +54,10 @@ class AttributeCollectorsTable extends Table {
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
 
+  // Person Role created per Petition during finalization (Petition ID => PersonRole),
+  // so all Attribute Collectors of a Petition add to the same single Role
+  private array $petitionRoles = [];
+
   /**
    * Perform Cake Model initialization.
    *
@@ -288,15 +292,16 @@ class AttributeCollectorsTable extends Table {
       }
 
       $personRoleObj = TableRegistry::getTableLocator()->get('PersonRoles');
-      $role = $personRoleObj->saveAttributeCollectorPetitionAttributes((int)$person->id, $fieldsForPersonRole);
+      $role = $personRoleObj->saveAttributeCollectorPetitionAttributes(
+        (int)$person->id,
+        $fieldsForPersonRole,
+        $this->petitionRoles[(int)$petition->id] ?? null
+      );
+      // Remember the Role so later Attribute Collectors of this Petition add to it
+      $this->petitionRoles[(int)$petition->id] = $role;
     } else {
-      $personRoleObj = TableRegistry::getTableLocator()->get('PersonRoles');
-      $role = $personRoleObj->find()
-        ->where([
-          'person_id' => (int)$person->id,
-          'source_external_identity_role_id IS' => null,
-        ])
-        ->first();
+      // Only a Role created for this Petition by an earlier Attribute Collector
+      $role = $this->petitionRoles[(int)$petition->id] ?? null;
     }
 
     /*********  MVEAS **************/

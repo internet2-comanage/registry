@@ -768,12 +768,14 @@ class PersonRolesTable extends Table {
    * Save attributes for a person.
    * @param int $personId ID of the person for whom attributes are being saved
    * @param array $fields Array of fields/attributes to be saved
+   * @param PersonRole|null $existingRole Role already created for the same Petition by an earlier
+   *                                      Attribute Collector; when null a new Role is always created
    *
-   * @return PersonRole The newly saved Role
+   * @return PersonRole The saved Role
    * @throws \Cake\Datasource\Exception\RecordNotFoundException If an issue occurs during saving
    * @since  COmanage Registry v5.1.0
    */
-  public function saveAttributeCollectorPetitionAttributes(int $personId, array $fields): PersonRole
+  public function saveAttributeCollectorPetitionAttributes(int $personId, array $fields, ?PersonRole $existingRole = null): PersonRole
   {
     $role = [
       'person_id'     => $personId,
@@ -784,13 +786,8 @@ class PersonRolesTable extends Table {
       $role[$attribute] = $fld->value;
     }
 
-    $existingRole = $this->find()
-      ->where([
-        'person_id' => $personId,
-        'source_external_identity_role_id IS' => null,
-      ])
-      ->first();
-
+    // A Role is only ever reused when it was created for this same Petition. An Enrollment
+    // Flow creates one Role and never modifies a Role it did not create.
     if(!empty($existingRole)) {
       $existingRole = $this->patchEntity($existingRole, $role);
       return $this->saveOrFail($existingRole);
