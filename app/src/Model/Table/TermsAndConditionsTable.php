@@ -88,7 +88,6 @@ class TermsAndConditionsTable extends Table {
     $this->setAllowLookupPrimaryLink(['agree', 'proxy', 'recordTAndC', 'revoke']);
     $this->setAllowLookupRelatedPrimaryLink(['status' => ['person_id']]);
     $this->setAllowUnkeyedPrimaryLink(['review']);
-    $this->setAllowEmptyPrimaryLink(['review']);
 
     $this->setIndexContains([
       'MostlyStaticPages'
@@ -109,9 +108,6 @@ class TermsAndConditionsTable extends Table {
         'class' => 'SuspendableStatusEnum'
       ]
     ]);
-
-    // Enable the Model Specific REST API for this Table
-    $this->enableMsrApi();
     
     $this->setPermissions([
       'ui' => [
@@ -221,7 +217,7 @@ class TermsAndConditionsTable extends Table {
 
     // Pull active T&C for the CO/COU $copersonid is a member of. This will NOT include
     // any outdated T&C, we'll pull those separately, below.
-    
+
     $whereClause = [
       'TermsAndConditions.co_id' => $person->co_id,
       'TermsAndConditions.status' => SuspendableStatusEnum::Active
@@ -237,10 +233,10 @@ class TermsAndConditionsTable extends Table {
     }
 
     $tandc = $this->find()
-      ->contain('MostlyStaticPages')
-      ->where($whereClause)
-      ->orderBy(['TermsAndConditions.ordr' => 'ASC'])
-      ->all();
+                  ->contain('MostlyStaticPages')
+                  ->where($whereClause)
+                  ->orderBy(['TermsAndConditions.ordr' => 'ASC'])
+                  ->all();
     
     if(!empty($tandc)) {
       // Pull all the Agreements for $personId at once, we'll walk through them as needed.
