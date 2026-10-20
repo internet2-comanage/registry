@@ -70,35 +70,41 @@ class TermsAndConditionsController extends StandardController {
    * @param  string  $id Terms and Conditions ID
    */
 
-  public function agree(string $id) {
+  public function agree(string ...$ids) {
     $personId = $this->RegistryAuth->getPersonID($this->getCOID());
 
-    try {
-      $this->TermsAndConditions->TAndCAgreements->record(
-        termsAndConditionsId: (int)$id,
-        personId: $personId,
-        actorPersonId: $personId,
-        identifier: $this->getRequest()->getSession()->read('Auth.external.user')
-      );
+    foreach($ids as $id) {
+      try {
+        $agreement = $this->TermsAndConditions->TAndCAgreements->record(
+          termsAndConditionsId: (int)$id,
+          personId: $personId,
+          actorPersonId: $personId,
+          identifier: $this->getRequest()->getSession()->read('Auth.external.user')
+        );
 
-      // Request provisioning on success
+        // Set the flash message
+        $TAndCs = TableRegistry::getTableLocator()->get('TermsAndConditions');
+        $tandc = $TAndCs->get($agreement->terms_and_conditions_id);
+        $this->Flash->success(__d('result', 'TermsAndConditions.agreed', [$tandc->description]));
 
-      $this->llog('trace', "Requesting provisioning after T&C Agreement for Person " . $personId);
+        // Request provisioning on success
 
-      $People = TableRegistry::getTableLocator()->get('People');
+        $this->llog('trace', "Requesting provisioning after T&C Agreement for Person " . $personId);
 
-      $People->requestProvisioning(
-        id: (int)$personId,
-        context: ProvisioningContextEnum::Automatic
-      );
+        $People = TableRegistry::getTableLocator()->get('People');
+
+        $People->requestProvisioning(
+          id: (int)$personId,
+          context: ProvisioningContextEnum::Automatic
+        );
+        
+      } catch(\Exception $e) {
+        $this->Flash->error($e->getMessage());
+        return $this->generateRedirect(null);
+      }
     }
-    catch(\Exception $e) {
-      $this->Flash->error($e->getMessage());
-      return $this->generateRedirect(null);
-    }
-
-    $this->Flash->success(__d('result', 'TermsAndConditions.recorded'));
-    return $this->redirect(['action' => 'review', '?' => ['co_id' => $this->getCOID()]]);
+    
+    return $this->redirect(['controller' => 'Dashboards','action' => 'dashboard', '?' => ['co_id' => $this->getCOID()]]);
   }
 
   /**
@@ -172,10 +178,45 @@ class TermsAndConditionsController extends StandardController {
       // will (eventually) require it.
       throw new \InvalidArgumentException(__d('error', 'notprov', 'person_id'));
     }
+    
+    // Get the T&C status(es)
+    $statuses = $this->TermsAndConditions->status((int)$personId);
 
-    $status = $this->TermsAndConditions->status((int)$personId);
+    if($this->request->is('post')) {
+      $reqData = $this->getRequest()->getData();
+      $ids = [];
+      $pendingTandCs = [];
 
-    $this->set('vv_tandc_statuses', $status);
+      // Get the TandC ids sent in the request. Note that we will get ALL checked T&Cs
+      // regardless of whether they needed to be renewed at this time or not.
+      foreach($reqData as $key => $value) {
+        // The TC ids are used for both Enrollment Flows and CO-level agreements. 
+        // They are prefixed with "tc", e.g. tc64.
+        if(preg_match('/^tc(\d+)$/', (string)$key, $m) && $value === '1') {
+          $ids[] = $m[1];
+        }
+      }
+
+      // Get just the TandCs to which the person still needs to agree.
+      foreach($statuses as $s) {
+        if($s['status'] !== TAndCStatusEnum::Agreed) {
+          $pendingTandCs[] = (string)$s['tandc']['id'];
+        }
+      }
+
+      // We only want to send T&Cs pending agreement to the agree() method, so
+      // filter the arrays to just those needing renewal.
+      $ids = array_values(array_intersect($ids, $pendingTandCs));
+      
+      if(!empty($ids)) {
+        $this->agree(...$ids);
+      } else {
+        // We should not get here.
+        $this->Flash->error(__d('error', 'TermsAndConditions.agreement.failed'));
+      }
+    }
+    
+    $this->set('vv_tandc_statuses', $statuses);
     $this->set('vv_person_id', (int)$personId);
     
     // The default mode for CO and platform wide T&Cs is "Explicit Consent" ('EC').

@@ -762,6 +762,15 @@ msgstr "Suspended"
 msgid "TemplateableStatusEnum.T"
 msgstr "Template"
 
+msgid "TAndCAgreementModeEnum.EC"
+msgstr "Explicit Consent"
+
+msgid "TAndCAgreementModeEnum.X"
+msgstr "Ignore"
+
+msgid "TAndCAgreementModeEnum.IC"
+msgstr "Implied Consent"
+
 msgid "TAndCLoginModeEnum.R"
 msgstr "Registry Login"
 

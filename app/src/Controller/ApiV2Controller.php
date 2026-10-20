@@ -536,26 +536,7 @@ class ApiV2Controller extends AppController {
       }
     }
 
-      $actorPersonId = (int)$json['actorPersonId'];
-      $subjectPersonId = (int)$json['personId'];
-      $identifier = $json['identifier'];
-    } else {
-      // For use with the AJAX API, if the current user is a CO Admin the subject may be
-      // specified. Otherwise nothing may be specified.
-
-      $identifier = $this->RegistryAuth->getAuthenticatedUser();
-      $actorPersonId = $this->RegistryAuth->getPersonID($coId);
-
-      if($this->RegistryAuth->isCoAdmin($coId) && !empty($json['personId'])) {
-        // Only CO Admins may agree on behalf of other People
-        $subjectPersonId = (int)$json['personId'];
-      } else {
-        $subjectPersonId = $actorPersonId;
-      }
-    }
-
     $TAndCAgreements = TableRegistry::getTableLocator()->get('TAndCAgreements');
-    $TAndCs = TableRegistry::getTableLocator()->get('TermsAndConditions');
 
     $agreement = $TAndCAgreements->record(
       termsAndConditionsId: (int)$id,
@@ -570,12 +551,6 @@ class ApiV2Controller extends AppController {
     );
 
     $this->set('vv_results', ['id' => $agreement->id]);
-
-    // Only this action uses a Flash message. If more restful actions need it in the future,
-    // move the loadComponent('Flash') out of the !restful test in AppController.
-    $this->loadComponent('Flash');
-    $tandc = $TAndCs->get($agreement->terms_and_conditions_id);
-    $this->Flash->success(__d('result', 'TermsAndConditions.agreed', [$tandc->description]));
 
     // Let the view render
     $this->viewBuilder()->setLayout('rest');
@@ -686,22 +661,5 @@ class ApiV2Controller extends AppController {
 
     // Apply standard behavior
     return $mode;
-  }
-
-  /* AJAX-SPECIFIC ACTIONS */
-  /* The following actions share a common purpose with the regular REST API actions above but require CoMember access 
-     and must therefore only be exposed over ajax routes (within the user interface, using csrf tokens).
-     By convention, we prefix these actions with "x". */
-  
-  /**
-   * Record a Terms and Conditions Agreement (via AJAX for CoMember).
-   *
-   * @since  COmange Registry v5.3.0
-   * @param  string $id       Terms And Conditions ID
-   * @param  bool   $trusted  If true, allow the request to assert Actor and Subject
-   */
-
-  public function xRecordTAndC(string $id, bool $trusted=false) {
-    $this->recordTAndC($id, $trusted);
   }
 }
