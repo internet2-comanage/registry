@@ -29,7 +29,9 @@ declare(strict_types=1);
 
 namespace CoreEnroller\Model\Table;
 
+use Cake\Datasource\EntityInterface;
 use Cake\Event\EventInterface;
+use Cake\I18n\FrozenTime;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 use \App\Lib\Enum\GroupTypeEnum;
@@ -198,7 +200,7 @@ class EnrollmentAttributesTable extends Table {
   /**
    * Callback before data is marshaled into an entity.
    *
-   * @since  COmanage Registry v5.2.0
+   * @since  COmanage Registry v5.3.0
    * @param  EventInterface $event   beforeMarshal event
    * @param  ArrayObject    $data    Entity data
    * @param  ArrayObject    $options Callback options
@@ -211,6 +213,61 @@ class EnrollmentAttributesTable extends Table {
     if(($data['attribute'] ?? null) === 'valid_from') {
       $data['default_value'] = null;
     }
+  }
+
+  /**
+   * Resolve a valid_from/valid_through Petition Attribute value into a database
+   * datetime string. For valid_through, the Enrollment Attribute default_value
+   * is an offset in days after finalization, applied when no value was provided
+   * or when the field is not modifiable by the enrollee (read only or hidden).
+   *
+   * @param  string               $attribute           Attribute name (valid_from or valid_through)
+   * @param  mixed                $value               Petition Attribute value
+   * @param  EntityInterface|null $enrollmentAttribute Enrollment Attribute configuration
+   * @param  FrozenTime|null      $now                 Reference timestamp (defaults to current time)
+   * @return string|null                               Datetime string, or null if no date applies
+   * @since  COmanage Registry v5.3.0
+   */
+
+  public function resolveValidityDate(
+    string $attribute,
+    mixed $value,
+    ?EntityInterface $enrollmentAttribute = null,
+    ?FrozenTime $now = null
+  ): ?string {
+    $dateFormat = 'yyyy-MM-dd HH:mm:ss';
+    $now ??= FrozenTime::now();
+
+    $isEmpty = ($value === null || (is_string($value) && trim($value) === ''));
+
+    // valid_through: determine days-after-finalization offset if configured
+    $offsetDays = null;
+    if($attribute === 'valid_through'
+       && $enrollmentAttribute !== null
+       && is_numeric($enrollmentAttribute->default_value ?? null)) {
+      $offsetDays = (int)$enrollmentAttribute->default_value;
+    }
+
+    $isLocked = $enrollmentAttribute !== null
+                && ((isset($enrollmentAttribute->modifiable) && !$enrollmentAttribute->modifiable)
+                    || !empty($enrollmentAttribute->hidden));
+
+    // valid_through: apply offset from finalization time when field is blank or locked (read-only/hidden)
+    if($offsetDays !== null && ($isEmpty || $isLocked)) {
+      return $now->addDays($offsetDays)->i18nFormat($dateFormat);
+    }
+
+    // valid_from & valid_through: an empty value means no date applies (null, not "now")
+    if($isEmpty) {
+      return null;
+    }
+
+    // valid_from & valid_through: format explicit datetime value entered or provided
+    if($value instanceof \DateTimeInterface) {
+      return FrozenTime::instance($value)->i18nFormat($dateFormat);
+    }
+
+    return FrozenTime::parse((string)$value)->i18nFormat($dateFormat);
   }
 
   /**
