@@ -85,8 +85,11 @@ $formArguments = [
   'fieldNameAlias'   => $attr->attribute  // the field name to its enrollment attribute field name
 ];
 
-// Explain to the enrollee what happens if the valid_through field is left blank
-if($isOffsetDefault && is_numeric($attr->default_value ?? null)) {
+// Explain to the enrollee what happens if the valid_through field is left blank.
+// A required field can't be left blank, so the hint would be misleading there.
+if($isOffsetDefault
+   && is_numeric($attr->default_value ?? null)
+   && empty($attr->required)) {
   $formArguments['fieldDescription'] = trim(
     ($attr->description ?? '') . ' '
     . __d('core_enroller', 'field.AttributeCollectors.valid_through.default.after.hint', [(int)$attr->default_value])

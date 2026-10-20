@@ -272,7 +272,7 @@ class AttributeCollectorsTable extends Table {
     // Save the Person Role only if we collected something meaningful for it,
     if(!empty($fieldsForPersonRole)) {
       $now = FrozenTime::now();
-      foreach($fieldsForPersonRole as $idx => $fld) {
+      foreach($fieldsForPersonRole as $fld) {
         $attrName = $fld->enrollment_attribute->attribute ?? null;
         if($attrName === 'valid_from' || $attrName === 'valid_through') {
           $fld->value = $this->EnrollmentAttributes->resolveValidityDate(

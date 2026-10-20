@@ -220,6 +220,7 @@ class EnrollmentAttributesTable extends Table {
    * datetime string. For valid_through, the Enrollment Attribute default_value
    * is an offset in days after finalization, applied when no value was provided
    * or when the field is not modifiable by the enrollee (read only or hidden).
+   * The resulting date is set to the end of that day (23:59:59).
    *
    * @param  string               $attribute           Attribute name (valid_from or valid_through)
    * @param  mixed                $value               Petition Attribute value
@@ -252,9 +253,10 @@ class EnrollmentAttributesTable extends Table {
                 && ((isset($enrollmentAttribute->modifiable) && !$enrollmentAttribute->modifiable)
                     || !empty($enrollmentAttribute->hidden));
 
-    // valid_through: apply offset from finalization time when field is blank or locked (read-only/hidden)
+    // valid_through: apply offset from finalization time when field is blank or locked (read-only/hidden),
+    // expiring at the end of that day
     if($offsetDays !== null && ($isEmpty || $isLocked)) {
-      return $now->addDays($offsetDays)->i18nFormat($dateFormat);
+      return $now->addDays($offsetDays)->endOfDay()->i18nFormat($dateFormat);
     }
 
     // valid_from & valid_through: an empty value means no date applies (null, not "now")
