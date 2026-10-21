@@ -155,6 +155,13 @@ class AttributeCollectorsController extends StandardEnrollerController {
 
     $petitionsTable = $this->fetchTable('Petitions');
     $petition = $petitionsTable->get($petitionId);
+
+    // A COU already attached to the Petition (eg by the COU Selector) is never
+    // overwritten, it also takes precedence at finalization.
+    if(!empty($petition->cou_id)) {
+      return;
+    }
+
     $petition->cou_id = (int)$couAttr->value;
     $petitionsTable->saveOrFail($petition);
   }

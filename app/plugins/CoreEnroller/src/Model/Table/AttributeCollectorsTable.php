@@ -297,11 +297,17 @@ class AttributeCollectorsTable extends Table {
         }
       }
 
+      // Petition.cou_id may have been set by another step (eg the COU Selector), so read
+      // it from the database. If set, it overrides the collected COU.
+      $petitionCouId = TableRegistry::getTableLocator()->get('Petitions')
+                                    ->get($petition->id)->cou_id;
+
       $personRoleObj = TableRegistry::getTableLocator()->get('PersonRoles');
       $role = $personRoleObj->saveAttributeCollectorPetitionAttributes(
         (int)$person->id,
         $fieldsForPersonRole,
-        $this->petitionRoles[(int)$petition->id] ?? null
+        $this->petitionRoles[(int)$petition->id] ?? null,
+        !empty($petitionCouId) ? (int)$petitionCouId : null
       );
       // Remember the Role so later Attribute Collectors of this Petition add to it
       $this->petitionRoles[(int)$petition->id] = $role;
