@@ -517,6 +517,104 @@ class AttributeCollectorsTable extends Table {
   }
 
   /**
+   * Obtain the COU attached to the Petition by another component (eg the COU Selector).
+   *
+   * A Petition.cou_id that matches a COU collected by an Attribute Collector was written by
+   * the collector itself, so it is not locked and can still be changed by the collector.
+   *
+   * @since  COmanage Registry v5.3.0
+   * @param  int       $petitionId  Petition ID
+   * @return int|null               Locked COU ID, or null if the COU can be collected
+   */
+
+  public function lockedCouId(int $petitionId): ?int {
+    $petitionCouId = TableRegistry::getTableLocator()->get('Petitions')
+                                  ->get($petitionId)->cou_id;
+
+    if(empty($petitionCouId)) {
+      return null;
+    }
+
+    $collected = $this->EnrollmentAttributes
+                      ->PetitionAttributes
+                      ->find()
+                      ->where(['PetitionAttributes.petition_id' => $petitionId])
+                      ->matching('EnrollmentAttributes', function($q) {
+                        return $q->where(['EnrollmentAttributes.attribute' => 'cou_id']);
+                      })
+                      ->all()
+                      ->extract('value')
+                      ->toList();
+
+    return in_array((string)$petitionCouId, array_map('strval', $collected), true)
+           ? null
+           : (int)$petitionCouId;
+  }
+
+  /**
+   * Enforce the COU of the Petition on the submitted COU fields, to prevent form tampering.
+   *
+   * If a COU was attached to the Petition by another component (eg the COU Selector), it
+   * overrides any submitted COU. Otherwise a submitted COU must belong to the CO of the
+   * Petition, since Petition.cou_id selects the approvers.
+   *
+   * @since  COmanage Registry v5.3.0
+   * @param  int    $id           Attribute Collector ID
+   * @param  int    $petitionId   Petition ID
+   * @param  array  $attributes   Submitted form fields
+   * @return array                Form fields with the COU enforced
+   * @throws \InvalidArgumentException
+   */
+
+  protected function enforceCouAttributes(int $id, int $petitionId, array $attributes): array {
+    $couAttributeIds = $this->EnrollmentAttributes
+                            ->find('list', keyField: 'id', valueField: 'id')
+                            ->where([
+                              'attribute_collector_id' => $id,
+                              'attribute'              => 'cou_id'
+                            ])
+                            ->toArray();
+
+    if(empty($couAttributeIds)) {
+      return $attributes;
+    }
+
+    // Petitions have no co_id column, the CO comes from the Enrollment Flow
+    $petition = TableRegistry::getTableLocator()->get('Petitions')
+                             ->get($petitionId, contain: ['EnrollmentFlows']);
+    $lockedCouId = $this->lockedCouId($petitionId);
+
+    foreach($attributes as $label => $value) {
+      $parts = explode('-', (string)$label);
+      $eaId = (int)array_pop($parts);
+
+      if(!isset($couAttributeIds[$eaId])) {
+        continue;
+      }
+
+      if(!empty($lockedCouId)) {
+        $attributes[$label] = (string)$lockedCouId;
+        continue;
+      }
+
+      if($value === null || $value === '') {
+        continue;
+      }
+
+      $valid = TableRegistry::getTableLocator()->get('Cous')->exists([
+        'Cous.id'    => (int)$value,
+        'Cous.co_id' => (int)$petition->enrollment_flow->co_id
+      ]);
+
+      if(!$valid) {
+        throw new \InvalidArgumentException(__d('error', 'notfound', [__d('controller', 'Cous', [1])]));
+      }
+    }
+
+    return $attributes;
+  }
+
+  /**
    * Insert or update a set of Petition Attributes.
    * 
    * @since  COmanage Registry v5.0.0
@@ -529,6 +627,9 @@ class AttributeCollectorsTable extends Table {
 
   public function upsert(int $id, int $petitionId, array $attributes) {
     $attributeCollector = $this->get($id);
+
+    // Enforce the COU server side, before anything is stored
+    $attributes = $this->enforceCouAttributes($id, $petitionId, $attributes);
 
     // Do we have existing attributes for this petition? Note this will pull
     // _all_ attributes for the Petition, not just those associated with this

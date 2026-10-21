@@ -134,6 +134,17 @@ if (isset($attr->modifiable) && !$attr->modifiable) {
   $options['readonly'] = true;
 }
 
+// If the Petition already has a COU (eg from the COU Selector), it overrides whatever
+// is collected here (also enforced server side in AttributeCollectorsTable::upsert()),
+// so show it read-only and explain why
+if($attr->attribute === 'cou_id' && !empty($vv_petition_cou_id)) {
+  $options['default'] = (string)$vv_petition_cou_id;
+  $options['readonly'] = true;
+  $formArguments['fieldDescription'] = trim(
+    ($attr->description ?? '') . ' ' . __d('core_enroller', 'field.AttributeCollectors.cou_id.locked.hint')
+  );
+}
+
 // REQUIRED
 if (isset($attr->required) && $attr->required) {
   $options['required'] = true;

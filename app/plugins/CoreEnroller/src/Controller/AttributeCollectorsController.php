@@ -53,6 +53,9 @@ class AttributeCollectorsController extends StandardEnrollerController {
 
     if($this->request->is(['post', 'put'])) {
       try {
+        // Determine before storing, since storing the collected COU changes the comparison
+        $lockedCouId = $this->AttributeCollectors->lockedCouId((int)$petition->id);
+
         $this->AttributeCollectors->upsert(
           id:         (int)$id,
           petitionId: $petition->id,
@@ -60,7 +63,7 @@ class AttributeCollectorsController extends StandardEnrollerController {
           attributes: array_diff_key($this->request->getData(), ['petition_id' => true, 'token' => true])
         );
 
-        $this->persistPetitionCouIdFromCollectedAttributes((int)$petition->id, (int)$id);
+        $this->persistPetitionCouIdFromCollectedAttributes((int)$petition->id, (int)$id, $lockedCouId);
 
         // On success, indicate the step is completed and generate a redirect
         // to the next step
@@ -79,6 +82,13 @@ class AttributeCollectorsController extends StandardEnrollerController {
     }
 
     // Fall through and let the form render
+
+    // A COU attached to the Petition by another component (eg the COU Selector) takes
+    // precedence over any COU collected here, so the form shows it read-only. A COU
+    // collected by a previous Attribute Collector step is not locked: the field is
+    // pre-populated with it and can be changed.
+    $this->set('vv_petition_cou_id',
+               $this->AttributeCollectors->lockedCouId((int)$petition->id));
 
     // Pull the configured set of attributes
     $this->set('vv_enrollment_attributes', 
@@ -113,7 +123,7 @@ class AttributeCollectorsController extends StandardEnrollerController {
    * @param  int|null $attributeCollectorId Attribute Collector ID
    * @return void
    */
-  protected function persistPetitionCouIdFromCollectedAttributes(int $petitionId, ?int $attributeCollectorId = null): void {
+  protected function persistPetitionCouIdFromCollectedAttributes(int $petitionId, ?int $attributeCollectorId = null, ?int $lockedCouId = null): void {
     $petitionAttributesTable = $this->AttributeCollectors
       ->EnrollmentAttributes
       ->PetitionAttributes;
@@ -149,19 +159,20 @@ class AttributeCollectorsController extends StandardEnrollerController {
       }
     }
 
-    if(!$couAttr) {
+    // A COU attached by another component (eg the COU Selector) is never overwritten,
+    // it also takes precedence at finalization.
+    if(!$couAttr || !empty($lockedCouId)) {
       return;
     }
 
     $petitionsTable = $this->fetchTable('Petitions');
     $petition = $petitionsTable->get($petitionId);
 
-    // A COU already attached to the Petition (eg by the COU Selector) is never
-    // overwritten, it also takes precedence at finalization.
-    if(!empty($petition->cou_id)) {
+    if((int)$petition->cou_id === (int)$couAttr->value) {
       return;
     }
 
+    // Not locked: the COU was empty or collected by an earlier step, so the latest wins
     $petition->cou_id = (int)$couAttr->value;
     $petitionsTable->saveOrFail($petition);
   }
