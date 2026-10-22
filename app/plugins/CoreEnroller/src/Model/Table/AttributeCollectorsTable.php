@@ -520,7 +520,7 @@ class AttributeCollectorsTable extends Table {
    * Obtain the COU that is locked for the Attribute Collector, ie the COU attached to the
    * Petition when the Enrollment Flow also contains a COU Selector step.
    *
-   * Collecting a COU in an Attribute Collector next to a COU Selector is a Enrollment Flow
+   * Collecting a COU in an Attribute Collector next to a COU Selector is an Enrollment Flow
    * misconfiguration: the COU Selector owns Petition.cou_id, and the Attribute Collector must
    * ignore any COU it collects and use the one on the Petition (the same Actor rule applies
    * regardless of who runs the step). Deciding this from the Enrollment Flow configuration,
@@ -578,9 +578,7 @@ class AttributeCollectorsTable extends Table {
       return $attributes;
     }
 
-    // Petitions have no co_id column, the CO comes from the Enrollment Flow
-    $petition = TableRegistry::getTableLocator()->get('Petitions')
-                             ->get($petitionId, contain: ['EnrollmentFlows']);
+    $coId = TableRegistry::getTableLocator()->get('Petitions')->findCoForRecord($petitionId);
     $lockedCouId = $this->lockedCouId($petitionId);
 
     foreach($attributes as $label => $value) {
@@ -602,7 +600,7 @@ class AttributeCollectorsTable extends Table {
 
       $valid = TableRegistry::getTableLocator()->get('Cous')->exists([
         'Cous.id'    => (int)$value,
-        'Cous.co_id' => (int)$petition->enrollment_flow->co_id
+        'Cous.co_id' => $coId
       ]);
 
       if(!$valid) {
