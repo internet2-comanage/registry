@@ -517,10 +517,17 @@ class AttributeCollectorsTable extends Table {
   }
 
   /**
-   * Obtain the COU attached to the Petition by another component (eg the COU Selector).
+   * Obtain the COU that is locked for the Attribute Collector, ie the COU attached to the
+   * Petition when the Enrollment Flow also contains a COU Selector step.
    *
-   * A Petition.cou_id that matches a COU collected by an Attribute Collector was written by
-   * the collector itself, so it is not locked and can still be changed by the collector.
+   * Collecting a COU in an Attribute Collector next to a COU Selector is a Enrollment Flow
+   * misconfiguration: the COU Selector owns Petition.cou_id, and the Attribute Collector must
+   * ignore any COU it collects and use the one on the Petition (the same Actor rule applies
+   * regardless of who runs the step). Deciding this from the Enrollment Flow configuration,
+   * rather than by comparing Petition.cou_id with the values collected so far, is
+   * deterministic: it does not depend on step order, reruns, or on the selector and the
+   * collector happening to pick the same COU. Without a COU Selector, the Attribute
+   * Collector fully owns the COU, so nothing is locked and the latest step wins.
    *
    * @since  COmanage Registry v5.3.0
    * @param  int       $petitionId  Petition ID
@@ -528,27 +535,19 @@ class AttributeCollectorsTable extends Table {
    */
 
   public function lockedCouId(int $petitionId): ?int {
-    $petitionCouId = TableRegistry::getTableLocator()->get('Petitions')
-                                  ->get($petitionId)->cou_id;
+    $petition = TableRegistry::getTableLocator()->get('Petitions')->get($petitionId);
 
-    if(empty($petitionCouId)) {
+    if(empty($petition->cou_id)) {
       return null;
     }
 
-    $collected = $this->EnrollmentAttributes
-                      ->PetitionAttributes
-                      ->find()
-                      ->where(['PetitionAttributes.petition_id' => $petitionId])
-                      ->matching('EnrollmentAttributes', function($q) {
-                        return $q->where(['EnrollmentAttributes.attribute' => 'cou_id']);
-                      })
-                      ->all()
-                      ->extract('value')
-                      ->toList();
+    $hasCouSelector = TableRegistry::getTableLocator()->get('CoreEnroller.CouSelectors')
+                                   ->find()
+                                   ->contain(['EnrollmentFlowSteps'])
+                                   ->where(['EnrollmentFlowSteps.enrollment_flow_id' => $petition->enrollment_flow_id])
+                                   ->count() > 0;
 
-    return in_array((string)$petitionCouId, array_map('strval', $collected), true)
-           ? null
-           : (int)$petitionCouId;
+    return $hasCouSelector ? (int)$petition->cou_id : null;
   }
 
   /**
