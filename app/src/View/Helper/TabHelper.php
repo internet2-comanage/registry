@@ -75,10 +75,28 @@ class TabHelper extends Helper
 
     // Controller + Plugin calculation
     if(str_ends_with($tab, '.Plugin')) {
-      // This is always the second tab of the plugin and it is configuration
-      $controller = $curController;
-      $plugin = $this->getView()->getPlugin();
-      $plugin = !empty($plugin) ? $plugin : null;
+      // This is always the second tab of a plugin model and it is configuration.
+      // The core model is everything before the trailing ".Plugin"
+      $coreModel = substr($tab, 0, strrpos($tab, '.'));
+      $request = $this->getView()->getRequest();
+      $requesterModel = StringUtilities::getQualifiedName($request->getParam('plugin'), $curController);
+      $pluginModel = $this->retrievePluginName($tab, (int)$curId, $requesterModel);
+
+      if ($requesterModel === $coreModel || $requesterModel === $pluginModel) {
+        // We are on the core model or on the plugin's own model: existing behavior
+        $controller = $curController;
+        $plugin = $this->getView()->getPlugin();
+        $plugin = !empty($plugin) ? $plugin : null;
+      } else {
+        // We are on a descendant page (e.g. a plugin child model's add/edit/index).
+        // Route through the core model's configure action instead of the current controller.
+        if (str_contains($coreModel, '.')) {
+          [$plugin, $controller] = explode('.', $coreModel, 2);
+        } else {
+          $plugin = null;
+          $controller = $coreModel;
+        }
+      }
       $action = 'configure';
     } else if (str_ends_with($tab, '.Hierarchy')) {
       $modelName = $this->retrievePluginName($tab, (int)$curId);
@@ -226,7 +244,7 @@ class TabHelper extends Helper
    * @return string
    * @since  COmanage Registry v5.0.0
    */
-  public function getLinkClass(string $tab, bool $isNested = false, array $nestings = []): string
+  public function getLinkClass(string $tab, bool $isNested = false, array $nestings = [], ?int $curId = null): string
   {
     $vv_sub_nav_attributes = $this->getView()->get('vv_sub_nav_attributes');
 
@@ -242,6 +260,30 @@ class TabHelper extends Helper
     // that will be set as active
     $parentModelForNested = $vv_sub_nav_attributes['nested']['tabs'][0] ?? 0;
 
+    // Is this the plugin's configuration page? Either an explicit configure action,
+    // or the plugin model's own edit/view page (where core configure redirects to).
+    $pluginConfigActive = false;
+    if (str_ends_with($tab, '.Plugin')) {
+      if ($curAction === 'configure') {
+        $pluginConfigActive = isset($plugin)
+          || $fullModelName === substr($tab, 0, strrpos($tab, '.'));
+      } elseif ($curId !== null && \in_array($curAction, ['edit', 'view'], true)) {
+        $pluginConfigActive = $this->retrievePluginName($tab, $curId, $fullModelName) === $fullModelName;
+      }
+    }
+
+    // Keep the Hierarchy tab active on its index and on its child add/edit/view pages
+    $hierarchyActive = false;
+    if (str_ends_with($tab, '.Hierarchy')) {
+      if ($curId !== null) {
+        $hierarchyActive = \in_array($curAction, ['index', 'add', 'edit', 'view'], true)
+          && $this->getHierarchyModel($tab, $curId, $fullModelName) === $fullModelName;
+      } else {
+        // Legacy behavior for callers that don't pass an ID
+        $hierarchyActive = isset($plugin) && $curAction === 'index';
+      }
+    }
+
     // Calculate Tab Style Class(es)
     return match(true) {
       // Matches the tab to the current controller. It addresses the simple subnavigation
@@ -250,8 +292,8 @@ class TabHelper extends Helper
       // Always mark active the parent Tab
       !$isNested && $parentModelForNested !== null && $tab === $parentModelForNested && in_array($fullModelName, $nestings),
       // Match Configuration and Hierarchy tabs
-      isset($plugin) && str_contains($tab, '.Plugin') && $curAction === 'configure',
-      isset($plugin) && str_contains($tab, '.Hierarchy') && $curAction === 'index',
+      $pluginConfigActive,
+      $hierarchyActive,
       // Matches the action tab links, e.g. FileSource/search
       $tab === "{$curController}@action.{$curAction}" => 'nav-link active',
       default => 'nav-link'
@@ -376,6 +418,24 @@ class TabHelper extends Helper
     }
   }
 
+  /**
+   * Resolve the model a .Hierarchy tab points to: the first hasMany/hasOne
+   * association of the plugin model stored on the core record.
+   *
+   * @param string $tab    e.g. "Flanges.Hierarchy"
+   * @param int    $curId  ID of the core record (e.g. the Flange)
+   * @param string|null $requesterModel
+   * @return string|null   e.g. "PipelineToolkit.SomeChildModel", or null if none
+   */
+  public function getHierarchyModel(string $tab, int $curId, ?string $requesterModel = null): ?string
+  {
+    $pluginModel = $this->retrievePluginName($tab, $curId, $requesterModel);
+    if(empty($pluginModel)) {
+      return null;
+    }
+    // current() primes the generator and returns its first yield (null if no associations)
+    return $this->getHasManyAssociationModels($pluginModel)->current();
+  }
 
   /**
    * Check if a specified model supports the 'view' functionality.
@@ -682,6 +742,45 @@ class TabHelper extends Helper
       ->first();
 
     return $response?->full_name;
+  }
+
+  /**
+   * Get the display value (the title) of the subnavigation's root record (the first tab's model),
+   * resolved from the current object or, when there is none, from the primary link query param.
+   *
+   * @return string|null
+   * @since  COmanage Registry v5.x
+   */
+  public function getRootModelTitle(): ?string
+  {
+    $attrs = $this->getView()->get('vv_sub_nav_attributes');
+    $rootTab = $attrs['tabs'][0] ?? null;
+    $rootModel = is_array($rootTab) ? ($rootTab['tabModel'] ?? null) : $rootTab;
+    if (empty($rootModel)) {
+      return null;
+    }
+
+    $request = $this->getView()->getRequest();
+    $curModel = StringUtilities::getQualifiedName($request->getParam('plugin'), $request->getParam('controller'));
+    $vv_obj = $this->getView()->get('vv_obj');
+    $primaryLink = $this->getView()->get('vv_primary_link');
+
+    $results = [];
+    if (!empty($vv_obj?->id)) {
+      TableUtilities::treeTraversalFromId($curModel, (int)$vv_obj->id, $results);
+    } elseif (!empty($primaryLink) && $request->getQuery($primaryLink) !== null) {
+      TableUtilities::treeTraversalFromPrimaryLink($primaryLink, (int)$request->getQuery($primaryLink), $results, null, $curModel);
+    }
+
+    $rootId = $results[$rootModel] ?? null;
+    if (empty($rootId)) {
+      return null;
+    }
+
+    $table = TableRegistry::getTableLocator()->get($rootModel);
+    $entity = $table->find()->where(['id' => (int)$rootId])->first();
+
+    return $entity?->get($table->getDisplayField());
   }
 
   /**

@@ -28,7 +28,11 @@
 $indexColumns = [
   'description' => [
     'type' => 'link',
-    'sortable' => true
+    'sortable' => true,
+    'class' => 'cm-modal-link nospin', // launch this in a modal
+    'dataAttrs' => [
+      ['data-cm-modal-title', __d('controller', 'Flanges', 1)]
+    ]
   ],
   'plugin' => [
     'type' => 'echo',
@@ -45,11 +49,17 @@ $indexColumns = [
   ]
 ];
 
+$subnav = 'pipelines';
+
 // $rowActions appear as row-level menu items in the index view gear icon
 $rowActions = [
   [
     'action'  => 'configure',
     'label'   => __d('operation', 'configure.plugin'),
-    'icon'    => 'electrical_services'
+    'icon'    => 'electrical_services',
+    'class' => 'cm-modal-link nospin', // launch this in a modal
+    'dataAttrs' => [
+      ['data-cm-modal-title', __d('controller', 'Flanges', 1)]
+    ]
   ]
 ];

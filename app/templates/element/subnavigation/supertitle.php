@@ -62,13 +62,13 @@ $objectName = Inflector::tableize($vv_controller);
 if (
   (!empty($vv_obj) || !empty($$objectName))
   && !empty($this->getPlugin())
-  && $vv_subnavigation_tabs[0] !== $vv_bc_parent_obj->getSource()
+  && $vv_subnavigation_tabs[0] !== $vv_bc_parent_obj?->getSource()
 ) {
   $object = $vv_obj ?? $$objectName?->items()?->first();
   if ($object === null) {
-    // This is a deep nested association that has not been initialized yet. The controller name
-    // will become the supertitle
-    $vv_subnavigation_tabsSupertitle = Inflector::humanize($vv_controller);
+    // Deep nested association that has not been initialized (there is no object yet).
+    // Resolve the root record via the primary link; fall back to the controller name.
+    $vv_subnavigation_tabsSupertitle = $this->Tab->getRootModelTitle() ?? Inflector::humanize($vv_controller);
   } else {
     // If we get here, it means that neither the request object nor its parent can give us a supertitle.
     // We need to fetch all the ids and get the supertitle from the root tab/node
