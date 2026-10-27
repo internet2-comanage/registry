@@ -26,12 +26,7 @@
  */
 
 // There are currently no directly configurable fields for this model.
-$alerts = [
-  [
-    'type' => 'information',
-    'message' => __d('information', 'plugin.config.none')
-  ]
-];
+$showNoConfigMessage = true;
 
 $subnav = [
   'tabs' => ['ExternalIdentitySources', 'ApiConnector.ApiSources', 'ExternalIdentitySources@action.search'],

@@ -28,12 +28,7 @@
 declare(strict_types = 1);
 
 // There are currently no directly configurable fields for this model.
-$alerts = [
-  [
-    'type' => 'information',
-    'message' => __d('information', 'plugin.config.none')
-  ]
-];
+$showNoConfigMessage = true;
 
 $this->Field->disableFormEditMode();
 

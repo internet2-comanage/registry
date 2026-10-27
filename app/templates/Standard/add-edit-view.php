@@ -71,6 +71,16 @@ if($vv_obj->deleted) {
   ];
 }
 
+// The view has signaled that it has no configuration, so show a message.
+// We do not always want to show this message simply when $fields is empty,
+// so we look for the specific flag.  
+if(!empty($showNoConfigMessage)) {
+  $alertMessages[] = [
+    'type' => 'information',
+    'message' => __d('information', 'plugin.config.none')
+  ]; 
+}
+
 // Include any configured messages from the $alerts array in the fields file
 $alertMessages = array_merge($alertMessages, $alerts ?? []);
 
