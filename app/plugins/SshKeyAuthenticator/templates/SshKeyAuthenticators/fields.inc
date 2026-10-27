@@ -27,6 +27,14 @@
 
 declare(strict_types = 1);
 
+// There are currently no directly configurable fields for this model.
+$alerts = [
+  [
+    'type' => 'information',
+    'message' => __d('information', 'plugin.config.none')
+  ]
+];
+
 $this->Field->disableFormEditMode();
 
 $subnav = [
@@ -34,13 +42,5 @@ $subnav = [
   'action' => [
     'Authenticators' => ['edit'],
     'SshKeyAuthenticator.SshKeyAuthenticators' => ['edit']
-  ]
-];
-
-// There are currently no configurable options for the SSH Key Authenticator
-$alerts = [
-  [
-    'type' => 'information',
-    'message' => __d('information', 'plugin.config.none')
   ]
 ];

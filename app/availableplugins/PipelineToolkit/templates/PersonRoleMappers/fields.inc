@@ -25,21 +25,14 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-// There are currently no directly configurable fields for this model.)
-$suppress_submit = true;
-
-// Top Links
-$topLinks[] = [
-  'icon'  => 'transform',
-  'order' => 'Default',
-  'label' => __d('pipeline_toolkit', 'controller.PersonRoleMappings', [99]),
-  'link'  => [
-    'plugin'                => 'PipelineToolkit',
-    'controller'            => 'PersonRoleMappings',
-    'action'                => 'index',
-    'person_role_mapper_id' => $vv_obj->id
-  ],
-  'class' => ''
+// There are currently no directly configurable fields for this model.
+$alerts = [
+  [
+    'type' => 'information',
+    'message' => __d('information', 'plugin.config.none')
+  ]
 ];
+
+$subnav = 'flanges';
 
 ?>

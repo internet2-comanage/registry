@@ -135,7 +135,8 @@ if(!empty($subnav) && file_exists(ROOT . DS . 'templates' . DS . 'Standard/subna
       ];
 
       // Check to see if the model names a specific layout
-      if(method_exists($modelsTable, 'getLayout')) {
+      // XXX This currently assumes that only the iframe layout will be named.
+      if(!isset($inIframe) && method_exists($modelsTable, 'getLayout')) {
         $action_configuration['class'] = 'cm-modal-link nospin'; // launch this in a modal
         $modalTitle = '';
         if(!empty($supertitle)) {

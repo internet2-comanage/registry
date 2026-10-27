@@ -42,6 +42,19 @@ class PersonRoleMappersTable extends Table {
   use \App\Lib\Traits\ValidationTrait;
 
   /**
+   * Provide the default layout
+   *
+   * @since  COmanage Registry v5.4.0
+   * @return string  Type of redirect
+   */
+  public function getLayout(string $action = ''): string {
+    return match($action) {
+      'index','add','edit','view','deleted' => 'iframe',
+      default => 'default'
+    };
+  }
+  
+  /**
    * Perform Cake Model initialization.
    *
    * @since  COmanage Registry v5.0.0

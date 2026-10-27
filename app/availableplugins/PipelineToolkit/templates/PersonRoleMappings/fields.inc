@@ -38,6 +38,8 @@ $fields = [
   'ordr'
 ];
 
+$subnav = 'flanges';
+
 ?>
 
 <script nonce="<?= $vv_js_nonce ?>">

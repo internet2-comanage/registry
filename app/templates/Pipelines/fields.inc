@@ -44,18 +44,8 @@ $fields = [
   // XXX Connections
 ];
 
-// Top Links
-$topLinks[] = [
-  'icon'  => 'nest_thermostat_gen_3',
-  'order' => 'Default',
-  'label' => __d('controller', 'Flanges', [99]),
-  'link'  => [
-    'controller'  => 'flanges',
-    'action'      => 'index',
-    'pipeline_id'      => $vv_obj->id
-  ],
-  'class' => ''
-];
+$subnav = 'pipelines';
+
 ?>
 
 <script nonce="<?= $vv_js_nonce ?>">

@@ -31,3 +31,5 @@ $fields = [
   'plugin',
   'ordr'
 ];
+
+$subnav = 'flanges';

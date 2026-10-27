@@ -66,7 +66,7 @@ $nestings = $vv_subnavigation_nested['tabs'] ?? [];
     // Construct Target URL
     $url = $this->Tab->constructLinkUrl($tab, $curId, $isNested);
     // Calculate Tab Style Class(es)
-    $linkClass = $this->Tab->getLinkClass($tab, $isNested, $nestings);
+    $linkClass = $this->Tab->getLinkClass($tab, $isNested, $nestings, (int)$curId);
     // Import <a> element in the DOM
     print $this->Html->link($title, $url, ['class' => $linkClass, 'escape' => false]);
     ?>

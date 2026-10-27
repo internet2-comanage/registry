@@ -152,6 +152,25 @@ $subnavConfig = [
       'ExternalIdentitySources@action.search' => [],
     ],
   ],
+  
+  // FLANGES
+  'flanges' => [
+    'tabs' => ['Flanges','Flanges.Plugin','Flanges.Hierarchy'],
+    'action' => [
+      'Flanges' => ['edit', 'view'],
+      'Flanges.Plugin' => ['edit'],
+      'Flanges.Hierarchy' => ['index'],
+    ],
+  ],
+  
+  // PIPELINES
+  'pipelines' => [
+    'tabs' => ['Pipelines', 'Flanges'],
+    'action' => [
+      'Pipelines' => ['edit', 'view'],
+      'Flanges' => ['index','edit'],
+    ],
+  ],
 ];
 
 // Do not render subnavigation if $subnav is empty or if we have no configuration array. 
@@ -179,8 +198,14 @@ if(!empty($subnav) && (is_array($subnav) || (is_string($subnav) && !empty($subna
       && in_array($vv_action, $tabsConfiguration['nested']['action'][$fullModelsName], true)
     )
     ||
-    ( // Special case enrollment flow steps
-      $subnav = 'steps'
+    ( // Special case enrollment flow steps and tabs from x.Hierarchy
+      $subnav === 'steps' 
+      || !empty(
+        array_filter(
+          $tabsConfiguration['tabs'], 
+          fn($t) => is_string($t) && str_ends_with($t, '.Hierarchy')
+        )
+      )
     )
   ) {
     print $this->element('subnavigation/navBar', ['subNavAttributes' => $tabsConfiguration]);
