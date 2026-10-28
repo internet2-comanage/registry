@@ -58,7 +58,7 @@
       "theme_id": { "type": "integer", "foreignkey": { "table": "themes", "column": "id" }},
       "traffic_detour_id": { "type": "integer", "foreignkey": { "table": "traffic_detours", "column": "id" }, "notnull": true },
       "type_id": { "type": "integer", "foreignkey": { "table": "types", "column": "id" }, "notnull": true },
-      "username": { "type": "string", "size": 128 },
+      "username": { "type": "string", "size": 256 },
       "valid_from": { "type": "datetime" },
       "valid_through": { "type": "datetime" }
     }

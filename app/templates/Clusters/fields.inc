@@ -33,4 +33,18 @@ $fields = [
   ]
 ];
 
-$subnav = 'standard';
+// Cluster plugins may define child models (eg Unix Cluster Groups), which get an extra tab.
+// The Hierarchy tab is skipped for plugins without such models.
+if(!empty($vv_obj['plugin'])) {
+  $subnav = [
+    'tabs' => ['Clusters', 'Clusters.Plugin', 'Clusters.Hierarchy'],
+    'action' => [
+      'Clusters' => ['edit'],
+      'Clusters.Plugin' => ['edit'],
+      'Clusters.Hierarchy' => ['index']
+    ],
+    'counter' => ['Clusters.Hierarchy'],
+  ];
+} else {
+  $subnav = 'standard';
+}

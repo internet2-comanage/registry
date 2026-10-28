@@ -1,0 +1,76 @@
+{
+  "types": {
+    "cluster": [
+      "UnixClusters"
+    ]
+  },
+  "schema": {
+    "tables": {
+      "unix_clusters": {
+        "columns": {
+          "id": {},
+          "cluster_id": {},
+          "sync_mode": { "type": "enum" },
+          "username_type_id": { "type": "integer", "foreignkey": { "table": "types", "column": "id" } },
+          "uid_type_id": { "type": "integer", "foreignkey": { "table": "types", "column": "id" } },
+          "default_shell": { "type": "string", "size": 64 },
+          "homedir_prefix": { "type": "string", "size": 64 },
+          "homedir_subdivisions": { "type": "integer" },
+          "groupname_type_id": { "type": "integer", "foreignkey": { "table": "types", "column": "id" } },
+          "gid_type_id": { "type": "integer", "foreignkey": { "table": "types", "column": "id" } },
+          "default_group_mode": {
+              "type": "enum",
+              "comment": "Explicit Existing/Personal mode, so that an empty default_group_id never implicitly means create a personal group per account"
+          },
+          "default_group_id": { "type": "integer", "foreignkey": { "table": "groups", "column": "id" }, "notnull": false }
+        },
+        "indexes": {
+          "unix_clusters_i1": { "columns": [ "cluster_id" ]},
+          "unix_clusters_i2": { "needed": false, "columns": [ "username_type_id" ]},
+          "unix_clusters_i3": { "needed": false, "columns": [ "uid_type_id" ]},
+          "unix_clusters_i4": { "needed": false, "columns": [ "groupname_type_id" ]},
+          "unix_clusters_i5": { "needed": false, "columns": [ "gid_type_id" ]},
+          "unix_clusters_i6": { "needed": false, "columns": [ "default_group_id" ]}
+        }
+      },
+      "unix_cluster_groups": {
+        "columns": {
+          "id": {},
+          "unix_cluster_id": { "type": "integer", "foreignkey": { "table": "unix_clusters", "column": "id" }, "notnull": true },
+          "group_id": { "notnull": true },
+          "origin": { "type": "enum" },
+          "person_id": { "notnull": false }
+        },
+        "indexes": {
+          "unix_cluster_groups_i1": { "columns": [ "unix_cluster_id" ]},
+          "unix_cluster_groups_i2": { "columns": [ "group_id" ]},
+          "unix_cluster_groups_i3": { "columns": [ "person_id" ]}
+        }
+      },
+      "unix_cluster_accounts": {
+        "columns": {
+          "id": {},
+          "unix_cluster_id": { "type": "integer", "foreignkey": { "table": "unix_clusters", "column": "id" }, "notnull": true },
+          "person_id": { "notnull": true },
+          "sync_mode": { "type": "enum" },
+          "status": {},
+          "username": {},
+          "uid": { "type": "integer" },
+          "gecos": { "type": "string", "size": 80 },
+          "login_shell": { "type": "string", "size": 64 },
+          "home_directory": { "type": "path" },
+          "primary_group_id": { "type": "integer", "foreignkey": { "table": "groups", "column": "id" } },
+          "valid_from": {},
+          "valid_through": {}
+        },
+        "indexes": {
+          "unix_cluster_accounts_i1": { "columns": [ "unix_cluster_id" ]},
+          "unix_cluster_accounts_i2": { "columns": [ "person_id" ]},
+          "unix_cluster_accounts_i3": { "columns": [ "unix_cluster_id", "username" ]},
+          "unix_cluster_accounts_i4": { "columns": [ "unix_cluster_id", "uid" ]},
+          "unix_cluster_accounts_i5": { "columns": [ "primary_group_id" ]}
+        }
+      }
+    }
+  }
+}

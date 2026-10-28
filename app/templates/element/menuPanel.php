@@ -113,6 +113,22 @@
             </li>
             <li>
               <?php
+                $menuUrl = $this->Url->build([
+                  'plugin'       => null,
+                  'controller'   => 'clusters',
+                  'action'       => 'index',
+                  '?'            => [
+                    'co_id' => $vv_cur_co->id
+                  ]
+                ]);
+              ?>
+              <a href="<?= $menuUrl ?>">
+                <em class="material-symbols" aria-hidden="true">dns</em>
+                <span class="menu-panel-link-text"><?= __d('controller', 'Clusters', [99]) ?></span>
+              </a>
+            </li>
+            <li>
+              <?php
                 $menuUrl = $this->Url->build(
                   ['plugin'       => null,
                    'controller'   => 'types',
@@ -455,6 +471,22 @@
               <a href="<?= $menuUrl ?>">
                 <em class="material-symbols" aria-hidden="true">lock</em>
                 <span class="menu-panel-link-text"><?= __d('controller', 'Authenticators', [99]) ?></span>
+              </a>
+            </li>
+            <li>
+              <?php
+                $menuUrl = $this->Url->build([
+                  'plugin'       => null,
+                  'controller'   => 'clusters',
+                  'action'       => 'index',
+                  '?'            => [
+                    'co_id' => $vv_cur_co->id
+                  ]
+                ]);
+              ?>
+              <a href="<?= $menuUrl ?>">
+                <em class="material-symbols" aria-hidden="true">dns</em>
+                <span class="menu-panel-link-text"><?= __d('controller', 'Clusters', [99]) ?></span>
               </a>
             </li>
             <?php /* Placeholders below. Replace with real links and text replacement:

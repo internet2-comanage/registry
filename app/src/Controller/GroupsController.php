@@ -30,6 +30,7 @@ declare(strict_types = 1);
 namespace App\Controller;
 
 // XXX not doing anything with Log yet
+use Cake\Event\EventInterface;
 use Cake\Log\Log;
 
 class GroupsController extends StandardController {
@@ -38,6 +39,29 @@ class GroupsController extends StandardController {
       'Groups.name' => 'asc'
     ]
   ];
+
+  /**
+   * Callback run prior to the request render.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  EventInterface $event Cake Event
+   * @return \Cake\Http\Response|null|void
+   */
+
+  public function beforeRender(EventInterface $event) {
+    if(in_array($this->request->getParam('action'), ['edit', 'view'], true)) {
+      $obj = $this->viewBuilder()->getVar('vv_obj');
+
+      if(!empty($obj->id)) {
+        // The Clusters that map this Group, as reported by each Cluster Plugin
+        $Clusters = $this->getTableLocator()->get('Clusters');
+
+        $this->set('vv_group_clusters', $Clusters->groupClusters((int)$obj->id));
+      }
+    }
+
+    return parent::beforeRender($event);
+  }
   
   /**
    * Reconcile a Group's memberships.

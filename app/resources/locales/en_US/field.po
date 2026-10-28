@@ -737,6 +737,9 @@ msgstr "Target Group"
 msgid "GroupNestings.target_group_id.desc"
 msgstr "Where the current group will be nested"
 
+msgid "Groups.clusters.desc"
+msgstr "Clusters that map this Group. Follow a link to see how the Group is provisioned to that Cluster."
+
 msgid "Groups.desc.admins"
 msgstr "{0} Administrators"
 
