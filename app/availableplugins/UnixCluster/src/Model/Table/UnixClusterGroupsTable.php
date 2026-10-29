@@ -29,12 +29,17 @@ declare(strict_types = 1);
 
 namespace UnixCluster\Model\Table;
 
+use App\Lib\Enum\GroupTypeEnum;
 use App\Lib\Enum\SuspendableStatusEnum;
+use App\Model\Entity\Person;
 use ArrayObject;
 use Cake\Datasource\EntityInterface;
+use Cake\Datasource\Exception\RecordNotFoundException;
 use Cake\Event\EventInterface;
+use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
+use Cake\Validation\Validation;
 use Cake\Validation\Validator;
 use UnixCluster\Lib\Enum\UnixClusterGroupOriginEnum;
 use UnixCluster\Model\Entity\UnixCluster;
@@ -127,12 +132,10 @@ class UnixClusterGroupsTable extends Table {
   public function availableGroups(int $unixClusterId, ?int $includeGroupId=null): array {
     $unixCluster = $this->UnixClusters->get($unixClusterId, contain: ['Clusters']);
 
-    $mapped = $this->find()
-                   ->select(['group_id'])
-                   ->where(['unix_cluster_id' => $unixClusterId]);
+    $mapped = $this->mappedGroupIds($unixClusterId);
 
     if(!empty($includeGroupId)) {
-      $mapped->where(['group_id IS NOT' => $includeGroupId]);
+      $mapped->where(['UnixClusterGroups.group_id IS NOT' => $includeGroupId]);
     }
 
     return $this->Groups->find('list', keyField: 'id', valueField: 'name')
@@ -194,10 +197,6 @@ class UnixClusterGroupsTable extends Table {
                 'uniqueGroupPerUnixCluster',
                 ['errorField' => 'group_id']);
 
-    $rules->add([$this, 'ruleGroupInCo'],
-                'groupInCo',
-                ['errorField' => 'group_id']);
-
     $rules->add([$this, 'rulePersonalGroupUnchanged'],
                 'personalGroupUnchanged',
                 ['errorField' => 'group_id']);
@@ -207,6 +206,74 @@ class UnixClusterGroupsTable extends Table {
                       ['errorField' => 'group_id']);
 
     return $rules;
+  }
+
+  /**
+   * Create a personal Group for a Person: the Group itself, its Group Name and GID
+   * Identifiers, the Person's membership and ownership, and its mapping as a
+   * Unix Cluster Group. The caller is expected to manage the transaction.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  UnixCluster $unixCluster Unix Cluster configuration
+   * @param  Person      $person      Person the Group is created for
+   * @param  string      $username    Username, used as the Group Name Identifier
+   * @param  string      $uid         UID, used as the GID Identifier
+   * @return int                      ID of the new Group
+   * @throws \RuntimeException
+   */
+
+  protected function createPersonalGroup(
+    UnixCluster $unixCluster,
+    Person $person,
+    string $username,
+    string $uid
+  ): int {
+    $Groups = $this->Groups->getTarget();
+
+    $group = $Groups->newEntity([
+      'co_id'       => $person->co_id,
+      'cou_id'      => null,
+      'name'        => __d('unix_cluster', 'information.UnixClusters.personal_group.name', [$username]),
+      'description' => __d('unix_cluster', 'information.UnixClusters.personal_group.desc', [
+                         $username,
+                         $this->UnixClusters->lookupClusterDescription($unixCluster)
+                       ]),
+      'open'        => false,
+      'status'      => SuspendableStatusEnum::Active,
+      'group_type'  => GroupTypeEnum::Standard
+    ]);
+
+    // Saving a new Group also creates its Owners Group
+    $Groups->saveOrFail($group);
+
+    foreach([
+      [$unixCluster->groupname_type_id, $username],
+      [$unixCluster->gid_type_id, $uid]
+    ] as [$typeId, $value]) {
+      $identifier = $Groups->Identifiers->newEntity([
+        'group_id'   => $group->id,
+        'identifier' => $value,
+        'type_id'    => $typeId,
+        'login'      => false,
+        'status'     => SuspendableStatusEnum::Active
+      ]);
+
+      $Groups->Identifiers->saveOrFail($identifier);
+    }
+
+    // The Person is a member of the Group, and an owner via its Owners Group
+    foreach(array_filter([$group->id, $group->owners_group_id]) as $memberGroupId) {
+      $membership = $Groups->GroupMembers->newEntity([
+        'group_id'  => $memberGroupId,
+        'person_id' => $person->id
+      ]);
+
+      $Groups->GroupMembers->saveOrFail($membership);
+    }
+
+    $this->mapPersonalGroup($unixCluster, $group->id, $person->id);
+
+    return $group->id;
   }
 
   /**
@@ -224,7 +291,8 @@ class UnixClusterGroupsTable extends Table {
 
     $groupname = $this->groupIdentifierValue($group->identifiers ?? [], $unixCluster->groupname_type_id);
     $gid = $this->groupIdentifierValue($group->identifiers ?? [], $unixCluster->gid_type_id);
-    $gidValid = ($gid !== null && $this->isValidGid($gid));
+    // A GID must be a positive integer
+    $gidValid = ($gid !== null && Validation::naturalNumber($gid));
 
     return [
       'groupname'     => $groupname,
@@ -235,6 +303,75 @@ class UnixClusterGroupsTable extends Table {
       // The Group Name Identifier, not the CO Group name, is what gets provisioned
       'name_differs'  => ($groupname !== null && !empty($group->name) && $groupname !== $group->name)
     ];
+  }
+
+  /**
+   * Find the Group with an active Identifier of the given type and value.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  int    $typeId     Identifier Type ID
+   * @param  string $identifier Identifier value
+   * @return int|null           Group ID, or null if not found
+   */
+
+  protected function findGroupByIdentifier(int $typeId, string $identifier): ?int {
+    try {
+      return $this->Groups->Identifiers->lookupGroup($typeId, $identifier);
+    }
+    catch(RecordNotFoundException $e) {
+      return null;
+    }
+  }
+
+  /**
+   * Find or create the personal Group to use as the Default Group of a new Account.
+   * A Group with an Identifier of the Group Name Type matching the username is used
+   * if one exists (and mapped to the Unix Cluster if it isn't already), otherwise a
+   * new Group is created. The caller is expected to manage the transaction.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  UnixCluster $unixCluster Unix Cluster configuration
+   * @param  Person      $person      Person
+   * @param  string      $username    Username of the new Account
+   * @param  string      $uid         UID of the new Account
+   * @return array                    Array of 'group_id' and 'created' (true if a new Group was created)
+   * @throws \RuntimeException
+   */
+
+  public function findOrCreatePersonalGroup(
+    UnixCluster $unixCluster,
+    Person $person,
+    string $username,
+    string $uid
+  ): array {
+    $groupId = $this->findGroupByIdentifier($unixCluster->groupname_type_id, $username);
+
+    if(!empty($groupId)) {
+      // Make sure the existing Group is available to this Unix Cluster
+      if(!$this->isMapped($unixCluster->id, $groupId)) {
+        $this->mapPersonalGroup($unixCluster, $groupId, $person->id);
+      }
+
+      return ['group_id' => $groupId, 'created' => false];
+    }
+
+    // The new Group's GID is the Account's UID, so it must not already be in use
+    $gidGroupId = $this->findGroupByIdentifier($unixCluster->gid_type_id, $uid);
+
+    if(!empty($gidGroupId)) {
+      $gidGroup = $this->Groups->get($gidGroupId);
+
+      throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusters.assign.gid.exists', [$uid, $gidGroup->name]));
+    }
+
+    try {
+      $groupId = $this->createPersonalGroup($unixCluster, $person, $username, $uid);
+    }
+    catch(\Exception $e) {
+      throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusters.assign.personal_group', [$e->getMessage()]));
+    }
+
+    return ['group_id' => $groupId, 'created' => true];
   }
 
   /**
@@ -286,15 +423,56 @@ class UnixClusterGroupsTable extends Table {
   }
 
   /**
-   * Determine if a value is usable as a Unix GID, ie a positive integer.
+   * Determine if a Group is mapped as a Unix Cluster Group of a Unix Cluster.
    *
    * @since  COmanage Registry v5.4.0
-   * @param  string $gid Candidate GID
-   * @return bool        true if the value is a positive integer, false otherwise
+   * @param  int  $unixClusterId Unix Cluster ID
+   * @param  int  $groupId       Group ID
+   * @return bool                true if the Group is mapped, false otherwise
    */
 
-  public function isValidGid(string $gid): bool {
-    return (bool)preg_match('/^[1-9][0-9]*$/', $gid);
+  public function isMapped(int $unixClusterId, int $groupId): bool {
+    return $this->exists([
+      'UnixClusterGroups.unix_cluster_id' => $unixClusterId,
+      'UnixClusterGroups.group_id'        => $groupId
+    ]);
+  }
+
+  /**
+   * Map a Group as the personal Unix Cluster Group of a Person.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  UnixCluster $unixCluster Unix Cluster configuration
+   * @param  int         $groupId     Group ID
+   * @param  int         $personId    ID of the Person the Group belongs to
+   * @throws \RuntimeException
+   */
+
+  protected function mapPersonalGroup(UnixCluster $unixCluster, int $groupId, int $personId): void {
+    // Origin and Person are only accepted with the trustedOrigin option
+    $unixClusterGroup = $this->newEntity([
+      'unix_cluster_id' => $unixCluster->id,
+      'group_id'        => $groupId,
+      'origin'          => UnixClusterGroupOriginEnum::Personal,
+      'person_id'       => $personId
+    ], ['trustedOrigin' => true]);
+
+    $this->saveOrFail($unixClusterGroup);
+  }
+
+  /**
+   * Obtain a query for the IDs of the Groups mapped to a Unix Cluster, suitable
+   * for use as a subquery.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  int         $unixClusterId Unix Cluster ID
+   * @return SelectQuery                Query selecting group_id
+   */
+
+  public function mappedGroupIds(int $unixClusterId): SelectQuery {
+    return $this->find()
+                ->select(['UnixClusterGroups.group_id'])
+                ->where(['UnixClusterGroups.unix_cluster_id' => $unixClusterId]);
   }
 
   /**
@@ -306,9 +484,7 @@ class UnixClusterGroupsTable extends Table {
    */
 
   public function memberCounts(int $unixClusterId): array {
-    $groupIds = $this->find()
-                     ->select(['group_id'])
-                     ->where(['unix_cluster_id' => $unixClusterId]);
+    $groupIds = $this->mappedGroupIds($unixClusterId);
 
     $GroupMembers = $this->Groups->GroupMembers;
 
@@ -323,29 +499,6 @@ class UnixClusterGroupsTable extends Table {
                  ->all()
                  ->combine('group_id', 'members')
                  ->toArray();
-  }
-
-  /**
-   * Application Rule to determine if the Group is in the same CO as the Unix Cluster.
-   *
-   * @since  COmanage Registry v5.4.0
-   * @param  EntityInterface $entity  Entity to be validated
-   * @param  array           $options Application rule options
-   * @return string|bool              true if the Rule check passes, an error string otherwise
-   */
-
-  public function ruleGroupInCo(EntityInterface $entity, array $options): string|bool {
-    if(empty($entity->group_id) || !$entity->isDirty('group_id')) {
-      return true;
-    }
-
-    $group = $this->Groups->find()->where(['Groups.id' => $entity->group_id])->first();
-
-    if(empty($group) || $group->co_id != $this->calculateCoForRecord($entity)) {
-      return __d('unix_cluster', 'error.UnixClusterGroups.co');
-    }
-
-    return true;
   }
 
   /**

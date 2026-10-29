@@ -29,16 +29,21 @@ declare(strict_types = 1);
 
 namespace UnixCluster\Model\Table;
 
+use App\Lib\Enum\ActionEnum;
+use App\Lib\Enum\ClusterStatusEnum;
+use App\Lib\Enum\ProvisioningContextEnum;
 use App\Lib\Enum\SuspendableStatusEnum;
 use App\Model\Entity\Cluster;
+use App\Model\Entity\Person;
 use ArrayObject;
 use Cake\Datasource\EntityInterface;
 use Cake\Event\EventInterface;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
-use Cake\ORM\TableRegistry;
+use Cake\Validation\Validation;
 use Cake\Validation\Validator;
 use UnixCluster\Lib\Enum\DefaultGroupModeEnum;
+use UnixCluster\Lib\Enum\UnixClusterAccountStatusEnum;
 use UnixCluster\Lib\Enum\UnixClusterGroupOriginEnum;
 use UnixCluster\Lib\Enum\UnixClusterSyncModeEnum;
 use UnixCluster\Lib\Enum\UnixShellEnum;
@@ -54,6 +59,7 @@ class UnixClustersTable extends Table {
   use \App\Lib\Traits\QueryModificationTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
+  use \UnixCluster\Lib\Traits\DerivationSummaryTrait;
 
   // Identifier Type foreign keys configured on a Unix Cluster. The first two
   // are applied to Person Identifiers, the second two to Group Identifiers,
@@ -107,10 +113,16 @@ class UnixClustersTable extends Table {
          ->setDependent(true)
          ->setForeignKey('unix_cluster_id')
          ->setCascadeCallbacks(true);
+    $this->hasMany('UnixCluster.UnixClusterAccounts')
+         ->setDependent(true)
+         ->setForeignKey('unix_cluster_id')
+         ->setCascadeCallbacks(true);
 
     // Relations from the perspective of Core models, so that Types and Groups
-    // in use by a Unix Cluster are protected, and Unix Cluster Groups are
-    // removed along with their CO Group (or the Person they were created for).
+    // in use by a Unix Cluster (or as the Primary Group of an Account) are
+    // protected, Unix Cluster Groups are removed along with their CO Group (or
+    // the Person they were created for), and Accounts are removed along with
+    // their Person.
     $this->hasManyPlugins([
       'Types' => [
         [
@@ -156,11 +168,25 @@ class UnixClustersTable extends Table {
             'dependent' => true,
             'cascadeCallbacks' => true
           ]
+        ],
+        [
+          'alias' => 'UnixClusterAccountPrimaryGroups',
+          'targetModel' => 'UnixCluster.UnixClusterAccounts',
+          'config' => [
+            'foreignKey' => 'primary_group_id'
+          ]
         ]
       ],
       'People' => [
         [
           'targetModel' => 'UnixCluster.UnixClusterGroups',
+          'config' => [
+            'dependent' => true,
+            'cascadeCallbacks' => true
+          ]
+        ],
+        [
+          'targetModel' => 'UnixCluster.UnixClusterAccounts',
           'config' => [
             'dependent' => true,
             'cascadeCallbacks' => true
@@ -218,6 +244,8 @@ class UnixClustersTable extends Table {
         'entity' => [
           'delete' =>   false, // Delete the pluggable object instead
           'edit' =>     ['platformAdmin', 'coAdmin'],
+          // Linked from the Cluster Status page, see UnixClustersController::manage()
+          'manage' =>   ['platformAdmin', 'coAdmin'],
           'view' =>     ['platformAdmin', 'coAdmin']
         ],
         // Actions that operate over a table (ie: do not require an $id)
@@ -227,6 +255,83 @@ class UnixClustersTable extends Table {
         ]
       ]
     ]);
+  }
+
+  /**
+   * Assign a Unix Cluster Account for a Person, in accordance with the Unix
+   * Cluster configuration. At most one Account is created automatically per
+   * Person, any additional Accounts must be created manually.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  Cluster $cluster  Cluster, as passed by ClustersTable::assign()
+   * @param  int     $personId Person ID
+   * @return bool              true if an Account was created, false if the Person already has one
+   * @throws \RuntimeException
+   */
+
+  public function assign(Cluster $cluster, int $personId): bool {
+    $unixCluster = $this->getForCluster($cluster);
+
+    if($this->UnixClusterAccounts->exists([
+         'UnixClusterAccounts.unix_cluster_id' => $unixCluster->id,
+         'UnixClusterAccounts.person_id'       => $personId
+       ])) {
+      return false;
+    }
+
+    $person = $this->lookupPerson($cluster, $personId);
+
+    $username = $this->requireUsername($unixCluster, $person);
+    $uid = $this->requireUid($unixCluster, $person);
+
+    $cxn = $this->getConnection();
+    $cxn->begin();
+
+    try {
+      $defaultGroup = $this->resolveDefaultGroup($unixCluster, $person, $username, $uid);
+
+      $account = $this->UnixClusterAccounts->newEntity([
+        'unix_cluster_id'  => $unixCluster->id,
+        'person_id'        => $personId,
+        // The Account keeps the Sync Mode the Unix Cluster had when it was created
+        'sync_mode'        => $unixCluster->sync_mode,
+        'status'           => UnixClusterAccountStatusEnum::Active,
+        'username'         => $username,
+        'uid'              => (int)$uid,
+        'gecos'            => $this->UnixClusterAccounts->calculateGecos($person->primary_name ?? null),
+        'login_shell'      => $unixCluster->default_shell,
+        'home_directory'   => $this->UnixClusterAccounts->calculateHomeDirectory($unixCluster, $username),
+        'primary_group_id' => $defaultGroup['group_id'],
+        'valid_from'       => null,
+        'valid_through'    => null
+      ]);
+
+      $this->UnixClusterAccounts->saveOrFail($account);
+
+      $this->Clusters->Cos->People->recordHistory(
+        $account,
+        ActionEnum::MVEAAdded,
+        __d('unix_cluster', 'result.UnixClusterAccounts.assigned', [
+          $username,
+          $uid,
+          $cluster->description
+        ])
+      );
+
+      $cxn->commit();
+    }
+    catch(\Exception $e) {
+      $cxn->rollback();
+
+      throw new \RuntimeException($e->getMessage());
+    }
+
+    // Now that the transaction has been committed, provision the new personal Group
+    if($defaultGroup['created']) {
+      $this->provisionGroup($defaultGroup['group_id']);
+    }
+
+    return true;
   }
 
   /**
@@ -270,253 +375,6 @@ class UnixClustersTable extends Table {
   }
 
   /**
-   * Calculate the home directory for a username, in accordance with the
-   * Unix Cluster configuration.
-   *
-   * @since  COmanage Registry v5.4.0
-   * @param  UnixCluster $unixCluster Unix Cluster configuration
-   * @param  string      $username    Username to use as basis for home directory
-   * @return string                   Home Directory
-   */
-
-  public function calculateHomeDirectory(UnixCluster $unixCluster, string $username): string {
-    $affix = $username;
-    $subdivisions = (int)($unixCluster->homedir_subdivisions ?? 0);
-
-    if($subdivisions > 0) {
-      $infix = "";
-
-      // Don't fail if the username is shorter than the number of subdivisions
-      $levels = min($subdivisions, mb_strlen($username));
-
-      for($i = 0;$i < $levels;$i++) {
-        $infix .= mb_substr($username, $i, 1) . "/";
-      }
-
-      $affix = $infix . $affix;
-    }
-
-    // Avoid a double slash if the prefix was configured with a trailing slash (or is "/")
-    return rtrim((string)$unixCluster->homedir_prefix, "/") . "/" . $affix;
-  }
-
-  /**
-   * Describe how Unix Cluster Account and Group attributes are derived from this
-   * configuration, using sample values. This is intended to make the effects of the
-   * configuration visible before any Account is created.
-   *
-   * @since  COmanage Registry v5.4.0
-   * @param  UnixCluster $unixCluster Unix Cluster configuration
-   * @param  string      $sampleUser  Sample username
-   * @param  int         $sampleUid   Sample UID
-   * @return array                    Derivation summary
-   */
-
-  public function derivationSummary(
-    UnixCluster $unixCluster,
-    string $sampleUser='jsmith',
-    int $sampleUid=1001
-  ): array {
-    $typeNames = $this->lookupTypeNames($unixCluster);
-
-    return [
-      'sample' => [
-        'username' => $sampleUser,
-        'uid'      => $sampleUid
-      ],
-      'account'       => $this->deriveAccountAttributes($unixCluster, $typeNames, $sampleUser, $sampleUid),
-      'group'         => $this->deriveGroupAttributes($typeNames),
-      'default_group' => $this->deriveDefaultGroup($unixCluster, $typeNames, $sampleUser, $sampleUid),
-      // Localization keys (unix_cluster domain) for warnings that apply to this configuration
-      'warnings'      => $this->derivationWarnings($unixCluster)
-    ];
-  }
-
-  /**
-   * Determine the warnings (as unix_cluster localization keys) that apply to a
-   * Unix Cluster configuration.
-   *
-   * @since  COmanage Registry v5.4.0
-   * @param  UnixCluster $unixCluster Unix Cluster configuration
-   * @return array                    Array of localization keys
-   */
-
-  protected function derivationWarnings(UnixCluster $unixCluster): array {
-    return match($unixCluster->default_group_mode ?? null) {
-      DefaultGroupModeEnum::Existing => empty($unixCluster->default_group_id)
-                                        ? ['information.UnixClusters.default_group.none']
-                                        : [],
-      DefaultGroupModeEnum::Personal => ['information.UnixClusters.gid_space'],
-      default                        => []
-    };
-  }
-
-  /**
-   * Describe how Unix Cluster Account attributes are derived.
-   *
-   * @since  COmanage Registry v5.4.0
-   * @param  UnixCluster $unixCluster Unix Cluster configuration
-   * @param  array       $typeNames   Type display names, keyed on type field
-   * @param  string      $sampleUser  Sample username
-   * @param  int         $sampleUid   Sample UID
-   * @return array                    Account attribute derivation
-   */
-
-  protected function deriveAccountAttributes(
-    UnixCluster $unixCluster,
-    array $typeNames,
-    string $sampleUser,
-    int $sampleUid
-  ): array {
-    return [
-      'sync_mode' => [
-        'value' => $unixCluster->sync_mode ?? null,
-        'label' => !empty($unixCluster->sync_mode)
-                   ? UnixClusterSyncModeEnum::getLocalization($unixCluster->sync_mode)
-                   : null
-      ],
-      'username' => [
-        'type'    => $typeNames['username_type_id'],
-        'example' => $sampleUser
-      ],
-      'uid' => [
-        'type'    => $typeNames['uid_type_id'],
-        'example' => $sampleUid
-      ],
-      'home_directory' => [
-        'prefix'       => $unixCluster->homedir_prefix ?? null,
-        'subdivisions' => (int)($unixCluster->homedir_subdivisions ?? 0),
-        'example'      => !empty($unixCluster->homedir_prefix)
-                          ? $this->calculateHomeDirectory($unixCluster, $sampleUser)
-                          : null
-      ],
-      'login_shell' => [
-        'example' => $unixCluster->default_shell ?? null
-      ],
-      // GECOS is always populated from the Person's Primary Name
-      'gecos' => [
-        'source' => 'PrimaryName'
-      ]
-    ];
-  }
-
-  /**
-   * Describe how the Default Group of a Unix Cluster Account is determined.
-   *
-   * @since  COmanage Registry v5.4.0
-   * @param  UnixCluster $unixCluster Unix Cluster configuration
-   * @param  array       $typeNames   Type display names, keyed on type field
-   * @param  string      $sampleUser  Sample username
-   * @param  int         $sampleUid   Sample UID
-   * @return array                    Default Group derivation
-   */
-
-  protected function deriveDefaultGroup(
-    UnixCluster $unixCluster,
-    array $typeNames,
-    string $sampleUser,
-    int $sampleUid
-  ): array {
-    $mode = $unixCluster->default_group_mode ?? null;
-
-    return [
-      'mode'     => $mode,
-      'label'    => !empty($mode) ? DefaultGroupModeEnum::getLocalization($mode) : null,
-      'group'    => $mode == DefaultGroupModeEnum::Existing
-                    ? $this->deriveExistingGroup($unixCluster)
-                    : null,
-      'personal' => $mode == DefaultGroupModeEnum::Personal
-                    ? $this->derivePersonalGroup($unixCluster, $typeNames, $sampleUser, $sampleUid)
-                    : null
-    ];
-  }
-
-  /**
-   * Describe the configured Default Group, in Existing Group mode.
-   *
-   * @since  COmanage Registry v5.4.0
-   * @param  UnixCluster $unixCluster Unix Cluster configuration
-   * @return array|null               Default Group id and name, or null if not set
-   */
-
-  protected function deriveExistingGroup(UnixCluster $unixCluster): ?array {
-    if(empty($unixCluster->default_group_id)) {
-      return null;
-    }
-
-    $group = $this->DefaultGroups->find()
-                                 ->where(['DefaultGroups.id' => $unixCluster->default_group_id])
-                                 ->first();
-
-    return [
-      'id'   => (int)$unixCluster->default_group_id,
-      'name' => $group->name ?? null
-    ];
-  }
-
-  /**
-   * Describe how Unix Cluster Group attributes are derived.
-   *
-   * @since  COmanage Registry v5.4.0
-   * @param  array $typeNames Type display names, keyed on type field
-   * @return array            Group attribute derivation
-   */
-
-  protected function deriveGroupAttributes(array $typeNames): array {
-    return [
-      'groupname' => [
-        'type' => $typeNames['groupname_type_id']
-      ],
-      'gid' => [
-        'type' => $typeNames['gid_type_id']
-      ]
-    ];
-  }
-
-  /**
-   * Describe the recipe used to find or create a personal Default Group, in
-   * Personal Group mode. A new Group is only created when no Group with a
-   * matching Group Name Identifier already exists.
-   *
-   * @since  COmanage Registry v5.4.0
-   * @param  UnixCluster $unixCluster Unix Cluster configuration
-   * @param  array       $typeNames   Type display names, keyed on type field
-   * @param  string      $sampleUser  Sample username
-   * @param  int         $sampleUid   Sample UID
-   * @return array                    Personal Group recipe
-   */
-
-  protected function derivePersonalGroup(
-    UnixCluster $unixCluster,
-    array $typeNames,
-    string $sampleUser,
-    int $sampleUid
-  ): array {
-    $clusterDescription = $this->lookupClusterDescription($unixCluster);
-
-    return [
-      'lookup' => [
-        'type'  => $typeNames['groupname_type_id'],
-        'value' => $sampleUser
-      ],
-      'name'        => __d('unix_cluster', 'information.UnixClusters.personal_group.name', [$sampleUser]),
-      'description' => __d('unix_cluster', 'information.UnixClusters.personal_group.desc', [$sampleUser, $clusterDescription]),
-      'identifiers' => [
-        [
-          'type'  => $typeNames['groupname_type_id'],
-          'value' => $sampleUser
-        ],
-        [
-          'type'  => $typeNames['gid_type_id'],
-          'value' => (string)$sampleUid
-        ]
-      ],
-      'member' => true,
-      'owner'  => true
-    ];
-  }
-
-  /**
    * Generate a display field for the given entity, using the parent Cluster's description.
    *
    * @since  COmanage Registry v5.4.0
@@ -533,6 +391,41 @@ class UnixClustersTable extends Table {
   }
 
   /**
+   * Find the Unix Cluster configuration for a Cluster, with its parent Cluster.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  Cluster          $cluster Cluster
+   * @return UnixCluster|null          Unix Cluster configuration, or null if not found
+   */
+
+  protected function findForCluster(Cluster $cluster): ?UnixCluster {
+    return $this->find()
+                ->where(['UnixClusters.cluster_id' => $cluster->id])
+                ->contain(['Clusters'])
+                ->first();
+  }
+
+  /**
+   * Obtain the Unix Cluster configuration for a Cluster.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  Cluster     $cluster Cluster
+   * @return UnixCluster          Unix Cluster configuration
+   * @throws \RuntimeException
+   */
+
+  public function getForCluster(Cluster $cluster): UnixCluster {
+    $unixCluster = $this->findForCluster($cluster);
+
+    if(empty($unixCluster)) {
+      throw new \RuntimeException(__d('error', 'notfound', [__d('unix_cluster', 'controller.UnixClusters', [1]) . ' ' . $cluster->id]));
+    }
+
+    return $unixCluster;
+  }
+
+
+  /**
    * Describe how a Group is mapped to the Unix Cluster of a Cluster, for display
    * on the Group's page.
    *
@@ -543,9 +436,7 @@ class UnixClustersTable extends Table {
    */
 
   public function groupClusters(Cluster $cluster, int $groupId): array {
-    $unixCluster = $this->find()
-                        ->where(['UnixClusters.cluster_id' => $cluster->id])
-                        ->first();
+    $unixCluster = $this->findForCluster($cluster);
 
     if(empty($unixCluster)) {
       return [];
@@ -597,7 +488,7 @@ class UnixClustersTable extends Table {
    * @return string|null              Cluster description, or null if not available
    */
 
-  protected function lookupClusterDescription(UnixCluster $unixCluster): ?string {
+  public function lookupClusterDescription(UnixCluster $unixCluster): ?string {
     if(!empty($unixCluster->cluster->description)) {
       return $unixCluster->cluster->description;
     }
@@ -607,6 +498,33 @@ class UnixClustersTable extends Table {
     }
 
     return null;
+  }
+
+  /**
+   * Obtain a Person in the Cluster's CO, with Primary Name.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  Cluster $cluster  Cluster
+   * @param  int     $personId Person ID
+   * @return Person            Person
+   * @throws \RuntimeException
+   */
+
+  protected function lookupPerson(Cluster $cluster, int $personId): Person {
+    $person = $this->Clusters->Cos->People->find()
+                                          ->where([
+                                            'People.id'    => $personId,
+                                            // This ensures the Person is in the same CO as the Cluster
+                                            'People.co_id' => $cluster->co_id
+                                          ])
+                                          ->contain(['PrimaryName'])
+                                          ->first();
+
+    if(empty($person)) {
+      throw new \RuntimeException(__d('error', 'notfound', [__d('controller', 'People', [1]) . ' ' . $personId]));
+    }
+
+    return $person;
   }
 
   /**
@@ -650,21 +568,141 @@ class UnixClustersTable extends Table {
    */
 
   public function mappedGroups(int $unixClusterId): array {
-    $groupIds = $this->UnixClusterGroups->find()
-                                        ->select(['group_id'])
-                                        ->where(['unix_cluster_id' => $unixClusterId]);
-
     return $this->DefaultGroups->find('list', keyField: 'id', valueField: 'name')
-                               ->where(['DefaultGroups.id IN' => $groupIds])
+                               ->where(['DefaultGroups.id IN' => $this->UnixClusterGroups->mappedGroupIds($unixClusterId)])
                                ->orderBy(['DefaultGroups.name' => 'ASC'])
                                ->toArray();
   }
 
   /**
+   * Marshal the Unix Cluster data for provisioning a Person.
+   *
+   * Placeholder: returns no data until provisioning support is implemented.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  Cluster $cluster  Cluster
+   * @param  int     $personId Person ID
+   * @return array             Array of entities to provision, keyed on model name
+   */
+
+  public function marshalProvisioningData(Cluster $cluster, int $personId): array {
+    // TODO: Return the Person's Active/GracePeriod UnixClusterAccounts and the usable
+    //       UnixClusterGroups the Person is a member of (Step 7)
+    return [];
+  }
+
+  /**
+   * Request provisioning for a Group. A failure is logged, but not raised, since
+   * the Group has already been committed.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  int $groupId Group ID
+   */
+
+  protected function provisionGroup(int $groupId): void {
+    try {
+      $this->DefaultGroups->requestProvisioning(id: $groupId, context: ProvisioningContextEnum::Automatic);
+    }
+    catch(\Exception $e) {
+      $this->llog('error', "Provisioning failed for Group $groupId: " . $e->getMessage());
+    }
+  }
+
+  /**
+   * Obtain the UID for a new Account from the Person's Identifiers. The UID must
+   * exist, must be a positive integer, and must not be in use by another Account
+   * in this Unix Cluster.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  UnixCluster $unixCluster Unix Cluster configuration
+   * @param  Person      $person      Person
+   * @return string                   UID
+   * @throws \RuntimeException
+   */
+
+  protected function requireUid(UnixCluster $unixCluster, Person $person): string {
+    $uid = $this->Clusters->Cos->People->Identifiers->lookupForPerson((int)$unixCluster->uid_type_id, $person->id);
+
+    if($uid === null) {
+      throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusters.assign.uid.missing', [
+        $this->lookupTypeNames($unixCluster)['uid_type_id'] ?? $unixCluster->uid_type_id
+      ]));
+    }
+
+    // A UID must be a positive integer
+    if(!Validation::naturalNumber($uid)) {
+      throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusters.assign.uid.invalid', [$uid]));
+    }
+
+    if($this->UnixClusterAccounts->isInUse($unixCluster->id, 'uid', (int)$uid)) {
+      throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusterAccounts.uid.exists', [$uid]));
+    }
+
+    return $uid;
+  }
+
+  /**
+   * Obtain the username for a new Account from the Person's Identifiers. The
+   * username must exist and must not be in use by another Account in this Unix Cluster.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  UnixCluster $unixCluster Unix Cluster configuration
+   * @param  Person      $person      Person
+   * @return string                   Username
+   * @throws \RuntimeException
+   */
+
+  protected function requireUsername(UnixCluster $unixCluster, Person $person): string {
+    $username = $this->Clusters->Cos->People->Identifiers->lookupForPerson((int)$unixCluster->username_type_id, $person->id);
+
+    if($username === null) {
+      throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusters.assign.username.missing', [
+        $this->lookupTypeNames($unixCluster)['username_type_id'] ?? $unixCluster->username_type_id
+      ]));
+    }
+
+    if($this->UnixClusterAccounts->isInUse($unixCluster->id, 'username', $username)) {
+      throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusterAccounts.username.exists', [$username]));
+    }
+
+    return $username;
+  }
+
+  /**
+   * Determine the Default Group of a new Account, in accordance with the
+   * Default Group Mode.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  UnixCluster $unixCluster Unix Cluster configuration
+   * @param  Person      $person      Person
+   * @param  string      $username    Username of the new Account
+   * @param  string      $uid         UID of the new Account
+   * @return array                    Array of 'group_id' and 'created' (true if a new Group was created)
+   * @throws \RuntimeException
+   */
+
+  protected function resolveDefaultGroup(
+    UnixCluster $unixCluster,
+    Person $person,
+    string $username,
+    string $uid
+  ): array {
+    return match($unixCluster->default_group_mode) {
+      DefaultGroupModeEnum::Existing => [
+        'group_id' => $this->verifyExistingDefaultGroup($unixCluster, $person),
+        'created'  => false
+      ],
+      DefaultGroupModeEnum::Personal => $this->UnixClusterGroups->findOrCreatePersonalGroup($unixCluster, $person, $username, $uid),
+      default => throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusters.assign.mode'))
+    };
+  }
+
+  /**
    * Application Rule to determine if the Default Group is valid. If set, the Default
-   * Group Mode must be Existing Group, and the Group must be in the same CO as the
-   * Unix Cluster and mapped as one of its Unix Cluster Groups. An empty Default Group
-   * is permitted (since no Groups can be mapped before the configuration is first saved).
+   * Group Mode must be Existing Group, and the Group must be mapped as one of the
+   * Unix Cluster's Unix Cluster Groups. An empty Default Group is permitted (since
+   * no Groups can be mapped before the configuration is first saved). That the Group
+   * is in the same CO is enforced by the core RuleBuilderEventListener (GMR-2).
    *
    * @since  COmanage Registry v5.4.0
    * @param  EntityInterface $entity  Entity to be validated
@@ -681,19 +719,8 @@ class UnixClustersTable extends Table {
       return __d('unix_cluster', 'error.UnixClusters.default_group_id.mode');
     }
 
-    $Groups = TableRegistry::getTableLocator()->get('Groups');
-
-    $group = $Groups->find()->where(['Groups.id' => $entity->default_group_id])->first();
-
-    if(empty($group) || $group->co_id != $this->calculateCoForRecord($entity)) {
-      return __d('unix_cluster', 'error.UnixClusters.default_group_id.co');
-    }
-
     if(empty($entity->id)
-       || !$this->UnixClusterGroups->exists([
-            'unix_cluster_id' => $entity->id,
-            'group_id'        => $entity->default_group_id
-          ])) {
+       || !$this->UnixClusterGroups->isMapped($entity->id, (int)$entity->default_group_id)) {
       return __d('unix_cluster', 'error.UnixClusters.default_group_id.mapped');
     }
 
@@ -701,8 +728,9 @@ class UnixClustersTable extends Table {
   }
 
   /**
-   * Application Rule to determine if a configured Type is an active Identifier Type
-   * in the same CO as the Unix Cluster.
+   * Application Rule to determine if a configured Type is an active Identifier Type.
+   * That the Type is in the same CO is enforced by the core RuleBuilderEventListener
+   * (GMR-2).
    *
    * @since  COmanage Registry v5.4.0
    * @param  EntityInterface $entity  Entity to be validated
@@ -723,12 +751,63 @@ class UnixClustersTable extends Table {
 
     if(empty($type)
        || $type->attribute != 'Identifiers.type'
-       || $type->status != SuspendableStatusEnum::Active
-       || $type->co_id != $this->calculateCoForRecord($entity)) {
+       || $type->status != SuspendableStatusEnum::Active) {
       return __d('unix_cluster', 'error.UnixClusters.type_id');
     }
 
     return true;
+  }
+
+  /**
+   * Obtain the status of a Person's Unix Cluster Accounts.
+   *
+   * Placeholder: returns a static result until Account status is implemented.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  Cluster $cluster  Cluster
+   * @param  int     $personId Person ID
+   * @return array             Array with 'status' (ClusterStatusEnum) and 'comment' keys
+   */
+
+  public function status(Cluster $cluster, int $personId): array {
+    // TODO: Map the Person's Unix Cluster Accounts to ClusterStatusEnum (Step 7)
+    return [
+      'status'  => ClusterStatusEnum::NotCreated,
+      'comment' => __d('unix_cluster', 'information.notImplemented')
+    ];
+  }
+
+  /**
+   * Verify the Default Group of a new Account in Existing Group mode. A Default
+   * Group must be set, must be mapped as a Unix Cluster Group of this Unix Cluster,
+   * and the Person must be a member of it.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  UnixCluster $unixCluster Unix Cluster configuration
+   * @param  Person      $person      Person
+   * @return int                      Default Group ID
+   * @throws \RuntimeException
+   */
+
+  protected function verifyExistingDefaultGroup(UnixCluster $unixCluster, Person $person): int {
+    if(empty($unixCluster->default_group_id)) {
+      throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusters.assign.default_group.none'));
+    }
+
+    $groupId = (int)$unixCluster->default_group_id;
+    $group = $this->DefaultGroups->find()->where(['DefaultGroups.id' => $groupId])->first();
+    $groupName = $group->name ?? (string)$groupId;
+
+    if(empty($group)
+       || !$this->UnixClusterGroups->isMapped($unixCluster->id, $groupId)) {
+      throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusters.assign.default_group.mapped', [$groupName]));
+    }
+
+    if(!$this->DefaultGroups->GroupMembers->isMember($groupId, $person->id)) {
+      throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusters.assign.default_group.member', [$groupName]));
+    }
+
+    return $groupId;
   }
 
   /**

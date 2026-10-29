@@ -37,6 +37,18 @@ msgstr "Use an Existing Group"
 msgid "enumeration.DefaultGroupModeEnum.PG"
 msgstr "Create a New Group For Each Account"
 
+msgid "enumeration.UnixClusterAccountStatusEnum.A"
+msgstr "Active"
+
+msgid "enumeration.UnixClusterAccountStatusEnum.D"
+msgstr "Deleted"
+
+msgid "enumeration.UnixClusterAccountStatusEnum.GP"
+msgstr "Grace Period"
+
+msgid "enumeration.UnixClusterAccountStatusEnum.S"
+msgstr "Suspended"
+
 msgid "enumeration.UnixClusterGroupOriginEnum.M"
 msgstr "Manually Linked"
 
@@ -70,11 +82,17 @@ msgstr "/bin/tcsh"
 msgid "enumeration.UnixShellEnum./bin/zsh"
 msgstr "/bin/zsh"
 
+msgid "error.UnixClusterAccounts.uid.exists"
+msgstr "The UID {0} is already used by another Unix Cluster Account in this Unix Cluster"
+
+msgid "error.UnixClusterAccounts.uid.invalid"
+msgstr "The UID must be a positive integer"
+
+msgid "error.UnixClusterAccounts.username.exists"
+msgstr "The username {0} is already used by another Unix Cluster Account in this Unix Cluster"
+
 msgid "error.UnixClusterGroups.already"
 msgstr "The specified Group is already attached to this Unix Cluster"
-
-msgid "error.UnixClusterGroups.co"
-msgstr "The specified Group is not in the same CO as this Unix Cluster"
 
 msgid "error.UnixClusterGroups.default"
 msgstr "This Unix Cluster Group is the Default Group of its Unix Cluster. Select a different Default Group before removing it."
@@ -82,8 +100,32 @@ msgstr "This Unix Cluster Group is the Default Group of its Unix Cluster. Select
 msgid "error.UnixClusterGroups.personal"
 msgstr "A personal Unix Cluster Group cannot be changed to a different Group"
 
-msgid "error.UnixClusters.default_group_id.co"
-msgstr "The Default Group must be in the same CO as this Unix Cluster"
+msgid "error.UnixClusters.assign.default_group.mapped"
+msgstr "The Default Group {0} is not a Unix Cluster Group of this Unix Cluster"
+
+msgid "error.UnixClusters.assign.default_group.member"
+msgstr "The Person is not a member of the Default Group {0}"
+
+msgid "error.UnixClusters.assign.default_group.none"
+msgstr "No Default Group is set for this Unix Cluster"
+
+msgid "error.UnixClusters.assign.gid.exists"
+msgstr "A personal Group cannot be created with GID {0}, since it is already used by the Group {1}"
+
+msgid "error.UnixClusters.assign.mode"
+msgstr "No Default Group Mode is set for this Unix Cluster"
+
+msgid "error.UnixClusters.assign.personal_group"
+msgstr "The personal Group could not be created: {0}"
+
+msgid "error.UnixClusters.assign.uid.invalid"
+msgstr "The UID {0} is not a positive integer"
+
+msgid "error.UnixClusters.assign.uid.missing"
+msgstr "The Person has no active Identifier of type {0} to use as the UID"
+
+msgid "error.UnixClusters.assign.username.missing"
+msgstr "The Person has no active Identifier of type {0} to use as the username"
 
 msgid "error.UnixClusters.default_group_id.mapped"
 msgstr "The Default Group must first be added as a Unix Cluster Group of this Unix Cluster"
@@ -101,7 +143,7 @@ msgid "error.UnixClusters.homedir_subdivisions"
 msgstr "Home Directory Subdivisions must be a non-negative integer"
 
 msgid "error.UnixClusters.type_id"
-msgstr "The selected Type must be an active Identifier Type in the same CO as this Unix Cluster"
+msgstr "The selected Type must be an active Identifier Type"
 
 msgid "field.UnixClusterAccounts.gecos"
 msgstr "GECOS"
@@ -114,6 +156,9 @@ msgstr "Login Shell"
 
 msgid "field.UnixClusterAccounts.primary_group_id"
 msgstr "Primary Group"
+
+msgid "field.UnixClusterAccounts.status"
+msgstr "Status"
 
 msgid "field.UnixClusterAccounts.sync_mode"
 msgstr "Sync Mode"
@@ -216,6 +261,9 @@ msgstr "Username Type"
 
 msgid "field.UnixClusters.username_type_id.desc"
 msgstr "Person Identifier type used as the Unix username (eg: the Network ID type)"
+
+msgid "information.notImplemented"
+msgstr "This functionality is not implemented yet"
 
 msgid "information.UnixClusterGroups.invalid"
 msgstr "not a positive integer"
@@ -336,3 +384,6 @@ msgstr "Group created for {0} automatically by Unix Cluster {1}"
 
 msgid "information.UnixClusters.personal_group.name"
 msgstr "{0} UnixCluster Group"
+
+msgid "result.UnixClusterAccounts.assigned"
+msgstr "Unix Cluster Account {0} (UID {1}) created in Unix Cluster {2}"

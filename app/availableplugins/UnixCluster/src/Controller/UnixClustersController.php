@@ -93,4 +93,33 @@ class UnixClustersController extends StandardPluginController {
 
     return parent::beforeRender($event);
   }
+
+  /**
+   * Manage a Person's Unix Cluster Accounts, as linked from the Cluster Status page.
+   *
+   * Placeholder: notes that Account management is not yet available and returns
+   * to the Cluster Status page.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  string $id Unix Cluster ID
+   * @return Response|null
+   */
+
+  public function manage(string $id) {
+    // TODO: List and manage the Person's UnixClusterAccounts (Step 7)
+    $this->Flash->information(__d('unix_cluster', 'information.notImplemented'));
+
+    $personId = $this->request->getQuery('person_id');
+
+    if(empty($personId)) {
+      return $this->redirect(['action' => 'edit', $id]);
+    }
+
+    return $this->redirect([
+      'plugin'     => null,
+      'controller' => 'Clusters',
+      'action'     => 'status',
+      '?'          => ['person_id' => $personId]
+    ]);
+  }
 }

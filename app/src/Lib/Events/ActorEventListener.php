@@ -39,16 +39,39 @@ use App\Controller\Component\RegistryAuthComponent;
 class ActorEventListener Implements EventListenerInterface {
   // RegistryAuth Component
   protected $RegistryAuth;
+
+  // Fixed actor identifier, used when there is no RegistryAuth (eg: command line tools)
+  protected ?string $actor;
   
   /**
-   * Constructor.
+   * Constructor. Either a RegistryAuthComponent (for web and API requests) or
+   * a fixed actor identifier (for command line tools) should be provided.
    *
    * @since  COmanage Registry v5.0.0
-   * @param  RegistryAuthComponent $Auth RegistryAuthComponent
+   * @param  RegistryAuthComponent|null $Auth  RegistryAuthComponent
+   * @param  string|null                $actor Actor identifier, used if $Auth is not provided (since v5.4.0)
    */
   
-  public function __construct(RegistryAuthComponent $Auth) {
+  public function __construct(?RegistryAuthComponent $Auth = null, ?string $actor = null) {
     $this->RegistryAuth = $Auth;
+    $this->actor = $actor;
+  }
+
+  /**
+   * Inject the actor information into the save options.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  ArrayObject $options Save options
+   */
+
+  protected function setActorOptions(\ArrayObject $options): void {
+    if($this->RegistryAuth) {
+      $options['actor'] = $this->RegistryAuth->getAuthenticatedUser();
+      $options['apiuser'] = $this->RegistryAuth->isApiUser();
+    } elseif(!empty($this->actor)) {
+      $options['actor'] = $this->actor;
+      $options['apiuser'] = false;
+    }
   }
   
   /**
@@ -61,14 +84,9 @@ class ActorEventListener Implements EventListenerInterface {
    */
 
   public function beforeMarshal(EventInterface $event, \ArrayObject $data, \ArrayObject $options) {
-    // Tweak the options so HistoryRecords and similar models can see who performed the save
-
-    if($this->RegistryAuth) {
-      $options['actor'] = $this->RegistryAuth->getAuthenticatedUser();
-      $options['apiuser'] = $this->RegistryAuth->isApiUser();
-
-      // We don't autocalculate the actor_person_id here because most models won't need it
-    }
+    // Tweak the options so HistoryRecords and similar models can see who performed the save.
+    // We don't autocalculate the actor_person_id here because most models won't need it.
+    $this->setActorOptions($options);
   }
 
   /**
@@ -82,11 +100,7 @@ class ActorEventListener Implements EventListenerInterface {
   
   public function beforeSave(Event $event, EntityInterface $entity, ArrayObject $options) {
     // Tweak the options so ChangelogBehavior can see who performed the save
-    
-    if($this->RegistryAuth) {
-      $options['actor'] = $this->RegistryAuth->getAuthenticatedUser();
-      $options['apiuser'] = $this->RegistryAuth->isApiUser();
-    }
+    $this->setActorOptions($options);
   }
   
   /**
