@@ -612,6 +612,45 @@ class AttributeCollectorsTable extends Table {
   }
 
   /**
+   * Parse the submitted dispatch form fields into Enrollment Attribute values.
+   * Form keys are either field-<eaId> (single valued attributes) or
+   * field-<column>-<eaId> (multi valued attributes, eg Names or Addresses).
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  array  $attributes   Submitted form fields
+   * @return array                Values, keyed on Enrollment Attribute ID and then column name ('' for single valued attributes)
+   */
+
+  protected function parseFormAttributes(array $attributes): array {
+    $parsed = [];
+
+    foreach($attributes as $enrollmentAttributeLabel => $value) {
+      // Remove field- prefix from the form field name
+      $fieldToParts = explode('-', (string)$enrollmentAttributeLabel);
+      // MVAs have multiple columns. For example a name has:
+      // given, surname, prefix, ...
+      $columnName = '';
+      if (count($fieldToParts) > 2) {
+        // There is a type ID in the middle
+        $columnName = $fieldToParts[1];
+      }
+      // The enrollment Attribute ID is the last part
+      $enrollmentAttributeId = (int)array_pop($fieldToParts);
+
+      // The people picker will send a complex string and not just the id. We need to extract it ourselves.
+      $re = '/^.*\(ID: (\d+)\)$/m';
+      preg_match_all($re, (string)$value, $matches, PREG_SET_ORDER, 0);
+      if(!empty($matches)) {
+        $value = $matches[0][1];
+      }
+
+      $parsed[$enrollmentAttributeId][$columnName] = $value;
+    }
+
+    return $parsed;
+  }
+
+  /**
    * Insert or update a set of Petition Attributes.
    * 
    * @since  COmanage Registry v5.0.0
@@ -642,52 +681,38 @@ class AttributeCollectorsTable extends Table {
 
     $petitionAttributes = [];
 
-    foreach($attributes as $enrollmentAttributeLabel => $value) {
-      // Remove field- prefix from the form field name
-      $fieldToParts = explode('-', $enrollmentAttributeLabel);
-      // MVAs have multiple columns. For example a name has:
-      // given, surname, prefix, ...
-      $columnName = null;
-      if (count($fieldToParts) > 2) {
-        // There is a type ID in the middle
-        $columnName = $fieldToParts[1];
-      }
-      // The enrollment Attribute ID is the last part
-      $enrollmentAttributeId = (int)array_pop($fieldToParts);
+    foreach($this->parseFormAttributes($attributes) as $enrollmentAttributeId => $columns) {
+      foreach($columns as $column => $value) {
+        // An empty column key means a single valued attribute
+        $columnName = ($column === '') ? null : (string)$column;
 
-      // The people picker will send a complex string and not just the id. We need to extract it ourselves.
-      $re = '/^.*\(ID: (\d+)\)$/m';
-      preg_match_all($re, $value, $matches, PREG_SET_ORDER, 0);
-      if(!empty($matches)) {
-        $value = $matches[0][1];
-      }
+        $newAttribute = [
+          'petition_id'             => $petitionId,
+          'enrollment_attribute_id' => $enrollmentAttributeId,
+          'value'                   => $value,
+          // This is the column name for the attributes that consist of multiple fields, like the name or the address
+          'column_name'             => $columnName,
+        ];
 
-      $newAttribute = [
-        'petition_id'             => $petitionId,
-        'enrollment_attribute_id' => $enrollmentAttributeId,
-        'value'                   => $value,
-        // This is the column name for the attributes that consist of multiple fields, like the name or the address
-        'column_name'             => $columnName,
-      ];
+        if(\array_key_exists($enrollmentAttributeId, $currentAttributes)) {
+          // This is an update of an existing attribute
 
-      if(\array_key_exists($enrollmentAttributeId, $currentAttributes)) {
-        // This is an update of an existing attribute
+          $newAttribute['id'] = $currentAttributes[$enrollmentAttributeId];
 
-        $newAttribute['id'] = $currentAttributes[$enrollmentAttributeId];
+          $entity = $this->EnrollmentAttributes
+                         ->PetitionAttributes->get($newAttribute['id']);
 
-        $entity = $this->EnrollmentAttributes
-                       ->PetitionAttributes->get($newAttribute['id']);
+          // We don't bother with patch entity since the only thing we support
+          // changing is value
 
-        // We don't bother with patch entity since the only thing we support
-        // changing is value
+          $entity->value = $value;
 
-        $entity->value = $value;
-
-        $this->EnrollmentAttributes->PetitionAttributes->saveOrFail($entity);
+          $this->EnrollmentAttributes->PetitionAttributes->saveOrFail($entity);
 // XXX we could record petition history that this specific attribute was updated
-      } else {
-        // This is a new attribute
-        $petitionAttributes[] = $newAttribute;
+        } else {
+          // This is a new attribute
+          $petitionAttributes[] = $newAttribute;
+        }
       }
     }
 
