@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace CoreEnroller\Controller;
 
 use App\Controller\StandardEnrollerController;
+use App\Lib\Exception\ValidationException;
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
 use Cake\ORM\TableRegistry;
@@ -74,6 +75,15 @@ class AttributeCollectorsController extends StandardEnrollerController {
           enrollmentFlowStepId: $link->value,
           petitionId:           $petition->id,
           comment:              __d('core_enroller', 'result.attr.saved')
+        );
+      }
+      catch(ValidationException $e) {
+        // List each invalid field, so the Enrollee can correct the values and resubmit
+        $items = array_map(fn($m) => '<li>' . h($m) . '</li>', $e->getMessages());
+
+        $this->Flash->error(
+          __d('core_enroller', 'error.attr.invalid', ['<ul>' . implode('', $items) . '</ul>']),
+          ['escape' => false]
         );
       }
       catch(\Exception $e) {

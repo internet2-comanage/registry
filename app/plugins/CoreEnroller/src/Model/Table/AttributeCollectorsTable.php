@@ -675,14 +675,20 @@ class AttributeCollectorsTable extends Table {
     // Do we have existing attributes for this petition? Note this will pull
     // _all_ attributes for the Petition, not just those associated with this
     // particular Attribute Collector; however we'll only look at the attributes
-    // we need below.
-    $currentAttributes = $this->EnrollmentAttributes
-                              ->PetitionAttributes->find('list',
-                                                          keyField: 'enrollment_attribute_id',
-                                                          valueField: 'id',
-                                                        )
-                                                  ->where(['petition_id' => $petitionId])
-                                                  ->toArray();
+    // we need below. Multi valued attributes (eg Names or Telephone Numbers) have
+    // one Petition Attribute per column, so these are keyed on Enrollment Attribute
+    // ID and then column name ('' for single valued attributes).
+    $currentAttributes = [];
+
+    $existing = $this->EnrollmentAttributes
+                     ->PetitionAttributes->find()
+                                         ->select(['id', 'enrollment_attribute_id', 'column_name'])
+                                         ->where(['petition_id' => $petitionId])
+                                         ->all();
+
+    foreach($existing as $pa) {
+      $currentAttributes[(int)$pa->enrollment_attribute_id][(string)($pa->column_name ?? '')] = (int)$pa->id;
+    }
 
     $petitionAttributes = [];
 
@@ -699,10 +705,10 @@ class AttributeCollectorsTable extends Table {
           'column_name'             => $columnName,
         ];
 
-        if(\array_key_exists($enrollmentAttributeId, $currentAttributes)) {
+        if(isset($currentAttributes[$enrollmentAttributeId][(string)$column])) {
           // This is an update of an existing attribute
 
-          $newAttribute['id'] = $currentAttributes[$enrollmentAttributeId];
+          $newAttribute['id'] = $currentAttributes[$enrollmentAttributeId][(string)$column];
 
           $entity = $this->EnrollmentAttributes
                          ->PetitionAttributes->get($newAttribute['id']);

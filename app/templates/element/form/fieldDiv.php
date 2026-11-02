@@ -35,7 +35,7 @@ declare(strict_types = 1);
   print $this->element('form/nameDiv');
 
   // This configuration isn't necessary anymore.
-  if(isset($vv_field_arguments['fieldDescription'])) {
+  if(array_key_exists('fieldDescription', $vv_field_arguments)) {
     unset($vv_field_arguments['fieldDescription']);
     $this->set('vv_field_arguments', $vv_field_arguments);
   }
