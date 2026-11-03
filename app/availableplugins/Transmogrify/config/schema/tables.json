@@ -199,6 +199,7 @@
         "cache": ["match_server_id"],
         "fieldMap": {
             "type_id": "&mapMatchAttributeTypeId",
+            "attribute": "&mapMatchAttribute",
             "type": null
         },
         "dependencies": ["match_servers", "types"]
