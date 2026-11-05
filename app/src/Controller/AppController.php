@@ -97,7 +97,7 @@ class AppController extends Controller {
     $this->loadComponent('Breadcrumb');
 
     // Register the Actor and Rule Builder Event Listeners. Command line tools
-    // perform the equivalent setup via EventUtilities directly (CFM-558).
+    // perform the equivalent setup via EventUtilities directly.
     EventUtilities::registerCoreListeners(auth: $this->RegistryAuth);
     
     if(!$this->request->is('restful')) {

@@ -115,7 +115,7 @@ class JobCommand extends BaseCommand
   public function execute(Arguments $args, ConsoleIo $io)
   {
     // AppController::initialize() is not called for command line tools, so we
-    // register the Actor and Rule Builder Event Listeners here (CFM-558)
+    // register the Actor and Rule Builder Event Listeners here
     EventUtilities::registerCoreListeners(actor: EventUtilities::cliActor());
 
     $CosTable = $this->getTableLocator()->get('Cos');
