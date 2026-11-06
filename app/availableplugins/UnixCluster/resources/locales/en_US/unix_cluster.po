@@ -82,6 +82,9 @@ msgstr "/bin/tcsh"
 msgid "enumeration.UnixShellEnum./bin/zsh"
 msgstr "/bin/zsh"
 
+msgid "error.UnixClusterAccounts.person_id.required"
+msgstr "Unix Cluster Accounts are added for a specific Person, via Manage on the Person's Cluster Status page"
+
 msgid "error.UnixClusterAccounts.uid.exists"
 msgstr "The UID {0} is already used by another Unix Cluster Account in this Unix Cluster"
 
@@ -265,6 +268,36 @@ msgstr "Person Identifier type used as the Unix username (eg: the Network ID typ
 msgid "information.notImplemented"
 msgstr "This functionality is not implemented yet"
 
+msgid "information.UnixClusterAccounts.derivation"
+msgstr "When an Account is created automatically, its username is the Person's {0} Identifier, its UID is the Person's {1} Identifier, its home directory is calculated from the username and the Unix Cluster's Home Directory settings, and its GECOS is the Person's Primary Name. Values entered here are not checked against the Person's Identifiers, so a username or UID assigned manually can later cause the automatic creation of an Account for another Person to fail."
+
+msgid "information.UnixClusterAccounts.gid"
+msgstr "GID {0}"
+
+msgid "information.UnixClusterAccounts.gid.missing"
+msgstr "GID missing"
+
+msgid "information.UnixClusterAccounts.none"
+msgstr "No Unix Cluster Accounts"
+
+msgid "information.UnixClusterAccounts.primary_group.unmapped"
+msgstr "not a Unix Cluster Group of this Unix Cluster"
+
+msgid "information.UnixClusterAccounts.registered"
+msgstr "{0,plural,=1{1 Unix Cluster Account} other{# Unix Cluster Accounts}}: {1}"
+
+msgid "information.UnixClusterAccounts.source.differs"
+msgstr "the Person's {0} Identifier is {1}"
+
+msgid "information.UnixClusterAccounts.source.missing"
+msgstr "the Person has no {0} Identifier"
+
+msgid "information.UnixClusterAccounts.title.person"
+msgstr "Unix Cluster Accounts for {0}"
+
+msgid "information.UnixClusterGroups.accounts"
+msgstr "Account {0}"
+
 msgid "information.UnixClusterGroups.invalid"
 msgstr "not a positive integer"
 
@@ -272,7 +305,7 @@ msgid "information.UnixClusterGroups.missing"
 msgstr "missing"
 
 msgid "information.UnixClusterGroups.name_differs"
-msgstr "The CO Group name is not provisioned, the Group Name {0} is"
+msgstr "Unix group name: {0}. The CO Group name is not used."
 
 msgid "information.UnixClusterGroups.person_missing"
 msgstr "Person not found"
@@ -366,6 +399,9 @@ msgstr "How Values Are Derived"
 
 msgid "information.UnixClusters.derivation.unset"
 msgstr "not configured"
+
+msgid "information.UnixClusters.unconfigured"
+msgstr "This Unix Cluster has not been configured"
 
 msgid "information.UnixClusters.gid_space"
 msgstr "Personal Groups use the Account's UID as their GID. GIDs for other Groups should be assigned in a different numeric range, or automatic GID assignment will fail when a GID is already in use."

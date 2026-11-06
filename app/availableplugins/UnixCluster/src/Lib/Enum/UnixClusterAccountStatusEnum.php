@@ -39,4 +39,17 @@ class UnixClusterAccountStatusEnum extends StandardEnum {
   const Deleted     = 'D';
   const GracePeriod = 'GP';
   const Suspended   = 'S';
+
+  /**
+   * Obtain the statuses of Accounts that are made available to provisioners.
+   * This is a method rather than a constant, since StandardEnum treats every
+   * constant as an enumeration value.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @return array Array of status values
+   */
+
+  public static function provisionableStatuses(): array {
+    return [self::Active, self::GracePeriod];
+  }
 }

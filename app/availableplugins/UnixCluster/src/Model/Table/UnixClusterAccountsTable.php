@@ -29,6 +29,7 @@ declare(strict_types = 1);
 
 namespace UnixCluster\Model\Table;
 
+use App\Model\Entity\Job;
 use App\Model\Entity\Name;
 use ArrayObject;
 use Cake\Datasource\EntityInterface;
@@ -80,6 +81,9 @@ class UnixClusterAccountsTable extends Table {
 
     $this->setPrimaryLink(['UnixCluster.unix_cluster_id']);
     $this->setRequiresCO(true);
+    // Return to the Unix Cluster's Accounts for the same Person, see
+    // UnixClusterAccountsController::calculateRedirectTarget()
+    $this->setRedirectGoal('special');
 
     $this->setAutoViewVars([
       'statuses' => [
@@ -96,7 +100,13 @@ class UnixClusterAccountsTable extends Table {
       ]
     ]);
 
+    // The Person's Identifiers and the Primary Group's Identifiers are used to
+    // show where the username, UID and GID are derived from
     $this->setIndexContains([
+      'People' => ['PrimaryName', 'Identifiers'],
+      'PrimaryGroups' => ['Identifiers']
+    ]);
+    $this->setEditContains([
       'People' => ['PrimaryName'],
       'PrimaryGroups'
     ]);
@@ -104,6 +114,19 @@ class UnixClusterAccountsTable extends Table {
       'People' => ['PrimaryName'],
       'PrimaryGroups'
     ]);
+
+    // The Unix Cluster's Accounts can be limited to one Person, as linked from
+    // the Cluster Status page (via UnixClustersController::manage()). The primary
+    // link (unix_cluster_id) already limits the index to the Unix Cluster's CO.
+    $this->setIndexFilter(function (\Cake\Http\ServerRequest $r): ?array {
+      $personId = $r->getQuery('person_id');
+
+      if(!empty($personId)) {
+        return ['UnixClusterAccounts.person_id' => (int)$personId];
+      }
+
+      return null;
+    });
 
     $this->setPermissions([
       'ui' => [
@@ -183,6 +206,37 @@ class UnixClusterAccountsTable extends Table {
   }
 
   /**
+   * Obtain the usernames of a Unix Cluster's Accounts, grouped by Person.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  int   $unixClusterId Unix Cluster ID
+   * @param  array $personIds     If not empty, only return Accounts of these People
+   * @return array                Array keyed on Person ID, of arrays of usernames keyed on Account ID
+   */
+
+  public function accountsByPerson(int $unixClusterId, array $personIds=[]): array {
+    $conditions = ['UnixClusterAccounts.unix_cluster_id' => $unixClusterId];
+
+    if(!empty($personIds)) {
+      $conditions['UnixClusterAccounts.person_id IN'] = $personIds;
+    }
+
+    $ret = [];
+
+    $accounts = $this->find()
+                     ->select(['id', 'person_id', 'username'])
+                     ->where($conditions)
+                     ->orderBy(['UnixClusterAccounts.username' => 'ASC'])
+                     ->all();
+
+    foreach($accounts as $account) {
+      $ret[$account->person_id][$account->id] = $account->username;
+    }
+
+    return $ret;
+  }
+
+  /**
    * Calculate the GECOS value for a Unix Cluster Account from a Person's Primary Name.
    *
    * @since  COmanage Registry v5.4.0
@@ -238,6 +292,34 @@ class UnixClusterAccountsTable extends Table {
   }
 
   /**
+   * Obtain a Person's Accounts in a Unix Cluster.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  int        $unixClusterId Unix Cluster ID
+   * @param  int        $personId      Person ID
+   * @param  array|null $statuses      If set, only return Accounts in one of these statuses
+   * @return array                     Array of Unix Cluster Accounts, with Primary Group and its Identifiers
+   */
+
+  public function findForPerson(int $unixClusterId, int $personId, ?array $statuses=null): array {
+    $conditions = [
+      'UnixClusterAccounts.unix_cluster_id' => $unixClusterId,
+      'UnixClusterAccounts.person_id'       => $personId
+    ];
+
+    if($statuses !== null) {
+      $conditions['UnixClusterAccounts.status IN'] = $statuses;
+    }
+
+    return $this->find()
+                ->where($conditions)
+                ->contain(['PrimaryGroups' => ['Identifiers']])
+                ->orderBy(['UnixClusterAccounts.username' => 'ASC'])
+                ->all()
+                ->toList();
+  }
+
+  /**
    * Generate a display field for the given entity.
    *
    * @since  COmanage Registry v5.4.0
@@ -271,6 +353,40 @@ class UnixClusterAccountsTable extends Table {
     }
 
     return $this->exists($conditions);
+  }
+
+  /**
+   * Request provisioning for an Account. Accounts are provisioned as part of
+   * their Person, so provisioning is requested for the Person instead.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  int        $id                   Unix Cluster Account ID
+   * @param  string     $context              Context in which provisioning is being requested
+   * @param  int|null   $provisioningTargetId If set, the Provisioning Target ID to request provisioning for (otherwise all)
+   * @param  Job|null   $job                  If called from a Job, the current Job entity
+   * @param  array|null $passThroughData      Additional data to merge into the marshalled provisioning data
+   */
+
+  public function requestProvisioning(
+    int     $id,
+    string  $context,
+    ?int    $provisioningTargetId=null,
+    ?Job    $job=null,
+    ?array  $passThroughData=null
+  ): void {
+    // A deleted Account is archived, but still points to its Person
+    $account = $this->find()
+                    ->applyOptions(['archived' => true])
+                    ->where(['UnixClusterAccounts.id' => $id])
+                    ->firstOrFail();
+
+    $this->People->requestProvisioning(
+      id: (int)$account->person_id,
+      context: $context,
+      provisioningTargetId: $provisioningTargetId,
+      job: $job,
+      passThroughData: $passThroughData
+    );
   }
 
   /**

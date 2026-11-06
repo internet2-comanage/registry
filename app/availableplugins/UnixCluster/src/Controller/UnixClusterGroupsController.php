@@ -87,6 +87,9 @@ class UnixClusterGroupsController extends StandardPluginController {
 
       if($action == 'index') {
         $this->set('vv_member_counts', $this->UnixClusterGroups->memberCounts($unixClusterId));
+
+        // Personal Groups link to the Accounts of the Person they were created for
+        $this->set('vv_personal_accounts', $this->UnixClusterGroups->UnixClusters->UnixClusterAccounts->accountsByPerson($unixClusterId));
       } elseif(in_array($action, ['add', 'edit', 'view'], true)) {
         // Only Groups not already mapped to this Unix Cluster may be selected,
         // other than (when editing or viewing) the Group currently mapped

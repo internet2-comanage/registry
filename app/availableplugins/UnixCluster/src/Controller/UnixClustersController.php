@@ -96,9 +96,7 @@ class UnixClustersController extends StandardPluginController {
 
   /**
    * Manage a Person's Unix Cluster Accounts, as linked from the Cluster Status page.
-   *
-   * Placeholder: notes that Account management is not yet available and returns
-   * to the Cluster Status page.
+   * Redirects to the Unix Cluster's Accounts, limited to the Person if specified.
    *
    * @since  COmanage Registry v5.4.0
    * @param  string $id Unix Cluster ID
@@ -106,20 +104,19 @@ class UnixClustersController extends StandardPluginController {
    */
 
   public function manage(string $id) {
-    // TODO: List and manage the Person's UnixClusterAccounts (Step 7)
-    $this->Flash->information(__d('unix_cluster', 'information.notImplemented'));
+    $query = ['unix_cluster_id' => (int)$id];
 
     $personId = $this->request->getQuery('person_id');
 
-    if(empty($personId)) {
-      return $this->redirect(['action' => 'edit', $id]);
+    if(!empty($personId)) {
+      $query['person_id'] = (int)$personId;
     }
 
     return $this->redirect([
-      'plugin'     => null,
-      'controller' => 'Clusters',
-      'action'     => 'status',
-      '?'          => ['person_id' => $personId]
+      'plugin'     => 'UnixCluster',
+      'controller' => 'UnixClusterAccounts',
+      'action'     => 'index',
+      '?'          => $query
     ]);
   }
 }

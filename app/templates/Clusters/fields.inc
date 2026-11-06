@@ -33,18 +33,26 @@ $fields = [
   ]
 ];
 
-// Cluster plugins may define child models (eg Unix Cluster Groups), which get an extra tab.
-// The Hierarchy tab is skipped for plugins without such models.
+// Cluster plugins may define child models (eg Unix Cluster Groups and Unix Cluster
+// Accounts), each of which gets its own tab, in the same order as the plugin's own
+// pages. A Hierarchy tab can't be used here since it only links the first child model.
 if(!empty($vv_obj['plugin'])) {
   $subnav = [
-    'tabs' => ['Clusters', 'Clusters.Plugin', 'Clusters.Hierarchy'],
+    'tabs' => ['Clusters', 'Clusters.Plugin'],
     'action' => [
       'Clusters' => ['edit'],
-      'Clusters.Plugin' => ['edit'],
-      'Clusters.Hierarchy' => ['index']
+      'Clusters.Plugin' => ['edit']
     ],
-    'counter' => ['Clusters.Hierarchy'],
+    'counter' => [],
   ];
+
+  foreach($this->Tab->getHasManyAssociationModels($vv_obj['plugin']) as $childModel) {
+    if(!empty($childModel) && $this->Tab->modelSupportsView($childModel)) {
+      $subnav['tabs'][] = $childModel;
+      $subnav['action'][$childModel] = ['index'];
+      $subnav['counter'][] = $childModel;
+    }
+  }
 } else {
   $subnav = 'standard';
 }

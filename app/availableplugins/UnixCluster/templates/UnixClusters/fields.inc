@@ -82,12 +82,14 @@ $subnav = [
   'counter' => []
 ];
 
-// As for core Hierarchy tabs, only link to the Unix Cluster Groups when that
-// model supports views
-if($this->Tab->modelSupportsView('UnixCluster.UnixClusterGroups')) {
-  $subnav['tabs'][] = 'UnixCluster.UnixClusterGroups';
-  $subnav['action']['UnixCluster.UnixClusterGroups'] = ['index'];
-  $subnav['counter'][] = 'UnixCluster.UnixClusterGroups';
+// As for core Hierarchy tabs, only link to the Unix Cluster Groups and Accounts
+// when those models support views
+foreach(['UnixCluster.UnixClusterGroups', 'UnixCluster.UnixClusterAccounts'] as $childModel) {
+  if($this->Tab->modelSupportsView($childModel)) {
+    $subnav['tabs'][] = $childModel;
+    $subnav['action'][$childModel] = ['index'];
+    $subnav['counter'][] = $childModel;
+  }
 }
 
 // Warnings that apply to the saved configuration

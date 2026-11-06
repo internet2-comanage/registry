@@ -327,9 +327,12 @@ class UnixClustersTable extends Table {
     }
 
     // Now that the transaction has been committed, provision the new personal Group
+    // and the Person (whose provisioning data now includes the new Account)
     if($defaultGroup['created']) {
       $this->provisionGroup($defaultGroup['group_id']);
     }
+
+    $this->provisionPerson($personId);
 
     return true;
   }
@@ -575,9 +578,10 @@ class UnixClustersTable extends Table {
   }
 
   /**
-   * Marshal the Unix Cluster data for provisioning a Person.
-   *
-   * Placeholder: returns no data until provisioning support is implemented.
+   * Marshal the Unix Cluster data for provisioning a Person. Only Accounts in
+   * Active or Grace Period status are provisioned, along with the usable Unix
+   * Cluster Groups the Person is a member of. Nothing is returned if the Person
+   * has no such Account.
    *
    * @since  COmanage Registry v5.4.0
    * @param  Cluster $cluster  Cluster
@@ -586,9 +590,26 @@ class UnixClustersTable extends Table {
    */
 
   public function marshalProvisioningData(Cluster $cluster, int $personId): array {
-    // TODO: Return the Person's Active/GracePeriod UnixClusterAccounts and the usable
-    //       UnixClusterGroups the Person is a member of (Step 7)
-    return [];
+    $unixCluster = $this->findForCluster($cluster);
+
+    if(empty($unixCluster)) {
+      return [];
+    }
+
+    $accounts = $this->UnixClusterAccounts->findForPerson(
+      $unixCluster->id,
+      $personId,
+      UnixClusterAccountStatusEnum::provisionableStatuses()
+    );
+
+    if(empty($accounts)) {
+      return [];
+    }
+
+    return [
+      'UnixClusterAccounts' => $accounts,
+      'UnixClusterGroups'   => $this->UnixClusterGroups->provisionableGroups($unixCluster, $personId)
+    ];
   }
 
   /**
@@ -605,6 +626,23 @@ class UnixClustersTable extends Table {
     }
     catch(\Exception $e) {
       $this->llog('error', "Provisioning failed for Group $groupId: " . $e->getMessage());
+    }
+  }
+
+  /**
+   * Request provisioning for a Person. A failure is logged, but not raised, since
+   * the Account has already been committed.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  int $personId Person ID
+   */
+
+  protected function provisionPerson(int $personId): void {
+    try {
+      $this->Clusters->Cos->People->requestProvisioning(id: $personId, context: ProvisioningContextEnum::Automatic);
+    }
+    catch(\Exception $e) {
+      $this->llog('error', "Provisioning failed for Person $personId: " . $e->getMessage());
     }
   }
 
@@ -759,9 +797,10 @@ class UnixClustersTable extends Table {
   }
 
   /**
-   * Obtain the status of a Person's Unix Cluster Accounts.
-   *
-   * Placeholder: returns a static result until Account status is implemented.
+   * Obtain the status of a Person's Unix Cluster Accounts. The Cluster is Active
+   * if any Account is Active or in Grace Period, Locked if otherwise any Account
+   * is Suspended, and Expired if all Accounts are Deleted. The comment lists each
+   * Account with its status.
    *
    * @since  COmanage Registry v5.4.0
    * @param  Cluster $cluster  Cluster
@@ -770,10 +809,43 @@ class UnixClustersTable extends Table {
    */
 
   public function status(Cluster $cluster, int $personId): array {
-    // TODO: Map the Person's Unix Cluster Accounts to ClusterStatusEnum (Step 7)
+    $unixCluster = $this->findForCluster($cluster);
+
+    if(empty($unixCluster)) {
+      return [
+        'status'  => ClusterStatusEnum::NotCreated,
+        'comment' => __d('unix_cluster', 'information.UnixClusters.unconfigured')
+      ];
+    }
+
+    $accounts = $this->UnixClusterAccounts->findForPerson($unixCluster->id, $personId);
+
+    if(empty($accounts)) {
+      return [
+        'status'  => ClusterStatusEnum::NotCreated,
+        'comment' => __d('unix_cluster', 'information.UnixClusterAccounts.none')
+      ];
+    }
+
+    $statuses = array_map(fn($a) => $a->status, $accounts);
+
+    $status = match(true) {
+      !empty(array_intersect($statuses, UnixClusterAccountStatusEnum::provisionableStatuses()))
+        => ClusterStatusEnum::Active,
+      in_array(UnixClusterAccountStatusEnum::Suspended, $statuses, true)
+        => ClusterStatusEnum::Locked,
+      default
+        => ClusterStatusEnum::Expired
+    };
+
+    $list = array_map(
+      fn($a) => $a->username . ' (' . __d('unix_cluster', 'enumeration.UnixClusterAccountStatusEnum.' . $a->status) . ')',
+      $accounts
+    );
+
     return [
-      'status'  => ClusterStatusEnum::NotCreated,
-      'comment' => __d('unix_cluster', 'information.notImplemented')
+      'status'  => $status,
+      'comment' => __d('unix_cluster', 'information.UnixClusterAccounts.registered', [count($accounts), implode(', ', $list)])
     ];
   }
 

@@ -34,6 +34,7 @@ $UnixClusterGroups = TableRegistry::getTableLocator()->get('UnixCluster.UnixClus
 
 $unixCluster = $vv_unix_cluster ?? null;
 $memberCounts = $vv_member_counts ?? [];
+$personalAccounts = $vv_personal_accounts ?? [];
 
 // Cache the derivation per row, since several columns use it
 $derived = [];
@@ -85,7 +86,7 @@ $indexColumns = [
 
       if($d['name_differs']) {
         // The CO Group name is a label only, what gets provisioned is the Group Name Identifier
-        $ret .= '<div class="small text-muted">'
+        $ret .= '<div>'
               . h(__d('unix_cluster', 'information.UnixClusterGroups.name_differs', [$d['groupname']]))
               . '</div>';
       }
@@ -96,7 +97,7 @@ $indexColumns = [
   'origin' => [
     'type' => 'closure',
     'label' => __d('unix_cluster', 'field.UnixClusterGroups.origin'),
-    'function' => function($entity) {
+    'function' => function($entity) use ($personalAccounts) {
       $origin = $entity->origin ?? UnixClusterGroupOriginEnum::Manual;
 
       $ret = h(__d('unix_cluster', 'enumeration.UnixClusterGroupOriginEnum.' . $origin));
@@ -111,6 +112,20 @@ $indexColumns = [
           ]);
         } else {
           $ret .= ' (' . h(__d('unix_cluster', 'information.UnixClusterGroups.person_missing')) . ')';
+        }
+
+        // Link to the Person's Accounts in this Unix Cluster
+        $accountLinks = [];
+
+        foreach($personalAccounts[$entity->person_id] ?? [] as $accountId => $username) {
+          $accountLinks[] = $this->Html->link(
+            $username,
+            ['plugin' => 'UnixCluster', 'controller' => 'UnixClusterAccounts', 'action' => 'edit', $accountId]
+          );
+        }
+
+        if(!empty($accountLinks)) {
+          $ret .= ' (' . __d('unix_cluster', 'information.UnixClusterGroups.accounts', [implode(', ', $accountLinks)]) . ')';
         }
       }
 
@@ -178,11 +193,12 @@ $indexColumns = [
 ];
 
 $subnav = [
-  'tabs' => ['Clusters', 'UnixCluster.UnixClusters', 'UnixCluster.UnixClusterGroups'],
+  'tabs' => ['Clusters', 'UnixCluster.UnixClusters', 'UnixCluster.UnixClusterGroups', 'UnixCluster.UnixClusterAccounts'],
   'action' => [
     'Clusters' => ['edit'],
     'UnixCluster.UnixClusters' => ['edit', 'view'],
-    'UnixCluster.UnixClusterGroups' => ['index']
+    'UnixCluster.UnixClusterGroups' => ['index'],
+    'UnixCluster.UnixClusterAccounts' => ['index']
   ],
-  'counter' => ['UnixCluster.UnixClusterGroups']
+  'counter' => ['UnixCluster.UnixClusterGroups', 'UnixCluster.UnixClusterAccounts']
 ];

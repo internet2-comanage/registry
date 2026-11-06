@@ -502,6 +502,39 @@ class UnixClusterGroupsTable extends Table {
   }
 
   /**
+   * Obtain the Unix Cluster Groups to provision for a Person, ie those mapped to
+   * an active CO Group the Person is a member of, and usable (with both a Group
+   * Name and a valid GID).
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  UnixCluster $unixCluster Unix Cluster configuration
+   * @param  int         $personId    Person ID
+   * @return array                    Array of Unix Cluster Groups, with Group and Group Identifiers
+   */
+
+  public function provisionableGroups(UnixCluster $unixCluster, int $personId): array {
+    $unixClusterGroups = $this->find()
+                              ->where(['UnixClusterGroups.unix_cluster_id' => $unixCluster->id])
+                              ->contain(['Groups' => ['Identifiers']])
+                              ->all();
+
+    $ret = [];
+
+    foreach($unixClusterGroups as $unixClusterGroup) {
+      if(empty($unixClusterGroup->group)
+         || $unixClusterGroup->group->status != SuspendableStatusEnum::Active
+         || !$this->describeGroup($unixClusterGroup, $unixCluster)['usable']
+         || !$this->Groups->GroupMembers->isMember((int)$unixClusterGroup->group_id, $personId)) {
+        continue;
+      }
+
+      $ret[] = $unixClusterGroup;
+    }
+
+    return $ret;
+  }
+
+  /**
    * Application Rule to prevent removal of the Unix Cluster Group that is
    * currently used as the Unix Cluster's Default Group. This only applies to
    * a direct deletion, and not to a deletion cascading from a parent record.
