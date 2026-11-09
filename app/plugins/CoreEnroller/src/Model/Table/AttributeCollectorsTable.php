@@ -510,6 +510,16 @@ class AttributeCollectorsTable extends Table {
         return $attr['enrollment_attribute_id'] == $attribute_id;
       })->toArray();
 
+      // Do not create a model record for a completely empty optional MVEA.
+      $firstField = reset($fieldsForAttribute);
+      $hasValue = !empty(array_filter($fieldsForAttribute, function($field) {
+        return $field['value'] !== null
+          && (!is_string($field['value']) || trim($field['value']) !== '');
+      }));
+      if(empty($firstField['enrollment_attribute']['required']) && !$hasValue) {
+        continue;
+      }
+
       $supportedAttributes = $this->EnrollmentAttributes->supportedAttributes();
       $mveaModel = $supportedAttributes[$attribute]['mveaModel'];
 
