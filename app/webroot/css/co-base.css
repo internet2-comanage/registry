@@ -1416,6 +1416,9 @@ table.cm-mvea.cm-mvea-with-eis td {
 table.cm-mvea.cm-mvea-with-eis td:first-child {
   width: 50%;
 }
+table.cm-mvea .cm-component-actions {
+  margin-left: auto;
+}
 .field-data-container .id-col {
   text-align: right;
   padding-right: 1em;
