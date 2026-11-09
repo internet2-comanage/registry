@@ -30,6 +30,7 @@ declare(strict_types = 1);
 namespace UnixCluster\Controller;
 
 use App\Controller\StandardPluginController;
+use App\Lib\Enum\ProvisioningContextEnum;
 use App\Model\Entity\Person;
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
@@ -70,7 +71,7 @@ class UnixClusterAccountsController extends StandardPluginController {
       ]);
     }
 
-    if($action == 'delete') {
+    if($action == 'delete' || $action == 'deleteWithGroup') {
       $id = $this->request->getParam('pass')[0] ?? null;
 
       if(!empty($id)) {
@@ -127,6 +128,19 @@ class UnixClusterAccountsController extends StandardPluginController {
         $personId = $this->viewBuilder()->getVar('vv_obj')?->person_id;
       }
 
+      if(in_array($action, ['edit', 'view'], true)) {
+        // Offer to delete the personal Group together with the Account, where permitted
+        $obj = $this->viewBuilder()->getVar('vv_obj');
+
+        if(!empty($obj->id)) {
+          $groupId = $this->UnixClusterAccounts->deletablePersonalGroupId($obj);
+
+          if($groupId !== null) {
+            $this->set('vv_personal_group', $this->UnixClusterAccounts->PrimaryGroups->get($groupId));
+          }
+        }
+      }
+
       $person = !empty($personId) ? $this->lookupPerson($unixCluster, (int)$personId) : null;
 
       if(!empty($person)) {
@@ -172,6 +186,59 @@ class UnixClusterAccountsController extends StandardPluginController {
       'action'     => 'index',
       '?'          => $query
     ];
+  }
+
+  /**
+   * Delete an Account together with its personal Group. The Group is deleted via
+   * GroupsTable, so its Unix Cluster Group mapping is removed as well. Only a
+   * Group that UnixClusterAccountsTable::deletablePersonalGroupId() permits is
+   * deleted, a manually mapped or shared Group never is.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  string $id Unix Cluster Account ID
+   * @return Response   Redirect
+   */
+
+  public function deleteWithGroup(string $id) {
+    $this->request->allowMethod(['post', 'delete']);
+
+    $account = $this->UnixClusterAccounts->get((int)$id);
+
+    $groupId = $this->UnixClusterAccounts->deletablePersonalGroupId($account);
+
+    if($groupId === null) {
+      $this->Flash->error(__d('unix_cluster', 'error.UnixClusterAccounts.delete.group'));
+
+      return $this->redirect(['action' => 'edit', $account->id]);
+    }
+
+    $Groups = $this->UnixClusterAccounts->PrimaryGroups;
+
+    $cxn = $this->UnixClusterAccounts->getConnection();
+    $cxn->begin();
+
+    try {
+      $this->UnixClusterAccounts->deleteOrFail($account);
+      $Groups->deleteOrFail($Groups->get($groupId));
+
+      $cxn->commit();
+    }
+    catch(\Exception $e) {
+      $cxn->rollback();
+
+      $this->Flash->error($e->getMessage());
+
+      return $this->redirect(['action' => 'edit', $account->id]);
+    }
+
+    // Provision the Person (whose provisioning data no longer includes the
+    // Account) and the deleted Group
+    $this->UnixClusterAccounts->requestProvisioning(id: (int)$account->id, context: ProvisioningContextEnum::Automatic);
+    $Groups->requestProvisioning(id: $groupId, context: ProvisioningContextEnum::Automatic);
+
+    $this->Flash->success(__d('unix_cluster', 'result.UnixClusterAccounts.deleted.group', [$account->username]));
+
+    return $this->redirect($this->calculateRedirectTarget(null));
   }
 
   /**

@@ -53,7 +53,10 @@ class UnixClusterGroupsTable extends Table {
   use \App\Lib\Traits\PermissionsTrait;
   use \App\Lib\Traits\PrimaryLinkTrait;
   use \App\Lib\Traits\QueryModificationTrait;
-  use \App\Lib\Traits\TableMetaTrait;
+  use \App\Lib\Traits\SearchFilterTrait;
+  use \App\Lib\Traits\TableMetaTrait {
+    filterMetadataFields as protected tableMetaFilterMetadataFields;
+  }
   use \App\Lib\Traits\ValidationTrait;
 
   /**
@@ -100,6 +103,20 @@ class UnixClusterGroupsTable extends Table {
     $this->setViewContains([
       'Groups' => ['Identifiers'],
       'People' => ['PrimaryName']
+    ]);
+
+    // The index can be filtered on the CO Group, in addition to the table's own
+    // columns (eg: origin). group_id is a metadata field, so it is listed here to
+    // be offered as a filter. It is an exact match on the column, and it is
+    // rendered as a select of the Unix Cluster's mapped Groups, which the
+    // controller sets as the groups view var.
+    $this->setFilterConfig([
+      'group_id' => [
+        'type' => 'select',
+        'model' => null,
+        'active' => true,
+        'order' => 1
+      ]
     ]);
 
     $this->setPermissions([
@@ -423,6 +440,25 @@ class UnixClusterGroupsTable extends Table {
   }
 
   /**
+   * Filter metadata fields. The Unix Cluster foreign key is the primary link, so
+   * it is treated as metadata and not offered as an index filter.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @return array An array of columns distinguished in metadata and non-metadata
+   */
+
+  protected function filterMetadataFields() {
+    $fields = $this->tableMetaFilterMetadataFields();
+
+    if(isset($fields['unix_cluster_id'])) {
+      $fields['meta']['unix_cluster_id'] = $fields['unix_cluster_id'];
+      unset($fields['unix_cluster_id']);
+    }
+
+    return $fields;
+  }
+
+  /**
    * Determine if a Group is mapped as a Unix Cluster Group of a Unix Cluster.
    *
    * @since  COmanage Registry v5.4.0
@@ -532,6 +568,35 @@ class UnixClusterGroupsTable extends Table {
     }
 
     return $ret;
+  }
+
+  /**
+   * Perform a keyword search on the names of the CO Groups mapped to the
+   * Unix Clusters of a CO.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  int    $coId  CO ID to constrain search to
+   * @param  string $q     String to search for
+   * @param  int    $limit Search limit
+   * @return iterable      Unix Cluster Groups, with Group and Unix Cluster (and Cluster)
+   */
+
+  public function search(int $coId, string $q, int $limit): iterable {
+    $whereClause = [];
+
+    foreach(explode(" ", $q) as $t) {
+      $whereClause['AND'][] = [
+        'LOWER(Groups.name) LIKE' => '%' . strtolower($t) . '%'
+      ];
+    }
+
+    return $this->find()
+                ->where($whereClause)
+                ->andWhere(['Clusters.co_id' => $coId])
+                ->orderBy(['Groups.name'])
+                ->limit($limit)
+                ->contain(['Groups', 'UnixClusters' => ['Clusters']])
+                ->all();
   }
 
   /**

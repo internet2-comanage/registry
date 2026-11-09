@@ -88,4 +88,33 @@ if($unixCluster !== null) {
   ];
 }
 
-$subnav = 'standard';
+// A plain Delete only removes the Account. If the Account's Primary Group is its
+// Person's own (unshared) personal Group, it may be deleted together with the
+// Account (see UnixClusterAccountsController::deleteWithGroup()).
+$topLinks = [];
+
+if(!empty($vv_personal_group) && !empty($vv_obj->id)) {
+  $topLinks[] = [
+    'icon'  => 'Delete',
+    'order' => 'Delete',
+    'label' => __d('unix_cluster', 'operation.UnixClusterAccounts.delete.group'),
+    'link'  => [
+      'action' => 'deleteWithGroup',
+      $vv_obj->id
+    ],
+    'class' => 'deletebutton',
+    'confirm' => [
+      'method' => 'post',
+      'dg_title' => __d('unix_cluster', 'operation.UnixClusterAccounts.delete.group'),
+      'dg_body_txt' => __d('unix_cluster', 'operation.UnixClusterAccounts.delete.group.confirm', [
+        $vv_obj->username,
+        $vv_personal_group->name
+      ]),
+      'dg_confirm_btn' => __d('operation', 'delete')
+    ]
+  ];
+}
+
+// No subnavigation: the 'standard' set adds a plugin configuration tab, which
+// only applies to pluggable models (with a plugin column). Unix Cluster Accounts
+// are reached from the Unix Cluster's Accounts tab and the breadcrumbs.

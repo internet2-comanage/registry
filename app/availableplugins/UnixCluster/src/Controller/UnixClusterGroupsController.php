@@ -90,6 +90,9 @@ class UnixClusterGroupsController extends StandardPluginController {
 
         // Personal Groups link to the Accounts of the Person they were created for
         $this->set('vv_personal_accounts', $this->UnixClusterGroups->UnixClusters->UnixClusterAccounts->accountsByPerson($unixClusterId));
+
+        // The CO Group filter offers only the Groups mapped to this Unix Cluster
+        $this->set('groups', $this->UnixClusterGroups->UnixClusters->mappedGroups($unixClusterId));
       } elseif(in_array($action, ['add', 'edit', 'view'], true)) {
         // Only Groups not already mapped to this Unix Cluster may be selected,
         // other than (when editing or viewing) the Group currently mapped

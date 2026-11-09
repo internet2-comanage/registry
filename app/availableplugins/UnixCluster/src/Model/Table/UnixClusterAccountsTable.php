@@ -38,19 +38,25 @@ use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 use UnixCluster\Lib\Enum\UnixClusterAccountStatusEnum;
+use UnixCluster\Lib\Enum\UnixClusterGroupOriginEnum;
 use UnixCluster\Lib\Enum\UnixClusterSyncModeEnum;
 use UnixCluster\Lib\Enum\UnixShellEnum;
 use UnixCluster\Model\Entity\UnixCluster;
+use UnixCluster\Model\Entity\UnixClusterAccount;
 
 class UnixClusterAccountsTable extends Table {
   use \App\Lib\Traits\AutoViewVarsTrait;
   use \App\Lib\Traits\ChangelogBehaviorTrait;
   use \App\Lib\Traits\CoLinkTrait;
+  use \App\Lib\Traits\HistoryTrait;
   use \App\Lib\Traits\LabeledLogTrait;
   use \App\Lib\Traits\PermissionsTrait;
   use \App\Lib\Traits\PrimaryLinkTrait;
   use \App\Lib\Traits\QueryModificationTrait;
-  use \App\Lib\Traits\TableMetaTrait;
+  use \App\Lib\Traits\SearchFilterTrait;
+  use \App\Lib\Traits\TableMetaTrait {
+    filterMetadataFields as protected tableMetaFilterMetadataFields;
+  }
   use \App\Lib\Traits\ValidationTrait;
 
   /**
@@ -80,6 +86,9 @@ class UnixClusterAccountsTable extends Table {
     $this->setDisplayField('username');
 
     $this->setPrimaryLink(['UnixCluster.unix_cluster_id']);
+    // deleteWithGroup is a POST without the primary link in its body, so the
+    // Unix Cluster is looked up via the Account ID
+    $this->setAllowLookupPrimaryLink(['deleteWithGroup']);
     $this->setRequiresCO(true);
     // Return to the Unix Cluster's Accounts for the same Person, see
     // UnixClusterAccountsController::calculateRedirectTarget()
@@ -133,6 +142,9 @@ class UnixClusterAccountsTable extends Table {
         // Actions that operate over an entity (ie: require an $id)
         'entity' => [
           'delete' =>   ['platformAdmin', 'coAdmin'],
+          // Delete the Account together with its personal Group,
+          // see UnixClusterAccountsController::deleteWithGroup()
+          'deleteWithGroup' => ['platformAdmin', 'coAdmin'],
           'edit' =>     ['platformAdmin', 'coAdmin'],
           'view' =>     ['platformAdmin', 'coAdmin']
         ],
@@ -320,6 +332,66 @@ class UnixClusterAccountsTable extends Table {
   }
 
   /**
+   * Determine the personal Group that may be deleted together with an Account.
+   * This is the Account's Primary Group, but only if it is mapped to the Account's
+   * Unix Cluster as the personal Group of the Account's Person, and no other
+   * Account (in any Unix Cluster) uses it as its Primary Group. A manually mapped
+   * or shared Group is never returned.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  UnixClusterAccount $account Unix Cluster Account
+   * @return int|null                    Group ID, or null if there is no such Group
+   */
+
+  public function deletablePersonalGroupId(UnixClusterAccount $account): ?int {
+    if(empty($account->primary_group_id) || empty($account->person_id)) {
+      return null;
+    }
+
+    $UnixClusterGroups = $this->UnixClusters->UnixClusterGroups;
+
+    $isPersonal = $UnixClusterGroups->exists([
+      'UnixClusterGroups.unix_cluster_id' => $account->unix_cluster_id,
+      'UnixClusterGroups.group_id'        => $account->primary_group_id,
+      'UnixClusterGroups.origin'          => UnixClusterGroupOriginEnum::Personal,
+      'UnixClusterGroups.person_id'       => $account->person_id
+    ]);
+
+    if(!$isPersonal) {
+      return null;
+    }
+
+    $isShared = $this->exists([
+      'UnixClusterAccounts.primary_group_id' => $account->primary_group_id,
+      'UnixClusterAccounts.id IS NOT'        => $account->id
+    ]);
+
+    return $isShared ? null : (int)$account->primary_group_id;
+  }
+
+  /**
+   * Filter metadata fields. The Unix Cluster foreign key (the primary link) and
+   * the Primary Group foreign key are treated as metadata, and not offered as
+   * index filters.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @return array An array of columns distinguished in metadata and non-metadata
+   */
+
+  protected function filterMetadataFields() {
+    $fields = $this->tableMetaFilterMetadataFields();
+
+    foreach(['unix_cluster_id', 'primary_group_id'] as $column) {
+      if(isset($fields[$column])) {
+        $fields['meta'][$column] = $fields[$column];
+        unset($fields[$column]);
+      }
+    }
+
+    return $fields;
+  }
+
+  /**
    * Generate a display field for the given entity.
    *
    * @since  COmanage Registry v5.4.0
@@ -353,6 +425,60 @@ class UnixClusterAccountsTable extends Table {
     }
 
     return $this->exists($conditions);
+  }
+
+  /**
+   * Callback after model save. Every add, edit and delete of an Account is
+   * recorded in the Person's history.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  EventInterface  $event   Event
+   * @param  EntityInterface $entity  Unix Cluster Account
+   * @param  ArrayObject     $options Save options, optionally with 'historyComment'
+   * @return bool                     True on success
+   */
+
+  public function localAfterSave(EventInterface $event, EntityInterface $entity, ArrayObject $options): bool {
+    if(!empty($options['historyComment'])) {
+      // The caller (eg: UnixClustersTable::assign()) provides its own comment
+      $this->recordHistory($entity, null, $options['historyComment']);
+
+      return true;
+    }
+
+    $unixCluster = $this->UnixClusters->find()
+                                      ->where(['UnixClusters.id' => $entity->unix_cluster_id])
+                                      ->contain(['Clusters'])
+                                      ->first();
+
+    $clusterName = !empty($unixCluster) ? (string)$this->UnixClusters->lookupClusterDescription($unixCluster) : '';
+
+    $langKey = 'result.UnixClusterAccounts.edited';
+
+    if($entity->isNew()) {
+      $langKey = 'result.UnixClusterAccounts.added';
+    } elseif($entity->deleted) {
+      // ChangelogBehavior turns a delete into an update
+      $langKey = 'result.UnixClusterAccounts.deleted';
+    }
+
+    $comment = __d('unix_cluster', $langKey, [
+      $entity->username,
+      $entity->uid,
+      $clusterName
+    ]);
+
+    if($langKey == 'result.UnixClusterAccounts.edited') {
+      $changes = $this->changesToString($entity);
+
+      if($changes !== '') {
+        $comment .= ' (' . $changes . ')';
+      }
+    }
+
+    $this->recordHistory($entity, null, $comment);
+
+    return true;
   }
 
   /**
@@ -416,6 +542,46 @@ class UnixClusterAccountsTable extends Table {
     }
 
     return true;
+  }
+
+  /**
+   * Perform a keyword search on the username, GECOS and UID of the Accounts
+   * in the Unix Clusters of a CO.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  int    $coId  CO ID to constrain search to
+   * @param  string $q     String to search for
+   * @param  int    $limit Search limit
+   * @return iterable      Unix Cluster Accounts, with Person (and Primary Name) and Unix Cluster (and Cluster)
+   */
+
+  public function search(int $coId, string $q, int $limit): iterable {
+    $whereClause = [];
+
+    foreach(explode(" ", $q) as $t) {
+      $or = [
+        'LOWER(UnixClusterAccounts.username) LIKE' => '%' . strtolower($t) . '%',
+        'LOWER(UnixClusterAccounts.gecos) LIKE'    => '%' . strtolower($t) . '%'
+      ];
+
+      // The UID is an integer column, so it is only compared to numeric tokens
+      if(ctype_digit($t)) {
+        $or['UnixClusterAccounts.uid'] = (int)$t;
+      }
+
+      $whereClause['AND'][] = ['OR' => $or];
+    }
+
+    return $this->find()
+                ->where($whereClause)
+                ->andWhere(['Clusters.co_id' => $coId])
+                ->orderBy(['UnixClusterAccounts.username'])
+                ->limit($limit)
+                ->contain([
+                  'People' => ['PrimaryName'],
+                  'UnixClusters' => ['Clusters']
+                ])
+                ->all();
   }
 
   /**

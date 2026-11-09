@@ -48,4 +48,6 @@ if($isPersonal) {
   ];
 }
 
-$subnav = 'standard';
+// No subnavigation: the 'standard' set adds a plugin configuration tab, which
+// only applies to pluggable models (with a plugin column). Unix Cluster Groups
+// are reached from the Unix Cluster's Groups tab and the breadcrumbs.

@@ -82,6 +82,9 @@ msgstr "/bin/tcsh"
 msgid "enumeration.UnixShellEnum./bin/zsh"
 msgstr "/bin/zsh"
 
+msgid "error.UnixClusterAccounts.delete.group"
+msgstr "This Unix Cluster Account's Primary Group is not an unshared personal Group of its Person, so it cannot be deleted with the Account"
+
 msgid "error.UnixClusterAccounts.person_id.required"
 msgstr "Unix Cluster Accounts are added for a specific Person, via Manage on the Person's Cluster Status page"
 
@@ -421,5 +424,23 @@ msgstr "Group created for {0} automatically by Unix Cluster {1}"
 msgid "information.UnixClusters.personal_group.name"
 msgstr "{0} UnixCluster Group"
 
+msgid "operation.UnixClusterAccounts.delete.group"
+msgstr "Delete with Personal Group"
+
+msgid "operation.UnixClusterAccounts.delete.group.confirm"
+msgstr "Are you sure you wish to delete the Unix Cluster Account {0} together with its personal Group {1}? The Group and its memberships are deleted as well."
+
+msgid "result.UnixClusterAccounts.added"
+msgstr "Unix Cluster Account {0} (UID {1}) added in Unix Cluster {2}"
+
 msgid "result.UnixClusterAccounts.assigned"
 msgstr "Unix Cluster Account {0} (UID {1}) created in Unix Cluster {2}"
+
+msgid "result.UnixClusterAccounts.deleted"
+msgstr "Unix Cluster Account {0} (UID {1}) deleted from Unix Cluster {2}"
+
+msgid "result.UnixClusterAccounts.deleted.group"
+msgstr "Unix Cluster Account {0} and its personal Group deleted"
+
+msgid "result.UnixClusterAccounts.edited"
+msgstr "Unix Cluster Account {0} (UID {1}) edited in Unix Cluster {2}"

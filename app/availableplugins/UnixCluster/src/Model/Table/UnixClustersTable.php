@@ -29,7 +29,6 @@ declare(strict_types = 1);
 
 namespace UnixCluster\Model\Table;
 
-use App\Lib\Enum\ActionEnum;
 use App\Lib\Enum\ClusterStatusEnum;
 use App\Lib\Enum\ProvisioningContextEnum;
 use App\Lib\Enum\SuspendableStatusEnum;
@@ -306,17 +305,15 @@ class UnixClustersTable extends Table {
         'valid_through'    => null
       ]);
 
-      $this->UnixClusterAccounts->saveOrFail($account);
-
-      $this->Clusters->Cos->People->recordHistory(
-        $account,
-        ActionEnum::MVEAAdded,
-        __d('unix_cluster', 'result.UnixClusterAccounts.assigned', [
+      // UnixClusterAccountsTable::localAfterSave() records the Person's history,
+      // using this comment instead of the one for a manually added Account
+      $this->UnixClusterAccounts->saveOrFail($account, [
+        'historyComment' => __d('unix_cluster', 'result.UnixClusterAccounts.assigned', [
           $username,
           $uid,
           $cluster->description
         ])
-      );
+      ]);
 
       $cxn->commit();
     }
