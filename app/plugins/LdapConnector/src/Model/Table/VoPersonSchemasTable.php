@@ -47,6 +47,7 @@ class VoPersonSchemasTable extends Table
   use \App\Lib\Traits\QueryModificationTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
+  use \CoreServer\Lib\Traits\LdapMatchingRulesTrait;
   use \LdapConnector\Lib\Traits\LdapObjectClassSchemaTrait;
 
   /**
@@ -483,7 +484,7 @@ class VoPersonSchemasTable extends Table
       }
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('voPersonAffiliation', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -522,7 +523,7 @@ class VoPersonSchemasTable extends Table
       }
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('voPersonAuthorName', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -564,7 +565,7 @@ class VoPersonSchemasTable extends Table
    */
   protected function assembleVoPersonExternalId(Person $person, ?int $targetTypeId, bool $isModifyLike): ?array
   {
-    return $this->assembleIdentifierByTypeId($person, $targetTypeId, $isModifyLike);
+    return $this->assembleIdentifierByTypeId('voPersonExternalID', $person, $targetTypeId, $isModifyLike);
   }
 
   /**
@@ -577,7 +578,7 @@ class VoPersonSchemasTable extends Table
    */
   protected function assembleVoPersonId(Person $person, ?int $targetTypeId, bool $isModifyLike): ?array
   {
-    return $this->assembleIdentifierByTypeId($person, $targetTypeId, $isModifyLike);
+    return $this->assembleIdentifierByTypeId('voPersonID', $person, $targetTypeId, $isModifyLike);
   }
 
   /**
@@ -590,19 +591,24 @@ class VoPersonSchemasTable extends Table
    */
   protected function assembleVoPersonSorid(Person $person, ?int $targetTypeId, bool $isModifyLike): ?array
   {
-    return $this->assembleIdentifierByTypeId($person, $targetTypeId, $isModifyLike);
+    return $this->assembleIdentifierByTypeId('voPersonSoRID', $person, $targetTypeId, $isModifyLike);
   }
 
   /**
    * Helper: extract identifier values for a specific type_id.
    *
+   * @param string $attribute LDAP attribute name, used to select the matching rule for de-duplication.
    * @param Person $person Provisioned Person entity.
    * @param int|null $targetTypeId Target Identifier type ID.
    * @param bool $isModifyLike Whether the provisioning operation is modify/rename.
    * @return array<string>|null
    */
-  protected function assembleIdentifierByTypeId(Person $person, ?int $targetTypeId, bool $isModifyLike): ?array
-  {
+  protected function assembleIdentifierByTypeId(
+    string $attribute,
+    Person $person,
+    ?int $targetTypeId,
+    bool $isModifyLike
+  ): ?array {
     $vals = [];
 
     foreach (($person->identifiers ?? []) as $id) {
@@ -623,7 +629,7 @@ class VoPersonSchemasTable extends Table
       }
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues($attribute, array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -673,7 +679,7 @@ class VoPersonSchemasTable extends Table
       }
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('voPersonCertificateDN', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -703,7 +709,7 @@ class VoPersonSchemasTable extends Table
       }
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('voPersonCertificateIssuerDN', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -733,7 +739,7 @@ class VoPersonSchemasTable extends Table
       }
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('voPersonPolicyAgreement', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -781,7 +787,7 @@ class VoPersonSchemasTable extends Table
       }
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('voPersonToken', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -912,7 +918,7 @@ class VoPersonSchemasTable extends Table
       }
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('voPersonApplicationUID', array_filter($vals, static fn($v) => $v !== ''));
 
     $attropts = $this->attributeOptionsEnabled($ldapProvisioner);
 
@@ -1029,7 +1035,7 @@ class VoPersonSchemasTable extends Table
     // Normalize any collected lists
     foreach (array_keys($ret) as $k) {
       if (is_array($ret[$k])) {
-        $ret[$k] = array_values(array_unique(array_filter($ret[$k], static fn($v) => $v !== '')));
+        $ret[$k] = $this->uniqueAttributeValues((string)$k, array_filter($ret[$k], static fn($v) => $v !== ''));
       }
     }
 

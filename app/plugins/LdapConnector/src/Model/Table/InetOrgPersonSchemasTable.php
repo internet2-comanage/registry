@@ -47,6 +47,7 @@ class InetOrgPersonSchemasTable extends Table
   use \App\Lib\Traits\QueryModificationTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
+  use \CoreServer\Lib\Traits\LdapMatchingRulesTrait;
   use \LdapConnector\Lib\Traits\LdapObjectClassSchemaTrait;
 
   /**
@@ -505,7 +506,7 @@ class InetOrgPersonSchemasTable extends Table
       $vals[] = (string)$person->primary_name->given;
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('givenName', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -583,7 +584,7 @@ class InetOrgPersonSchemasTable extends Table
       }
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('o', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -628,7 +629,7 @@ class InetOrgPersonSchemasTable extends Table
       }
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('labeledURI', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -665,7 +666,7 @@ class InetOrgPersonSchemasTable extends Table
       $vals[] = (string)$em->mail;
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('mail', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -713,7 +714,7 @@ class InetOrgPersonSchemasTable extends Table
       $consumeTelList((array)($pr->telephone_numbers ?? []));
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('mobile', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -791,7 +792,7 @@ class InetOrgPersonSchemasTable extends Table
       }
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('employeeType', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -841,7 +842,7 @@ class InetOrgPersonSchemasTable extends Table
       $consumeAddrList((array)($pr->addresses ?? []));
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('roomNumber', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -882,7 +883,7 @@ class InetOrgPersonSchemasTable extends Table
 
     $consumeIdentifierList((array)($person->identifiers ?? []));
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('uid', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
