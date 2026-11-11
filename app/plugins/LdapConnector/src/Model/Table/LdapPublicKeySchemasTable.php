@@ -46,6 +46,7 @@ class LdapPublicKeySchemasTable extends Table {
   use \App\Lib\Traits\QueryModificationTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
+  use \CoreServer\Lib\Traits\LdapMatchingRulesTrait;
   use \LdapConnector\Lib\Traits\LdapObjectClassSchemaTrait;
 
   /**
@@ -222,7 +223,7 @@ class LdapPublicKeySchemasTable extends Table {
       $values[] = $v;
     }
 
-    $values = array_values(array_unique(array_filter($values, static fn($v) => $v !== '')));
+    $values = $this->uniqueAttributeValues('sshPublicKey', array_filter($values, static fn($v) => $v !== ''));
 
     if (!empty($values)) {
       return $values;

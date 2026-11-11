@@ -44,6 +44,7 @@ class LdapServersTable extends Table {
   use \App\Lib\Traits\PrimaryLinkTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
+  use \CoreServer\Lib\Traits\LdapMatchingRulesTrait;
 
   const int NETWORK_TIMEOUT = 10;
   const int LDAP_PROTOCOL_VERSION = 3;
@@ -272,6 +273,8 @@ class LdapServersTable extends Table {
    * @since COmanage Registry v5.3.0
    */
   public function addEntry(\LDAP\Connection $cxn, string $dn, array $attributes): void {
+    // Remove values the LDAP server treats as equal, to avoid "Type or value exists"
+    $attributes = $this->uniqueAllAttributeValues($attributes);
     $attributes = $this->sanitizeAttributesForAdd($attributes);
     $attrKeys = array_keys($attributes);
 
@@ -376,6 +379,9 @@ class LdapServersTable extends Table {
    * @since COmanage Registry v5.3.0
    */
   public function modReplace(\LDAP\Connection $cxn, string $dn, array $attributes): void {
+    // Remove values the LDAP server treats as equal, to avoid "Type or value exists"
+    $attributes = $this->uniqueAllAttributeValues($attributes);
+
     $currentErrorReporting = error_reporting(0);
     $ok = @ldap_mod_replace($cxn, $dn, $attributes);
     error_reporting($currentErrorReporting);

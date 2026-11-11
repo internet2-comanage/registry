@@ -47,6 +47,7 @@ class PersonSchemasTable extends Table {
   use \App\Lib\Traits\QueryModificationTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
+  use \CoreServer\Lib\Traits\LdapMatchingRulesTrait;
   use \LdapConnector\Lib\Traits\LdapObjectClassSchemaTrait;
 
   /**
@@ -286,7 +287,7 @@ class PersonSchemasTable extends Table {
       }
     }
 
-    $values = array_values(array_unique(array_filter($values, static fn($v) => $v !== '')));
+    $values = $this->uniqueAttributeValues('userPassword', array_filter($values, static fn($v) => $v !== ''));
 
     if (!empty($values)) {
       return $values;

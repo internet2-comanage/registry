@@ -47,6 +47,7 @@ class GroupOfNamesSchemasTable extends Table {
   use \App\Lib\Traits\QueryModificationTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
+  use \CoreServer\Lib\Traits\LdapMatchingRulesTrait;
   use \LdapConnector\Lib\Traits\LdapObjectClassSchemaTrait;
 
   /**
@@ -290,7 +291,7 @@ class GroupOfNamesSchemasTable extends Table {
       }
     }
 
-    $dns = array_values(array_unique(array_filter($dns, static fn($v) => $v !== '')));
+    $dns = $this->uniqueAttributeValues('member', array_filter($dns, static fn($v) => $v !== ''));
 
     if (empty($dns)) {
       throw new \UnderflowException('member');
@@ -353,7 +354,7 @@ class GroupOfNamesSchemasTable extends Table {
       }
     }
 
-    $ownerDns = array_values(array_unique(array_filter($ownerDns, static fn($v) => $v !== '')));
+    $ownerDns = $this->uniqueAttributeValues('owner', array_filter($ownerDns, static fn($v) => $v !== ''));
 
     if (!empty($ownerDns)) {
       return $ownerDns;
