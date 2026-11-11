@@ -158,6 +158,14 @@ trait LdapMatchingRulesTrait {
    * RFC 4517 section 4.2.27: two values match only if they have the same length
    * and are identical octet by octet. No string preparation is applied.
    *
+   * This method intentionally returns the value unchanged: octet strings are
+   * compared exactly, so there is nothing to normalize (no case folding, no
+   * space handling, no Unicode normalization). It exists so that attributes
+   * mapped to octetStringMatch (e.g. userPassword, sshPublicKey) are compared
+   * exactly instead of falling back to caseIgnoreMatch, which would merge
+   * distinct values that differ only in case. It is also the safe fallback
+   * key for values that are not valid UTF-8.
+   *
    * @param  string $v Attribute value
    * @return string    Comparison key (the value itself)
    * @since  COmanage Registry v5.4.0
