@@ -53,6 +53,7 @@ class LdapProvisionersTable extends Table {
   use \App\Lib\Traits\QueryModificationTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
+  use \CoreServer\Lib\Traits\LdapMatchingRulesTrait;
 
 
   /**
@@ -1217,7 +1218,8 @@ class LdapProvisionersTable extends Table {
       }
 
       // Merge attributes; if the same attribute appears in multiple schemas,
-      // combine values (dedupe) when both are arrays, else last-one-wins.
+      // combine values when both are arrays, else last-one-wins. Combined values
+      // are de-duplicated by the attribute's LDAP equality matching rule.
       foreach ($schemaAttrs as $attr => $value) {
         if ($attr === '' || $value === null) {
           continue;
@@ -1231,12 +1233,16 @@ class LdapProvisionersTable extends Table {
         $existing = $attributes[$attr];
 
         if (is_array($existing) && is_array($value)) {
-          $attributes[$attr] = array_values(array_unique(array_merge($existing, $value)));
+          $attributes[$attr] = $this->uniqueAttributeValues((string)$attr, array_merge($existing, $value));
         } else {
           $attributes[$attr] = $value;
         }
       }
     }
+
+    // Remove values the LDAP server treats as equal, including duplicates produced
+    // within a single schema (eg case variants of a caseIgnoreMatch attribute)
+    $attributes = $this->uniqueAllAttributeValues($attributes);
     
     $this->llog('debug', "Final merged attributes=" . json_encode($attributes));
 
