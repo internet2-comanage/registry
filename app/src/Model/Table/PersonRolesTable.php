@@ -743,6 +743,7 @@ class PersonRolesTable extends Table {
     $validator->add('status', [
       'content' => ['rule' => ['inList', StatusEnum::getConstValues()]]
     ]);
+    $validator->requirePresence('status', 'create');
     $validator->notEmptyString('status');
     
     $validator->add('ordr', [
@@ -772,6 +773,10 @@ class PersonRolesTable extends Table {
    *                                      Attribute Collector; when null a new Role is always created
    * @param int|null $couId COU of the Petition; when set it overrides any collected COU
    *
+   * A new Role with no collected status defaults to Active; beforeMarshal() then
+   * applies AR-PersonRole-4 (Pending Activation for a future Valid From). The status of an
+   * existing Role is left unchanged.
+   *
    * @return PersonRole The saved Role
    * @throws \Cake\Datasource\Exception\RecordNotFoundException If an issue occurs during saving
    * @since  COmanage Registry v5.1.0
@@ -797,6 +802,11 @@ class PersonRolesTable extends Table {
     if(!empty($existingRole)) {
       $existingRole = $this->patchEntity($existingRole, $role);
       return $this->saveOrFail($existingRole);
+    }
+
+    if(empty($role['status'])) {
+      // Default new Roles to Active; beforeMarshal() applies AR-PersonRole-4
+      $role['status'] = StatusEnum::Active;
     }
 
     return $this->saveOrFail($this->newEntity($role));
