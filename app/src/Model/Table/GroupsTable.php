@@ -1178,9 +1178,9 @@ class GroupsTable extends Table {
 
       $identifiers = [];
 
-      foreach($ret['data']->identifiers as $id) {
-        if($id->status == SuspendableStatusEnum::Active) {
-          $identifiers[] = $id;
+      foreach($ret['data']->identifiers as $identifier) {
+        if($identifier->status === SuspendableStatusEnum::Active) {
+          $identifiers[] = $identifier;
         }
       }
 
@@ -1230,8 +1230,8 @@ class GroupsTable extends Table {
       
       $identifiers = [];
 
-      foreach($ret['data']->identifiers as $id) {
-        if($id->status == SuspendableStatusEnum::Active) {
+      foreach($ret['data']->identifiers as $identifier) {
+        if($identifier->status === SuspendableStatusEnum::Active) {
           $identifiers[] = $id;
         }
       }
@@ -1246,10 +1246,10 @@ class GroupsTable extends Table {
    * Assemble the set of potential parent Groups.
    *
    * @since  COmanage Registry v5.2.0
-   * @param  int    $coId      CO ID
-   * @param  int    $id        Group ID to determine potential parents of, or null for any (or a new) Group
-   * @param  bool   $hierarchy Render the hierarchy in the name
-   * @param  array  $where     Additional conditions for filtering potential parents
+   * @param  int      $coId      CO ID
+   * @param  int|null $id        Group ID to determine potential parents of, or null for any (or a new) Group
+   * @param  bool     $hierarchy Render the hierarchy in the name
+   * @param  array    $where     Additional conditions for filtering potential parents
    * @return array           Array of Group IDs and Group Names
    * @todo Make a TreeTrait and move the function there
    */
@@ -1281,11 +1281,12 @@ class GroupsTable extends Table {
    * Reconcile the members of an automatic or nested Group.
    *
    * @since  COmanage Registry v5.0.0
-   * @param  int  $id     Group ID
-   * @param  Job  $job    Job entity, if in Job context
+   * @param  int       $id     Group ID
+   * @param  Job|null  $job    Job entity, if in Job context
    */
   
-  public function reconcile(int $id, ?Job $job=null) {
+  public function reconcile(int $id, ?Job $job=null): void
+  {
     $group = $this->get($id);
     
     if($group->isAutomatic()) {
@@ -1300,7 +1301,7 @@ class GroupsTable extends Table {
    *
    * @since  COmanage Registry v5.0.0
    * @param  EntityInterface $entity  Group
-   * @param  Job             $job     Job entity, if in Job context
+   * @param  Job|null        $job     Job entity, if in Job context
    */
   
   protected function reconcileAutomaticGroup(
@@ -1404,7 +1405,7 @@ class GroupsTable extends Table {
    *
    * @since  COmanage Registry v5.0.0
    * @param  EntityInterface  $entity   Group
-   * @param  Job              $job      Job entity, if in Job context
+   * @param  Job|null         $job      Job entity, if in Job context
    */
   
   protected function reconcileNestedMemberships(
