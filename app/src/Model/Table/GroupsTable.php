@@ -1105,6 +1105,25 @@ class GroupsTable extends Table {
    *         'identifier' => 'council-faculty',
    *         'status' => 'A'
    *       ]
+   *     ],
+   *
+   *     // Dynamically injected by Cluster plugins (eg: UnixCluster, if configured & active),
+   *     // Eligible Groups only. One entry per Unix Cluster that maps this Group, if the Group
+   *     // is usable there. See UnixClustersTable::marshalGroupProvisioningData().
+   *     'unix_cluster_groups' => [
+   *       [
+   *         'id' => 14,
+   *         'unix_cluster_id' => 19,
+   *         'group_id' => 57,
+   *         'origin' => 'M', // Manual ('M') or Personal ('P')
+   *         'person_id' => null,
+   *         'group' => ['id' => 57, 'name' => 'Faculty Council', 'identifiers' => [...]],
+   *         'cluster_id' => 3,                  // Derived: core Cluster ID
+   *         'scope' => 'hpc-cluster',           // Derived: Unix Cluster label
+   *         'group_name' => 'council-faculty',  // Derived: Group Name Identifier
+   *         'gid_number' => '30001',            // Derived: GID Identifier
+   *         'member_uids' => ['jdoe', 'rsmith'] // Derived: usernames of the members' Accounts
+   *       ]
    *     ]
    *   ]
    * ]

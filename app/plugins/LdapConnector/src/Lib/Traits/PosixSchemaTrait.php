@@ -44,6 +44,52 @@ use Cake\Validation\Validation;
  *
  * Only Active and Grace Period Accounts, Active or Grace Period People, and usable
  * Unix Cluster Groups are marshalled by the plugin.
+ *
+ * The schemas only read the derived values, so they need no knowledge of the Unix
+ * Cluster configuration (Identifier Types, home directory rules, etc).
+ *
+ * Example input, People ($data->unix_cluster_accounts, entities shown as arrays,
+ * see UnixClustersTable::marshalProvisioningData()):
+ * <code>
+ * [
+ *   [
+ *     'id' => 39,
+ *     'unix_cluster_id' => 19,
+ *     'person_id' => 3869,
+ *     'status' => 'A',                        // Active ('A') or Grace Period ('GP')
+ *     'username' => 'bb0@myvo.org',            // uid, voPosixAccount uid
+ *     'uid' => 6030,                           // uidNumber, voPosixAccountUidNumber
+ *     'gecos' => 'Bob Builder',                // gecos, voPosixAccountGecos
+ *     'login_shell' => '/bin/zsh',             // loginShell, voPosixAccountLoginShell
+ *     'home_directory' => '/hpc/b/b/bb0@myvo.org', // homeDirectory, voPosixAccountHomeDirectory
+ *     'primary_group_id' => 13081,
+ *     'primary_group' => ['id' => 13081, 'name' => 'bb0@myvo.org UnixCluster Group', 'identifiers' => [...]],
+ *     'cluster_id' => 3,                       // Matched against the schema's cluster_id
+ *     'scope' => 'hpc-cluster',                // Attribute option scope-hpc-cluster
+ *     'gid_number' => '6030'                   // gidNumber, voPosixAccountGidNumber
+ *   ]
+ * ]
+ * </code>
+ *
+ * Example input, Groups ($data->unix_cluster_groups, see
+ * UnixClustersTable::marshalGroupProvisioningData()):
+ * <code>
+ * [
+ *   [
+ *     'id' => 14,
+ *     'unix_cluster_id' => 19,
+ *     'group_id' => 13079,
+ *     'origin' => 'M',                         // Manual ('M') or Personal ('P')
+ *     'person_id' => null,
+ *     'group' => ['id' => 13079, 'name' => 'hpc-users', 'identifiers' => [...]],
+ *     'cluster_id' => 3,                       // Matched against the schema's cluster_id
+ *     'scope' => 'hpc-cluster',                // Attribute option scope-hpc-cluster
+ *     'group_name' => 'hpc-users',             // Added to cn
+ *     'gid_number' => '30001',                 // gidNumber, voPosixAccountGidNumber
+ *     'member_uids' => ['bb0@myvo.org', 'mc0@myvo.org'] // memberUid
+ *   ]
+ * ]
+ * </code>
  */
 trait PosixSchemaTrait
 {

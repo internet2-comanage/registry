@@ -168,17 +168,28 @@ class PosixAccountSchemasTable extends Table {
    *   cleared on modify/rename (without objectClass, which removes posixAccount). uid and cn
    *   are shared with other schemas and are not cleared.
    *
-   * Example (expected return format when populated for a Person):
+   * Example (add for a Person with one Account, see PosixSchemaTrait for the input data):
    * <code>
    * [
    *   'objectClass'   => ['posixAccount'],
-   *   'cn'            => 'Robert Andrews',
-   *   'uid'           => 'randrews',
-   *   'uidNumber'     => '10001',
-   *   'gidNumber'     => '1000',
-   *   'homeDirectory' => '/home/randrews',
-   *   'loginShell'    => '/bin/bash',
-   *   'gecos'         => 'Robert Andrews,Bldg 1 Room 203'
+   *   'cn'            => 'Bob Builder',
+   *   'uid'           => ['bb0@myvo.org'],
+   *   'uidNumber'     => '6030',
+   *   'gidNumber'     => '6030',
+   *   'homeDirectory' => '/hpc/b/b/bb0@myvo.org',
+   *   'loginShell'    => '/bin/zsh',
+   *   'gecos'         => 'Bob Builder'
+   * ]
+   * </code>
+   *
+   * Example (modify/rename for a Person who no longer has an Account; posixAccount is removed):
+   * <code>
+   * [
+   *   'uidNumber'     => [],
+   *   'gidNumber'     => [],
+   *   'homeDirectory' => [],
+   *   'loginShell'    => [],
+   *   'gecos'         => []
    * ]
    * </code>
    *

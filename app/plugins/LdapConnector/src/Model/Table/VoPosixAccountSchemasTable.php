@@ -156,15 +156,38 @@ class VoPosixAccountSchemasTable extends Table {
    *   attributes are cleared (best effort: scoped variants of Accounts that no longer exist
    *   cannot be enumerated without reading the entry, as for voPersonApplicationPassword).
    *
-   * Example (expected return format when populated for a Person):
+   * Example (add for a Person with Accounts in two Unix Clusters, attribute options enabled,
+   * see PosixSchemaTrait for the input data):
+   * <code>
+   * [
+   *   'objectClass'                                  => ['voPosixAccount'],
+   *   'cn'                                           => 'Bob Builder',
+   *   'uid;scope-hpc-cluster'                        => ['bb0@myvo.org'],
+   *   'voPosixAccountUidNumber;scope-hpc-cluster'     => ['6030'],
+   *   'voPosixAccountGidNumber;scope-hpc-cluster'     => ['6030'],
+   *   'voPosixAccountHomeDirectory;scope-hpc-cluster' => ['/hpc/b/b/bb0@myvo.org'],
+   *   'voPosixAccountLoginShell;scope-hpc-cluster'    => ['/bin/zsh'],
+   *   'voPosixAccountGecos;scope-hpc-cluster'         => ['Bob Builder'],
+   *   'uid;scope-debian-cluster'                     => ['bbuilder'],
+   *   'voPosixAccountUidNumber;scope-debian-cluster'  => ['7010'],
+   *   'voPosixAccountGidNumber;scope-debian-cluster'  => ['20216'],
+   *   'voPosixAccountHomeDirectory;scope-debian-cluster' => ['/home/bbuilder'],
+   *   'voPosixAccountLoginShell;scope-debian-cluster' => ['/bin/bash'],
+   *   'voPosixAccountGecos;scope-debian-cluster'      => ['Bob Builder']
+   * ]
+   * </code>
+   *
+   * Example (same Person, attribute options disabled; values of all Accounts are aggregated):
    * <code>
    * [
    *   'objectClass'                 => ['voPosixAccount'],
-   *   'voPosixAccountUidNumber'     => '20005',
-   *   'voPosixAccountGidNumber'     => '2000',
-   *   'voPosixAccountHomeDirectory' => '/vo/home/jdoe',
-   *   'voPosixAccountLoginShell'    => '/bin/bash',
-   *   'voPosixAccountGecos'         => 'Jane Doe [VO Project]'
+   *   'cn'                          => 'Bob Builder',
+   *   'uid'                         => ['bb0@myvo.org', 'bbuilder'],
+   *   'voPosixAccountUidNumber'     => ['6030', '7010'],
+   *   'voPosixAccountGidNumber'     => ['6030', '20216'],
+   *   'voPosixAccountHomeDirectory' => ['/hpc/b/b/bb0@myvo.org', '/home/bbuilder'],
+   *   'voPosixAccountLoginShell'    => ['/bin/zsh', '/bin/bash'],
+   *   'voPosixAccountGecos'         => ['Bob Builder']
    * ]
    * </code>
    *

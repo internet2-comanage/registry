@@ -153,13 +153,25 @@ class VoPosixGroupSchemasTable extends Table {
    * - If the Group is not mapped, nothing is emitted on add, and the plain attributes are
    *   cleared on modify/rename (best effort, as for voPosixAccount).
    *
-   * Example (expected return format when populated for a Group):
+   * Example (add for a Group mapped to two Unix Clusters, attribute options enabled,
+   * see PosixSchemaTrait for the input data):
+   * <code>
+   * [
+   *   'objectClass'                                => ['voPosixGroup'],
+   *   'cn'                                         => ['hpc-users'],
+   *   'voPosixAccountGidNumber;scope-hpc-cluster'    => ['30001'],
+   *   'voPosixAccountGidNumber;scope-debian-cluster' => ['20300'],
+   *   'memberUid'                                  => ['bb0@myvo.org', 'mc0@myvo.org', 'bbuilder']
+   * ]
+   * </code>
+   *
+   * Example (same Group, attribute options disabled; the GIDs are aggregated):
    * <code>
    * [
    *   'objectClass'             => ['voPosixGroup'],
-   *   'cn'                      => 'vo-researchers',
-   *   'voPosixAccountGidNumber' => '2000',
-   *   'memberUid'               => ['jdoe', 'asmith', 'bjones']
+   *   'cn'                      => ['hpc-users'],
+   *   'voPosixAccountGidNumber' => ['30001', '20300'],
+   *   'memberUid'               => ['bb0@myvo.org', 'mc0@myvo.org', 'bbuilder']
    * ]
    * </code>
    *

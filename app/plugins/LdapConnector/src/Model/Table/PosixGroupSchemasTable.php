@@ -165,13 +165,31 @@ class PosixGroupSchemasTable extends Table {
    * - RFC 2307 defines posixGroup as structural, so combining it with groupOfNames requires a
    *   directory schema where posixGroup is auxiliary (eg rfc2307bis).
    *
-   * Example (expected return format when populated for a Group):
+   * Example (add for a Group mapped to one Unix Cluster, see PosixSchemaTrait for the input data):
    * <code>
    * [
    *   'objectClass' => ['posixGroup'],
-   *   'cn'          => 'sysadmins',
-   *   'gidNumber'   => '1000',
-   *   'memberUid'   => ['jdoe', 'asmith', 'bjones']
+   *   'cn'          => ['hpc-users'], // CO Group name, then Unix group names (de-duplicated)
+   *   'gidNumber'   => '30001',
+   *   'memberUid'   => ['bb0@myvo.org', 'mc0@myvo.org']
+   * ]
+   * </code>
+   *
+   * Example (add for a personal Group, whose CO Group name differs from its Unix group name):
+   * <code>
+   * [
+   *   'objectClass' => ['posixGroup'],
+   *   'cn'          => ['bb0@myvo.org UnixCluster Group', 'bb0@myvo.org'],
+   *   'gidNumber'   => '6030',
+   *   'memberUid'   => ['bb0@myvo.org']
+   * ]
+   * </code>
+   *
+   * Example (modify/rename for a Group that is no longer mapped; posixGroup is removed):
+   * <code>
+   * [
+   *   'gidNumber' => [],
+   *   'memberUid' => []
    * ]
    * </code>
    *

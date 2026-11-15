@@ -581,7 +581,71 @@ class UnixClustersTable extends Table {
    * Marshal the Unix Cluster data for provisioning a Person. Only Accounts in
    * Active or Grace Period status are provisioned, along with the usable Unix
    * Cluster Groups the Person is a member of. Nothing is returned if the Person
-   * has no such Account.
+   * has no such Account. PeopleTable::marshalProvisioningData() injects the result
+   * as unix_cluster_accounts and unix_cluster_groups.
+   *
+   * Example return:
+   * <code>
+   * [
+   *   'UnixClusterAccounts' => [
+   *     [
+   *       'id' => 39,
+   *       'unix_cluster_id' => 19,
+   *       'person_id' => 3869,
+   *       'sync_mode' => 'F', // UnixClusterSyncModeEnum::Full ('F') or Manual ('M')
+   *       'status' => 'A', // UnixClusterAccountStatusEnum::Active ('A') or GracePeriod ('GP')
+   *       'username' => 'bb0@myvo.org',
+   *       'uid' => 6030,
+   *       'gecos' => 'Bob Builder',
+   *       'login_shell' => '/bin/zsh',
+   *       'home_directory' => '/hpc/b/b/bb0@myvo.org',
+   *       'primary_group_id' => 13081,
+   *       'valid_from' => null,
+   *       'valid_through' => null,
+   *       'primary_group' => [
+   *         'id' => 13081,
+   *         'co_id' => 2,
+   *         'name' => 'bb0@myvo.org UnixCluster Group',
+   *         'status' => 'A',
+   *         'identifiers' => [
+   *           ['id' => 9101, 'group_id' => 13081, 'type_id' => 31, 'identifier' => 'bb0@myvo.org', 'status' => 'A'], // Group Name Type
+   *           ['id' => 9102, 'group_id' => 13081, 'type_id' => 32, 'identifier' => '6030', 'status' => 'A']          // GID Type
+   *         ]
+   *       ],
+   *
+   *       // Derived for provisioners
+   *       'cluster_id' => 3,         // Core Cluster ID (eg: for the Posix schemas' Unix Cluster selector)
+   *       'scope' => 'hpc-cluster',  // See provisioningScope()
+   *       'gid_number' => '6030'     // GID Identifier of the Primary Group, or null
+   *     ]
+   *   ],
+   *   'UnixClusterGroups' => [
+   *     [
+   *       'id' => 14,
+   *       'unix_cluster_id' => 19,
+   *       'group_id' => 13079,
+   *       'origin' => 'M', // UnixClusterGroupOriginEnum::Manual ('M') or Personal ('P')
+   *       'person_id' => null, // The owning Person, for origin Personal
+   *       'group' => [
+   *         'id' => 13079,
+   *         'co_id' => 2,
+   *         'name' => 'hpc-users',
+   *         'status' => 'A',
+   *         'identifiers' => [
+   *           ['id' => 9110, 'group_id' => 13079, 'type_id' => 31, 'identifier' => 'hpc-users', 'status' => 'A'],
+   *           ['id' => 9111, 'group_id' => 13079, 'type_id' => 32, 'identifier' => '30001', 'status' => 'A']
+   *         ]
+   *       ],
+   *
+   *       // Derived for provisioners, see UnixClusterGroupsTable::annotateForProvisioning()
+   *       'cluster_id' => 3,
+   *       'scope' => 'hpc-cluster',
+   *       'group_name' => 'hpc-users', // Group Name Identifier
+   *       'gid_number' => '30001'      // GID Identifier
+   *     ]
+   *   ]
+   * ]
+   * </code>
    *
    * @since  COmanage Registry v5.4.0
    * @param  Cluster $cluster  Cluster
@@ -638,7 +702,42 @@ class UnixClustersTable extends Table {
    * Marshal the Unix Cluster data for provisioning a Group. This is an opt-in
    * Cluster plugin hook called by GroupsTable::marshalProvisioningData(). Only a
    * Group mapped to this Unix Cluster, active and usable, is returned, with the
-   * usernames of its members' Accounts.
+   * usernames of its members' Accounts. GroupsTable::marshalProvisioningData()
+   * injects the result as unix_cluster_groups.
+   *
+   * Example return:
+   * <code>
+   * [
+   *   'UnixClusterGroups' => [
+   *     [
+   *       'id' => 14,
+   *       'unix_cluster_id' => 19,
+   *       'group_id' => 13079,
+   *       'origin' => 'M', // UnixClusterGroupOriginEnum::Manual ('M') or Personal ('P')
+   *       'person_id' => null,
+   *       'group' => [
+   *         'id' => 13079,
+   *         'co_id' => 2,
+   *         'name' => 'hpc-users',
+   *         'status' => 'A',
+   *         'identifiers' => [
+   *           ['id' => 9110, 'group_id' => 13079, 'type_id' => 31, 'identifier' => 'hpc-users', 'status' => 'A'], // Group Name Type
+   *           ['id' => 9111, 'group_id' => 13079, 'type_id' => 32, 'identifier' => '30001', 'status' => 'A']      // GID Type
+   *         ]
+   *       ],
+   *
+   *       // Derived for provisioners, see UnixClusterGroupsTable::marshalGroup()
+   *       'cluster_id' => 3,
+   *       'scope' => 'hpc-cluster',
+   *       'group_name' => 'hpc-users',
+   *       'gid_number' => '30001',
+   *       // Usernames of the Active/Grace Period Accounts in this Unix Cluster of the
+   *       // Group's valid members whose Person is Active or in Grace Period
+   *       'member_uids' => ['bb0@myvo.org', 'mc0@myvo.org']
+   *     ]
+   *   ]
+   * ]
+   * </code>
    *
    * @since  COmanage Registry v5.4.0
    * @param  Cluster $cluster Cluster
