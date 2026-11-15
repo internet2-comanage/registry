@@ -85,6 +85,9 @@ msgstr "/bin/zsh"
 msgid "error.UnixClusterAccounts.delete.group"
 msgstr "This Unix Cluster Account's Primary Group is not an unshared personal Group of its Person, so it cannot be deleted with the Account"
 
+msgid "error.UnixClusterAccounts.sync"
+msgstr "Unix Cluster Account {0} in Unix Cluster {1} was not updated from the Person record: {2}"
+
 msgid "error.UnixClusterAccounts.person_id.required"
 msgstr "Unix Cluster Accounts are added for a specific Person, via Manage on the Person's Cluster Status page"
 
@@ -103,8 +106,14 @@ msgstr "The specified Group is already attached to this Unix Cluster"
 msgid "error.UnixClusterGroups.default"
 msgstr "This Unix Cluster Group is the Default Group of its Unix Cluster. Select a different Default Group before removing it."
 
+msgid "error.UnixClusterGroups.gid.exists"
+msgstr "The GID {0} is already used by another Group"
+
 msgid "error.UnixClusterGroups.personal"
 msgstr "A personal Unix Cluster Group cannot be changed to a different Group"
+
+msgid "error.UnixClusterGroups.sync"
+msgstr "The personal Group of Unix Cluster Account {0} in Unix Cluster {1} was not fully updated: {2}"
 
 msgid "error.UnixClusters.assign.default_group.mapped"
 msgstr "The Default Group {0} is not a Unix Cluster Group of this Unix Cluster"
@@ -444,3 +453,9 @@ msgstr "Unix Cluster Account {0} and its personal Group deleted"
 
 msgid "result.UnixClusterAccounts.edited"
 msgstr "Unix Cluster Account {0} (UID {1}) edited in Unix Cluster {2}"
+
+msgid "result.UnixClusterAccounts.synced"
+msgstr "Unix Cluster Account {0} in Unix Cluster {1} updated from the Person record ({2})"
+
+msgid "result.UnixClusterGroups.synced"
+msgstr "Personal Group of Unix Cluster Account {0} in Unix Cluster {1} updated from the Person record ({2})"

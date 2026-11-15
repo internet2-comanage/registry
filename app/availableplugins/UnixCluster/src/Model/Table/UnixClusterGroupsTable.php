@@ -30,6 +30,8 @@ declare(strict_types = 1);
 namespace UnixCluster\Model\Table;
 
 use App\Lib\Enum\GroupTypeEnum;
+use App\Lib\Enum\ProvisioningContextEnum;
+use App\Lib\Enum\StatusEnum;
 use App\Lib\Enum\SuspendableStatusEnum;
 use App\Model\Entity\Person;
 use ArrayObject;
@@ -41,6 +43,7 @@ use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validation;
 use Cake\Validation\Validator;
+use UnixCluster\Lib\Enum\UnixClusterAccountStatusEnum;
 use UnixCluster\Lib\Enum\UnixClusterGroupOriginEnum;
 use UnixCluster\Model\Entity\UnixCluster;
 use UnixCluster\Model\Entity\UnixClusterGroup;
@@ -134,6 +137,42 @@ class UnixClusterGroupsTable extends Table {
         ]
       ]
     ]);
+  }
+
+  /**
+   * Add the derived values provisioners need to a Unix Cluster Group, so that
+   * they don't have to know the Unix Cluster configuration: group_name (the
+   * Group Name Identifier), gid_number (the GID Identifier), scope (the Unix
+   * Cluster's label, see UnixClustersTable::provisioningScope()), cluster_id (the
+   * core Cluster ID), and, if given, member_uids (the usernames of the Accounts
+   * of the CO Group's members).
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  UnixClusterGroup $unixClusterGroup Unix Cluster Group, with Group and Group Identifiers
+   * @param  UnixCluster      $unixCluster      Unix Cluster configuration
+   * @param  string           $scope            Unix Cluster label
+   * @param  array|null       $memberUids       Usernames of the members, or null to not set member_uids
+   * @return UnixClusterGroup                   Unix Cluster Group, with the derived values set
+   */
+
+  public function annotateForProvisioning(
+    UnixClusterGroup $unixClusterGroup,
+    UnixCluster $unixCluster,
+    string $scope,
+    ?array $memberUids=null
+  ): UnixClusterGroup {
+    $d = $this->describeGroup($unixClusterGroup, $unixCluster);
+
+    $unixClusterGroup->set('group_name', $d['groupname']);
+    $unixClusterGroup->set('gid_number', $d['gid']);
+    $unixClusterGroup->set('scope', $scope);
+    $unixClusterGroup->set('cluster_id', $unixCluster->cluster_id);
+
+    if($memberUids !== null) {
+      $unixClusterGroup->set('member_uids', $memberUids);
+    }
+
+    return $unixClusterGroup;
   }
 
   /**
@@ -475,6 +514,66 @@ class UnixClusterGroupsTable extends Table {
   }
 
   /**
+   * Marshal a Unix Cluster Group for provisioning its CO Group. Only an active,
+   * usable CO Group is provisioned. The usernames of the Active or Grace Period
+   * Accounts (in this Unix Cluster) of valid members whose People are Active or
+   * in Grace Period are set as member_uids.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  UnixCluster $unixCluster Unix Cluster configuration
+   * @param  int         $groupId     Group ID
+   * @param  string      $scope       Unix Cluster label
+   * @return UnixClusterGroup|null    Annotated Unix Cluster Group, or null if the Group is not provisioned
+   */
+
+  public function marshalGroup(UnixCluster $unixCluster, int $groupId, string $scope): ?UnixClusterGroup {
+    $unixClusterGroup = $this->find()
+                             ->where([
+                               'UnixClusterGroups.unix_cluster_id' => $unixCluster->id,
+                               'UnixClusterGroups.group_id'        => $groupId
+                             ])
+                             ->contain(['Groups' => ['Identifiers']])
+                             ->first();
+
+    if(empty($unixClusterGroup)
+       || empty($unixClusterGroup->group)
+       || $unixClusterGroup->group->status != SuspendableStatusEnum::Active
+       || !$this->describeGroup($unixClusterGroup, $unixCluster)['usable']) {
+      return null;
+    }
+
+    $personIds = [];
+
+    foreach($this->Groups->GroupMembers->find()
+                                       ->where(['GroupMembers.group_id' => $groupId])
+                                       ->contain(['People'])
+                                       ->all() as $groupMember) {
+      if($groupMember->isValid()
+         && in_array($groupMember->person->status ?? null, [StatusEnum::Active, StatusEnum::GracePeriod], true)) {
+        $personIds[] = (int)$groupMember->person_id;
+      }
+    }
+
+    $memberUids = [];
+
+    if(!empty($personIds)) {
+      $memberUids = $this->UnixClusters->UnixClusterAccounts->find()
+                         ->select(['username'])
+                         ->where([
+                           'UnixClusterAccounts.unix_cluster_id' => $unixCluster->id,
+                           'UnixClusterAccounts.person_id IN'    => array_unique($personIds),
+                           'UnixClusterAccounts.status IN'       => UnixClusterAccountStatusEnum::provisionableStatuses()
+                         ])
+                         ->orderBy(['UnixClusterAccounts.username' => 'ASC'])
+                         ->all()
+                         ->extract('username')
+                         ->toList();
+    }
+
+    return $this->annotateForProvisioning($unixClusterGroup, $unixCluster, $scope, $memberUids);
+  }
+
+  /**
    * Map a Group as the personal Unix Cluster Group of a Person.
    *
    * @since  COmanage Registry v5.4.0
@@ -568,6 +667,37 @@ class UnixClusterGroupsTable extends Table {
     }
 
     return $ret;
+  }
+
+  /**
+   * Request provisioning for the CO Groups mapped to a Unix Cluster that a Person
+   * is a member of. The usernames of a Person's Accounts are provisioned as Group
+   * members (eg: memberUid), so these Groups need to be reprovisioned when an
+   * Account is added, changed or removed. A failure is logged, but not raised.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  int $unixClusterId Unix Cluster ID
+   * @param  int $personId      Person ID
+   */
+
+  public function requestMemberGroupsProvisioning(int $unixClusterId, int $personId): void {
+    $groupIds = $this->find()
+                     ->select(['group_id'])
+                     ->where(['UnixClusterGroups.unix_cluster_id' => $unixClusterId])
+                     ->all()
+                     ->extract('group_id')
+                     ->toList();
+
+    foreach(array_unique($groupIds) as $groupId) {
+      try {
+        if($this->Groups->GroupMembers->isMember((int)$groupId, $personId)) {
+          $this->Groups->requestProvisioning(id: (int)$groupId, context: ProvisioningContextEnum::Automatic);
+        }
+      }
+      catch(\Exception $e) {
+        $this->llog('error', "Provisioning failed for Group $groupId: " . $e->getMessage());
+      }
+    }
   }
 
   /**

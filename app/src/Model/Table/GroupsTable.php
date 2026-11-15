@@ -1166,6 +1166,42 @@ class GroupsTable extends Table {
       }
 
       $ret['data']->identifiers = $identifiers;
+
+      // Cluster Plugins may provide data for provisioning the Group (eg: the
+      // Unix group name, GID and member usernames of a Unix Cluster Group).
+      // This is opt-in: plugins that don't implement marshalGroupProvisioningData()
+      // are skipped. We use the returned entity name as its key in the data.
+
+      $Clusters = TableRegistry::getTableLocator()->get('Clusters');
+
+      $clusters = $Clusters->find()
+                           ->where([
+                            'co_id' => $ret['data']->co_id,
+                            'status' => SuspendableStatusEnum::Active
+                           ])
+                           ->contain($Clusters->getPluginRelations())
+                           ->all();
+
+      foreach($clusters as $cluster) {
+        $CPlugin = TableRegistry::getTableLocator()->get($cluster->plugin);
+
+        if(!method_exists($CPlugin, 'marshalGroupProvisioningData')) {
+          continue;
+        }
+
+        $pluginData = $CPlugin->marshalGroupProvisioningData($cluster, $ret['data']->id);
+
+        foreach($pluginData as $pluginModelName => $entityData) {
+          $entityKey = \Cake\Utility\Inflector::tableize($pluginModelName);
+
+          if(!empty($ret['data']->$entityKey)) {
+            // Merge the results of multiple instantiations of the same plugin
+            $ret['data']->$entityKey = array_merge($ret['data']->$entityKey, $entityData);
+          } else {
+            $ret['data']->$entityKey = $entityData;
+          }
+        }
+      }
     } else {
       $ret['eligibility'] = ProvisioningEligibilityEnum::Ineligible;
       // For Ineligible records, we remove the group memberships, and

@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace LdapConnector\Model\Table;
 
+use App\Model\Entity\Person;
 use Cake\Datasource\EntityInterface;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -46,6 +47,7 @@ class PosixAccountSchemasTable extends Table {
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
   use \LdapConnector\Lib\Traits\LdapObjectClassSchemaTrait;
+  use \LdapConnector\Lib\Traits\PosixSchemaTrait;
 
   /**
    * Perform Cake model initialization.
@@ -66,9 +68,19 @@ class PosixAccountSchemasTable extends Table {
     $this->addBehavior('Timestamp');
 
     $this->belongsTo('LdapConnector.LdapSchemas');
+    $this->belongsTo('Clusters')
+      ->setProperty('cluster');
 
     $this->setPrimaryLink(['LdapConnector.ldap_schema_id']);
     $this->setRequiresCO(true);
+
+    $this->setAutoViewVars([
+      'clusters' => [
+        'type' => 'select',
+        'model' => 'Clusters',
+        'where' => ['plugin' => 'UnixCluster.UnixClusters']
+      ]
+    ]);
 
     $this->setViewContains(['LdapSchemas']);
     $this->setEditContains(['LdapSchemas']);
@@ -143,9 +155,18 @@ class PosixAccountSchemasTable extends Table {
    *   - Multi-valued. Enabled via boolean flag `user_password`.
    *   - Password hash for Unix authentication.
    *
-   * Implementation note:
-   * - POSIX account attribute assembly is currently a stub pending POSIX service / Unix cluster
-   *   integration. It returns an empty array until active data source mapping is connected.
+   * Data source:
+   * - The Person's Unix Cluster Accounts (unix_cluster_accounts, marshalled by the UnixCluster
+   *   plugin, Active and Grace Period only). If a Unix Cluster is selected in cluster_id, only
+   *   that Cluster's Accounts are considered. Otherwise, all complete Accounts are ordered by Unix
+   *   Cluster and Account. Since posixAccount attributes are single-valued, uidNumber, gidNumber,
+   *   homeDirectory, loginShell and gecos come from the first complete Account; uid lists the
+   *   usernames of the considered Accounts. Use voPosixAccount to provision several Accounts
+   *   with their own values.
+   * - cn is the Person's Primary Name, as for the person schema.
+   * - If the Person has no Account, nothing is emitted on add, and the Posix attributes are
+   *   cleared on modify/rename (without objectClass, which removes posixAccount). uid and cn
+   *   are shared with other schemas and are not cleared.
    *
    * Example (expected return format when populated for a Person):
    * <code>
@@ -177,7 +198,78 @@ class PosixAccountSchemasTable extends Table {
     object $data,
     string $op
   ): array {
-    return [];
+    $ret = [];
+
+    // posixAccount applies to People provisions only
+    if ($className !== 'People' || !($data instanceof Person)) {
+      return $ret;
+    }
+
+    $isModifyLike = ($op === 'modify' || $op === 'rename');
+
+    $accounts = $this->posixAccounts(
+      $data,
+      !empty($schema->cluster_id) ? (int)$schema->cluster_id : null
+    );
+
+    if (empty($accounts)) {
+      if (!$isModifyLike) {
+        return $ret;
+      }
+
+      // Clear the attributes only this schema manages. No objectClass is added, so
+      // posixAccount is removed by the (replacing) modify along with its attributes.
+      foreach ([
+        'uid_number'     => 'uidNumber',
+        'gid_number'     => 'gidNumber',
+        'home_directory' => 'homeDirectory',
+        'login_shell'    => 'loginShell',
+        'gecos'          => 'gecos'
+      ] as $flag => $attr) {
+        if (!empty($schema->$flag)) {
+          $ret[$attr] = [];
+        }
+      }
+
+      return $ret;
+    }
+
+    $account = $accounts[0];
+
+    if (!empty($schema->cn)) {
+      $cn = $this->renderName($data->primary_name ?? new \stdClass());
+      $ret['cn'] = ($cn !== '') ? $cn : (string)$account->username;
+    }
+
+    if (!empty($schema->uid)) {
+      $ret['uid'] = $this->uniquePosixValues('uid', array_map(static fn($a) => $a->username, $accounts));
+    }
+
+    if (!empty($schema->uid_number)) {
+      $ret['uidNumber'] = (string)$account->uid;
+    }
+
+    if (!empty($schema->gid_number)) {
+      $ret['gidNumber'] = (string)$account->gid_number;
+    }
+
+    if (!empty($schema->home_directory)) {
+      $ret['homeDirectory'] = (string)$account->home_directory;
+    }
+
+    if (!empty($schema->login_shell)) {
+      $ret['loginShell'] = !empty($account->login_shell) ? (string)$account->login_shell : ($isModifyLike ? [] : null);
+    }
+
+    if (!empty($schema->gecos)) {
+      $ret['gecos'] = !empty($account->gecos) ? (string)$account->gecos : ($isModifyLike ? [] : null);
+    }
+
+    $ret = array_filter($ret, static fn($v) => $v !== null);
+
+    $this->ensureSchemaObjectClass($ret);
+
+    return $ret;
   }
 
   /**
@@ -195,6 +287,11 @@ class PosixAccountSchemasTable extends Table {
       'content' => ['rule' => 'isInteger']
     ]);
     $validator->notEmptyString('ldap_schema_id');
+
+    $validator->add('cluster_id', [
+      'content' => ['rule' => 'isInteger']
+    ]);
+    $validator->allowEmptyString('cluster_id');
 
     foreach ([
       'cn',

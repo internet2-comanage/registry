@@ -29,6 +29,9 @@ declare(strict_types = 1);
 
 namespace UnixCluster\Model\Table;
 
+use App\Lib\Enum\ActionEnum;
+use App\Lib\Enum\ProvisioningContextEnum;
+use App\Lib\Enum\SuspendableStatusEnum;
 use App\Model\Entity\Job;
 use App\Model\Entity\Name;
 use ArrayObject;
@@ -36,6 +39,8 @@ use Cake\Datasource\EntityInterface;
 use Cake\Event\EventInterface;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
+use Cake\ORM\TableRegistry;
+use Cake\Validation\Validation;
 use Cake\Validation\Validator;
 use UnixCluster\Lib\Enum\UnixClusterAccountStatusEnum;
 use UnixCluster\Lib\Enum\UnixClusterGroupOriginEnum;
@@ -513,6 +518,15 @@ class UnixClusterAccountsTable extends Table {
       job: $job,
       passThroughData: $passThroughData
     );
+
+    // The Account's username is a member (eg: memberUid) of the Unix Cluster
+    // Groups its Person belongs to, so those Groups are reprovisioned as well
+    if($provisioningTargetId === null) {
+      $this->UnixClusters->UnixClusterGroups->requestMemberGroupsProvisioning(
+        (int)$account->unix_cluster_id,
+        (int)$account->person_id
+      );
+    }
   }
 
   /**
@@ -582,6 +596,363 @@ class UnixClusterAccountsTable extends Table {
                   'UnixClusters' => ['Clusters']
                 ])
                 ->all();
+  }
+
+  /**
+   * Update the Accounts of a Person that track CO Person attributes (Sync Mode
+   * Full, as copied onto the Account when it was created) after a Person
+   * Identifier or the Primary Name was saved. Accounts are updated whatever
+   * their status (except Deleted), see UnixClusterListener.
+   *
+   * - Primary Name: GECOS
+   * - Identifier of the UID Type: UID, and the personal Group's GID Identifier if
+   *   it still equals the old UID
+   * - Identifier of the Username Type: username and home directory, and the
+   *   personal Group's Group Name Identifier, name and description if they still
+   *   equal the values derived from the old username
+   *
+   * Conflicts (eg: the new username or UID is already used in the Unix Cluster,
+   * or the new GID by another Group) are checked before anything is written. A
+   * conflicting update is not applied, and is recorded in the Person's history.
+   * The save that triggered the update is never failed, and no transaction is
+   * opened, since the caller may already be in one.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  string          $source Source table, 'Identifiers' or 'Names'
+   * @param  EntityInterface $entity Saved Identifier or Name, attached to a Person
+   */
+
+  public function syncFromPerson(string $source, EntityInterface $entity): void {
+    $accounts = $this->find()
+                     ->where([
+                       'UnixClusterAccounts.person_id'     => (int)$entity->person_id,
+                       'UnixClusterAccounts.sync_mode'     => UnixClusterSyncModeEnum::Full,
+                       'UnixClusterAccounts.status IS NOT' => UnixClusterAccountStatusEnum::Deleted
+                     ])
+                     ->contain([
+                       'UnixClusters' => ['Clusters'],
+                       'PrimaryGroups' => ['Identifiers']
+                     ])
+                     ->all();
+
+    foreach($accounts as $account) {
+      try {
+        $this->syncAccount($account, $source, $entity);
+      }
+      catch(\Exception $e) {
+        // Never fail the save of the Person attribute
+        $this->llog('error', 'Unix Cluster Account ' . $account->id . ' sync failed: ' . $e->getMessage());
+      }
+    }
+  }
+
+  /**
+   * Calculate and apply the updates of one Account (and its personal Group), see
+   * syncFromPerson().
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  UnixClusterAccount $account Account, with Unix Cluster (and Cluster) and Primary Group (and Identifiers)
+   * @param  string             $source  Source table, 'Identifiers' or 'Names'
+   * @param  EntityInterface    $entity  Saved Identifier or Name
+   */
+
+  protected function syncAccount(UnixClusterAccount $account, string $source, EntityInterface $entity): void {
+    $unixCluster = $account->unix_cluster;
+
+    if(empty($unixCluster)) {
+      return;
+    }
+
+    $clusterName = (string)$this->UnixClusters->lookupClusterDescription($unixCluster);
+
+    // Account field => new value
+    $changes = [];
+    $conflicts = [];
+
+    if($source == 'Names') {
+      try {
+        $gecos = $this->calculateGecos($entity instanceof Name ? $entity : null);
+      }
+      catch(\RuntimeException $e) {
+        return;
+      }
+
+      if($gecos !== (string)$account->gecos) {
+        $changes['gecos'] = $gecos;
+      }
+    } else {
+      $value = trim((string)$entity->identifier);
+
+      if($value !== '' && $entity->type_id == $unixCluster->uid_type_id && $value !== (string)$account->uid) {
+        if(!Validation::naturalNumber($value)) {
+          $conflicts[] = __d('unix_cluster', 'error.UnixClusterAccounts.uid.invalid');
+        } elseif($this->isInUse((int)$unixCluster->id, 'uid', (int)$value, (int)$account->id)) {
+          $conflicts[] = __d('unix_cluster', 'error.UnixClusterAccounts.uid.exists', [$value]);
+        } else {
+          $changes['uid'] = (int)$value;
+        }
+      }
+
+      if($value !== '' && $entity->type_id == $unixCluster->username_type_id && $value !== (string)$account->username) {
+        if($this->isInUse((int)$unixCluster->id, 'username', $value, (int)$account->id)) {
+          $conflicts[] = __d('unix_cluster', 'error.UnixClusterAccounts.username.exists', [$value]);
+        } else {
+          $changes['username'] = $value;
+          $changes['home_directory'] = $this->calculateHomeDirectory($unixCluster, $value);
+        }
+      }
+    }
+
+    if(empty($changes) && empty($conflicts)) {
+      return;
+    }
+
+    // The personal Group is only updated where it still reflects the old values
+    $groupPlan = empty($conflicts)
+                 ? $this->planPersonalGroupSync($account, $changes, $clusterName, $conflicts)
+                 : null;
+
+    if(!empty($conflicts)) {
+      // Nothing is written, so there are no partial updates
+      $this->recordSyncHistory($account, ActionEnum::MVEAEdited, __d('unix_cluster', 'error.UnixClusterAccounts.sync', [
+        $account->username,
+        $clusterName,
+        implode(', ', $conflicts)
+      ]));
+
+      return;
+    }
+
+    $old = [];
+
+    foreach(array_keys($changes) as $field) {
+      $old[$field] = $account->$field;
+    }
+
+    $this->patchEntity($account, $changes, ['validate' => false]);
+
+    $summary = [];
+
+    foreach($changes as $field => $new) {
+      $summary[] = $field . ': ' . $old[$field] . ' > ' . $new;
+    }
+
+    if(!$this->save($account, [
+         // Don't also save the contained Unix Cluster and Primary Group
+         'associated'     => false,
+         'historyComment' => __d('unix_cluster', 'result.UnixClusterAccounts.synced', [
+           $account->username,
+           $clusterName,
+           implode('; ', $summary)
+         ])
+       ])) {
+      $errors = [];
+
+      foreach($account->getErrors() as $field => $fieldErrors) {
+        $errors[] = $field . ': ' . implode(', ', $fieldErrors);
+      }
+
+      $this->recordSyncHistory($account, ActionEnum::MVEAEdited, __d('unix_cluster', 'error.UnixClusterAccounts.sync', [
+        $old['username'] ?? $account->username,
+        $clusterName,
+        implode('; ', $errors)
+      ]));
+
+      return;
+    }
+
+    if(!empty($groupPlan)) {
+      $this->applyPersonalGroupSync($account, $groupPlan, $clusterName);
+    }
+
+    if(isset($changes['username'])) {
+      // The username is a member (eg: memberUid) of the Person's Unix Cluster Groups
+      $this->UnixClusters->UnixClusterGroups->requestMemberGroupsProvisioning(
+        (int)$unixCluster->id,
+        (int)$account->person_id
+      );
+    }
+  }
+
+  /**
+   * Determine the updates to the personal Group of an Account. The Account's
+   * Primary Group must be mapped to the Unix Cluster as the personal Group of the
+   * Account's Person. Each value is only updated if it still equals the value
+   * derived from the old UID or username. A new GID already used by another Group
+   * is added to $conflicts.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  UnixClusterAccount $account     Account, before the changes are applied
+   * @param  array              $changes     Account changes, keyed on field
+   * @param  string             $clusterName Cluster description
+   * @param  array              $conflicts   Conflicts, added to by reference
+   * @return array|null                      Planned updates, or null if there are none
+   */
+
+  protected function planPersonalGroupSync(
+    UnixClusterAccount $account,
+    array $changes,
+    string $clusterName,
+    array &$conflicts
+  ): ?array {
+    $group = $account->primary_group ?? null;
+    $unixCluster = $account->unix_cluster;
+
+    if(empty($group)
+       || (!isset($changes['uid']) && !isset($changes['username']))
+       || !$this->UnixClusters->UnixClusterGroups->exists([
+            'UnixClusterGroups.unix_cluster_id' => $unixCluster->id,
+            'UnixClusterGroups.group_id'        => $group->id,
+            'UnixClusterGroups.origin'          => UnixClusterGroupOriginEnum::Personal,
+            'UnixClusterGroups.person_id'       => $account->person_id
+          ])) {
+      return null;
+    }
+
+    $plan = ['identifiers' => [], 'group' => []];
+
+    foreach($group->identifiers ?? [] as $identifier) {
+      if($identifier->status != SuspendableStatusEnum::Active) {
+        continue;
+      }
+
+      if(isset($changes['uid'])
+         && $identifier->type_id == $unixCluster->gid_type_id
+         && (string)$identifier->identifier === (string)$account->uid) {
+        $newGid = (string)$changes['uid'];
+
+        if($this->PrimaryGroups->Identifiers->exists([
+             'Identifiers.type_id'          => $unixCluster->gid_type_id,
+             'Identifiers.identifier'       => $newGid,
+             'Identifiers.group_id IS NOT'  => null,
+             'Identifiers.id IS NOT'        => $identifier->id
+           ])) {
+          $conflicts[] = __d('unix_cluster', 'error.UnixClusterGroups.gid.exists', [$newGid]);
+        } else {
+          $plan['identifiers'][] = [$identifier, $newGid];
+        }
+      }
+
+      if(isset($changes['username'])
+         && $identifier->type_id == $unixCluster->groupname_type_id
+         && (string)$identifier->identifier === (string)$account->username) {
+        $plan['identifiers'][] = [$identifier, (string)$changes['username']];
+      }
+    }
+
+    if(isset($changes['username'])) {
+      $oldName = __d('unix_cluster', 'information.UnixClusters.personal_group.name', [$account->username]);
+      $oldDesc = __d('unix_cluster', 'information.UnixClusters.personal_group.desc', [$account->username, $clusterName]);
+
+      if($group->name === $oldName) {
+        $plan['group']['name'] = __d('unix_cluster', 'information.UnixClusters.personal_group.name', [$changes['username']]);
+      }
+
+      if($group->description === $oldDesc) {
+        $plan['group']['description'] = __d('unix_cluster', 'information.UnixClusters.personal_group.desc', [$changes['username'], $clusterName]);
+      }
+    }
+
+    return (empty($plan['identifiers']) && empty($plan['group'])) ? null : $plan;
+  }
+
+  /**
+   * Apply the planned updates to the personal Group of an Account, record them in
+   * the Group's history, and request provisioning for the Group.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  UnixClusterAccount $account     Account, with Primary Group
+   * @param  array              $plan        Planned updates, see planPersonalGroupSync()
+   * @param  string             $clusterName Cluster description
+   */
+
+  protected function applyPersonalGroupSync(UnixClusterAccount $account, array $plan, string $clusterName): void {
+    $group = $account->primary_group;
+    $Identifiers = $this->PrimaryGroups->Identifiers;
+
+    $summary = [];
+    $errors = [];
+
+    foreach($plan['identifiers'] as [$identifier, $newValue]) {
+      $oldValue = $identifier->identifier;
+
+      $identifier = $Identifiers->patchEntity($identifier, ['identifier' => $newValue]);
+
+      if($Identifiers->save($identifier)) {
+        $summary[] = $oldValue . ' > ' . $newValue;
+      } else {
+        $errors[] = $oldValue . ' > ' . $newValue;
+      }
+    }
+
+    if(!empty($plan['group'])) {
+      $Groups = $this->PrimaryGroups->getTarget();
+
+      $groupEntity = $Groups->get($group->id);
+      $old = $groupEntity->extract(array_keys($plan['group']));
+
+      $groupEntity = $Groups->patchEntity($groupEntity, $plan['group']);
+
+      $entries = [];
+
+      foreach($plan['group'] as $field => $newValue) {
+        $entries[] = $field . ': ' . $old[$field] . ' > ' . $newValue;
+      }
+
+      if($Groups->save($groupEntity)) {
+        $summary = array_merge($summary, $entries);
+      } else {
+        $errors = array_merge($errors, $entries);
+      }
+    }
+
+    $HistoryRecords = TableRegistry::getTableLocator()->get('HistoryRecords');
+
+    if(!empty($summary)) {
+      $HistoryRecords->recordForGroup(
+        (int)$group->id,
+        ActionEnum::GroupEdited,
+        __d('unix_cluster', 'result.UnixClusterGroups.synced', [$account->username, $clusterName, implode('; ', $summary)]),
+        (int)$account->person_id
+      );
+    }
+
+    if(!empty($errors)) {
+      $this->llog('error', 'Personal Group ' . $group->id . ' sync failed: ' . implode('; ', $errors));
+
+      $HistoryRecords->recordForGroup(
+        (int)$group->id,
+        ActionEnum::GroupEdited,
+        __d('unix_cluster', 'error.UnixClusterGroups.sync', [$account->username, $clusterName, implode('; ', $errors)]),
+        (int)$account->person_id
+      );
+    }
+
+    try {
+      $this->PrimaryGroups->requestProvisioning(id: (int)$group->id, context: ProvisioningContextEnum::Automatic);
+    }
+    catch(\Exception $e) {
+      $this->llog('error', 'Provisioning failed for Group ' . $group->id . ': ' . $e->getMessage());
+    }
+  }
+
+  /**
+   * Record a sync result in the history of an Account's Person.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  UnixClusterAccount $account Account
+   * @param  string             $action  ActionEnum
+   * @param  string             $comment Comment
+   */
+
+  protected function recordSyncHistory(UnixClusterAccount $account, string $action, string $comment): void {
+    $this->llog('info', $comment);
+
+    TableRegistry::getTableLocator()->get('HistoryRecords')->recordForPerson(
+      (int)$account->person_id,
+      $action,
+      $comment
+    );
   }
 
   /**

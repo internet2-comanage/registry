@@ -331,6 +331,9 @@ class UnixClustersTable extends Table {
 
     $this->provisionPerson($personId);
 
+    // The new username is a member (eg: memberUid) of the Person's Unix Cluster Groups
+    $this->UnixClusterGroups->requestMemberGroupsProvisioning($unixCluster->id, $personId);
+
     return true;
   }
 
@@ -603,10 +606,83 @@ class UnixClustersTable extends Table {
       return [];
     }
 
+    // Provisioners (eg: the LDAP Posix schemas) don't know the Unix Cluster
+    // configuration, so the derived values are added to each entity: scope (the
+    // Unix Cluster's label) and gid_number (the GID of the Primary Group) on
+    // Accounts, and scope, group_name, gid_number and the core Cluster ID on
+    // Unix Cluster Groups.
+    $scope = $this->provisioningScope($unixCluster);
+
+    foreach($accounts as $account) {
+      $account->set('cluster_id', $unixCluster->cluster_id);
+      $account->set('scope', $scope);
+      $account->set('gid_number', $this->UnixClusterGroups->groupIdentifierValue(
+        $account->primary_group->identifiers ?? [],
+        $unixCluster->gid_type_id
+      ));
+    }
+
+    $unixClusterGroups = $this->UnixClusterGroups->provisionableGroups($unixCluster, $personId);
+
+    foreach($unixClusterGroups as $unixClusterGroup) {
+      $this->UnixClusterGroups->annotateForProvisioning($unixClusterGroup, $unixCluster, $scope);
+    }
+
     return [
       'UnixClusterAccounts' => $accounts,
-      'UnixClusterGroups'   => $this->UnixClusterGroups->provisionableGroups($unixCluster, $personId)
+      'UnixClusterGroups'   => $unixClusterGroups
     ];
+  }
+
+  /**
+   * Marshal the Unix Cluster data for provisioning a Group. This is an opt-in
+   * Cluster plugin hook called by GroupsTable::marshalProvisioningData(). Only a
+   * Group mapped to this Unix Cluster, active and usable, is returned, with the
+   * usernames of its members' Accounts.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  Cluster $cluster Cluster
+   * @param  int     $groupId Group ID
+   * @return array            Array of entities to provision, keyed on model name
+   */
+
+  public function marshalGroupProvisioningData(Cluster $cluster, int $groupId): array {
+    $unixCluster = $this->findForCluster($cluster);
+
+    if(empty($unixCluster)) {
+      return [];
+    }
+
+    $unixClusterGroup = $this->UnixClusterGroups->marshalGroup(
+      $unixCluster,
+      $groupId,
+      $this->provisioningScope($unixCluster)
+    );
+
+    if(empty($unixClusterGroup)) {
+      return [];
+    }
+
+    return ['UnixClusterGroups' => [$unixClusterGroup]];
+  }
+
+  /**
+   * Calculate the label used to scope provisioned values to this Unix Cluster
+   * (eg: the voPosixAccount scope-* attribute option). The label is derived
+   * from the Cluster description, using only lower case letters, digits and
+   * hyphens (as permitted in an LDAP attribute option), and falls back to the
+   * Cluster ID.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  UnixCluster $unixCluster Unix Cluster configuration
+   * @return string                   Label
+   */
+
+  public function provisioningScope(UnixCluster $unixCluster): string {
+    $label = strtolower((string)$this->lookupClusterDescription($unixCluster));
+    $label = trim((string)preg_replace('/[^a-z0-9]+/', '-', $label), '-');
+
+    return $label !== '' ? $label : 'cluster-' . $unixCluster->cluster_id;
   }
 
   /**

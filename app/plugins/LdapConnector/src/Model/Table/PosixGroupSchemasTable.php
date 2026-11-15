@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace LdapConnector\Model\Table;
 
+use App\Model\Entity\Group;
 use Cake\Datasource\EntityInterface;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -46,6 +47,7 @@ class PosixGroupSchemasTable extends Table {
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
   use \LdapConnector\Lib\Traits\LdapObjectClassSchemaTrait;
+  use \LdapConnector\Lib\Traits\PosixSchemaTrait;
 
   /**
    * Perform Cake model initialization.
@@ -66,9 +68,19 @@ class PosixGroupSchemasTable extends Table {
     $this->addBehavior('Timestamp');
 
     $this->belongsTo('LdapConnector.LdapSchemas');
+    $this->belongsTo('Clusters')
+      ->setProperty('cluster');
 
     $this->setPrimaryLink(['LdapConnector.ldap_schema_id']);
     $this->setRequiresCO(true);
+
+    $this->setAutoViewVars([
+      'clusters' => [
+        'type' => 'select',
+        'model' => 'Clusters',
+        'where' => ['plugin' => 'UnixCluster.UnixClusters']
+      ]
+    ]);
 
     $this->setViewContains(['LdapSchemas']);
     $this->setEditContains(['LdapSchemas']);
@@ -140,9 +152,18 @@ class PosixGroupSchemasTable extends Table {
    *   - Multi-valued. Enabled via boolean flag `member_uid`.
    *   - List of member login usernames (UIDs) belonging to this POSIX group.
    *
-   * Implementation note:
-   * - POSIX group attribute assembly is currently a stub pending POSIX service / Unix cluster
-   *   integration. It returns an empty array until active data source mapping is connected.
+   * Data source:
+   * - The Group's Unix Cluster Groups (unix_cluster_groups, marshalled by the UnixCluster plugin
+   *   for active, usable mappings). If a Unix Cluster is selected in cluster_id, only that
+   *   Cluster's mapping is considered. Otherwise, the default behavior is preserved: gidNumber
+   *   comes from the first mapping (ordered by Unix Cluster, then mapping), and memberUid lists
+   *   the usernames of the members' Accounts in all mapped Unix Clusters.
+   * - cn lists the CO Group name (kept so the value used by other schemas and the RDN stays
+   *   present) followed by the Unix group name(s) from the Group Name Identifier.
+   * - If the Group is not mapped, nothing is emitted on add, and gidNumber/memberUid are cleared
+   *   on modify/rename (without objectClass, which removes posixGroup).
+   * - RFC 2307 defines posixGroup as structural, so combining it with groupOfNames requires a
+   *   directory schema where posixGroup is auxiliary (eg rfc2307bis).
    *
    * Example (expected return format when populated for a Group):
    * <code>
@@ -170,7 +191,60 @@ class PosixGroupSchemasTable extends Table {
     object $data,
     string $op
   ): array {
-    return [];
+    $ret = [];
+
+    // posixGroup applies to Groups provisions only
+    if ($className !== 'Groups' || !($data instanceof Group)) {
+      return $ret;
+    }
+
+    $isModifyLike = ($op === 'modify' || $op === 'rename');
+
+    $groups = $this->posixGroups(
+      $data,
+      !empty($schema->cluster_id) ? (int)$schema->cluster_id : null
+    );
+
+    if (empty($groups)) {
+      if ($isModifyLike) {
+        // cn is shared with other schemas, so only gidNumber and memberUid are cleared
+        if (!empty($schema->gid_number)) {
+          $ret['gidNumber'] = [];
+        }
+
+        if (!empty($schema->member_uid)) {
+          $ret['memberUid'] = [];
+        }
+      }
+
+      return $ret;
+    }
+
+    if (!empty($schema->cn)) {
+      $ret['cn'] = $this->posixGroupCommonNames($data, $groups);
+    }
+
+    if (!empty($schema->gid_number)) {
+      $ret['gidNumber'] = (string)$groups[0]->gid_number;
+    }
+
+    if (!empty($schema->member_uid)) {
+      $memberUids = [];
+
+      foreach ($groups as $g) {
+        $memberUids = array_merge($memberUids, (array)($g->member_uids ?? []));
+      }
+
+      $memberUids = $this->uniquePosixValues('memberUid', $memberUids);
+
+      if (!empty($memberUids) || $isModifyLike) {
+        $ret['memberUid'] = $memberUids;
+      }
+    }
+
+    $this->ensureSchemaObjectClass($ret);
+
+    return $ret;
   }
 
   /**
@@ -188,6 +262,11 @@ class PosixGroupSchemasTable extends Table {
       'content' => ['rule' => 'isInteger']
     ]);
     $validator->notEmptyString('ldap_schema_id');
+
+    $validator->add('cluster_id', [
+      'content' => ['rule' => 'isInteger']
+    ]);
+    $validator->allowEmptyString('cluster_id');
 
     foreach (['cn', 'gid_number', 'member_uid'] as $f) {
       $validator->add($f, [

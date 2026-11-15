@@ -194,6 +194,12 @@ class UnixClusterAccountsController extends StandardPluginController {
    * Group that UnixClusterAccountsTable::deletablePersonalGroupId() permits is
    * deleted, a manually mapped or shared Group never is.
    *
+   * TODO: Once PR-475 (CO-3032) is merged, the LDAP entry of the deleted Group is
+   *       removed even though its DN mapping was already soft deleted by the cascade,
+   *       and provisioning the deleted Group also reprovisions its former members.
+   *       Check then whether the explicit Person provisioning below (via the Account)
+   *       is still needed, since the Person would otherwise be provisioned twice.
+   *
    * @since  COmanage Registry v5.4.0
    * @param  string $id Unix Cluster Account ID
    * @return Response   Redirect

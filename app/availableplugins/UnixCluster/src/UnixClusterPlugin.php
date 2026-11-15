@@ -26,8 +26,9 @@ class UnixClusterPlugin extends BasePlugin
      */
     public function bootstrap(PluginApplicationInterface $app): void
     {
-        // Identifier and Name sync listeners (Sync Mode "Track CO Person Attributes")
-        // will be registered here.
+        // Keep Accounts with Sync Mode "Track CO Person Attributes" in sync with
+        // their Person's Identifiers and Primary Name
+        \Cake\Event\EventManager::instance()->on(new \UnixCluster\Lib\Events\UnixClusterListener());
     }
 
     /**
