@@ -56,7 +56,9 @@ if(!empty($vv_selected_person)) {
 }
 
 $fields += [
-  'username',
+  'username' => [
+    'fieldDescription' => __d('unix_cluster', 'field.UnixClusterAccounts.username.desc')
+  ],
   'uid',
   'gecos',
   // Manually created Accounts default to the Unix Cluster's Default Login Shell

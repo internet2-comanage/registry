@@ -871,6 +871,12 @@ class UnixClustersTable extends Table {
       ]));
     }
 
+    $maxLength = $this->UnixClusterAccounts->usernameMaxLength();
+
+    if(mb_strlen($username) > $maxLength) {
+      throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusters.assign.username.length', [$username, $maxLength]));
+    }
+
     if($this->UnixClusterAccounts->isInUse($unixCluster->id, 'username', $username)) {
       throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusterAccounts.username.exists', [$username]));
     }

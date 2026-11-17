@@ -54,7 +54,7 @@
           "person_id": { "notnull": true },
           "sync_mode": { "type": "enum" },
           "status": {},
-          "username": {},
+          "username": { "size": 32 },
           "uid": { "type": "integer" },
           "gecos": { "type": "string", "size": 80 },
           "login_shell": { "type": "string", "size": 64 },

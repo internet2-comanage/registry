@@ -64,7 +64,10 @@ $example = function(mixed $value): string {
 $accountRows = [
   [
     __d('unix_cluster', 'field.UnixClusterAccounts.username'),
-    __d('unix_cluster', 'information.UnixClusters.derivation.person_identifier', [$typeName($account['username']['type'])]),
+    __d('unix_cluster', 'information.UnixClusters.derivation.username_limit', [
+      __d('unix_cluster', 'information.UnixClusters.derivation.person_identifier', [$typeName($account['username']['type'])]),
+      32
+    ]),
     $example($account['username']['example'])
   ],
   [

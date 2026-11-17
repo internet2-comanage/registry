@@ -100,6 +100,9 @@ msgstr "The UID must be a positive integer"
 msgid "error.UnixClusterAccounts.username.exists"
 msgstr "The username {0} is already used by another Unix Cluster Account in this Unix Cluster"
 
+msgid "error.UnixClusterAccounts.username.length"
+msgstr "The username {0} is longer than {1} characters"
+
 msgid "error.UnixClusterGroups.already"
 msgstr "The specified Group is already attached to this Unix Cluster"
 
@@ -141,6 +144,9 @@ msgstr "The Person has no active Identifier of type {0} to use as the UID"
 
 msgid "error.UnixClusters.assign.username.missing"
 msgstr "The Person has no active Identifier of type {0} to use as the username"
+
+msgid "error.UnixClusters.assign.username.length"
+msgstr "The username {0} is longer than {1} characters, the maximum for a Unix Cluster Account"
 
 msgid "error.UnixClusters.default_group_id.mapped"
 msgstr "The Default Group must first be added as a Unix Cluster Group of this Unix Cluster"
@@ -186,6 +192,9 @@ msgstr "User ID (UID) Number"
 
 msgid "field.UnixClusterAccounts.username"
 msgstr "Username"
+
+msgid "field.UnixClusterAccounts.username.desc"
+msgstr "At most 32 characters. Characters are not checked; short alphanumeric usernames are recommended, although other formats such as user@domain are allowed"
 
 msgid "field.UnixClusterGroups.gid"
 msgstr "GID"
@@ -275,7 +284,7 @@ msgid "field.UnixClusters.username_type_id"
 msgstr "Username Type"
 
 msgid "field.UnixClusters.username_type_id.desc"
-msgstr "Person Identifier type used as the Unix username (eg: the Network ID type)"
+msgstr "Person Identifier type used as the Unix username (eg: the Network ID type). Usernames may be at most 32 characters. Characters are not checked; generating this Identifier with an Identifier Assignment set to AlphaNumeric Only is recommended, although other formats such as user@domain are allowed"
 
 msgid "information.notImplemented"
 msgstr "This functionality is not implemented yet"
@@ -378,6 +387,9 @@ msgstr "Default Login Shell"
 
 msgid "information.UnixClusters.derivation.person_identifier"
 msgstr "Person Identifier of type {0}"
+
+msgid "information.UnixClusters.derivation.username_limit"
+msgstr "{0} (at most {1} characters)"
 
 msgid "information.UnixClusters.derivation.personal.assign"
 msgstr "The Group found or created is used as the Account's Default Group."

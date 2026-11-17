@@ -694,7 +694,9 @@ class UnixClusterAccountsTable extends Table {
       }
 
       if($value !== '' && $entity->type_id == $unixCluster->username_type_id && $value !== (string)$account->username) {
-        if($this->isInUse((int)$unixCluster->id, 'username', $value, (int)$account->id)) {
+        if(mb_strlen($value) > $this->usernameMaxLength()) {
+          $conflicts[] = __d('unix_cluster', 'error.UnixClusterAccounts.username.length', [$value, $this->usernameMaxLength()]);
+        } elseif($this->isInUse((int)$unixCluster->id, 'username', $value, (int)$account->id)) {
           $conflicts[] = __d('unix_cluster', 'error.UnixClusterAccounts.username.exists', [$value]);
         } else {
           $changes['username'] = $value;
@@ -953,6 +955,17 @@ class UnixClusterAccountsTable extends Table {
       $action,
       $comment
     );
+  }
+
+  /**
+   * Obtain the maximum length of a Unix Cluster Account username.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @return int Maximum length, from the username column definition
+   */
+
+  public function usernameMaxLength(): int {
+    return (int)($this->getSchema()->getColumn('username')['length'] ?? 32);
   }
 
   /**
