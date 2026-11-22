@@ -48,6 +48,15 @@ if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
 
 <?= $this->element('flash') // Flash messages ?>
 
+<?php
+  if(!empty($vv_eis->plugin)) {
+    $pluginName = explode('.', $vv_eis->plugin)[0];
+    if($this->elementExists($pluginName . '.searchGuidelines')) {
+      print $this->element($pluginName . '.searchGuidelines');
+    }
+  }
+?>
+
 <?php if(empty($vv_search_attrs)): ?>
   <?= $this->element('notify/alert', [
     'message' => __d('information', 'ExternalIdentitySources.search.attrs.none'),

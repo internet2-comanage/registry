@@ -474,7 +474,7 @@ class OrcidSourcesTable extends Table {
       if($this->orcidSource->api_type == OrcidSourceApiEnum::PUBLIC
         && (
           $urlPath == '/v3.0/search/'
-          || preg_match('#v3\.0/([0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{4})/person#', $urlPath, $matches)
+          || preg_match('#v3\.0/([0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9Xx])/person#', $urlPath, $matches)
         )) {
         // No authentication is required for the public tier. Limited to 1000 requests per day.
         unset($options['headers']['Authorization']);
