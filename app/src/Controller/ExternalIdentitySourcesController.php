@@ -89,9 +89,9 @@ class ExternalIdentitySourcesController extends StandardPluggableController {
             action: 'search',
             label: __d('operation', 'ExternalIdentitySources.search')
           );
-
-          $this->set('vv_eis', $eis);
         }
+
+        $this->set('vv_eis', $eis);
       }
     }
 

@@ -281,13 +281,15 @@ class OrcidSourcesTable extends Table {
      *
      * @since  COmanage Registry v5.2.0
      * @param  OrcidSource  $OrcidSource  OrcidSource configuration entity
-     * @param  array      $result     Array of Orcid attributes
-     * @return array                  Entity record (in array format)
+     * @param  array        $result       Array of Orcid attributes
+     * @param  string|null  $sourceKey    Backend source key for requested record
+     * @return array                      Entity record (in array format)
      */
 
     protected function resultToEntityData(
         OrcidSource $OrcidSource,
-        array $result
+        array $result,
+        ?string $sourceKey = null
     ): array {
         // Build the External Identity as an array
         $eidata = [];
@@ -308,33 +310,43 @@ class OrcidSourcesTable extends Table {
 
         $name = [
             'type' => $this->NameTypes->getTypeLabel($OrcidSource->name_type_id),
-            'given' => $result['name']['given-names']['value'],
-            'family' => $result['name']['family-name']['value']
+            'given' => $result['name']['given-names']['value'] ?? null,
+            'family' => $result['name']['family-name']['value'] ?? null
         ];
 
         $eidata['names'][] = $name;
 
-        foreach($result['emails']['email'] as $m) {
-            $eidata['email_addresses'][] = [
-                'mail' => $m['email'],
-                'type' => $this->EmailAddressTypes->getTypeLabel($OrcidSource->email_address_type_id),
-                'verified' => $m['verified']
-            ];
+        if(!empty($result['emails']['email'])) {
+            foreach($result['emails']['email'] as $m) {
+                $eidata['email_addresses'][] = [
+                    'mail' => $m['email'] ?? null,
+                    'type' => $this->EmailAddressTypes->getTypeLabel($OrcidSource->email_address_type_id),
+                    'verified' => $m['verified'] ?? false
+                ];
+            }
         }
 
         if (!empty($result['addresses']['address'])) {
             $address = [];
             $address['type'] = $this->AddressTypes->getTypeLabel($OrcidSource->address_type_id);
             foreach($result['addresses']['address'] as $ad) {
-                $address['country'] = $ad['country']['value'];
+                $address['country'] = $ad['country']['value'] ?? null;
             }
             $eidata['addresses'][] = $address;
         }
 
-        $eidata['identifiers'][] = [
-            'identifier' => $result['name']['path'],
-            'type' => 'orcid'
-        ];
+        $orcidId = $sourceKey ?? $result['name']['path'] ?? null;
+        if(empty($orcidId) && !empty($result['path'])) {
+            $parts = explode('/', trim($result['path'], '/'));
+            $orcidId = $parts[0] ?? null;
+        }
+
+        if(!empty($orcidId)) {
+            $eidata['identifiers'][] = [
+                'identifier' => $orcidId,
+                'type' => 'orcid'
+            ];
+        }
 
         return $eidata;
     }
@@ -366,7 +378,7 @@ class OrcidSourcesTable extends Table {
         return [
             'source_key'    => $source_key,
             'source_record' => json_encode($orcidbio),
-            'entity_data'   => $this->resultToEntityData($source->orcid_source, $orcidbio)
+            'entity_data'   => $this->resultToEntityData($source->orcid_source, $orcidbio, $source_key)
         ];
     }
 
@@ -404,6 +416,10 @@ class OrcidSourcesTable extends Table {
         parse_str($queryString, $queryParts);
         $searchAttrs = $queryParts;
 
+        if(!isset($searchAttrs['rows'])) {
+            $searchAttrs['rows'] = 20;
+        }
+
         // We just let search exceptions pop up the stack
 
         $this->httpClient = $this->orcidConnect($source);
@@ -418,7 +434,7 @@ class OrcidSourcesTable extends Table {
                     $orcidbio = $this->orcidRequest('/v3.0/' . $orcid . '/person');
 
                     if(!empty($orcidbio)) {
-                        $ret[ $orcid ] = $this->resultToEntityData($source->orcid_source, $orcidbio);
+                        $ret[ $orcid ] = $this->resultToEntityData($source->orcid_source, $orcidbio, $orcid);
                     }
                 }
             }
@@ -474,7 +490,7 @@ class OrcidSourcesTable extends Table {
       if($this->orcidSource->api_type == OrcidSourceApiEnum::PUBLIC
         && (
           $urlPath == '/v3.0/search/'
-          || preg_match('#v3\.0/([0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{4})/person#', $urlPath, $matches)
+          || preg_match('#v3\.0/([0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9Xx])/person#', $urlPath, $matches)
         )) {
         // No authentication is required for the public tier. Limited to 1000 requests per day.
         unset($options['headers']['Authorization']);
