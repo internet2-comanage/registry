@@ -109,6 +109,30 @@ msgstr "Sign in with your ORCID account to securely verify your ORCID iD."
 msgid "information.OrcidSources.default.types"
 msgstr "Select Default Types for ORCID Fields"
 
+msgid "information.OrcidSources.search.guidelines.title"
+msgstr "ORCID Search Guidelines"
+
+msgid "information.OrcidSources.search.guidelines.intro"
+msgstr "The ORCID search syntax supports field-specific queries using Lucene query syntax:"
+
+msgid "information.OrcidSources.search.guidelines.orcid"
+msgstr "By ORCID iD"
+
+msgid "information.OrcidSources.search.guidelines.name"
+msgstr "By Name"
+
+msgid "information.OrcidSources.search.guidelines.email"
+msgstr "By Email"
+
+msgid "information.OrcidSources.search.guidelines.affiliation"
+msgstr "By Affiliation"
+
+msgid "information.OrcidSources.search.guidelines.docs"
+msgstr "For more information on advanced search syntax, see the {0}."
+
+msgid "information.OrcidSources.search.guidelines.docs_link"
+msgstr "ORCID Search Documentation"
+
 msgid "result.OrcidSourceCollector.collected"
 msgstr "Obtained ORCID Identifier {0}"
 
