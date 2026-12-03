@@ -1392,8 +1392,11 @@ html.dark-mode #pagination {
 #mvea-canvas-roles {
   margin-bottom: 2em;
 }
-#mvea-canvas .linked-row .read-only-icon {
+#mvea-canvas .read-only-icon {
   padding: 0;
+}
+#mvea-canvas .frozen-icon {
+  rotate: 30deg;
 }
 h2.card-title {
   font-size: 1.2rem;

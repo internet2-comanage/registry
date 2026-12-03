@@ -29,7 +29,7 @@ export default {
     frozen: Boolean
   },
   template: `
-    <em class="material-symbols-outlined read-only-icon" aria-hidden="true" v-if="frozen">ac_unit</em>
+    <em class="material-symbols-outlined read-only-icon frozen-icon" aria-hidden="true" v-if="frozen">ac_unit</em>
     <em class="material-symbols-outlined read-only-icon">edit_off</em>
   `
 }
