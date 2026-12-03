@@ -215,15 +215,17 @@ export default {
     <!-- Ad Hoc Attributes -->
     <tr class="field-data-container linked-row" v-if="this.core.mveaType == 'ad_hoc_attributes'" @click="followRowLink">
       <td v-if="this.mvea.tag != ''" class="field-data data-label">
-        <span class="mvea-tag">{{ this.mvea.tag }}</span>
+        <div class="mvea-ad-hoc-tag">
+          <span class="mvea-tag">{{ this.mvea.tag }}</span>
+          <read-only-icons
+            v-if="this.isReadOnly"
+            :frozen="isFrozen">
+        </div>
       </td>
       <td class="field-data">
         <div class="force-wrap with-hover-button">
           <a :href="mveaLink" class="row-link" @click.prevent>{{ this.mvea.value != '' ? this.mvea.value :
             this.txt['information.global.value.none'] }}</a>
-          <read-only-icons
-            v-if="this.isReadOnly"
-            :frozen="isFrozen">
           <copy-value-button v-if="this.mvea.value != ''" :txt="this.txt"
             :valueToCopy="this.mvea.value"></copy-value-button>
         </div>
