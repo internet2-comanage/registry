@@ -83,7 +83,7 @@ class TabHelper extends Helper
       $pluginModel = $this->retrievePluginName($tab, (int)$curId, $requesterModel);
 
       if ($requesterModel === $coreModel || $requesterModel === $pluginModel) {
-        // We are on the core model or on the plugin's own model: existing behavior
+        // We are on the core model or on the plugin's own model
         $controller = $curController;
         $plugin = $this->getView()->getPlugin();
         $plugin = !empty($plugin) ? $plugin : null;
@@ -126,23 +126,29 @@ class TabHelper extends Helper
       $linkFilterModel = StringUtilities::qualifyModelPath($controller, $plugin);
 
       $deepId = $this->getDeepNestedId($linkFilter, $linkFilterModel);
-      If($deepId !== null) {
+      if($deepId !== null) {
         $linkFilterForeignKey = array_key_first($linkFilter);
         $linkFilter[$linkFilterForeignKey] = $deepId;
       }
       $url['?'] = $linkFilter;
     } else if ($action === 'edit') {
-      $vv_permission_set = $this->getView()->get('vv_permission_set');
-      $vv_permission_view = $this->getView()->get('vv_permission_view');
-      if ($vv_permission_set && is_array($vv_permission_set)) {
-        $permission_set = array_pop($vv_permission_set);
-        $url['action'] = $permission_set['edit'] ? 'edit' : 'view';
-      } elseif (!empty($vv_permission_view)) {
-        $url['action'] = $vv_permission_view['edit'] ? 'edit' : 'view';
+      $modelPath = StringUtilities::qualifyModelPath($controller, $plugin);
+      $request = $this->getView()->getRequest();
+      $curModel = StringUtilities::getQualifiedName($request->getParam('plugin'), $curController);
+
+      // We are only testing the current model's permissions, so only downgrade the current tab
+      // from edit to view if needed.
+      if ($modelPath === $curModel) {
+        $vv_permission_set = $this->getView()->get('vv_permission_set');
+        $vv_permission_view = $this->getView()->get('vv_permission_view');
+        if ($vv_permission_set && is_array($vv_permission_set)) {
+          $permission_set = array_pop($vv_permission_set);
+          $url['action'] = $permission_set['edit'] ? 'edit' : 'view';
+        } elseif (!empty($vv_permission_view)) {
+          $url['action'] = $vv_permission_view['edit'] ? 'edit' : 'view';
+        }
       }
 
-      // I will get the id from the associated ids table
-      $modelPath = StringUtilities::qualifyModelPath($controller, $plugin);
       $url[] = $vv_associated_ids[$modelPath];
     } else {
       $url[] = $curId;
