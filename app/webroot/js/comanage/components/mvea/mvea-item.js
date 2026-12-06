@@ -24,8 +24,9 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-import CopyValueButton from '../common/copy-value-button.js';
 import Actions from '../common/actions.js';
+import CopyValueButton from '../common/copy-value-button.js';
+import ReadOnlyIcons from '../common/read-only-icons.js';
 import {
   constructLanguageString
 } from '../utils/helpers.js';
@@ -38,11 +39,12 @@ export default {
   },
   components: {
     Actions,
-    CopyValueButton
+    CopyValueButton,
+    ReadOnlyIcons
   },
   computed: {
     mveaLink: function() {
-      const mveaAction = this.core.action == 'edit' && !this.mvea.frozen ? '/edit/' : '/view/';
+      const mveaAction = this.core.action === 'edit' && !this.isReadOnly ? '/edit/' : '/view/';
       return this.core.webroot + this.core.mveaController + mveaAction + this.mvea.id;
     },
     mveaAddress: function() {
@@ -50,6 +52,12 @@ export default {
     }, 
     hasEis: function() {
       return this.core?.externalIdentitySources && Object.keys(this.core.externalIdentitySources).length > 0;
+    },
+    isReadOnly: function() {
+      return this.mvea?.meta?.readOnly === true;
+    },
+    isFrozen: function() {
+      return this.mvea?.frozen === true;
     }
   },
   methods: {
@@ -91,6 +99,10 @@ export default {
               {{ this.mvea.honorific }} {{ this.mvea.given }} {{ this.mvea.middle }} {{ this.mvea.family }} {{ this.mvea.suffix }}
             </span>
           </a>
+          <read-only-icons
+            v-if="this.isReadOnly"
+            :frozen="isFrozen">
+          </read-only-icons>
           <div v-if="this.mvea.primary_name || this.mvea.language" class="mvea-badges">
             <span v-if="this.mvea.primary_name" class="mr-1 badge bg-outline-secondary primary">{{ this.txt['field.primary'] }}</span>
             <span v-if="this.mvea.language" class="mr-1 badge bg-light">{{ calcLangHR(this.mvea.language) }}</span>
@@ -153,7 +165,10 @@ export default {
     <tr class="field-data-container linked-row" v-if="this.core.mveaType == 'email_addresses'" @click="followRowLink">
       <td class="field-data">
         <div class="force-wrap with-hover-button">
-          <a :href="mveaLink" class="row-link" @click.prevent>{{ this.mvea.mail }}</a> 
+          <a :href="mveaLink" class="row-link" @click.prevent>{{ this.mvea.mail }}</a>
+          <read-only-icons
+            v-if="this.isReadOnly"
+            :frozen="isFrozen">
           <span v-if="!(this.mvea.verified)" class="mr-1 badge bg-warning unverified">{{ this.txt['field.unverified'] }}</span>
           <copy-value-button 
             :txt="this.txt" 
@@ -175,8 +190,13 @@ export default {
     <tr class="field-data-container linked-row" v-if="this.core.mveaType == 'identifiers'" @click="followRowLink">
       <td class="field-data">
         <div class="force-wrap with-hover-button">
-          <a :href="mveaLink" class="row-link" @click.prevent>{{ this.mvea.identifier }}</a> <span
-          v-if="this.mvea.status == 'S'" class="mr-1 badge bg-danger">{{ this.txt['enumeration.SuspendableStatusEnum.S'] }}</span>
+          <a :href="mveaLink" class="row-link" @click.prevent>{{ this.mvea.identifier }}</a>
+          <read-only-icons
+            v-if="this.isReadOnly"
+            :frozen="isFrozen">
+          <span v-if="this.mvea.status == 'S'" class="mr-1 badge bg-danger">
+            {{ this.txt['enumeration.SuspendableStatusEnum.S'] }}
+          </span>
           <span v-if="this.mvea.login"
             class="mr-1 badge bg-outline-secondary login">{{ this.txt['field.login'] }}</span>
           <copy-value-button :txt="this.txt" :valueToCopy="this.mvea.identifier"></copy-value-button>
@@ -195,7 +215,12 @@ export default {
     <!-- Ad Hoc Attributes -->
     <tr class="field-data-container linked-row" v-if="this.core.mveaType == 'ad_hoc_attributes'" @click="followRowLink">
       <td v-if="this.mvea.tag != ''" class="field-data data-label">
-        <span class="mvea-tag">{{ this.mvea.tag }}</span>
+        <div class="mvea-ad-hoc-tag">
+          <span class="mvea-tag">{{ this.mvea.tag }}</span>
+          <read-only-icons
+            v-if="this.isReadOnly"
+            :frozen="isFrozen">
+        </div>
       </td>
       <td class="field-data">
         <div class="force-wrap with-hover-button">
@@ -224,6 +249,9 @@ export default {
               <br>{{ this.mvea.postal_code }} {{ this.mvea.country }}
             </span> </a>
           </address>
+          <read-only-icons
+            v-if="this.isReadOnly"
+            :frozen="isFrozen">
           <copy-value-button :txt="this.txt" :valueToCopy="this.mveaAddress"></copy-value-button>
         </div>
       </td>
@@ -243,6 +271,9 @@ export default {
         <div class="force-wrap with-hover-button">
           <a :href="mveaLink" class="row-link" @click.prevent>{{ this.mvea.country_code }} {{ this.mvea.area_code }} {{
             this.mvea.number }}</a>
+          <read-only-icons
+            v-if="this.isReadOnly"
+            :frozen="isFrozen">
           <copy-value-button :txt="this.txt"
             :valueToCopy="this.mvea.country_code+this.mvea.area_code+this.mvea.number"></copy-value-button>
         </div>
@@ -264,6 +295,9 @@ export default {
           <a :href="mveaLink" class="row-link" @click.prevent>{{ this.mvea.description != '' && this.mvea.description !=
             null ? this.mvea.description : this.mvea.url }}</a> <a :href="this.mvea.url" class="canvas-url-link"
           :title="this.txt['information.global.visit.link']"><span class="material-symbols">open_in_new</span></a>
+          <read-only-icons
+            v-if="this.isReadOnly"
+            :frozen="isFrozen">
           <copy-value-button :txt="this.txt" :valueToCopy="this.mvea.url"></copy-value-button>
         </div>
       </td>
@@ -282,6 +316,9 @@ export default {
       <td class="field-data">
         <div class="force-wrap with-hover-button">
           <a :href="mveaLink" class="row-link" @click.prevent>{{ this.mvea.pronouns }}</a>
+          <read-only-icons
+            v-if="this.isReadOnly"
+            :frozen="isFrozen">
           <copy-value-button :txt="this.txt" :valueToCopy="this.mvea.pronouns"></copy-value-button>
         </div>
       </td>
@@ -300,6 +337,9 @@ export default {
       <td class="field-data">
         <div class="force-wrap with-hover-button">
           <a :href="mveaLink" class="row-link" @click.prevent>{{ this.mvea.given }}</a>
+          <read-only-icons
+            v-if="this.isReadOnly"
+            :frozen="isFrozen">
           <copy-value-button :txt="this.txt" :valueToCopy="this.mvea.given"></copy-value-button>
         </div>
       </td>
