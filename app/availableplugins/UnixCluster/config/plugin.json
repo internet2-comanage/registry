@@ -22,7 +22,7 @@
               "type": "enum",
               "comment": "Explicit Existing/Personal mode, so that an empty default_group_id never implicitly means create a personal group per account"
           },
-          "default_group_id": { "type": "integer", "foreignkey": { "table": "groups", "column": "id" }, "notnull": false }
+          "default_group_id": { "type": "integer", "foreignkey": { "table": "groups", "column": "id" } }
         },
         "indexes": {
           "unix_clusters_i1": { "columns": [ "cluster_id" ]},
@@ -39,7 +39,7 @@
           "unix_cluster_id": { "type": "integer", "foreignkey": { "table": "unix_clusters", "column": "id" }, "notnull": true },
           "group_id": { "notnull": true },
           "origin": { "type": "enum" },
-          "person_id": { "notnull": false }
+          "person_id": {}
         },
         "indexes": {
           "unix_cluster_groups_i1": { "columns": [ "unix_cluster_id" ]},
