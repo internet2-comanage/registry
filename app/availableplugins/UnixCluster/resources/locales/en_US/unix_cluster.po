@@ -32,10 +32,10 @@ msgid "controller.UnixClusters"
 msgstr "{0,plural,=1{Unix Cluster} other{Unix Clusters}}"
 
 msgid "enumeration.DefaultGroupModeEnum.EG"
-msgstr "Use an Existing Group"
+msgstr "Use a Specific Group"
 
 msgid "enumeration.DefaultGroupModeEnum.PG"
-msgstr "Create a New Group For Each Account"
+msgstr "Create a Group For Each Account"
 
 msgid "enumeration.UnixClusterAccountStatusEnum.A"
 msgstr "Active"
@@ -152,7 +152,7 @@ msgid "error.UnixClusters.default_group_id.mapped"
 msgstr "The Default Group must first be added as a Unix Cluster Group of this Unix Cluster"
 
 msgid "error.UnixClusters.default_group_id.mode"
-msgstr "A Default Group may only be set when Default Group Mode is \"Use an Existing Group\""
+msgstr "A Default Group may only be set when Default Group Mode is \"Use a Specific Group\""
 
 msgid "error.UnixClusters.gecos.name"
 msgstr "Primary Name not found for GECOS field"
@@ -236,7 +236,7 @@ msgid "field.UnixClusters.default_group_mode"
 msgstr "Default Group Mode"
 
 msgid "field.UnixClusters.default_group_mode.desc"
-msgstr "Whether new Unix Cluster Accounts use an existing Unix Cluster Group as their default group, or have a personal Group found or created for each Account"
+msgstr "Whether new Unix Cluster Accounts use a specific Unix Cluster Group as their default group, or have a personal Group found or created for each Account"
 
 msgid "field.UnixClusters.default_shell"
 msgstr "Default Login Shell"

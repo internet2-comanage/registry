@@ -68,7 +68,7 @@ $fields += [
     'subtitle' => __d('unix_cluster', 'information.UnixClusters.header.default_group')
   ],
   'default_group_mode' => [
-    'default' => DefaultGroupModeEnum::Existing
+    'default' => DefaultGroupModeEnum::Specific
   ],
   'default_group_id'
 ];
@@ -135,8 +135,8 @@ foreach($vv_derivation['warnings'] ?? [] as $warning) {
       return;
     }
 
-    // A Default Group only applies when using an existing Group
-    if(mode.value == "<?= DefaultGroupModeEnum::Existing ?>") {
+    // A Default Group only applies when using a specific Group
+    if(mode.value == "<?= DefaultGroupModeEnum::Specific ?>") {
       showFields(['default-group-id'], isPageLoad);
     } else {
       hideFields(['default-group-id'], isPageLoad);

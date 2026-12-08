@@ -32,8 +32,8 @@ namespace UnixCluster\Lib\Enum;
 use App\Lib\Enum\StandardEnum;
 
 class DefaultGroupModeEnum extends StandardEnum {
-  // Use an existing CO Group (mapped as a Unix Cluster Group) as the Default Group
-  const Existing  = 'EG';
-  // Find or create a personal CO Group for each Unix Cluster Account
-  const Personal  = 'PG';
+  // Use a specific Group (mapped as a Unix Cluster Group) as the Default Group
+  const Specific = 'EG';
+  // Find or create a personal Group for each Unix Cluster Account
+  const Personal = 'PG';
 }

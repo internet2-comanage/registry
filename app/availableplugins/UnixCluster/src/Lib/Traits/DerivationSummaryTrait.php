@@ -105,7 +105,7 @@ trait DerivationSummaryTrait {
 
   protected function derivationWarnings(UnixCluster $unixCluster): array {
     return match($unixCluster->default_group_mode ?? null) {
-      DefaultGroupModeEnum::Existing => empty($unixCluster->default_group_id)
+      DefaultGroupModeEnum::Specific => empty($unixCluster->default_group_id)
                                         ? ['information.UnixClusters.default_group.none']
                                         : [],
       DefaultGroupModeEnum::Personal => ['information.UnixClusters.gid_space'],
@@ -184,8 +184,8 @@ trait DerivationSummaryTrait {
     return [
       'mode'     => $mode,
       'label'    => !empty($mode) ? DefaultGroupModeEnum::getLocalization($mode) : null,
-      'group'    => $mode == DefaultGroupModeEnum::Existing
-                    ? $this->deriveExistingGroup($unixCluster)
+      'group'    => $mode == DefaultGroupModeEnum::Specific
+                    ? $this->deriveSpecificGroup($unixCluster)
                     : null,
       'personal' => $mode == DefaultGroupModeEnum::Personal
                     ? $this->derivePersonalGroup($unixCluster, $typeNames, $sampleUser, $sampleUid)
@@ -194,14 +194,14 @@ trait DerivationSummaryTrait {
   }
 
   /**
-   * Describe the configured Default Group, in Existing Group mode.
+   * Describe the configured Default Group, in Specific Group mode.
    *
    * @since  COmanage Registry v5.4.0
    * @param  UnixCluster $unixCluster Unix Cluster configuration
    * @return array|null               Default Group id and name, or null if not set
    */
 
-  protected function deriveExistingGroup(UnixCluster $unixCluster): ?array {
+  protected function deriveSpecificGroup(UnixCluster $unixCluster): ?array {
     if(empty($unixCluster->default_group_id)) {
       return null;
     }

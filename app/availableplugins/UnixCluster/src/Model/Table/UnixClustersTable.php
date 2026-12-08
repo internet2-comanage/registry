@@ -347,7 +347,7 @@ class UnixClustersTable extends Table {
    */
 
   public function beforeMarshal(EventInterface $event, ArrayObject $data, ArrayObject $options) {
-    // A Default Group only applies in Existing Group mode. The UI hides the field
+    // A Default Group only applies in Specific Group mode. The UI hides the field
     // in Personal Group mode, so drop any stale value rather than failing the save.
     if(!empty($data['default_group_mode'])
        && $data['default_group_mode'] == DefaultGroupModeEnum::Personal) {
@@ -904,8 +904,8 @@ class UnixClustersTable extends Table {
     string $uid
   ): array {
     return match($unixCluster->default_group_mode) {
-      DefaultGroupModeEnum::Existing => [
-        'group_id' => $this->verifyExistingDefaultGroup($unixCluster, $person),
+      DefaultGroupModeEnum::Specific => [
+        'group_id' => $this->verifySpecificDefaultGroup($unixCluster, $person),
         'created'  => false
       ],
       DefaultGroupModeEnum::Personal => $this->UnixClusterGroups->findOrCreatePersonalGroup($unixCluster, $person, $username, $uid),
@@ -915,7 +915,7 @@ class UnixClustersTable extends Table {
 
   /**
    * Application Rule to determine if the Default Group is valid. If set, the Default
-   * Group Mode must be Existing Group, and the Group must be mapped as one of the
+   * Group Mode must be Specific Group, and the Group must be mapped as one of the
    * Unix Cluster's Unix Cluster Groups. An empty Default Group is permitted (since
    * no Groups can be mapped before the configuration is first saved). That the Group
    * is in the same CO is enforced by the core RuleBuilderEventListener (GMR-2).
@@ -931,7 +931,7 @@ class UnixClustersTable extends Table {
       return true;
     }
 
-    if($entity->default_group_mode != DefaultGroupModeEnum::Existing) {
+    if($entity->default_group_mode != DefaultGroupModeEnum::Specific) {
       return __d('unix_cluster', 'error.UnixClusters.default_group_id.mode');
     }
 
@@ -1028,7 +1028,7 @@ class UnixClustersTable extends Table {
   }
 
   /**
-   * Verify the Default Group of a new Account in Existing Group mode. A Default
+   * Verify the Default Group of a new Account in Specific Group mode. A Default
    * Group must be set, must be mapped as a Unix Cluster Group of this Unix Cluster,
    * and the Person must be a member of it.
    *
@@ -1039,7 +1039,7 @@ class UnixClustersTable extends Table {
    * @throws \RuntimeException
    */
 
-  protected function verifyExistingDefaultGroup(UnixCluster $unixCluster, Person $person): int {
+  protected function verifySpecificDefaultGroup(UnixCluster $unixCluster, Person $person): int {
     if(empty($unixCluster->default_group_id)) {
       throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusters.assign.default_group.none'));
     }

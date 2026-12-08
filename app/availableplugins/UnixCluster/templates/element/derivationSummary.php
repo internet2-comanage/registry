@@ -180,7 +180,7 @@ $groupRows = [
           <strong><?= h((string)($defaultGroup['label'] ?? '')) ?></strong>
         </p>
 
-        <?php if($defaultGroup['mode'] == DefaultGroupModeEnum::Existing): ?>
+        <?php if($defaultGroup['mode'] == DefaultGroupModeEnum::Specific): ?>
           <p>
             <?php if(!empty($defaultGroup['group'])): ?>
               <?= __d('unix_cluster', 'information.UnixClusters.derivation.existing', [
