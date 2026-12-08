@@ -119,7 +119,7 @@ class UnixClustersTable extends Table {
 
     // Relations from the perspective of Core models, so that Types and Groups
     // in use by a Unix Cluster (or as the Primary Group of an Account) are
-    // protected, Unix Cluster Groups are removed along with their CO Group (or
+    // protected, Unix Cluster Groups are removed along with their Group (or
     // the Person they were created for), and Accounts are removed along with
     // their Person.
     $this->hasManyPlugins([

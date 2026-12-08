@@ -56,7 +56,7 @@ msgid "enumeration.UnixClusterGroupOriginEnum.P"
 msgstr "Personal Group"
 
 msgid "enumeration.UnixClusterSyncModeEnum.F"
-msgstr "Track CO Person Attributes"
+msgstr "Track Person Attributes"
 
 msgid "enumeration.UnixClusterSyncModeEnum.M"
 msgstr "Manual"
@@ -215,7 +215,7 @@ msgid "field.UnixClusterGroups.groupname.col"
 msgstr "Group Name (Identifier of type {0})"
 
 msgid "field.UnixClusterGroups.members"
-msgstr "CO Group Members"
+msgstr "Group Members"
 
 msgid "field.UnixClusterGroups.origin"
 msgstr "Origin"
@@ -326,13 +326,13 @@ msgid "information.UnixClusterGroups.missing"
 msgstr "missing"
 
 msgid "information.UnixClusterGroups.name_differs"
-msgstr "Unix group name: {0}. The CO Group name is not used."
+msgstr "Unix group name: {0}. The Group name is not used."
 
 msgid "information.UnixClusterGroups.person_missing"
 msgstr "Person not found"
 
 msgid "information.UnixClusterGroups.personal"
-msgstr "This Unix Cluster Group was created automatically as the personal Default Group of a Unix Cluster Account, and its CO Group cannot be changed."
+msgstr "This Unix Cluster Group was created automatically as the personal Default Group of a Unix Cluster Account, and its Group cannot be changed."
 
 msgid "information.UnixClusterGroups.personal_for"
 msgstr "for {0}"
@@ -371,10 +371,10 @@ msgid "information.UnixClusters.derivation.gecos.example"
 msgstr "Primary Name"
 
 msgid "information.UnixClusters.derivation.group.intro"
-msgstr "Applies to each CO Group mapped as a Unix Cluster Group. The CO Group's name is not provisioned, only its Identifiers are."
+msgstr "Applies to each Group mapped as a Unix Cluster Group. The Group's name is not provisioned, only its Identifiers are."
 
 msgid "information.UnixClusters.derivation.group_identifier"
-msgstr "CO Group Identifier of type {0}"
+msgstr "Group Identifier of type {0}"
 
 msgid "information.UnixClusters.derivation.home_directory"
 msgstr "Home Directory Prefix {0}, then the first {1} characters of the username as subdirectories, then the username"
@@ -395,19 +395,19 @@ msgid "information.UnixClusters.derivation.personal.assign"
 msgstr "The Group found or created is used as the Account's Default Group."
 
 msgid "information.UnixClusters.derivation.personal.create"
-msgstr "If no such CO Group exists, a new CO Group named {0} is created, with the description \"{1}\":"
+msgstr "If no such Group exists, a new Group named {0} is created, with the description \"{1}\":"
 
 msgid "information.UnixClusters.derivation.personal.identifier"
 msgstr "Identifier of type {0} with value {1}"
 
 msgid "information.UnixClusters.derivation.personal.lookup"
-msgstr "Look for a CO Group with an Identifier of type {0} and value {1}. This is an Identifier attached to the CO Group, not the name of the CO Group."
+msgstr "Look for a Group with an Identifier of type {0} and value {1}. This is an Identifier attached to the Group, not the name of the Group."
 
 msgid "information.UnixClusters.derivation.personal.mapped"
-msgstr "The CO Group is added as a Unix Cluster Group of this Unix Cluster"
+msgstr "The Group is added as a Unix Cluster Group of this Unix Cluster"
 
 msgid "information.UnixClusters.derivation.personal.member"
-msgstr "The Person is added as both a member and an owner of the CO Group"
+msgstr "The Person is added as both a member and an owner of the Group"
 
 msgid "information.UnixClusters.derivation.sync_mode"
 msgstr "Copied from this configuration when the Account is created"

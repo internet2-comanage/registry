@@ -32,7 +32,7 @@ $isPersonal = (!empty($vv_obj->origin) && $vv_obj->origin == UnixClusterGroupOri
 $fields = [
   // The select only offers Groups in this CO that are not yet mapped to this
   // Unix Cluster (see UnixClusterGroupsController). A personal Group was created
-  // for a specific Person, so it cannot be pointed at another CO Group.
+  // for a specific Person, so it cannot be pointed at another Group.
   // FieldHelper renders a readonly select as disabled.
   'group_id' => [
     'readonly' => $isPersonal

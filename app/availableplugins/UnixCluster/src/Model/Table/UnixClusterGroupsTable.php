@@ -108,7 +108,7 @@ class UnixClusterGroupsTable extends Table {
       'People' => ['PrimaryName']
     ]);
 
-    // The index can be filtered on the CO Group, in addition to the table's own
+    // The index can be filtered on the Group, in addition to the table's own
     // columns (eg: origin). group_id is a metadata field, so it is listed here to
     // be offered as a filter. It is an exact match on the column, and it is
     // rendered as a select of the Unix Cluster's mapped Groups, which the
@@ -145,7 +145,7 @@ class UnixClusterGroupsTable extends Table {
    * Group Name Identifier), gid_number (the GID Identifier), scope (the Unix
    * Cluster's label, see UnixClustersTable::provisioningScope()), cluster_id (the
    * core Cluster ID), and, if given, member_uids (the usernames of the Accounts
-   * of the CO Group's members).
+   * of the Group's members).
    *
    * @since  COmanage Registry v5.4.0
    * @param  UnixClusterGroup $unixClusterGroup Unix Cluster Group, with Group and Group Identifiers
@@ -334,7 +334,7 @@ class UnixClusterGroupsTable extends Table {
 
   /**
    * Describe how the Unix attributes of a Unix Cluster Group are derived from
-   * its CO Group, in accordance with the Unix Cluster configuration.
+   * its Group, in accordance with the Unix Cluster configuration.
    *
    * @since  COmanage Registry v5.4.0
    * @param  UnixClusterGroup $unixClusterGroup Unix Cluster Group, with Group and Group Identifiers
@@ -356,7 +356,7 @@ class UnixClusterGroupsTable extends Table {
       'gid_valid'     => $gidValid,
       // A Unix Cluster Group can only be provisioned when both Identifiers are available
       'usable'        => ($groupname !== null && $gidValid),
-      // The Group Name Identifier, not the CO Group name, is what gets provisioned
+      // The Group Name Identifier, not the Group name, is what gets provisioned
       'name_differs'  => ($groupname !== null && !empty($group->name) && $groupname !== $group->name)
     ];
   }
@@ -431,7 +431,7 @@ class UnixClusterGroupsTable extends Table {
   }
 
   /**
-   * Generate a display field for the given entity, using the CO Group's name.
+   * Generate a display field for the given entity, using the Group's name.
    *
    * @since  COmanage Registry v5.4.0
    * @param  EntityInterface $entity Unix Cluster Group entity
@@ -514,8 +514,8 @@ class UnixClusterGroupsTable extends Table {
   }
 
   /**
-   * Marshal a Unix Cluster Group for provisioning its CO Group. Only an active,
-   * usable CO Group is provisioned. The usernames of the Active or Grace Period
+   * Marshal a Unix Cluster Group for provisioning its Group. Only an active,
+   * usable Group is provisioned. The usernames of the Active or Grace Period
    * Accounts (in this Unix Cluster) of valid members whose People are Active or
    * in Grace Period are set as member_uids.
    *
@@ -638,7 +638,7 @@ class UnixClusterGroupsTable extends Table {
 
   /**
    * Obtain the Unix Cluster Groups to provision for a Person, ie those mapped to
-   * an active CO Group the Person is a member of, and usable (with both a Group
+   * an active Group the Person is a member of, and usable (with both a Group
    * Name and a valid GID).
    *
    * @since  COmanage Registry v5.4.0
@@ -670,7 +670,7 @@ class UnixClusterGroupsTable extends Table {
   }
 
   /**
-   * Request provisioning for the CO Groups mapped to a Unix Cluster that a Person
+   * Request provisioning for the Groups mapped to a Unix Cluster that a Person
    * is a member of. The usernames of a Person's Accounts are provisioned as Group
    * members (eg: memberUid), so these Groups need to be reprovisioned when an
    * Account is added, changed or removed. A failure is logged, but not raised.
@@ -701,7 +701,7 @@ class UnixClusterGroupsTable extends Table {
   }
 
   /**
-   * Perform a keyword search on the names of the CO Groups mapped to the
+   * Perform a keyword search on the names of the Groups mapped to the
    * Unix Clusters of a CO.
    *
    * @since  COmanage Registry v5.4.0
@@ -757,7 +757,7 @@ class UnixClusterGroupsTable extends Table {
 
   /**
    * Application Rule to prevent a personal Unix Cluster Group from being
-   * pointed at a different CO Group, since it was created for a specific Person.
+   * pointed at a different Group, since it was created for a specific Person.
    *
    * @since  COmanage Registry v5.4.0
    * @param  EntityInterface $entity  Entity to be validated

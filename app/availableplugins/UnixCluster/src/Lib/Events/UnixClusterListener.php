@@ -38,7 +38,7 @@ use Cake\ORM\TableRegistry;
 
 /**
  * Keep Unix Cluster Accounts and Groups in sync with their People. After a Person
- * Identifier or Primary Name is saved, Accounts that track CO Person attributes
+ * Identifier or Primary Name is saved, Accounts that track Person attributes
  * are updated. When a Person's status changes, their Unix Cluster Groups are
  * reprovisioned so memberUid reflects their eligibility.
  */

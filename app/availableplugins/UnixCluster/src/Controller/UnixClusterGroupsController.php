@@ -71,7 +71,7 @@ class UnixClusterGroupsController extends StandardPluginController {
 
       // The parent Unix Cluster (configuration) provides the supertitle and breadcrumb.
       // It also carries the configured Types, which are needed to derive the Group
-      // Name and GID of each Unix Cluster Group from its CO Group's Identifiers.
+      // Name and GID of each Unix Cluster Group from its Group's Identifiers.
       $unixCluster = $this->UnixClusterGroups->UnixClusters->get(
         $unixClusterId,
         contain: ['Clusters', 'GroupnameTypes', 'GidTypes', 'DefaultGroups']
@@ -91,7 +91,7 @@ class UnixClusterGroupsController extends StandardPluginController {
         // Personal Groups link to the Accounts of the Person they were created for
         $this->set('vv_personal_accounts', $this->UnixClusterGroups->UnixClusters->UnixClusterAccounts->accountsByPerson($unixClusterId));
 
-        // The CO Group filter offers only the Groups mapped to this Unix Cluster
+        // The Group filter offers only the Groups mapped to this Unix Cluster
         $this->set('groups', $this->UnixClusterGroups->UnixClusters->mappedGroups($unixClusterId));
       } elseif(in_array($action, ['add', 'edit', 'view'], true)) {
         // Only Groups not already mapped to this Unix Cluster may be selected,

@@ -29,7 +29,7 @@ use Cake\ORM\TableRegistry;
 use UnixCluster\Lib\Enum\UnixClusterGroupOriginEnum;
 
 // Group Name and GID are not stored on the Unix Cluster Group, they are derived
-// from the CO Group's Identifiers of the Types configured on the Unix Cluster
+// from the Group's Identifiers of the Types configured on the Unix Cluster
 $UnixClusterGroups = TableRegistry::getTableLocator()->get('UnixCluster.UnixClusterGroups');
 
 $unixCluster = $vv_unix_cluster ?? null;
@@ -85,7 +85,7 @@ $indexColumns = [
       $d = $describe($entity);
 
       if($d['name_differs']) {
-        // The CO Group name is a label only, what gets provisioned is the Group Name Identifier
+        // The Group name is a label only, what gets provisioned is the Group Name Identifier
         $ret .= '<div>'
               . h(__d('unix_cluster', 'information.UnixClusterGroups.name_differs', [$d['groupname']]))
               . '</div>';

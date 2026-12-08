@@ -599,7 +599,7 @@ class UnixClusterAccountsTable extends Table {
   }
 
   /**
-   * Update the Accounts of a Person that track CO Person attributes (Sync Mode
+   * Update the Accounts of a Person that track Person attributes (Sync Mode
    * Full, as copied onto the Account when it was created) after a Person
    * Identifier or the Primary Name was saved. Accounts are updated whatever
    * their status (except Deleted), see UnixClusterListener.
