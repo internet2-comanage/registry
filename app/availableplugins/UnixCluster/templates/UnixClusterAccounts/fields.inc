@@ -67,7 +67,7 @@ $fields += [
   ],
   'home_directory',
   // Only Groups mapped to this Unix Cluster are offered (see UnixClusterAccountsController)
-  'primary_group_id',
+  'unix_cluster_group_id',
   'sync_mode' => [
     'default' => $unixCluster->sync_mode ?? null
   ],

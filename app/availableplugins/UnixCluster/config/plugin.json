@@ -59,7 +59,7 @@
           "gecos": { "type": "string", "size": 80 },
           "login_shell": { "type": "string", "size": 64 },
           "home_directory": { "type": "path" },
-          "primary_group_id": { "type": "integer", "foreignkey": { "table": "groups", "column": "id" } },
+          "unix_cluster_group_id": { "type": "integer", "foreignkey": { "table": "unix_cluster_groups", "column": "id" } },
           "valid_from": {},
           "valid_through": {}
         },
@@ -68,7 +68,7 @@
           "unix_cluster_accounts_i2": { "columns": [ "person_id" ]},
           "unix_cluster_accounts_i3": { "columns": [ "unix_cluster_id", "username" ]},
           "unix_cluster_accounts_i4": { "columns": [ "unix_cluster_id", "uid" ]},
-          "unix_cluster_accounts_i5": { "columns": [ "primary_group_id" ]}
+          "unix_cluster_accounts_i5": { "columns": [ "unix_cluster_group_id" ]}
         }
       }
     }

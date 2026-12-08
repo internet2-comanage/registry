@@ -81,6 +81,10 @@ class UnixClusterGroupsTable extends Table {
     $this->belongsTo('UnixCluster.UnixClusters');
     $this->belongsTo('Groups');
     $this->belongsTo('People');
+    $this->hasMany('UnixClusterAccounts', [
+      'className' => 'UnixCluster.UnixClusterAccounts',
+      'foreignKey' => 'unix_cluster_group_id'
+    ]);
 
     $this->setDisplayField('id');
 
@@ -267,6 +271,10 @@ class UnixClusterGroupsTable extends Table {
                       'notDefaultGroup',
                       ['errorField' => 'group_id']);
 
+    $rules->addDelete([$this, 'ruleNotAccountPrimaryGroup'],
+                      'notAccountPrimaryGroup',
+                      ['errorField' => 'group_id']);
+
     return $rules;
   }
 
@@ -280,7 +288,7 @@ class UnixClusterGroupsTable extends Table {
    * @param  Person      $person      Person the Group is created for
    * @param  string      $username    Username, used as the Group Name Identifier
    * @param  string      $uid         UID, used as the GID Identifier
-   * @return int                      ID of the new Group
+   * @return array                    Array of group_id and unix_cluster_group_id
    * @throws \RuntimeException
    */
 
@@ -289,7 +297,7 @@ class UnixClusterGroupsTable extends Table {
     Person $person,
     string $username,
     string $uid
-  ): int {
+  ): array {
     $Groups = $this->Groups->getTarget();
 
     $group = $Groups->newEntity([
@@ -333,9 +341,12 @@ class UnixClusterGroupsTable extends Table {
       $Groups->GroupMembers->saveOrFail($membership);
     }
 
-    $this->mapPersonalGroup($unixCluster, $group->id, $person->id);
+    $unixClusterGroup = $this->mapPersonalGroup($unixCluster, $group->id, $person->id);
 
-    return $group->id;
+    return [
+      'group_id'              => $group->id,
+      'unix_cluster_group_id' => $unixClusterGroup->id
+    ];
   }
 
   /**
@@ -396,7 +407,7 @@ class UnixClusterGroupsTable extends Table {
    * @param  Person      $person      Person
    * @param  string      $username    Username of the new Account
    * @param  string      $uid         UID of the new Account
-   * @return array                    Array of 'group_id' and 'created' (true if a new Group was created)
+   * @return array                    Array of 'group_id', 'unix_cluster_group_id', and 'created' (true if a new Group was created)
    * @throws \RuntimeException
    */
 
@@ -410,11 +421,22 @@ class UnixClusterGroupsTable extends Table {
 
     if(!empty($groupId)) {
       // Make sure the existing Group is available to this Unix Cluster
-      if(!$this->isMapped($unixCluster->id, $groupId)) {
-        $this->mapPersonalGroup($unixCluster, $groupId, $person->id);
+      $unixClusterGroup = $this->find()
+                               ->where([
+                                 'UnixClusterGroups.unix_cluster_id' => $unixCluster->id,
+                                 'UnixClusterGroups.group_id'        => $groupId
+                               ])
+                               ->first();
+
+      if(empty($unixClusterGroup)) {
+        $unixClusterGroup = $this->mapPersonalGroup($unixCluster, $groupId, $person->id);
       }
 
-      return ['group_id' => $groupId, 'created' => false];
+      return [
+        'group_id'              => $groupId,
+        'unix_cluster_group_id' => (int)$unixClusterGroup->id,
+        'created'               => false
+      ];
     }
 
     // The new Group's GID is the Account's UID, so it must not already be in use
@@ -427,13 +449,17 @@ class UnixClusterGroupsTable extends Table {
     }
 
     try {
-      $groupId = $this->createPersonalGroup($unixCluster, $person, $username, $uid);
+      $result = $this->createPersonalGroup($unixCluster, $person, $username, $uid);
     }
     catch(\Exception $e) {
       throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusters.assign.personal_group', [$e->getMessage()]));
     }
 
-    return ['group_id' => $groupId, 'created' => true];
+    return [
+      'group_id'              => $result['group_id'],
+      'unix_cluster_group_id' => $result['unix_cluster_group_id'],
+      'created'               => true
+    ];
   }
 
   /**
@@ -586,10 +612,11 @@ class UnixClusterGroupsTable extends Table {
    * @param  UnixCluster $unixCluster Unix Cluster configuration
    * @param  int         $groupId     Group ID
    * @param  int         $personId    ID of the Person the Group belongs to
+   * @return UnixClusterGroup         Created Unix Cluster Group entity
    * @throws \RuntimeException
    */
 
-  protected function mapPersonalGroup(UnixCluster $unixCluster, int $groupId, int $personId): void {
+  protected function mapPersonalGroup(UnixCluster $unixCluster, int $groupId, int $personId): UnixClusterGroup {
     // Origin and Person are only accepted with the trustedOrigin option
     $unixClusterGroup = $this->newEntity([
       'unix_cluster_id' => $unixCluster->id,
@@ -599,6 +626,8 @@ class UnixClusterGroupsTable extends Table {
     ], ['trustedOrigin' => true]);
 
     $this->saveOrFail($unixClusterGroup);
+
+    return $unixClusterGroup;
   }
 
   /**
@@ -614,6 +643,25 @@ class UnixClusterGroupsTable extends Table {
     return $this->find()
                 ->select(['UnixClusterGroups.group_id'])
                 ->where(['UnixClusterGroups.unix_cluster_id' => $unixClusterId]);
+  }
+
+  /**
+   * Obtain the Groups mapped to a Unix Cluster, keyed on Unix Cluster Group ID
+   * with the Group name as value.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  int   $unixClusterId Unix Cluster ID
+   * @return array                Array of Group names, keyed on Unix Cluster Group ID
+   */
+
+  public function mappedGroupList(int $unixClusterId): array {
+    return $this->find()
+                ->contain(['Groups'])
+                ->where(['UnixClusterGroups.unix_cluster_id' => $unixClusterId])
+                ->orderBy(['Groups.name' => 'ASC'])
+                ->all()
+                ->combine('id', 'group.name')
+                ->toArray();
   }
 
   /**
@@ -756,6 +804,30 @@ class UnixClusterGroupsTable extends Table {
          'UnixClusters.default_group_id' => $entity->group_id
        ])) {
       return __d('unix_cluster', 'error.UnixClusterGroups.default');
+    }
+
+    return true;
+  }
+
+  /**
+   * Application Rule to prevent removal of a Unix Cluster Group that is
+   * currently used as the Primary Group of any Unix Cluster Account.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  EntityInterface $entity  Entity to be deleted
+   * @param  array           $options Application rule options
+   * @return string|bool              true if the Rule check passes, an error string otherwise
+   */
+
+  public function ruleNotAccountPrimaryGroup(EntityInterface $entity, array $options): string|bool {
+    if(isset($options['_primary']) && $options['_primary'] === false) {
+      return true;
+    }
+
+    if($this->UnixClusterAccounts->exists([
+         'UnixClusterAccounts.unix_cluster_group_id' => $entity->id
+       ])) {
+      return __d('unix_cluster', 'error.UnixClusterGroups.primary_group');
     }
 
     return true;

@@ -771,8 +771,8 @@ class PeopleTable extends Table {
    *         'gecos' => 'Jane Doe',
    *         'login_shell' => '/bin/bash',
    *         'home_directory' => '/home/j/d/jdoe',
-   *         'primary_group_id' => 57,
-   *         'primary_group' => ['id' => 57, 'name' => 'jdoe UnixCluster Group', 'identifiers' => [...]],
+   *         'unix_cluster_group_id' => 14,
+   *         'unix_cluster_group' => ['id' => 14, 'group' => ['id' => 57, 'name' => 'jdoe UnixCluster Group', 'identifiers' => [...]]],
    *         'cluster_id' => 3,         // Derived: core Cluster ID
    *         'scope' => 'hpc-cluster',  // Derived: Unix Cluster label
    *         'gid_number' => '6030'     // Derived: GID Identifier of the Primary Group

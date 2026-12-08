@@ -115,6 +115,9 @@ msgstr "The GID {0} is already used by another Group"
 msgid "error.UnixClusterGroups.personal"
 msgstr "A personal Unix Cluster Group cannot be changed to a different Group"
 
+msgid "error.UnixClusterGroups.primary_group"
+msgstr "This Unix Cluster Group is the Primary Group of one or more Unix Cluster Accounts. Reassign those Accounts before removing it."
+
 msgid "error.UnixClusterGroups.sync"
 msgstr "The personal Group of Unix Cluster Account {0} in Unix Cluster {1} was not fully updated: {2}"
 
@@ -175,7 +178,7 @@ msgstr "Home Directory"
 msgid "field.UnixClusterAccounts.login_shell"
 msgstr "Login Shell"
 
-msgid "field.UnixClusterAccounts.primary_group_id"
+msgid "field.UnixClusterAccounts.unix_cluster_group_id"
 msgstr "Primary Group"
 
 msgid "field.UnixClusterAccounts.status"
@@ -300,9 +303,6 @@ msgstr "GID missing"
 
 msgid "information.UnixClusterAccounts.none"
 msgstr "No Unix Cluster Accounts"
-
-msgid "information.UnixClusterAccounts.primary_group.unmapped"
-msgstr "not a Unix Cluster Group of this Unix Cluster"
 
 msgid "information.UnixClusterAccounts.registered"
 msgstr "{0,plural,=1{1 Unix Cluster Account} other{# Unix Cluster Accounts}}: {1}"

@@ -62,8 +62,8 @@ use Cake\Validation\Validation;
  *     'gecos' => 'Bob Builder',                // gecos, voPosixAccountGecos
  *     'login_shell' => '/bin/zsh',             // loginShell, voPosixAccountLoginShell
  *     'home_directory' => '/hpc/b/b/bb0@myvo.org', // homeDirectory, voPosixAccountHomeDirectory
- *     'primary_group_id' => 13081,
- *     'primary_group' => ['id' => 13081, 'name' => 'bb0@myvo.org UnixCluster Group', 'identifiers' => [...]],
+ *     'unix_cluster_group_id' => 16,
+ *     'unix_cluster_group' => ['id' => 16, 'group' => ['id' => 13081, 'name' => 'bb0@myvo.org UnixCluster Group', 'identifiers' => [...]]],
  *     'cluster_id' => 3,                       // Matched against the schema's cluster_id
  *     'scope' => 'hpc-cluster',                // Attribute option scope-hpc-cluster
  *     'gid_number' => '6030'                   // gidNumber, voPosixAccountGidNumber

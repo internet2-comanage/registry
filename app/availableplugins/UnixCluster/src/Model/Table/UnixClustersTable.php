@@ -167,13 +167,6 @@ class UnixClustersTable extends Table {
             'dependent' => true,
             'cascadeCallbacks' => true
           ]
-        ],
-        [
-          'alias' => 'UnixClusterAccountPrimaryGroups',
-          'targetModel' => 'UnixCluster.UnixClusterAccounts',
-          'config' => [
-            'foreignKey' => 'primary_group_id'
-          ]
         ]
       ],
       'People' => [
@@ -298,10 +291,10 @@ class UnixClustersTable extends Table {
         'username'         => $username,
         'uid'              => (int)$uid,
         'gecos'            => $this->UnixClusterAccounts->calculateGecos($person->primary_name ?? null),
-        'login_shell'      => $unixCluster->default_shell,
-        'home_directory'   => $this->UnixClusterAccounts->calculateHomeDirectory($unixCluster, $username),
-        'primary_group_id' => $defaultGroup['group_id'],
-        'valid_from'       => null,
+        'login_shell'           => $unixCluster->default_shell,
+        'home_directory'        => $this->UnixClusterAccounts->calculateHomeDirectory($unixCluster, $username),
+        'unix_cluster_group_id' => $defaultGroup['unix_cluster_group_id'],
+        'valid_from'            => null,
         'valid_through'    => null
       ]);
 
@@ -599,17 +592,24 @@ class UnixClustersTable extends Table {
    *       'gecos' => 'Bob Builder',
    *       'login_shell' => '/bin/zsh',
    *       'home_directory' => '/hpc/b/b/bb0@myvo.org',
-   *       'primary_group_id' => 13081,
+   *       'unix_cluster_group_id' => 16,
    *       'valid_from' => null,
    *       'valid_through' => null,
-   *       'primary_group' => [
-   *         'id' => 13081,
-   *         'co_id' => 2,
-   *         'name' => 'bb0@myvo.org UnixCluster Group',
-   *         'status' => 'A',
-   *         'identifiers' => [
-   *           ['id' => 9101, 'group_id' => 13081, 'type_id' => 31, 'identifier' => 'bb0@myvo.org', 'status' => 'A'], // Group Name Type
-   *           ['id' => 9102, 'group_id' => 13081, 'type_id' => 32, 'identifier' => '6030', 'status' => 'A']          // GID Type
+   *       'unix_cluster_group' => [
+   *         'id' => 16,
+   *         'unix_cluster_id' => 19,
+   *         'group_id' => 13081,
+   *         'origin' => 'P',
+   *         'person_id' => 3869,
+   *         'group' => [
+   *           'id' => 13081,
+   *           'co_id' => 2,
+   *           'name' => 'bb0@myvo.org UnixCluster Group',
+   *           'status' => 'A',
+   *           'identifiers' => [
+   *             ['id' => 9101, 'group_id' => 13081, 'type_id' => 31, 'identifier' => 'bb0@myvo.org', 'status' => 'A'], // Group Name Type
+   *             ['id' => 9102, 'group_id' => 13081, 'type_id' => 32, 'identifier' => '6030', 'status' => 'A']          // GID Type
+   *           ]
    *         ]
    *       ],
    *
@@ -681,7 +681,7 @@ class UnixClustersTable extends Table {
       $account->set('cluster_id', $unixCluster->cluster_id);
       $account->set('scope', $scope);
       $account->set('gid_number', $this->UnixClusterGroups->groupIdentifierValue(
-        $account->primary_group->identifiers ?? [],
+        $account->unix_cluster_group->group->identifiers ?? [],
         $unixCluster->gid_type_id
       ));
     }
@@ -904,10 +904,10 @@ class UnixClustersTable extends Table {
     string $uid
   ): array {
     return match($unixCluster->default_group_mode) {
-      DefaultGroupModeEnum::Specific => [
-        'group_id' => $this->verifySpecificDefaultGroup($unixCluster, $person),
-        'created'  => false
-      ],
+      DefaultGroupModeEnum::Specific => array_merge(
+        $this->verifySpecificDefaultGroup($unixCluster, $person),
+        ['created' => false]
+      ),
       DefaultGroupModeEnum::Personal => $this->UnixClusterGroups->findOrCreatePersonalGroup($unixCluster, $person, $username, $uid),
       default => throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusters.assign.mode'))
     };
@@ -1035,11 +1035,11 @@ class UnixClustersTable extends Table {
    * @since  COmanage Registry v5.4.0
    * @param  UnixCluster $unixCluster Unix Cluster configuration
    * @param  Person      $person      Person
-   * @return int                      Default Group ID
+   * @return array                    Array with 'group_id' and 'unix_cluster_group_id'
    * @throws \RuntimeException
    */
 
-  protected function verifySpecificDefaultGroup(UnixCluster $unixCluster, Person $person): int {
+  protected function verifySpecificDefaultGroup(UnixCluster $unixCluster, Person $person): array {
     if(empty($unixCluster->default_group_id)) {
       throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusters.assign.default_group.none'));
     }
@@ -1048,8 +1048,14 @@ class UnixClustersTable extends Table {
     $group = $this->DefaultGroups->find()->where(['DefaultGroups.id' => $groupId])->first();
     $groupName = $group->name ?? (string)$groupId;
 
-    if(empty($group)
-       || !$this->UnixClusterGroups->isMapped($unixCluster->id, $groupId)) {
+    $unixClusterGroup = $this->UnixClusterGroups->find()
+                                                ->where([
+                                                  'UnixClusterGroups.unix_cluster_id' => $unixCluster->id,
+                                                  'UnixClusterGroups.group_id'        => $groupId
+                                                ])
+                                                ->first();
+
+    if(empty($group) || empty($unixClusterGroup)) {
       throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusters.assign.default_group.mapped', [$groupName]));
     }
 
@@ -1057,7 +1063,10 @@ class UnixClustersTable extends Table {
       throw new \RuntimeException(__d('unix_cluster', 'error.UnixClusters.assign.default_group.member', [$groupName]));
     }
 
-    return $groupId;
+    return [
+      'group_id'              => $groupId,
+      'unix_cluster_group_id' => (int)$unixClusterGroup->id
+    ];
   }
 
   /**

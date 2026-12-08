@@ -115,7 +115,7 @@ class UnixClusterAccountsController extends StandardPluginController {
       $this->set('vv_unix_cluster', $unixCluster);
 
       // Only Groups mapped to this Unix Cluster may be an Account's Primary Group
-      $this->set('primaryGroups', $this->UnixClusterAccounts->UnixClusters->mappedGroups($unixClusterId));
+      $this->set('unixClusterGroups', $this->UnixClusterAccounts->UnixClusters->UnixClusterGroups->mappedGroupList($unixClusterId));
 
       $action = $this->request->getParam('action');
       $personId = null;
@@ -136,7 +136,7 @@ class UnixClusterAccountsController extends StandardPluginController {
           $groupId = $this->UnixClusterAccounts->deletablePersonalGroupId($obj);
 
           if($groupId !== null) {
-            $this->set('vv_personal_group', $this->UnixClusterAccounts->PrimaryGroups->get($groupId));
+            $this->set('vv_personal_group', $this->UnixClusterAccounts->UnixClusterGroups->Groups->get($groupId));
           }
         }
       }
@@ -218,7 +218,7 @@ class UnixClusterAccountsController extends StandardPluginController {
       return $this->redirect(['action' => 'edit', $account->id]);
     }
 
-    $Groups = $this->UnixClusterAccounts->PrimaryGroups;
+    $Groups = $this->UnixClusterAccounts->UnixClusterGroups->Groups;
 
     $cxn = $this->UnixClusterAccounts->getConnection();
     $cxn->begin();

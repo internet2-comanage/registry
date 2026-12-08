@@ -83,10 +83,10 @@ class UnixClusterAccountsTable extends Table {
     // Define associations
     $this->belongsTo('UnixCluster.UnixClusters');
     $this->belongsTo('People');
-    $this->belongsTo('PrimaryGroups')
-         ->setClassName('Groups')
-         ->setForeignKey('primary_group_id')
-         ->setProperty('primary_group');
+    $this->belongsTo('UnixClusterGroups')
+         ->setClassName('UnixCluster.UnixClusterGroups')
+         ->setForeignKey('unix_cluster_group_id')
+         ->setProperty('unix_cluster_group');
 
     $this->setDisplayField('username');
 
@@ -118,15 +118,15 @@ class UnixClusterAccountsTable extends Table {
     // show where the username, UID and GID are derived from
     $this->setIndexContains([
       'People' => ['PrimaryName', 'Identifiers'],
-      'PrimaryGroups' => ['Identifiers']
+      'UnixClusterGroups' => ['Groups' => ['Identifiers']]
     ]);
     $this->setEditContains([
       'People' => ['PrimaryName'],
-      'PrimaryGroups'
+      'UnixClusterGroups' => ['Groups']
     ]);
     $this->setViewContains([
       'People' => ['PrimaryName'],
-      'PrimaryGroups'
+      'UnixClusterGroups' => ['Groups']
     ]);
 
     // The Unix Cluster's Accounts can be limited to one Person, as linked from
@@ -330,7 +330,7 @@ class UnixClusterAccountsTable extends Table {
 
     return $this->find()
                 ->where($conditions)
-                ->contain(['PrimaryGroups' => ['Identifiers']])
+                ->contain(['UnixClusterGroups' => ['Groups' => ['Identifiers']]])
                 ->orderBy(['UnixClusterAccounts.username' => 'ASC'])
                 ->all()
                 ->toList();
@@ -349,29 +349,30 @@ class UnixClusterAccountsTable extends Table {
    */
 
   public function deletablePersonalGroupId(UnixClusterAccount $account): ?int {
-    if(empty($account->primary_group_id) || empty($account->person_id)) {
+    if(empty($account->unix_cluster_group_id) || empty($account->person_id)) {
       return null;
     }
 
     $UnixClusterGroups = $this->UnixClusters->UnixClusterGroups;
 
-    $isPersonal = $UnixClusterGroups->exists([
-      'UnixClusterGroups.unix_cluster_id' => $account->unix_cluster_id,
-      'UnixClusterGroups.group_id'        => $account->primary_group_id,
-      'UnixClusterGroups.origin'          => UnixClusterGroupOriginEnum::Personal,
-      'UnixClusterGroups.person_id'       => $account->person_id
-    ]);
+    $unixClusterGroup = $UnixClusterGroups->find()
+                                          ->where([
+                                            'UnixClusterGroups.id'        => $account->unix_cluster_group_id,
+                                            'UnixClusterGroups.origin'    => UnixClusterGroupOriginEnum::Personal,
+                                            'UnixClusterGroups.person_id' => $account->person_id
+                                          ])
+                                          ->first();
 
-    if(!$isPersonal) {
+    if(empty($unixClusterGroup)) {
       return null;
     }
 
     $isShared = $this->exists([
-      'UnixClusterAccounts.primary_group_id' => $account->primary_group_id,
-      'UnixClusterAccounts.id IS NOT'        => $account->id
+      'UnixClusterAccounts.unix_cluster_group_id' => $account->unix_cluster_group_id,
+      'UnixClusterAccounts.id IS NOT'             => $account->id
     ]);
 
-    return $isShared ? null : (int)$account->primary_group_id;
+    return $isShared ? null : (int)$unixClusterGroup->group_id;
   }
 
   /**
@@ -386,7 +387,7 @@ class UnixClusterAccountsTable extends Table {
   protected function filterMetadataFields() {
     $fields = $this->tableMetaFilterMetadataFields();
 
-    foreach(['unix_cluster_id', 'primary_group_id'] as $column) {
+    foreach(['unix_cluster_id', 'unix_cluster_group_id'] as $column) {
       if(isset($fields[$column])) {
         $fields['meta'][$column] = $fields[$column];
         unset($fields[$column]);
@@ -631,7 +632,7 @@ class UnixClusterAccountsTable extends Table {
                      ])
                      ->contain([
                        'UnixClusters' => ['Clusters'],
-                       'PrimaryGroups' => ['Identifiers']
+                       'UnixClusterGroups' => ['Groups' => ['Identifiers']]
                      ])
                      ->all();
 
@@ -797,21 +798,21 @@ class UnixClusterAccountsTable extends Table {
     string $clusterName,
     array &$conflicts
   ): ?array {
-    $group = $account->primary_group ?? null;
+    $group = $account->unix_cluster_group->group ?? null;
+    $unixClusterGroup = $account->unix_cluster_group ?? null;
     $unixCluster = $account->unix_cluster;
 
     if(empty($group)
+       || empty($unixClusterGroup)
        || (!isset($changes['uid']) && !isset($changes['username']))
-       || !$this->UnixClusters->UnixClusterGroups->exists([
-            'UnixClusterGroups.unix_cluster_id' => $unixCluster->id,
-            'UnixClusterGroups.group_id'        => $group->id,
-            'UnixClusterGroups.origin'          => UnixClusterGroupOriginEnum::Personal,
-            'UnixClusterGroups.person_id'       => $account->person_id
-          ])) {
+       || $unixClusterGroup->origin !== UnixClusterGroupOriginEnum::Personal
+       || (int)$unixClusterGroup->person_id !== (int)$account->person_id
+       || (int)$unixClusterGroup->unix_cluster_id !== (int)$unixCluster->id) {
       return null;
     }
 
     $plan = ['identifiers' => [], 'group' => []];
+    $Identifiers = TableRegistry::getTableLocator()->get('Identifiers');
 
     foreach($group->identifiers ?? [] as $identifier) {
       if($identifier->status != SuspendableStatusEnum::Active) {
@@ -823,7 +824,7 @@ class UnixClusterAccountsTable extends Table {
          && (string)$identifier->identifier === (string)$account->uid) {
         $newGid = (string)$changes['uid'];
 
-        if($this->PrimaryGroups->Identifiers->exists([
+        if($Identifiers->exists([
              'Identifiers.type_id'          => $unixCluster->gid_type_id,
              'Identifiers.identifier'       => $newGid,
              'Identifiers.group_id IS NOT'  => null,
@@ -869,8 +870,8 @@ class UnixClusterAccountsTable extends Table {
    */
 
   protected function applyPersonalGroupSync(UnixClusterAccount $account, array $plan, string $clusterName): void {
-    $group = $account->primary_group;
-    $Identifiers = $this->PrimaryGroups->Identifiers;
+    $group = $account->unix_cluster_group->group;
+    $Identifiers = TableRegistry::getTableLocator()->get('Identifiers');
 
     $summary = [];
     $errors = [];
@@ -888,7 +889,7 @@ class UnixClusterAccountsTable extends Table {
     }
 
     if(!empty($plan['group'])) {
-      $Groups = $this->PrimaryGroups->getTarget();
+      $Groups = TableRegistry::getTableLocator()->get('Groups');
 
       $groupEntity = $Groups->get($group->id);
       $old = $groupEntity->extract(array_keys($plan['group']));
@@ -931,7 +932,8 @@ class UnixClusterAccountsTable extends Table {
     }
 
     try {
-      $this->PrimaryGroups->requestProvisioning(id: (int)$group->id, context: ProvisioningContextEnum::Automatic);
+      $Groups = TableRegistry::getTableLocator()->get('Groups');
+      $Groups->requestProvisioning(id: (int)$group->id, context: ProvisioningContextEnum::Automatic);
     }
     catch(\Exception $e) {
       $this->llog('error', 'Provisioning failed for Group ' . $group->id . ': ' . $e->getMessage());
@@ -1018,10 +1020,10 @@ class UnixClusterAccountsTable extends Table {
 
     $this->registerStringValidation($validator, $schema, 'home_directory', true);
 
-    $validator->add('primary_group_id', [
+    $validator->add('unix_cluster_group_id', [
       'content' => ['rule' => 'isInteger']
     ]);
-    $validator->allowEmptyString('primary_group_id');
+    $validator->allowEmptyString('unix_cluster_group_id');
 
     $validator->add('valid_from', [
       'content' => ['rule' => 'dateTime']

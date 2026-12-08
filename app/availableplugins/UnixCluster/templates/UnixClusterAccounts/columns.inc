@@ -104,34 +104,29 @@ $indexColumns = [
     'type' => 'echo',
     'label' => __d('unix_cluster', 'field.UnixClusterAccounts.home_directory')
   ],
-  'primary_group_id' => [
+  'unix_cluster_group_id' => [
     'type' => 'closure',
-    'label' => __d('unix_cluster', 'field.UnixClusterAccounts.primary_group_id'),
+    'label' => __d('unix_cluster', 'field.UnixClusterAccounts.unix_cluster_group_id'),
     'function' => function($entity) use ($UnixClusterGroups, $unixCluster) {
-      if(empty($entity->primary_group)) {
+      $group = $entity->unix_cluster_group->group ?? null;
+
+      if(empty($group)) {
         return h(__d('unix_cluster', 'information.UnixClusterGroups.missing'));
       }
 
       $ret = $this->Html->link(
-        $entity->primary_group->name,
-        ['plugin' => null, 'controller' => 'groups', 'action' => 'edit', $entity->primary_group->id]
+        $group->name,
+        ['plugin' => null, 'controller' => 'groups', 'action' => 'edit', $group->id]
       );
 
       // The GID provisioned for the Primary Group comes from its Identifiers
-      $gid = $UnixClusterGroups->groupIdentifierValue($entity->primary_group->identifiers ?? [], $unixCluster->gid_type_id ?? null);
+      $gid = $UnixClusterGroups->groupIdentifierValue($group->identifiers ?? [], $unixCluster->gid_type_id ?? null);
 
       $gidNote = $gid !== null
         ? __d('unix_cluster', 'information.UnixClusterAccounts.gid', [$gid])
         : __d('unix_cluster', 'information.UnixClusterAccounts.gid.missing');
 
       $ret = __d('unix_cluster', 'typepair', [$ret, h($gidNote)]);
-
-      if(!$UnixClusterGroups->isMapped((int)$entity->unix_cluster_id, (int)$entity->primary_group_id)) {
-        $ret = __d('unix_cluster', 'typepair', [
-          $ret,
-          h(__d('unix_cluster', 'information.UnixClusterAccounts.primary_group.unmapped'))
-        ]);
-      }
 
       return $ret;
     }
