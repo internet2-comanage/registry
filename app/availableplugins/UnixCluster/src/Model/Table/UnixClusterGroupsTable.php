@@ -215,9 +215,15 @@ class UnixClusterGroupsTable extends Table {
 
   public function beforeMarshal(EventInterface $event, ArrayObject $data, ArrayObject $options) {
     // Origin and the Person a personal Group belongs to are set by the plugin
-    // itself (via the 'trustedOrigin' option), never by a submitted form
+    // itself (via the 'trustedOrigin' option), never by a submitted form.
+    // For manual additions, default origin to Manual so it satisfies validation.
     if(empty($options['trustedOrigin'])) {
-      unset($data['origin'], $data['person_id']);
+      unset($data['person_id']);
+      if(empty($data['id'])) {
+        $data['origin'] = UnixClusterGroupOriginEnum::Manual;
+      } else {
+        unset($data['origin']);
+      }
     }
   }
 
@@ -797,7 +803,8 @@ class UnixClusterGroupsTable extends Table {
     $validator->add('origin', [
       'content' => ['rule' => ['inList', UnixClusterGroupOriginEnum::getConstValues()]]
     ]);
-    $validator->allowEmptyString('origin');
+    $validator->requirePresence('origin', 'create')
+              ->notEmptyString('origin');
 
     $validator->add('person_id', [
       'content' => ['rule' => 'isInteger']
