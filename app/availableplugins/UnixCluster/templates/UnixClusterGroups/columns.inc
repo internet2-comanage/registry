@@ -79,7 +79,10 @@ $indexColumns = [
 
       if(!empty($unixCluster->default_group_id)
          && $unixCluster->default_group_id == $entity->group_id) {
-        $ret .= ' (' . h(__d('unix_cluster', 'field.UnixClusters.default_group_id')) . ')';
+        $ret = __d('unix_cluster', 'typepair', [
+          $ret,
+          h(__d('unix_cluster', 'field.UnixClusters.default_group_id'))
+        ]);
       }
 
       $d = $describe($entity);
@@ -100,18 +103,18 @@ $indexColumns = [
     'function' => function($entity) use ($personalAccounts) {
       $origin = $entity->origin ?? UnixClusterGroupOriginEnum::Manual;
 
-      $ret = h(__d('unix_cluster', 'enumeration.UnixClusterGroupOriginEnum.' . $origin));
-
       if($origin == UnixClusterGroupOriginEnum::Personal) {
         if(!empty($entity->person->primary_name)) {
-          $ret .= ' ' . __d('unix_cluster', 'information.UnixClusterGroups.personal_for', [
-            $this->Html->link(
-              $entity->person->primary_name->full_name,
-              ['plugin' => null, 'controller' => 'people', 'action' => 'edit', $entity->person->id]
-            )
-          ]);
+          $personLink = $this->Html->link(
+            $entity->person->primary_name->full_name,
+            ['plugin' => null, 'controller' => 'people', 'action' => 'edit', $entity->person->id]
+          );
+          $ret = __d('unix_cluster', 'information.UnixClusterGroups.personal_for', [$personLink]);
         } else {
-          $ret .= ' (' . h(__d('unix_cluster', 'information.UnixClusterGroups.person_missing')) . ')';
+          $ret = __d('unix_cluster', 'typepair', [
+            h(__d('unix_cluster', 'enumeration.UnixClusterGroupOriginEnum.P')),
+            h(__d('unix_cluster', 'information.UnixClusterGroups.person_missing'))
+          ]);
         }
 
         // Link to the Person's Accounts in this Unix Cluster
@@ -125,8 +128,13 @@ $indexColumns = [
         }
 
         if(!empty($accountLinks)) {
-          $ret .= ' (' . __d('unix_cluster', 'information.UnixClusterGroups.accounts', [implode(', ', $accountLinks)]) . ')';
+          $ret = __d('unix_cluster', 'typepair', [
+            $ret,
+            __d('unix_cluster', 'information.UnixClusterGroups.accounts', [implode(', ', $accountLinks)])
+          ]);
         }
+      } else {
+        $ret = h(__d('unix_cluster', 'enumeration.UnixClusterGroupOriginEnum.' . $origin));
       }
 
       return $ret;
@@ -158,7 +166,10 @@ $indexColumns = [
       $ret = h($d['gid']);
 
       if(!$d['gid_valid']) {
-        $ret .= ' (' . h(__d('unix_cluster', 'information.UnixClusterGroups.invalid')) . ')';
+        $ret = __d('unix_cluster', 'typepair', [
+          $ret,
+          h(__d('unix_cluster', 'information.UnixClusterGroups.invalid'))
+        ]);
       }
 
       return $ret;

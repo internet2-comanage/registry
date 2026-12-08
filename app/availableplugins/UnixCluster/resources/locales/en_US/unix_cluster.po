@@ -335,7 +335,7 @@ msgid "information.UnixClusterGroups.personal"
 msgstr "This Unix Cluster Group was created automatically as the personal Default Group of a Unix Cluster Account, and its Group cannot be changed."
 
 msgid "information.UnixClusterGroups.personal_for"
-msgstr "for {0}"
+msgstr "Personal Group for {0}"
 
 msgid "information.UnixClusterGroups.unusable"
 msgstr "Not Provisionable"
@@ -347,7 +347,7 @@ msgid "information.UnixClusters.default_group.manage"
 msgstr "Manage Unix Cluster Groups"
 
 msgid "information.UnixClusters.default_group.none"
-msgstr "No Default Group is set. Automatic creation of Unix Cluster Accounts will fail until a Unix Cluster Group is selected as the Default Group."
+msgstr "No Default Group is set. Automatic creation of Unix Cluster Accounts will fail until a Unix Cluster Group is selected as the Default Group. {0}"
 
 msgid "information.UnixClusters.derivation.col.attribute"
 msgstr "Attribute"
@@ -471,3 +471,6 @@ msgstr "Unix Cluster Account {0} in Unix Cluster {1} updated from the Person rec
 
 msgid "result.UnixClusterGroups.synced"
 msgstr "Personal Group of Unix Cluster Account {0} in Unix Cluster {1} updated from the Person record ({2})"
+
+msgid "typepair"
+msgstr "{0} ({1})"

@@ -96,11 +96,9 @@ foreach(['UnixCluster.UnixClusterGroups', 'UnixCluster.UnixClusterAccounts'] as 
 $alerts = [];
 
 foreach($vv_derivation['warnings'] ?? [] as $warning) {
-  $message = __d('unix_cluster', $warning);
-
   if($warning == 'information.UnixClusters.default_group.none') {
     // Point the admin to where a Default Group can be made available
-    $message .= ' ' . $this->Html->link(
+    $link = $this->Html->link(
       __d('unix_cluster', 'information.UnixClusters.default_group.manage'),
       [
         'plugin'     => 'UnixCluster',
@@ -109,6 +107,9 @@ foreach($vv_derivation['warnings'] ?? [] as $warning) {
         '?'          => ['unix_cluster_id' => $vv_obj->id]
       ]
     );
+    $message = __d('unix_cluster', $warning, [$link]);
+  } else {
+    $message = __d('unix_cluster', $warning);
   }
 
   $alerts[] = [

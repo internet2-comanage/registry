@@ -42,18 +42,18 @@ $typeName = function($type) {
 // Compare an Account value with the Person Identifier it is derived from. Values
 // are only derived when the Account is created (and kept in sync in Full Sync
 // Mode), so a difference is noted rather than treated as an error.
-$sourceNote = function($entity, string $value, ?int $typeId, $type) use ($UnixClusterGroups, $typeName) {
+$sourceNote = function($entity, string $value, ?int $typeId, $type) use ($UnixClusterGroups, $typeName): ?string {
   $current = $UnixClusterGroups->groupIdentifierValue($entity->person->identifiers ?? [], $typeId);
 
   if($current === null) {
-    return ' (' . h(__d('unix_cluster', 'information.UnixClusterAccounts.source.missing', [$typeName($type)])) . ')';
+    return __d('unix_cluster', 'information.UnixClusterAccounts.source.missing', [$typeName($type)]);
   }
 
   if($current !== $value) {
-    return ' (' . h(__d('unix_cluster', 'information.UnixClusterAccounts.source.differs', [$typeName($type), $current])) . ')';
+    return __d('unix_cluster', 'information.UnixClusterAccounts.source.differs', [$typeName($type), $current]);
   }
 
-  return '';
+  return null;
 };
 
 $indexColumns = [
@@ -62,10 +62,15 @@ $indexColumns = [
     'label' => __d('unix_cluster', 'field.UnixClusterAccounts.username'),
     'sortable' => true,
     'function' => function($entity) use ($sourceNote, $unixCluster) {
-      return $this->Html->link(
+      $link = $this->Html->link(
         $entity->username,
         ['plugin' => 'UnixCluster', 'controller' => 'UnixClusterAccounts', 'action' => 'edit', $entity->id]
-      ) . $sourceNote($entity, (string)$entity->username, $unixCluster->username_type_id ?? null, $unixCluster->username_type ?? null);
+      );
+      $note = $sourceNote($entity, (string)$entity->username, $unixCluster->username_type_id ?? null, $unixCluster->username_type ?? null);
+
+      return $note !== null
+        ? __d('unix_cluster', 'typepair', [$link, h($note)])
+        : $link;
     }
   ],
   'person_id' => [
@@ -87,8 +92,12 @@ $indexColumns = [
     'label' => __d('unix_cluster', 'field.UnixClusterAccounts.uid'),
     'sortable' => true,
     'function' => function($entity) use ($sourceNote, $unixCluster) {
-      return h((string)$entity->uid)
-             . $sourceNote($entity, (string)$entity->uid, $unixCluster->uid_type_id ?? null, $unixCluster->uid_type ?? null);
+      $uid = h((string)$entity->uid);
+      $note = $sourceNote($entity, (string)$entity->uid, $unixCluster->uid_type_id ?? null, $unixCluster->uid_type ?? null);
+
+      return $note !== null
+        ? __d('unix_cluster', 'typepair', [$uid, h($note)])
+        : $uid;
     }
   ],
   'home_directory' => [
@@ -111,12 +120,17 @@ $indexColumns = [
       // The GID provisioned for the Primary Group comes from its Identifiers
       $gid = $UnixClusterGroups->groupIdentifierValue($entity->primary_group->identifiers ?? [], $unixCluster->gid_type_id ?? null);
 
-      $ret .= ' (' . h($gid !== null
-                       ? __d('unix_cluster', 'information.UnixClusterAccounts.gid', [$gid])
-                       : __d('unix_cluster', 'information.UnixClusterAccounts.gid.missing')) . ')';
+      $gidNote = $gid !== null
+        ? __d('unix_cluster', 'information.UnixClusterAccounts.gid', [$gid])
+        : __d('unix_cluster', 'information.UnixClusterAccounts.gid.missing');
+
+      $ret = __d('unix_cluster', 'typepair', [$ret, h($gidNote)]);
 
       if(!$UnixClusterGroups->isMapped((int)$entity->unix_cluster_id, (int)$entity->primary_group_id)) {
-        $ret .= ' (' . h(__d('unix_cluster', 'information.UnixClusterAccounts.primary_group.unmapped')) . ')';
+        $ret = __d('unix_cluster', 'typepair', [
+          $ret,
+          h(__d('unix_cluster', 'information.UnixClusterAccounts.primary_group.unmapped'))
+        ]);
       }
 
       return $ret;

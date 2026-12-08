@@ -41,7 +41,7 @@ foreach($groupClusters ?? [] as $gc) {
   $line = !empty($gc['link']) ? $this->Html->link($label, $gc['link']) : h($label);
 
   if(!empty($gc['comment'])) {
-    $line .= ' (' . h($gc['comment']) . ')';
+    $line = __d('field', 'typepair', [$line, h($gc['comment'])]);
   }
 
   $lines[] = $line;
