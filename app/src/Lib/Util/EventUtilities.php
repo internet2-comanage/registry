@@ -29,7 +29,6 @@ declare(strict_types = 1);
 
 namespace App\Lib\Util;
 
-use App\Controller\Component\RegistryAuthComponent;
 use App\Lib\Events\ActorEventListener;
 use App\Lib\Events\RuleBuilderEventListener;
 use Cake\Event\EventManager;
@@ -61,22 +60,45 @@ class EventUtilities {
   }
 
   /**
+   * Set the actor on the currently registered ActorEventListener.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  string|null $actor   Actor identifier
+   * @param  bool        $apiUser Whether the actor is an API user
+   */
+
+  public static function setActor(?string $actor = null, bool $apiUser = false): void {
+    self::$actorListener?->setActor($actor, $apiUser);
+  }
+
+  /**
+   * Get the currently registered ActorEventListener.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @return ActorEventListener|null
+   */
+
+  public static function getActorListener(): ?ActorEventListener {
+    return self::$actorListener;
+  }
+
+  /**
    * Register the core event listeners (ActorEventListener and
    * RuleBuilderEventListener) with the global EventManager. Any listeners
    * previously registered via this function are replaced.
    *
-   * Web and API requests register via AppController, using RegistryAuth to
-   * determine the actor. Command line tools (which do not instantiate
-   * AppController) provide an actor identifier instead.
+   * Web and API requests register via AppController, and set the actor
+   * when authentication is complete. Command line tools provide an actor
+   * identifier directly.
    *
    * @since  COmanage Registry v5.4.0
-   * @param  RegistryAuthComponent|null $auth  RegistryAuth Component, for web and API requests
-   * @param  string|null                $actor Actor identifier, for command line tools
+   * @param  string|null $actor   Actor identifier
+   * @param  bool        $apiUser Whether the actor is an API user
    */
 
   public static function registerCoreListeners(
-    ?RegistryAuthComponent $auth = null,
-    ?string $actor = null
+    ?string $actor = null,
+    bool $apiUser = false
   ): void {
     $EventManager = EventManager::instance();
 
@@ -88,7 +110,7 @@ class EventUtilities {
       $EventManager->off(self::$ruleBuilderListener);
     }
 
-    self::$actorListener = new ActorEventListener($auth, $actor);
+    self::$actorListener = new ActorEventListener($actor, $apiUser);
     $EventManager->on(self::$actorListener);
 
     self::$ruleBuilderListener = new RuleBuilderEventListener();

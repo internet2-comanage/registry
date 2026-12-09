@@ -97,8 +97,8 @@ class AppController extends Controller {
     $this->loadComponent('Breadcrumb');
 
     // Register the Actor and Rule Builder Event Listeners. Command line tools
-    // perform the equivalent setup via EventUtilities directly (CFM-558).
-    EventUtilities::registerCoreListeners(auth: $this->RegistryAuth);
+    // perform the equivalent setup via EventUtilities directly.
+    EventUtilities::registerCoreListeners();
     
     if(!$this->request->is('restful')) {
       // Initialization for non-RESTful
@@ -147,6 +147,12 @@ class AppController extends Controller {
     }
     
     if($this->components()->has('RegistryAuth')) {
+      // Set the actor for ChangelogBehavior and HistoryRecords
+      EventUtilities::setActor(
+        $this->RegistryAuth->getAuthenticatedUser(),
+        $this->RegistryAuth->isApiUser()
+      );
+
       // Components might not be loaded on error, so check
       
       // We check for MFA Indicators here since we need to do this before
