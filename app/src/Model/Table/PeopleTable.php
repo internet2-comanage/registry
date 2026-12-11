@@ -754,6 +754,43 @@ class PeopleTable extends Table {
    *           'locked' => false
    *         ]
    *       ]
+   *     ],
+   *
+   *     // Dynamically injected by Cluster plugins (eg: UnixCluster, if configured & active).
+   *     // Only Active/Grace Period Accounts, and the usable Unix Cluster Groups the Person
+   *     // is a member of. See UnixClustersTable::marshalProvisioningData().
+   *     'unix_cluster_accounts' => [
+   *       [
+   *         'id' => 1601,
+   *         'unix_cluster_id' => 19,
+   *         'person_id' => 101,
+   *         'sync_mode' => 'F',
+   *         'status' => 'A',
+   *         'username' => 'jdoe',
+   *         'uid' => 6030,
+   *         'gecos' => 'Jane Doe',
+   *         'login_shell' => '/bin/bash',
+   *         'home_directory' => '/home/j/d/jdoe',
+   *         'unix_cluster_group_id' => 14,
+   *         'unix_cluster_group' => ['id' => 14, 'group' => ['id' => 57, 'name' => 'jdoe UnixCluster Group', 'identifiers' => [...]]],
+   *         'cluster_id' => 3,         // Derived: core Cluster ID
+   *         'scope' => 'hpc-cluster',  // Derived: Unix Cluster label
+   *         'gid_number' => '6030'     // Derived: GID Identifier of the Primary Group
+   *       ]
+   *     ],
+   *     'unix_cluster_groups' => [
+   *       [
+   *         'id' => 14,
+   *         'unix_cluster_id' => 19,
+   *         'group_id' => 57,
+   *         'origin' => 'P', // Personal
+   *         'person_id' => 101,
+   *         'group' => ['id' => 57, 'name' => 'jdoe UnixCluster Group', 'identifiers' => [...]],
+   *         'cluster_id' => 3,
+   *         'scope' => 'hpc-cluster',
+   *         'group_name' => 'jdoe',    // Derived: Group Name Identifier
+   *         'gid_number' => '6030'     // Derived: GID Identifier
+   *       ]
    *     ]
    *   ]
    * ]

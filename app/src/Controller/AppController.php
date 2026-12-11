@@ -33,9 +33,8 @@ use App\Lib\Enum\SuspendableStatusEnum;
 use App\Lib\Enum\TAndCLoginModeEnum;
 use App\Lib\Enum\TAndCStatusEnum;
 use App\Lib\Enum\TemplateableStatusEnum;
-use App\Lib\Events\ActorEventListener;
 use App\Lib\Events\CoIdEventListener;
-use App\Lib\Events\RuleBuilderEventListener;
+use App\Lib\Util\EventUtilities;
 use App\Lib\Util\StringUtilities;
 use Cake\Controller\Controller;
 use Cake\Datasource\Exception\RecordNotFoundException;
@@ -97,11 +96,9 @@ class AppController extends Controller {
     // Breadcrumb Manager
     $this->loadComponent('Breadcrumb');
 
-    $ActorEventListener = new ActorEventListener($this->RegistryAuth);
-    EventManager::instance()->on($ActorEventListener);
-    
-    $RuleBuilderEventListener = new RuleBuilderEventListener();
-    EventManager::instance()->on($RuleBuilderEventListener);
+    // Register the Actor and Rule Builder Event Listeners. Command line tools
+    // perform the equivalent setup via EventUtilities directly.
+    EventUtilities::registerCoreListeners();
     
     if(!$this->request->is('restful')) {
       // Initialization for non-RESTful
@@ -150,6 +147,12 @@ class AppController extends Controller {
     }
     
     if($this->components()->has('RegistryAuth')) {
+      // Set the actor for ChangelogBehavior and HistoryRecords
+      EventUtilities::setActor(
+        $this->RegistryAuth->getAuthenticatedUser(),
+        $this->RegistryAuth->isApiUser()
+      );
+
       // Components might not be loaded on error, so check
       
       // We check for MFA Indicators here since we need to do this before

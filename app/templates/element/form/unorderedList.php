@@ -43,8 +43,12 @@ declare(strict_types = 1);
   if(!empty($vv_fields)) {
     // Output the visible fields from the fields.inc configuration
     foreach($vv_fields as $key => $field) {
-      if($key === 'SUBTITLE' || $key === 'HTML') {
-        if($key === 'SUBTITLE') {
+      // Pseudo-fields may be suffixed (eg "SUBTITLE.account") so that a single
+      // configuration can define more than one of them
+      $pseudoField = is_string($key) ? explode('.', $key, 2)[0] : null;
+
+      if($pseudoField === 'SUBTITLE' || $pseudoField === 'HTML') {
+        if($pseudoField === 'SUBTITLE') {
           // We have a subtitle 
           $content = $field['subtitle'];
           $type = 'subtitle';

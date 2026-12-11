@@ -232,6 +232,9 @@ msgid "field.InetOrgPersonSchemas.uid_type_id"
 msgstr "UID Type"
 
 # PosixGroupSchemas
+msgid "field.PosixGroupSchemas.cluster_id"
+msgstr "Unix Cluster"
+
 msgid "field.PosixGroupSchemas.cn"
 msgstr "Common Name"
 
@@ -242,6 +245,9 @@ msgid "field.PosixGroupSchemas.member_uid"
 msgstr "Member UID"
 
 # PosixAccountSchemas
+msgid "field.PosixAccountSchemas.cluster_id"
+msgstr "Unix Cluster"
+
 msgid "field.PosixAccountSchemas.cn"
 msgstr "Common Name"
 
@@ -262,6 +268,12 @@ msgstr "Login Shell"
 
 msgid "field.PosixAccountSchemas.gecos"
 msgstr "GECOS"
+
+msgid "field.PosixAccountSchemas.cluster_id.desc"
+msgstr "Choose the Unix Cluster whose account data this schema provisions. Leave blank to retain the default behavior."
+
+msgid "field.PosixGroupSchemas.cluster_id.desc"
+msgstr "Choose the Unix Cluster whose group data this schema provisions. Leave blank to retain the default behavior."
 
 # LdapPublicKeySchemas
 msgid "field.LdapPublicKeySchemas.ssh_public_key"

@@ -1,0 +1,476 @@
+# COmanage Registry Localizations (unix_cluster domain)
+#
+# Portions licensed to the University Corporation for Advanced Internet
+# Development, Inc. ("UCAID") under one or more contributor license agreements.
+# See the NOTICE file distributed with this work for additional information
+# regarding copyright ownership.
+#
+# UCAID licenses this file to you under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with the
+# License. You may obtain a copy of the License at:
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# @link          https://www.internet2.edu/comanage COmanage Project
+# @package       registry
+# @since         COmanage Registry v5.4.0
+# @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
+
+msgid "controller.UnixClusterAccounts"
+msgstr "{0,plural,=1{Unix Cluster Account} other{Unix Cluster Accounts}}"
+
+msgid "controller.UnixClusterGroups"
+msgstr "{0,plural,=1{Unix Cluster Group} other{Unix Cluster Groups}}"
+
+msgid "controller.UnixClusters"
+msgstr "{0,plural,=1{Unix Cluster} other{Unix Clusters}}"
+
+msgid "enumeration.DefaultGroupModeEnum.EG"
+msgstr "Use a Specific Group"
+
+msgid "enumeration.DefaultGroupModeEnum.PG"
+msgstr "Create a Group For Each Account"
+
+msgid "enumeration.UnixClusterAccountStatusEnum.A"
+msgstr "Active"
+
+msgid "enumeration.UnixClusterAccountStatusEnum.D"
+msgstr "Deleted"
+
+msgid "enumeration.UnixClusterAccountStatusEnum.GP"
+msgstr "Grace Period"
+
+msgid "enumeration.UnixClusterAccountStatusEnum.S"
+msgstr "Suspended"
+
+msgid "enumeration.UnixClusterGroupOriginEnum.M"
+msgstr "Manually Linked"
+
+msgid "enumeration.UnixClusterGroupOriginEnum.P"
+msgstr "Personal Group"
+
+msgid "enumeration.UnixClusterSyncModeEnum.F"
+msgstr "Track Person Attributes"
+
+msgid "enumeration.UnixClusterSyncModeEnum.M"
+msgstr "Manual"
+
+msgid "enumeration.UnixShellEnum./bin/bash"
+msgstr "/bin/bash"
+
+msgid "enumeration.UnixShellEnum./bin/csh"
+msgstr "/bin/csh"
+
+msgid "enumeration.UnixShellEnum./bin/dash"
+msgstr "/bin/dash"
+
+msgid "enumeration.UnixShellEnum./bin/ksh"
+msgstr "/bin/ksh"
+
+msgid "enumeration.UnixShellEnum./bin/sh"
+msgstr "/bin/sh"
+
+msgid "enumeration.UnixShellEnum./bin/tcsh"
+msgstr "/bin/tcsh"
+
+msgid "enumeration.UnixShellEnum./bin/zsh"
+msgstr "/bin/zsh"
+
+msgid "error.UnixClusterAccounts.delete.group"
+msgstr "This Unix Cluster Account's Primary Group is not an unshared personal Group of its Person, so it cannot be deleted with the Account"
+
+msgid "error.UnixClusterAccounts.sync"
+msgstr "Unix Cluster Account {0} in Unix Cluster {1} was not updated from the Person record: {2}"
+
+msgid "error.UnixClusterAccounts.person_id.required"
+msgstr "Unix Cluster Accounts are added for a specific Person, via Manage on the Person's Cluster Status page"
+
+msgid "error.UnixClusterAccounts.uid.exists"
+msgstr "The UID {0} is already used by another Unix Cluster Account in this Unix Cluster"
+
+msgid "error.UnixClusterAccounts.uid.invalid"
+msgstr "The UID must be a positive integer"
+
+msgid "error.UnixClusterAccounts.username.exists"
+msgstr "The username {0} is already used by another Unix Cluster Account in this Unix Cluster"
+
+msgid "error.UnixClusterAccounts.username.length"
+msgstr "The username {0} is longer than {1} characters"
+
+msgid "error.UnixClusterGroups.already"
+msgstr "The specified Group is already attached to this Unix Cluster"
+
+msgid "error.UnixClusterGroups.default"
+msgstr "This Unix Cluster Group is the Default Group of its Unix Cluster. Select a different Default Group before removing it."
+
+msgid "error.UnixClusterGroups.gid.exists"
+msgstr "The GID {0} is already used by another Group"
+
+msgid "error.UnixClusterGroups.personal"
+msgstr "A personal Unix Cluster Group cannot be changed to a different Group"
+
+msgid "error.UnixClusterGroups.primary_group"
+msgstr "This Unix Cluster Group is the Primary Group of one or more Unix Cluster Accounts. Reassign those Accounts before removing it."
+
+msgid "error.UnixClusterGroups.sync"
+msgstr "The personal Group of Unix Cluster Account {0} in Unix Cluster {1} was not fully updated: {2}"
+
+msgid "error.UnixClusters.assign.default_group.mapped"
+msgstr "The Default Group {0} is not a Unix Cluster Group of this Unix Cluster"
+
+msgid "error.UnixClusters.assign.default_group.member"
+msgstr "The Person is not a member of the Default Group {0}"
+
+msgid "error.UnixClusters.assign.default_group.none"
+msgstr "No Default Group is set for this Unix Cluster"
+
+msgid "error.UnixClusters.assign.gid.exists"
+msgstr "A personal Group cannot be created with GID {0}, since it is already used by the Group {1}"
+
+msgid "error.UnixClusters.assign.mode"
+msgstr "No Default Group Mode is set for this Unix Cluster"
+
+msgid "error.UnixClusters.assign.personal_group"
+msgstr "The personal Group could not be created: {0}"
+
+msgid "error.UnixClusters.assign.uid.invalid"
+msgstr "The UID {0} is not a positive integer"
+
+msgid "error.UnixClusters.assign.uid.missing"
+msgstr "The Person has no active Identifier of type {0} to use as the UID"
+
+msgid "error.UnixClusters.assign.username.missing"
+msgstr "The Person has no active Identifier of type {0} to use as the username"
+
+msgid "error.UnixClusters.assign.username.length"
+msgstr "The username {0} is longer than {1} characters, the maximum for a Unix Cluster Account"
+
+msgid "error.UnixClusters.default_group_id.mapped"
+msgstr "The Default Group must first be added as a Unix Cluster Group of this Unix Cluster"
+
+msgid "error.UnixClusters.default_group_id.mode"
+msgstr "A Default Group may only be set when Default Group Mode is \"Use a Specific Group\""
+
+msgid "error.UnixClusters.gecos.name"
+msgstr "Primary Name not found for GECOS field"
+
+msgid "error.UnixClusters.homedir_prefix"
+msgstr "Home Directory Prefix must begin with a slash (/)"
+
+msgid "error.UnixClusters.homedir_subdivisions"
+msgstr "Home Directory Subdivisions must be a non-negative integer"
+
+msgid "error.UnixClusters.type_id"
+msgstr "The selected Type must be an active Identifier Type"
+
+msgid "field.UnixClusterAccounts.gecos"
+msgstr "GECOS"
+
+msgid "field.UnixClusterAccounts.home_directory"
+msgstr "Home Directory"
+
+msgid "field.UnixClusterAccounts.login_shell"
+msgstr "Login Shell"
+
+msgid "field.UnixClusterAccounts.unix_cluster_group_id"
+msgstr "Primary Group"
+
+msgid "field.UnixClusterAccounts.status"
+msgstr "Status"
+
+msgid "field.UnixClusterAccounts.sync_mode"
+msgstr "Sync Mode"
+
+msgid "field.UnixClusterAccounts.sync_mode.desc"
+msgstr "How updates to Person attributes used to generate this Account are handled. Copied from the Unix Cluster when the Account is created."
+
+msgid "field.UnixClusterAccounts.uid"
+msgstr "User ID (UID) Number"
+
+msgid "field.UnixClusterAccounts.username"
+msgstr "Username"
+
+msgid "field.UnixClusterAccounts.username.desc"
+msgstr "At most 32 characters. Characters are not checked; short alphanumeric usernames are recommended, although other formats such as user@domain are allowed"
+
+msgid "field.UnixClusterGroups.gid"
+msgstr "GID"
+
+msgid "field.UnixClusterGroups.gid.col"
+msgstr "GID (Identifier of type {0})"
+
+msgid "field.UnixClusterGroups.group_id"
+msgstr "Group"
+
+msgid "field.UnixClusterGroups.group_id.desc"
+msgstr "The Group's Identifiers of the configured Group Name Type and GID Type become the Unix group name and GID"
+
+msgid "field.UnixClusterGroups.groupname"
+msgstr "Group Name"
+
+msgid "field.UnixClusterGroups.groupname.col"
+msgstr "Group Name (Identifier of type {0})"
+
+msgid "field.UnixClusterGroups.members"
+msgstr "Group Members"
+
+msgid "field.UnixClusterGroups.origin"
+msgstr "Origin"
+
+msgid "field.UnixClusterGroups.person_id"
+msgstr "Personal Group For"
+
+msgid "field.UnixClusterGroups.usable"
+msgstr "Provisioning Status"
+
+msgid "field.UnixClusters.default_group_id"
+msgstr "Default Group"
+
+msgid "field.UnixClusters.default_group_id.desc"
+msgstr "Unix Cluster Accounts will be placed into this group by default. The Group must first be added as a Unix Cluster Group of this Unix Cluster."
+
+msgid "field.UnixClusters.default_group_mode"
+msgstr "Default Group Mode"
+
+msgid "field.UnixClusters.default_group_mode.desc"
+msgstr "Whether new Unix Cluster Accounts use a specific Unix Cluster Group as their default group, or have a personal Group found or created for each Account"
+
+msgid "field.UnixClusters.default_shell"
+msgstr "Default Login Shell"
+
+msgid "field.UnixClusters.default_shell.desc"
+msgstr "Login shell given to new Unix Cluster Accounts, also used as the default for manually created Accounts"
+
+msgid "field.UnixClusters.gid_type_id"
+msgstr "GID Type"
+
+msgid "field.UnixClusters.gid_type_id.desc"
+msgstr "Group Identifier type used as the numeric Unix GID. Must be a positive integer, a minimum of 1000 is recommended. Clusters that reuse a GID number with different names need different GID Types."
+
+msgid "field.UnixClusters.groupname_type_id"
+msgstr "Group Name Type"
+
+msgid "field.UnixClusters.groupname_type_id.desc"
+msgstr "Group Identifier type used as the Unix group name (this Identifier, not the Group's name, is provisioned)"
+
+msgid "field.UnixClusters.homedir_prefix"
+msgstr "Home Directory Prefix"
+
+msgid "field.UnixClusters.homedir_prefix.desc"
+msgstr "Home directories are constructed as this prefix, a slash, and the username, eg \"/home\" generates \"/home/jsmith\". Home directories are not created by this plugin."
+
+msgid "field.UnixClusters.homedir_subdivisions"
+msgstr "Home Directory Subdivisions"
+
+msgid "field.UnixClusters.homedir_subdivisions.desc"
+msgstr "Subdivide the home directory tree by this many leading characters of the username, eg at level 2 \"/home/j/s/jsmith\""
+
+msgid "field.UnixClusters.sync_mode"
+msgstr "Sync Mode"
+
+msgid "field.UnixClusters.sync_mode.desc"
+msgstr "Whether updates to Person attributes propagate to Unix Cluster Accounts. Copied onto each Account when it is created, so changing this does not affect existing Accounts."
+
+msgid "field.UnixClusters.uid_type_id"
+msgstr "UID Type"
+
+msgid "field.UnixClusters.uid_type_id.desc"
+msgstr "Person Identifier type used as the numeric Unix UID. Must be a positive integer, a minimum of 1000 is recommended (eg: the UID type)."
+
+msgid "field.UnixClusters.username_type_id"
+msgstr "Username Type"
+
+msgid "field.UnixClusters.username_type_id.desc"
+msgstr "Person Identifier type used as the Unix username (eg: the Network ID type). Usernames may be at most 32 characters. Characters are not checked; generating this Identifier with an Identifier Assignment set to AlphaNumeric Only is recommended, although other formats such as user@domain are allowed"
+
+msgid "information.notImplemented"
+msgstr "This functionality is not implemented yet"
+
+msgid "information.UnixClusterAccounts.derivation"
+msgstr "When an Account is created automatically, its username is the Person's {0} Identifier, its UID is the Person's {1} Identifier, its home directory is calculated from the username and the Unix Cluster's Home Directory settings, and its GECOS is the Person's Primary Name. Values entered here are not checked against the Person's Identifiers, so a username or UID assigned manually can later cause the automatic creation of an Account for another Person to fail."
+
+msgid "information.UnixClusterAccounts.gid"
+msgstr "GID {0}"
+
+msgid "information.UnixClusterAccounts.gid.missing"
+msgstr "GID missing"
+
+msgid "information.UnixClusterAccounts.none"
+msgstr "No Unix Cluster Accounts"
+
+msgid "information.UnixClusterAccounts.registered"
+msgstr "{0,plural,=1{1 Unix Cluster Account} other{# Unix Cluster Accounts}}: {1}"
+
+msgid "information.UnixClusterAccounts.source.differs"
+msgstr "the Person's {0} Identifier is {1}"
+
+msgid "information.UnixClusterAccounts.source.missing"
+msgstr "the Person has no {0} Identifier"
+
+msgid "information.UnixClusterAccounts.title.person"
+msgstr "Unix Cluster Accounts for {0}"
+
+msgid "information.UnixClusterGroups.accounts"
+msgstr "Account {0}"
+
+msgid "information.UnixClusterGroups.invalid"
+msgstr "not a positive integer"
+
+msgid "information.UnixClusterGroups.missing"
+msgstr "missing"
+
+msgid "information.UnixClusterGroups.name_differs"
+msgstr "Unix group name: {0}. The Group name is not used."
+
+msgid "information.UnixClusterGroups.person_missing"
+msgstr "Person not found"
+
+msgid "information.UnixClusterGroups.personal"
+msgstr "This Unix Cluster Group was created automatically as the personal Default Group of a Unix Cluster Account, and its Group cannot be changed."
+
+msgid "information.UnixClusterGroups.personal_for"
+msgstr "Personal Group for {0}"
+
+msgid "information.UnixClusterGroups.unusable"
+msgstr "Not Provisionable"
+
+msgid "information.UnixClusterGroups.usable"
+msgstr "Usable"
+
+msgid "information.UnixClusters.default_group.manage"
+msgstr "Manage Unix Cluster Groups"
+
+msgid "information.UnixClusters.default_group.none"
+msgstr "No Default Group is set. Automatic creation of Unix Cluster Accounts will fail until a Unix Cluster Group is selected as the Default Group. {0}"
+
+msgid "information.UnixClusters.derivation.col.attribute"
+msgstr "Attribute"
+
+msgid "information.UnixClusters.derivation.col.example"
+msgstr "Example"
+
+msgid "information.UnixClusters.derivation.col.source"
+msgstr "Derived From"
+
+msgid "information.UnixClusters.derivation.existing"
+msgstr "New Unix Cluster Accounts are placed into the Unix Cluster Group {0}. The Person must be a member of this Group, or automatic creation of the Account will fail."
+
+msgid "information.UnixClusters.derivation.existing.none"
+msgstr "No Default Group is set."
+
+msgid "information.UnixClusters.derivation.gecos"
+msgstr "The Person's Primary Name"
+
+msgid "information.UnixClusters.derivation.gecos.example"
+msgstr "Primary Name"
+
+msgid "information.UnixClusters.derivation.group.intro"
+msgstr "Applies to each Group mapped as a Unix Cluster Group. The Group's name is not provisioned, only its Identifiers are."
+
+msgid "information.UnixClusters.derivation.group_identifier"
+msgstr "Group Identifier of type {0}"
+
+msgid "information.UnixClusters.derivation.home_directory"
+msgstr "Home Directory Prefix {0}, then the first {1} characters of the username as subdirectories, then the username"
+
+msgid "information.UnixClusters.derivation.intro"
+msgstr "This is how the current configuration generates a Unix Cluster Account for a Person with username {0} and UID {1}. Changes take effect once saved."
+
+msgid "information.UnixClusters.derivation.login_shell"
+msgstr "Default Login Shell"
+
+msgid "information.UnixClusters.derivation.person_identifier"
+msgstr "Person Identifier of type {0}"
+
+msgid "information.UnixClusters.derivation.username_limit"
+msgstr "{0} (at most {1} characters)"
+
+msgid "information.UnixClusters.derivation.personal.assign"
+msgstr "The Group found or created is used as the Account's Default Group."
+
+msgid "information.UnixClusters.derivation.personal.create"
+msgstr "If no such Group exists, a new Group named {0} is created, with the description \"{1}\":"
+
+msgid "information.UnixClusters.derivation.personal.identifier"
+msgstr "Identifier of type {0} with value {1}"
+
+msgid "information.UnixClusters.derivation.personal.lookup"
+msgstr "Look for a Group with an Identifier of type {0} and value {1}. This is an Identifier attached to the Group, not the name of the Group."
+
+msgid "information.UnixClusters.derivation.personal.mapped"
+msgstr "The Group is added as a Unix Cluster Group of this Unix Cluster"
+
+msgid "information.UnixClusters.derivation.personal.member"
+msgstr "The Person is added as both a member and an owner of the Group"
+
+msgid "information.UnixClusters.derivation.sync_mode"
+msgstr "Copied from this configuration when the Account is created"
+
+msgid "information.UnixClusters.derivation.notice"
+msgstr "Want to know where usernames, UIDs, home directories and groups come from?"
+
+msgid "information.UnixClusters.derivation.open"
+msgstr "See how this configuration builds them"
+
+msgid "information.UnixClusters.derivation.title"
+msgstr "How Values Are Derived"
+
+msgid "information.UnixClusters.derivation.unset"
+msgstr "not configured"
+
+msgid "information.UnixClusters.unconfigured"
+msgstr "This Unix Cluster has not been configured"
+
+msgid "information.UnixClusters.gid_space"
+msgstr "Personal Groups use the Account's UID as their GID. GIDs for other Groups should be assigned in a different numeric range, or automatic GID assignment will fail when a GID is already in use."
+
+msgid "information.UnixClusters.header.account"
+msgstr "Account Attributes"
+
+msgid "information.UnixClusters.header.default_group"
+msgstr "Default Group"
+
+msgid "information.UnixClusters.header.group"
+msgstr "Group Attributes"
+
+msgid "information.UnixClusters.personal_group.desc"
+msgstr "Group created for {0} automatically by Unix Cluster {1}"
+
+msgid "information.UnixClusters.personal_group.name"
+msgstr "{0} UnixCluster Group"
+
+msgid "operation.UnixClusterAccounts.delete.group"
+msgstr "Delete with Personal Group"
+
+msgid "operation.UnixClusterAccounts.delete.group.confirm"
+msgstr "Are you sure you wish to delete the Unix Cluster Account {0} together with its personal Group {1}? The Group and its memberships are deleted as well."
+
+msgid "result.UnixClusterAccounts.added"
+msgstr "Unix Cluster Account {0} (UID {1}) added in Unix Cluster {2}"
+
+msgid "result.UnixClusterAccounts.assigned"
+msgstr "Unix Cluster Account {0} (UID {1}) created in Unix Cluster {2}"
+
+msgid "result.UnixClusterAccounts.deleted"
+msgstr "Unix Cluster Account {0} (UID {1}) deleted from Unix Cluster {2}"
+
+msgid "result.UnixClusterAccounts.deleted.group"
+msgstr "Unix Cluster Account {0} and its personal Group deleted"
+
+msgid "result.UnixClusterAccounts.edited"
+msgstr "Unix Cluster Account {0} (UID {1}) edited in Unix Cluster {2}"
+
+msgid "result.UnixClusterAccounts.synced"
+msgstr "Unix Cluster Account {0} in Unix Cluster {1} updated from the Person record ({2})"
+
+msgid "result.UnixClusterGroups.synced"
+msgstr "Personal Group of Unix Cluster Account {0} in Unix Cluster {1} updated from the Person record ({2})"
+
+msgid "typepair"
+msgstr "{0} ({1})"

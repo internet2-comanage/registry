@@ -153,6 +153,62 @@ class ClustersTable extends Table {
   }
 
   /**
+   * Obtain the Clusters that map a Group. Each Cluster Plugin may optionally
+   * implement groupClusters(Cluster $cluster, int $groupId), returning an empty
+   * array if the Group is not mapped, or an array with a 'link' (URL array) and
+   * an optional 'comment'. Plugins that do not implement it are skipped. The
+   * returned 'comment' also notes the Cluster's status if it is not Active.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  int   $groupId Group ID
+   * @return array          Array of Clusters mapping the Group, each with 'cluster', 'link' and 'comment' keys
+   */
+
+  public function groupClusters(int $groupId): array {
+    $ret = [];
+
+    // First we need the CO for the Group
+    $group = $this->Cos->Groups->get($groupId);
+
+    // Suspended Clusters are included, since their mappings still exist
+    $clusters = $this->find()
+                     ->where(['co_id' => $group->co_id])
+                     ->contain($this->getPluginRelations())
+                     ->orderBy(['description' => 'ASC'])
+                     ->all();
+
+    foreach($clusters as $cluster) {
+      $Plugin = TableRegistry::getTableLocator()->get($cluster->plugin);
+
+      if(!method_exists($Plugin, 'groupClusters')) {
+        continue;
+      }
+
+      $mapping = $Plugin->groupClusters($cluster, $groupId);
+
+      if(!empty($mapping)) {
+        $notes = [];
+
+        if(!empty($mapping['comment'])) {
+          $notes[] = $mapping['comment'];
+        }
+
+        if($cluster->status != SuspendableStatusEnum::Active) {
+          $notes[] = __d('enumeration', 'SuspendableStatusEnum.' . $cluster->status);
+        }
+
+        $ret[] = [
+          'cluster' => $cluster,
+          'link'    => $mapping['link'] ?? null,
+          'comment' => !empty($notes) ? implode(', ', $notes) : null
+        ];
+      }
+    }
+
+    return $ret;
+  }
+
+  /**
    * Obtain Cluster status for a Person.
    * 
    * @since  COmanage Registry v5.3.0

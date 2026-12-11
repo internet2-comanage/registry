@@ -42,6 +42,20 @@ class ClustersController extends StandardPluggableController {
   ];
 
   /**
+   * Perform Controller initialization.
+   *
+   * @since  COmanage Registry v5.4.0
+   */
+
+  public function initialize(): void {
+    parent::initialize();
+
+    // The status page belongs to a Person (?person_id=), so don't link back to the
+    // Clusters index. The Person links are injected from the primary link.
+    $this->Breadcrumb->skipParents(['/^\/clusters\/status/']);
+  }
+
+  /**
    * Assign accounts for all Clusters for a Person,
    * 
    * @since  COmanage Registry v5.3.0

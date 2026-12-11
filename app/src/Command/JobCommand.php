@@ -38,6 +38,7 @@ use Cake\Event\EventManager;
 use Cake\Utility\Security;
 use App\Lib\Enum\JobStatusEnum;
 use App\Lib\Events\CoIdEventListener;
+use App\Lib\Util\EventUtilities;
 
 class JobCommand extends BaseCommand
 {
@@ -113,6 +114,10 @@ class JobCommand extends BaseCommand
 
   public function execute(Arguments $args, ConsoleIo $io)
   {
+    // AppController::initialize() is not called for command line tools, so we
+    // register the Actor and Rule Builder Event Listeners here
+    EventUtilities::registerCoreListeners(actor: EventUtilities::cliActor());
+
     $CosTable = $this->getTableLocator()->get('Cos');
     $JobTable = $this->getTableLocator()->get('Jobs');
 

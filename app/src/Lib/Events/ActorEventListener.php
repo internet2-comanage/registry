@@ -34,21 +34,72 @@ use Cake\Datasource\EntityInterface;
 use Cake\Event\Event;
 use Cake\Event\EventInterface;
 use Cake\Event\EventListenerInterface;
-use App\Controller\Component\RegistryAuthComponent;
-
 class ActorEventListener Implements EventListenerInterface {
-  // RegistryAuth Component
-  protected $RegistryAuth;
+  // Actor identifier
+  protected ?string $actor = null;
+
+  // Whether the actor is an API user
+  protected bool $apiUser = false;
   
   /**
    * Constructor.
    *
    * @since  COmanage Registry v5.0.0
-   * @param  RegistryAuthComponent $Auth RegistryAuthComponent
+   * @param  string|null $actor   Actor identifier (since v5.4.0)
+   * @param  bool        $apiUser Whether the actor is an API user (since v5.4.0)
    */
   
-  public function __construct(RegistryAuthComponent $Auth) {
-    $this->RegistryAuth = $Auth;
+  public function __construct(?string $actor = null, bool $apiUser = false) {
+    $this->setActor($actor, $apiUser);
+  }
+
+  /**
+   * Set the actor identifier.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  string|null $actor   Actor identifier
+   * @param  bool        $apiUser Whether the actor is an API user
+   */
+
+  public function setActor(?string $actor = null, bool $apiUser = false): void {
+    $this->actor = $actor;
+    $this->apiUser = $apiUser;
+  }
+
+  /**
+   * Get the actor identifier.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @return string|null Actor identifier
+   */
+
+  public function getActor(): ?string {
+    return $this->actor;
+  }
+
+  /**
+   * Check if the actor is an API user.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @return bool True if the actor is an API user
+   */
+
+  public function isApiUser(): bool {
+    return $this->apiUser;
+  }
+
+  /**
+   * Inject the actor information into the save options.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  ArrayObject $options Save options
+   */
+
+  protected function setActorOptions(\ArrayObject $options): void {
+    if(!empty($this->actor)) {
+      $options['actor'] = $this->actor;
+      $options['apiuser'] = $this->apiUser;
+    }
   }
   
   /**
@@ -61,14 +112,9 @@ class ActorEventListener Implements EventListenerInterface {
    */
 
   public function beforeMarshal(EventInterface $event, \ArrayObject $data, \ArrayObject $options) {
-    // Tweak the options so HistoryRecords and similar models can see who performed the save
-
-    if($this->RegistryAuth) {
-      $options['actor'] = $this->RegistryAuth->getAuthenticatedUser();
-      $options['apiuser'] = $this->RegistryAuth->isApiUser();
-
-      // We don't autocalculate the actor_person_id here because most models won't need it
-    }
+    // Tweak the options so HistoryRecords and similar models can see who performed the save.
+    // We don't autocalculate the actor_person_id here because most models won't need it.
+    $this->setActorOptions($options);
   }
 
   /**
@@ -82,11 +128,7 @@ class ActorEventListener Implements EventListenerInterface {
   
   public function beforeSave(Event $event, EntityInterface $entity, ArrayObject $options) {
     // Tweak the options so ChangelogBehavior can see who performed the save
-    
-    if($this->RegistryAuth) {
-      $options['actor'] = $this->RegistryAuth->getAuthenticatedUser();
-      $options['apiuser'] = $this->RegistryAuth->isApiUser();
-    }
+    $this->setActorOptions($options);
   }
   
   /**

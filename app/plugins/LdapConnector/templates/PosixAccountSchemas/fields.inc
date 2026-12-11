@@ -26,6 +26,7 @@
  */
 
 $fields = [
+  'cluster_id',
   'cn' => [
     'checked' => true,
     'readonly' => true,

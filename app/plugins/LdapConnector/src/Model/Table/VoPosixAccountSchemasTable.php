@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace LdapConnector\Model\Table;
 
+use App\Model\Entity\Person;
 use Cake\Datasource\EntityInterface;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -48,6 +49,7 @@ class VoPosixAccountSchemasTable extends Table {
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
   use \LdapConnector\Lib\Traits\LdapObjectClassSchemaTrait;
+  use \LdapConnector\Lib\Traits\PosixSchemaTrait;
 
   /**
    * Perform Cake model initialization.
@@ -142,19 +144,50 @@ class VoPosixAccountSchemasTable extends Table {
    *   - Single-valued. Enabled via boolean flag `vo_posix_account_gecos`.
    *   - User information string for VO POSIX systems.
    *
-   * Implementation note:
-   * - VO POSIX account attribute assembly is currently a stub pending VO POSIX service integration.
-   *   It returns an empty array until active data source mapping is connected.
+   * Data source:
+   * - The Person's Unix Cluster Accounts (unix_cluster_accounts, marshalled by the UnixCluster
+   *   plugin, Active and Grace Period only). Each Account contributes one value per attribute.
+   * - When attribute options are enabled on the provisioner, each value (including uid) carries
+   *   the `scope-{cluster}` option, where the label is derived from the Cluster description (eg
+   *   `voPosixAccountUidNumber;scope-hpc`). When disabled, the values of all Accounts are
+   *   aggregated under the plain attribute names.
+   * - cn is the Person's Primary Name, as for the person schema.
+   * - If the Person has no Account, nothing is emitted on add. On modify/rename the plain
+   *   attributes are cleared (best effort: scoped variants of Accounts that no longer exist
+   *   cannot be enumerated without reading the entry, as for voPersonApplicationPassword).
    *
-   * Example (expected return format when populated for a Person):
+   * Example (add for a Person with Accounts in two Unix Clusters, attribute options enabled,
+   * see PosixSchemaTrait for the input data):
+   * <code>
+   * [
+   *   'objectClass'                                  => ['voPosixAccount'],
+   *   'cn'                                           => 'Bob Builder',
+   *   'uid;scope-hpc-cluster'                        => ['bb0@myvo.org'],
+   *   'voPosixAccountUidNumber;scope-hpc-cluster'     => ['6030'],
+   *   'voPosixAccountGidNumber;scope-hpc-cluster'     => ['6030'],
+   *   'voPosixAccountHomeDirectory;scope-hpc-cluster' => ['/hpc/b/b/bb0@myvo.org'],
+   *   'voPosixAccountLoginShell;scope-hpc-cluster'    => ['/bin/zsh'],
+   *   'voPosixAccountGecos;scope-hpc-cluster'         => ['Bob Builder'],
+   *   'uid;scope-debian-cluster'                     => ['bbuilder'],
+   *   'voPosixAccountUidNumber;scope-debian-cluster'  => ['7010'],
+   *   'voPosixAccountGidNumber;scope-debian-cluster'  => ['20216'],
+   *   'voPosixAccountHomeDirectory;scope-debian-cluster' => ['/home/bbuilder'],
+   *   'voPosixAccountLoginShell;scope-debian-cluster' => ['/bin/bash'],
+   *   'voPosixAccountGecos;scope-debian-cluster'      => ['Bob Builder']
+   * ]
+   * </code>
+   *
+   * Example (same Person, attribute options disabled; values of all Accounts are aggregated):
    * <code>
    * [
    *   'objectClass'                 => ['voPosixAccount'],
-   *   'voPosixAccountUidNumber'     => '20005',
-   *   'voPosixAccountGidNumber'     => '2000',
-   *   'voPosixAccountHomeDirectory' => '/vo/home/jdoe',
-   *   'voPosixAccountLoginShell'    => '/bin/bash',
-   *   'voPosixAccountGecos'         => 'Jane Doe [VO Project]'
+   *   'cn'                          => 'Bob Builder',
+   *   'uid'                         => ['bb0@myvo.org', 'bbuilder'],
+   *   'voPosixAccountUidNumber'     => ['6030', '7010'],
+   *   'voPosixAccountGidNumber'     => ['6030', '20216'],
+   *   'voPosixAccountHomeDirectory' => ['/hpc/b/b/bb0@myvo.org', '/home/bbuilder'],
+   *   'voPosixAccountLoginShell'    => ['/bin/zsh', '/bin/bash'],
+   *   'voPosixAccountGecos'         => ['Bob Builder']
    * ]
    * </code>
    *
@@ -174,7 +207,68 @@ class VoPosixAccountSchemasTable extends Table {
     object $data,
     string $op
   ): array {
-    return [];
+    $ret = [];
+
+    // voPosixAccount applies to People provisions only
+    if ($className !== 'People' || !($data instanceof Person)) {
+      return $ret;
+    }
+
+    $isModifyLike = ($op === 'modify' || $op === 'rename');
+    $scoped = $this->attributeOptionsEnabled($ldapProvisioner);
+
+    // Schema flag => [LDAP attribute, Account property]
+    $map = [
+      'vo_posix_account_uid_number'     => ['voPosixAccountUidNumber', 'uid'],
+      'vo_posix_account_gid_number'     => ['voPosixAccountGidNumber', 'gid_number'],
+      'vo_posix_account_home_directory' => ['voPosixAccountHomeDirectory', 'home_directory'],
+      'vo_posix_account_login_shell'    => ['voPosixAccountLoginShell', 'login_shell'],
+      'vo_posix_account_gecos'          => ['voPosixAccountGecos', 'gecos']
+    ];
+
+    $accounts = $this->posixAccounts($data);
+
+    if (empty($accounts)) {
+      if ($isModifyLike) {
+        foreach ($map as $flag => [$attr, $prop]) {
+          if (!empty($schema->$flag)) {
+            $ret[$attr] = [];
+          }
+        }
+      }
+
+      return $ret;
+    }
+
+    if (!empty($schema->cn)) {
+      $cn = $this->renderName($data->primary_name ?? new \stdClass());
+      $ret['cn'] = ($cn !== '') ? $cn : (string)$accounts[0]->username;
+    }
+
+    $values = [];
+
+    foreach ($accounts as $account) {
+      $scope = $account->scope ?? null;
+
+      if (!empty($schema->uid)) {
+        // The plain uid is shared with other schemas, the scoped one belongs to the Account
+        $values[$this->scopedAttribute('uid', $scope, $scoped)][] = (string)$account->username;
+      }
+
+      foreach ($map as $flag => [$attr, $prop]) {
+        if (!empty($schema->$flag) && (string)($account->$prop ?? '') !== '') {
+          $values[$this->scopedAttribute($attr, $scope, $scoped)][] = (string)$account->$prop;
+        }
+      }
+    }
+
+    foreach ($values as $attr => $vals) {
+      $ret[$attr] = $this->uniquePosixValues($attr, $vals);
+    }
+
+    $this->ensureSchemaObjectClass($ret);
+
+    return $ret;
   }
 
   /**

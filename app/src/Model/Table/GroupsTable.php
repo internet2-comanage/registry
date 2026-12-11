@@ -1105,6 +1105,25 @@ class GroupsTable extends Table {
    *         'identifier' => 'council-faculty',
    *         'status' => 'A'
    *       ]
+   *     ],
+   *
+   *     // Dynamically injected by Cluster plugins (eg: UnixCluster, if configured & active),
+   *     // Eligible Groups only. One entry per Unix Cluster that maps this Group, if the Group
+   *     // is usable there. See UnixClustersTable::marshalGroupProvisioningData().
+   *     'unix_cluster_groups' => [
+   *       [
+   *         'id' => 14,
+   *         'unix_cluster_id' => 19,
+   *         'group_id' => 57,
+   *         'origin' => 'M', // Manual ('M') or Personal ('P')
+   *         'person_id' => null,
+   *         'group' => ['id' => 57, 'name' => 'Faculty Council', 'identifiers' => [...]],
+   *         'cluster_id' => 3,                  // Derived: core Cluster ID
+   *         'scope' => 'hpc-cluster',           // Derived: Unix Cluster label
+   *         'group_name' => 'council-faculty',  // Derived: Group Name Identifier
+   *         'gid_number' => '30001',            // Derived: GID Identifier
+   *         'member_uids' => ['jdoe', 'rsmith'] // Derived: usernames of the members' Accounts
+   *       ]
    *     ]
    *   ]
    * ]
@@ -1159,13 +1178,49 @@ class GroupsTable extends Table {
 
       $identifiers = [];
 
-      foreach($ret['data']->identifiers as $id) {
-        if($id->status == SuspendableStatusEnum::Active) {
-          $identifiers[] = $id;
+      foreach($ret['data']->identifiers as $identifier) {
+        if($identifier->status === SuspendableStatusEnum::Active) {
+          $identifiers[] = $identifier;
         }
       }
 
       $ret['data']->identifiers = $identifiers;
+
+      // Cluster Plugins may provide data for provisioning the Group (eg: the
+      // Unix group name, GID and member usernames of a Unix Cluster Group).
+      // This is opt-in: plugins that don't implement marshalGroupProvisioningData()
+      // are skipped. We use the returned entity name as its key in the data.
+
+      $Clusters = TableRegistry::getTableLocator()->get('Clusters');
+
+      $clusters = $Clusters->find()
+                           ->where([
+                            'co_id' => $ret['data']->co_id,
+                            'status' => SuspendableStatusEnum::Active
+                           ])
+                           ->contain($Clusters->getPluginRelations())
+                           ->all();
+
+      foreach($clusters as $cluster) {
+        $CPlugin = TableRegistry::getTableLocator()->get($cluster->plugin);
+
+        if(!method_exists($CPlugin, 'marshalGroupProvisioningData')) {
+          continue;
+        }
+
+        $pluginData = $CPlugin->marshalGroupProvisioningData($cluster, $ret['data']->id);
+
+        foreach($pluginData as $pluginModelName => $entityData) {
+          $entityKey = \Cake\Utility\Inflector::tableize($pluginModelName);
+
+          if(!empty($ret['data']->$entityKey)) {
+            // Merge the results of multiple instantiations of the same plugin
+            $ret['data']->$entityKey = array_merge($ret['data']->$entityKey, $entityData);
+          } else {
+            $ret['data']->$entityKey = $entityData;
+          }
+        }
+      }
     } else {
       $ret['eligibility'] = ProvisioningEligibilityEnum::Ineligible;
       // For Ineligible records, we remove the group memberships, and
@@ -1175,8 +1230,8 @@ class GroupsTable extends Table {
       
       $identifiers = [];
 
-      foreach($ret['data']->identifiers as $id) {
-        if($id->status == SuspendableStatusEnum::Active) {
+      foreach($ret['data']->identifiers as $identifier) {
+        if($identifier->status === SuspendableStatusEnum::Active) {
           $identifiers[] = $id;
         }
       }
@@ -1191,10 +1246,10 @@ class GroupsTable extends Table {
    * Assemble the set of potential parent Groups.
    *
    * @since  COmanage Registry v5.2.0
-   * @param  int    $coId      CO ID
-   * @param  int    $id        Group ID to determine potential parents of, or null for any (or a new) Group
-   * @param  bool   $hierarchy Render the hierarchy in the name
-   * @param  array  $where     Additional conditions for filtering potential parents
+   * @param  int      $coId      CO ID
+   * @param  int|null $id        Group ID to determine potential parents of, or null for any (or a new) Group
+   * @param  bool     $hierarchy Render the hierarchy in the name
+   * @param  array    $where     Additional conditions for filtering potential parents
    * @return array           Array of Group IDs and Group Names
    * @todo Make a TreeTrait and move the function there
    */
@@ -1226,11 +1281,12 @@ class GroupsTable extends Table {
    * Reconcile the members of an automatic or nested Group.
    *
    * @since  COmanage Registry v5.0.0
-   * @param  int  $id     Group ID
-   * @param  Job  $job    Job entity, if in Job context
+   * @param  int       $id     Group ID
+   * @param  Job|null  $job    Job entity, if in Job context
    */
   
-  public function reconcile(int $id, ?Job $job=null) {
+  public function reconcile(int $id, ?Job $job=null): void
+  {
     $group = $this->get($id);
     
     if($group->isAutomatic()) {
@@ -1245,7 +1301,7 @@ class GroupsTable extends Table {
    *
    * @since  COmanage Registry v5.0.0
    * @param  EntityInterface $entity  Group
-   * @param  Job             $job     Job entity, if in Job context
+   * @param  Job|null        $job     Job entity, if in Job context
    */
   
   protected function reconcileAutomaticGroup(
@@ -1349,7 +1405,7 @@ class GroupsTable extends Table {
    *
    * @since  COmanage Registry v5.0.0
    * @param  EntityInterface  $entity   Group
-   * @param  Job              $job      Job entity, if in Job context
+   * @param  Job|null         $job      Job entity, if in Job context
    */
   
   protected function reconcileNestedMemberships(

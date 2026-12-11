@@ -114,6 +114,22 @@ class LdapProvisionersTable extends Table {
             'cascadeCallbacks' => true
           ]
         ]
+      ],
+      'Clusters' => [
+        [
+          'alias' => 'LdapConnectorPosixAccountSchemas',
+          'targetModel' => 'LdapConnector.PosixAccountSchemas',
+          'config' => [
+            'foreignKey' => 'cluster_id'
+          ]
+        ],
+        [
+          'alias' => 'LdapConnectorPosixGroupSchemas',
+          'targetModel' => 'LdapConnector.PosixGroupSchemas',
+          'config' => [
+            'foreignKey' => 'cluster_id'
+          ]
+        ]
       ]
     ]);
 

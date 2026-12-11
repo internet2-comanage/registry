@@ -1,5 +1,4 @@
 {
-    "_comment": "TODO: Add PosixGroupSchemas, PosixAccountSchemas, VoPosixGroupSchemas, and VoPosixAccountSchemas to types.ldap_schema after the Unix Cluster Plugin is implemented.",
     "types": {
         "provisioning_target": [
             "LdapProvisioners"
@@ -12,7 +11,11 @@
             "GroupOfNamesSchemas",
             "EduMemberSchemas",
             "EduPersonSchemas",
-            "VoPersonSchemas"
+            "VoPersonSchemas",
+            "PosixAccountSchemas",
+            "PosixGroupSchemas",
+            "VoPosixAccountSchemas",
+            "VoPosixGroupSchemas"
         ]
     },
     "schema": {
@@ -234,6 +237,7 @@
                         "type": "integer",
                         "foreignkey": { "table": "ldap_schemas", "column": "id" }
                     },
+                    "cluster_id": { "notnull": false },
                     "cn": { "type": "boolean" },
                     "gid_number": { "type": "boolean" },
                     "member_uid": { "type": "boolean" }
@@ -241,6 +245,9 @@
                 "indexes": {
                     "posix_group_schemas_i1": {
                         "columns": [ "ldap_schema_id" ]
+                    },
+                    "posix_group_schemas_i2": {
+                        "columns": [ "cluster_id" ]
                     }
                 }
             },
@@ -253,6 +260,7 @@
                         "type": "integer",
                         "foreignkey": { "table": "ldap_schemas", "column": "id" }
                     },
+                    "cluster_id": { "notnull": false },
                     "cn": { "type": "boolean" },
                     "uid": { "type": "boolean" },
                     "uid_number": { "type": "boolean" },
@@ -264,6 +272,9 @@
                 "indexes": {
                     "posix_account_schemas_i1": {
                         "columns": [ "ldap_schema_id" ]
+                    },
+                    "posix_account_schemas_i2": {
+                        "columns": [ "cluster_id" ]
                     }
                 }
             },

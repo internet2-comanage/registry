@@ -72,6 +72,16 @@ if($vv_action != 'add') {
       'labelIsTextOnly' => true
     ];
   }
+
+  // Link to the Clusters that map this Group (see GroupsController::beforeRender)
+  if(!empty($vv_group_clusters)) {
+    $fields['clusters'] = [
+      'fieldLabel' => __d('controller', 'Clusters', [99]),
+      'fieldDescription' => __d('field', 'Groups.clusters.desc'),
+      'status' => $this->element('groupClusters', ['groupClusters' => $vv_group_clusters]),
+      'labelIsTextOnly' => true
+    ];
+  }
 }
 
 // List the MVEAs that may be shown on the mveaCanvas

@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace LdapConnector\Model\Table;
 
+use App\Model\Entity\Group;
 use Cake\Datasource\EntityInterface;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -46,6 +47,7 @@ class VoPosixGroupSchemasTable extends Table {
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
   use \LdapConnector\Lib\Traits\LdapObjectClassSchemaTrait;
+  use \LdapConnector\Lib\Traits\PosixSchemaTrait;
 
   /**
    * Perform Cake model initialization.
@@ -140,17 +142,36 @@ class VoPosixGroupSchemasTable extends Table {
    *   - Multi-valued. Enabled via boolean flag `member_uid`.
    *   - List of member login usernames (UIDs) belonging to this VO POSIX group.
    *
-   * Implementation note:
-   * - VO POSIX group attribute assembly is currently a stub pending VO POSIX service integration.
-   *   It returns an empty array until active data source mapping is connected.
+   * Data source:
+   * - The Group's Unix Cluster Groups (unix_cluster_groups, marshalled by the UnixCluster plugin
+   *   for active, usable mappings). Each mapping contributes its GID. When attribute options are
+   *   enabled on the provisioner, the GID carries the `scope-{cluster}` option (eg
+   *   `voPosixAccountGidNumber;scope-hpc`), otherwise the GIDs are aggregated.
+   * - memberUid (not a voPosixAccount attribute, so never scoped) lists the usernames of the
+   *   members' Accounts in all mapped Unix Clusters.
+   * - cn lists the CO Group name followed by the Unix group name(s), as for posixGroup.
+   * - If the Group is not mapped, nothing is emitted on add, and the plain attributes are
+   *   cleared on modify/rename (best effort, as for voPosixAccount).
    *
-   * Example (expected return format when populated for a Group):
+   * Example (add for a Group mapped to two Unix Clusters, attribute options enabled,
+   * see PosixSchemaTrait for the input data):
+   * <code>
+   * [
+   *   'objectClass'                                => ['voPosixGroup'],
+   *   'cn'                                         => ['hpc-users'],
+   *   'voPosixAccountGidNumber;scope-hpc-cluster'    => ['30001'],
+   *   'voPosixAccountGidNumber;scope-debian-cluster' => ['20300'],
+   *   'memberUid'                                  => ['bb0@myvo.org', 'mc0@myvo.org', 'bbuilder']
+   * ]
+   * </code>
+   *
+   * Example (same Group, attribute options disabled; the GIDs are aggregated):
    * <code>
    * [
    *   'objectClass'             => ['voPosixGroup'],
-   *   'cn'                      => 'vo-researchers',
-   *   'voPosixAccountGidNumber' => '2000',
-   *   'memberUid'               => ['jdoe', 'asmith', 'bjones']
+   *   'cn'                      => ['hpc-users'],
+   *   'voPosixAccountGidNumber' => ['30001', '20300'],
+   *   'memberUid'               => ['bb0@myvo.org', 'mc0@myvo.org', 'bbuilder']
    * ]
    * </code>
    *
@@ -170,7 +191,61 @@ class VoPosixGroupSchemasTable extends Table {
     object $data,
     string $op
   ): array {
-    return [];
+    $ret = [];
+
+    // voPosixGroup applies to Groups provisions only
+    if ($className !== 'Groups' || !($data instanceof Group)) {
+      return $ret;
+    }
+
+    $isModifyLike = ($op === 'modify' || $op === 'rename');
+    $scoped = $this->attributeOptionsEnabled($ldapProvisioner);
+
+    $groups = $this->posixGroups($data);
+
+    if (empty($groups)) {
+      if ($isModifyLike) {
+        if (!empty($schema->vo_posix_account_gid_number)) {
+          $ret['voPosixAccountGidNumber'] = [];
+        }
+
+        if (!empty($schema->member_uid)) {
+          $ret['memberUid'] = [];
+        }
+      }
+
+      return $ret;
+    }
+
+    if (!empty($schema->cn)) {
+      $ret['cn'] = $this->posixGroupCommonNames($data, $groups);
+    }
+
+    $memberUids = [];
+    $gids = [];
+
+    foreach ($groups as $g) {
+      $gids[$this->scopedAttribute('voPosixAccountGidNumber', $g->scope ?? null, $scoped)][] = (string)$g->gid_number;
+      $memberUids = array_merge($memberUids, (array)($g->member_uids ?? []));
+    }
+
+    if (!empty($schema->vo_posix_account_gid_number)) {
+      foreach ($gids as $attr => $vals) {
+        $ret[$attr] = $this->uniquePosixValues($attr, $vals);
+      }
+    }
+
+    if (!empty($schema->member_uid)) {
+      $memberUids = $this->uniquePosixValues('memberUid', $memberUids);
+
+      if (!empty($memberUids) || $isModifyLike) {
+        $ret['memberUid'] = $memberUids;
+      }
+    }
+
+    $this->ensureSchemaObjectClass($ret);
+
+    return $ret;
   }
 
   /**
