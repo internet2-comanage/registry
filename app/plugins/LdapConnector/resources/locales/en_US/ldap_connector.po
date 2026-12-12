@@ -46,6 +46,9 @@ msgstr "Record is not eligible for provisioning"
 msgid "result.prov.updated"
 msgstr "Record updated"
 
+msgid "result.prov.no_dn"
+msgstr "No DN on record; nothing removed from LDAP"
+
 msgid "result.resync.ok"
 msgstr "Data Synced"
 
