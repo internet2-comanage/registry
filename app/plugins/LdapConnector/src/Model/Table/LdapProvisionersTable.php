@@ -573,7 +573,7 @@ class LdapProvisionersTable extends Table {
 
         return $result(
           ProvisioningStatusEnum::NotProvisioned,
-          __d('ldap_connector', 'No DN on record; nothing removed from LDAP'),
+          __d('ldap_connector', 'result.prov.no_dn'),
           null
         );
       }
@@ -808,7 +808,7 @@ class LdapProvisionersTable extends Table {
 
         return $result(
           ProvisioningStatusEnum::NotProvisioned,
-          __d('ldap_connector', 'No DN on record; nothing removed from LDAP'),
+          __d('ldap_connector', 'result.prov.no_dn'),
           null
         );
       }
