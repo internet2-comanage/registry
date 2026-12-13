@@ -147,6 +147,8 @@ class LdapMatchingRuleEnum extends StandardEnum
     'gidnumber'                   => self::INTEGER,
     'homedirectory'               => self::CASE_EXACT_IA5,
     'loginshell'                  => self::CASE_EXACT_IA5,
+    'memberuid'                   => self::CASE_EXACT_IA5,
+    'gecos'                       => self::CASE_IGNORE_IA5,
 
     // Password Policy (draft-behera-ldap-password-policy)
     'pwdaccountlockedtime'        => self::GENERALIZED_TIME,
@@ -192,5 +194,12 @@ class LdapMatchingRuleEnum extends StandardEnum
     'vopersonstatus'              => self::CASE_IGNORE,
     'vopersontoken'               => self::CASE_EXACT,
     'vopersonverifiedemail'       => self::CASE_IGNORE,
+
+    // voPosixAccount (voPerson, OID arc 1.3.6.1.4.1.25178.4.2)
+    'voposixaccountgecos'         => self::CASE_IGNORE,
+    'voposixaccountuidnumber'     => self::INTEGER,
+    'voposixaccountgidnumber'     => self::INTEGER,
+    'voposixaccounthomedirectory' => self::CASE_EXACT,
+    'voposixaccountloginshell'    => self::CASE_EXACT,
   ];
 }
