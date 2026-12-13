@@ -116,7 +116,8 @@ class UpgradeCommand extends BaseCommand
         // so we want the admins to decide how to deal with it
         // 'assignEIStatus'
         'setDefaultEISDeleteAction',
-        'setDefaultPersonRoleSettings'
+        'setDefaultPersonRoleSettings',
+        'moveLdapServersToLdapConnector',
       ]
     ]
   ];
@@ -133,6 +134,7 @@ class UpgradeCommand extends BaseCommand
     'checkGroupNames' => ['global' => true],
     'createDefaultGroups' => ['perCO' => true, 'perCOU' => true],
     'installMostlyStaticPages' => ['perCO' => true],
+    'moveLdapServersToLdapConnector' => ['global' => true],
     'setDefaultEISDeleteAction' => ['perCO' => true],
     'setDefaultPersonRoleSettings' => ['perCO' => true],
     'setDefaultPickerAuthz' => ['perCO' => true],
@@ -694,6 +696,26 @@ class UpgradeCommand extends BaseCommand
       }
 
       $CoSettingsTable->saveOrFail($settings);
+    }
+  }
+
+  /**
+   * Move LDAP Servers from CoreServer to LdapConnector.
+   *
+   * @return void
+   * @since  COmanage Registry v5.4.0
+   */
+  protected function moveLdapServersToLdapConnector(): void
+  {
+    $ServersTable = $this->getTableLocator()->get('Servers');
+
+    $servers = $ServersTable->find('all')
+      ->where(['plugin' => 'CoreServer.LdapServers'])
+      ->all();
+
+    foreach ($servers as $server) {
+      $server->plugin = 'LdapConnector.LdapServers';
+      $ServersTable->saveOrFail($server);
     }
   }
 
