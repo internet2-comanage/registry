@@ -69,7 +69,7 @@ trait TypeMapperTrait
     'HT' => 'CoreServer.HttpServers',
     'KA' => 'CoreServer.KafkaServers',
     'KC' => 'CoreServer.KdcServers',
-    'LD' => 'CoreServer.LdapServers',
+    'LD' => 'LdapConnector.LdapServers',
     'MT' => 'CoreServer.MatchServers',
     'O2' => 'CoreServer.Oauth2Servers',
     'SQ' => 'CoreServer.SqlServers',
