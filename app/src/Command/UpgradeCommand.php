@@ -113,7 +113,8 @@ class UpgradeCommand extends BaseCommand
     "5.4.0" => [
       'block' => false,
       'post' => [
-        'setDefaultEISDeleteAction'
+        'setDefaultEISDeleteAction',
+        'moveLdapServersToLdapConnector',
       ]
     ]
   ];
@@ -129,6 +130,7 @@ class UpgradeCommand extends BaseCommand
     'checkGroupNames' => ['global' => true],
     'createDefaultGroups' => ['perCO' => true, 'perCOU' => true],
     'installMostlyStaticPages' => ['perCO' => true],
+    'moveLdapServersToLdapConnector' => ['global' => true],
     'setDefaultEISDeleteAction' => ['perCO' => true],
     'setDefaultPickerAuthz' => ['perCO' => true],
     'setupNormalizations' => ['perCO' => true]
@@ -573,6 +575,26 @@ class UpgradeCommand extends BaseCommand
     $MspsTable = $this->getTableLocator()->get('MostlyStaticPages');
 
     $MspsTable->addDefaults($coId);
+  }
+
+  /**
+   * Move LDAP Servers from CoreServer to LdapConnector.
+   *
+   * @return void
+   * @since  COmanage Registry v5.4.0
+   */
+  protected function moveLdapServersToLdapConnector(): void
+  {
+    $ServersTable = $this->getTableLocator()->get('Servers');
+
+    // Use updateAll to execute a raw SQL UPDATE.
+    // This bypasses the ORM's beforeSave event and ChangelogBehavior's lock,
+    // ensuring archived revisions are also updated without generating new changelog entries
+    // or triggering provisioning.
+    $ServersTable->updateAll(
+      ['plugin' => 'LdapConnector.LdapServers'],
+      ['plugin' => 'CoreServer.LdapServers']
+    );
   }
 
   /**
