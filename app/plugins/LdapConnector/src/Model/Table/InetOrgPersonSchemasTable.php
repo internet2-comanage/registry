@@ -47,7 +47,7 @@ class InetOrgPersonSchemasTable extends Table
   use \App\Lib\Traits\QueryModificationTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
-  use \CoreServer\Lib\Traits\LdapMatchingRulesTrait;
+  use \LdapConnector\Lib\Traits\LdapMatchingRulesTrait;
   use \LdapConnector\Lib\Traits\LdapObjectClassSchemaTrait;
 
   /**

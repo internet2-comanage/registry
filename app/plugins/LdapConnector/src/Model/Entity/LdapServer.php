@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry LDAP Servers Controller
+ * COmanage Registry LDAP Servers Entity
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -27,35 +27,30 @@
 
 declare(strict_types=1);
 
-namespace CoreServer\Controller;
+namespace LdapConnector\Model\Entity;
 
-use Cake\Event\EventInterface;
-use App\Controller\StandardPluginController;
+use Cake\ORM\Entity;
 
-class LdapServersController extends StandardPluginController {
-  protected array $paginate = [
-    'order' => [
-      'LdapServers.serverurl' => 'asc'
-    ]
+class LdapServer extends Entity {
+  use \App\Lib\Traits\EntityMetaTrait;
+
+  /**
+   * Fields that can be mass assigned using newEntity() or patchEntity().
+   *
+   * @var array<string, bool>
+   */
+  protected array $_accessible = [
+    '*' => true,
+    'id' => false,
+    'slug' => false,
   ];
 
-  
   /**
-   * Callback run prior to the request render.
+   * Fields that are excluded from JSON versions of the entity.
    *
-   * @param   EventInterface  $event  Cake Event
-   * @return  \Cake\Http\Response|null|void
-   * @since         COmanage Registry v5.3.0
+   * @var array
    */
-  public function beforeRender(EventInterface $event) {
-    $link = $this->getPrimaryLink(true);
-
-    if(!empty($link->value)) {
-      $this->set('vv_bc_parent_obj', $this->LdapServers->Servers->get($link->value));
-      $this->set('vv_bc_parent_displayfield', $this->LdapServers->Servers->getDisplayField());
-      $this->set('vv_bc_parent_primarykey', $this->LdapServers->Servers->getPrimaryKey());
-    }
-
-    return parent::beforeRender($event);
-  }
+  protected array $_hidden = [
+    'password'
+  ];
 }

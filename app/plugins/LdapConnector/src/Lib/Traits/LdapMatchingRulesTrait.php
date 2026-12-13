@@ -27,9 +27,9 @@
 
 declare(strict_types = 1);
 
-namespace CoreServer\Lib\Traits;
+namespace LdapConnector\Lib\Traits;
 
-use CoreServer\Lib\Enum\LdapMatchingRuleEnum;
+use LdapConnector\Lib\Enum\LdapMatchingRuleEnum;
 
 /**
  * Client-side approximation of LDAP equality matching rules (RFC 4517 / RFC 4518).
