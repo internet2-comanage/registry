@@ -27,7 +27,7 @@
 
 declare(strict_types = 1);
 
-namespace CoreServer\Lib\Enum;
+namespace LdapConnector\Lib\Enum;
 
 use App\Lib\Enum\StandardEnum;
 
@@ -35,7 +35,7 @@ use App\Lib\Enum\StandardEnum;
  * LDAP equality matching rule names (RFC 4517 section 4.2) and the equality
  * matching rule of each attribute emitted by Registry.
  *
- * Used by \CoreServer\Lib\Traits\LdapMatchingRulesTrait.
+ * Used by \LdapConnector\Lib\Traits\LdapMatchingRulesTrait.
  */
 class LdapMatchingRuleEnum extends StandardEnum
 {

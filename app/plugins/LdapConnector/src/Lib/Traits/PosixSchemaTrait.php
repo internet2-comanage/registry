@@ -91,7 +91,7 @@ use Cake\Validation\Validation;
  * ]
  * </code>
  *
- * Classes using this trait must also use \CoreServer\Lib\Traits\LdapMatchingRulesTrait.
+ * Classes using this trait must also use \LdapConnector\Lib\Traits\LdapMatchingRulesTrait.
  */
 trait PosixSchemaTrait
 {

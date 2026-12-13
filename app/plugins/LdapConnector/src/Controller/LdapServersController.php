@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry LDAP Servers Fields
+ * COmanage Registry LDAP Servers Controller
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -25,34 +25,37 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-// $topLinks appear as an upper right menu
-$topLinks = [
-  [
-    'icon'  => 'fact_check',
-    'order' => 'Default',
-    'label' => __d('operation', 'test.connection'),
-    'url'  => [
-      'plugin'                  => null,
-      'controller'              => 'Servers',
-      'action'                  => 'test',
-      $vv_obj?->server_id
-    ],
-    'class' => '',
-  ],
-];
+declare(strict_types=1);
 
-$fields = [
-  'serverurl',
-  'binddn',
-  'password',
-  'basedn',
-  'group_basedn'
-];
+namespace LdapConnector\Controller;
 
-$subnav = [
-  'tabs' => ['Servers', 'CoreServer.LdapServers'],
-  'action' => [
-    'Servers' => ['edit'],
-    'CoreServer.LdapServers' => ['edit']
-  ]
-];
+use Cake\Event\EventInterface;
+use App\Controller\StandardPluginController;
+
+class LdapServersController extends StandardPluginController {
+  protected array $paginate = [
+    'order' => [
+      'LdapServers.serverurl' => 'asc'
+    ]
+  ];
+
+  
+  /**
+   * Callback run prior to the request render.
+   *
+   * @param   EventInterface  $event  Cake Event
+   * @return  \Cake\Http\Response|null|void
+   * @since         COmanage Registry v5.3.0
+   */
+  public function beforeRender(EventInterface $event) {
+    $link = $this->getPrimaryLink(true);
+
+    if(!empty($link->value)) {
+      $this->set('vv_bc_parent_obj', $this->LdapServers->Servers->get($link->value));
+      $this->set('vv_bc_parent_displayfield', $this->LdapServers->Servers->getDisplayField());
+      $this->set('vv_bc_parent_primarykey', $this->LdapServers->Servers->getPrimaryKey());
+    }
+
+    return parent::beforeRender($event);
+  }
+}

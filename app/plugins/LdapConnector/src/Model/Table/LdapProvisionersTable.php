@@ -39,7 +39,7 @@ use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
 use Cake\Utility\Inflector;
 use Cake\Validation\Validator;
-use CoreServer\Lib\Enum\LdapCommonCodesEnum;
+use LdapConnector\Lib\Enum\LdapCommonCodesEnum;
 
 class LdapProvisionersTable extends Table {
   use \App\Lib\Traits\AutoViewVarsTrait;
@@ -53,7 +53,7 @@ class LdapProvisionersTable extends Table {
   use \App\Lib\Traits\QueryModificationTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
-  use \CoreServer\Lib\Traits\LdapMatchingRulesTrait;
+  use \LdapConnector\Lib\Traits\LdapMatchingRulesTrait;
 
 
   /**
@@ -149,7 +149,7 @@ class LdapProvisionersTable extends Table {
     $this->setAutoViewVars([
       'servers' => [
         'type' => 'plugin',
-        'model' => 'CoreServer.LdapServers'
+        'model' => 'LdapConnector.LdapServers'
       ],
       'dnIdentifierTypes' => [
         'type' => 'type',
@@ -295,7 +295,7 @@ class LdapProvisionersTable extends Table {
    *  - modify (default): modReplace(newDn); on noSuchObject -> addEntry(newDn).
    *  - add:              addEntry(newDn); on entryAlreadyExists -> modReplace(newDn).
    *
-   * @param Table            $CoreLdapServers CoreServer.LdapServers table instance.
+   * @param Table            $LdapServers LdapConnector.LdapServers table instance.
    * @param \LDAP\Connection $cxn         Bound LDAP connection.
    * @param string|null      $oldDn       Previously provisioned DN (may be null).
    * @param string|null      $newDn       Target DN (required for non-delete operations).
@@ -314,7 +314,7 @@ class LdapProvisionersTable extends Table {
    * @throws \RuntimeException         On LDAP failures not handled by fallback.
    */
   protected function applyProvisioningPlan(
-    Table $CoreLdapServers,
+    Table $LdapServers,
     \LDAP\Connection $cxn,
     ?string $oldDn,
     ?string $newDn,
@@ -340,7 +340,7 @@ class LdapProvisionersTable extends Table {
       }
 
       try {
-        $CoreLdapServers->deleteEntry($cxn, $dnToDelete);
+        $LdapServers->deleteEntry($cxn, $dnToDelete);
       } catch (\RuntimeException $e) {
         if (
           !$ignoreNoSuchOnDelete
@@ -364,10 +364,10 @@ class LdapProvisionersTable extends Table {
 
     // ---- RENAME ----
     if ($renameRequested) {
-      $newRdn = $CoreLdapServers->removeBaseDnSuffix($newDn, $baseDn);
+      $newRdn = $LdapServers->removeBaseDnSuffix($newDn, $baseDn);
 
       try {
-        $CoreLdapServers->renameEntry(
+        $LdapServers->renameEntry(
           $cxn,
           oldDn: $oldDn,
           newRdn: $newRdn,
@@ -376,7 +376,7 @@ class LdapProvisionersTable extends Table {
         );
 
         if ($applyAfterRename && !empty($attributes)) {
-          $CoreLdapServers->modReplace($cxn, $newDn, $attributes);
+          $LdapServers->modReplace($cxn, $newDn, $attributes);
         }
 
         return ['action' => 'rename', 'dn' => $newDn];
@@ -385,12 +385,12 @@ class LdapProvisionersTable extends Table {
 
         // Source DN doesn't exist anymore (or never did) -> just create it at newDn.
         if ($code === LdapCommonCodesEnum::LDAP_NO_SUCH_OBJECT) {
-          return $CoreLdapServers->addOrModifyAt($cxn, $newDn, $attributes);
+          return $LdapServers->addOrModifyAt($cxn, $newDn, $attributes);
         }
 
         // Target already exists (someone else got there first or stale state) -> modify in place.
         if ($code === LdapCommonCodesEnum::LDAP_ENTRY_ALREADY_EXISTS) {
-          $CoreLdapServers->modReplace($cxn, $newDn, $attributes);
+          $LdapServers->modReplace($cxn, $newDn, $attributes);
           return ['action' => 'modify', 'dn' => $newDn];
         }
 
@@ -399,7 +399,7 @@ class LdapProvisionersTable extends Table {
     }
 
     // ---- MODIFY (default), with add fallback ----
-    return $CoreLdapServers->addOrModifyAt($cxn, $newDn, $attributes);
+    return $LdapServers->addOrModifyAt($cxn, $newDn, $attributes);
   }
 
   /**
@@ -456,9 +456,9 @@ class LdapProvisionersTable extends Table {
     }
 
     // Load LDAP server configuration (I/O).
-    $CoreLdapServers = TableRegistry::getTableLocator()->get('CoreServer.LdapServers');
+    $LdapServers = TableRegistry::getTableLocator()->get('LdapConnector.LdapServers');
 
-    $ldapServer = $CoreLdapServers->find()
+    $ldapServer = $LdapServers->find()
       ->where(['server_id' => $serverId])
       ->first();
 
@@ -482,7 +482,7 @@ class LdapProvisionersTable extends Table {
         data: $data,
         eligibilityValue: $eligibilityValue,
         serverId: $serverId,
-        CoreLdapServers: $CoreLdapServers,
+        LdapServers: $LdapServers,
         ldapServer: $ldapServer,
         peopleBaseDn: $peopleBaseDn,
         LdapProvisionerDns: $LdapProvisionerDns
@@ -494,7 +494,7 @@ class LdapProvisionersTable extends Table {
       data: $data,
       eligibilityValue: $eligibilityValue,
       serverId: $serverId,
-      CoreLdapServers: $CoreLdapServers,
+      LdapServers: $LdapServers,
       ldapServer: $ldapServer,
       groupBaseDn: $groupBaseDn,
       LdapProvisionerDns: $LdapProvisionerDns
@@ -512,7 +512,7 @@ class LdapProvisionersTable extends Table {
    * @param object $data Person entity
    * @param string $eligibilityValue Normalized eligibility string
    * @param int $serverId LDAP server_id
-   * @param Table $CoreLdapServers CoreServer.LdapServers table
+   * @param Table $LdapServers LdapConnector.LdapServers table
    * @param object $ldapServer LDAP server entity (not currently used, but kept for symmetry/future needs)
    * @param string $peopleBaseDn Base DN for People
    * @param Table $LdapProvisionerDns LdapConnector.LdapProvisionerDns table
@@ -524,7 +524,7 @@ class LdapProvisionersTable extends Table {
     object             $data,
     string             $eligibilityValue,
     int                $serverId,
-    Table              $CoreLdapServers,
+    Table              $LdapServers,
     object             $ldapServer,
     string             $peopleBaseDn,
     Table              $LdapProvisionerDns
@@ -579,10 +579,10 @@ class LdapProvisionersTable extends Table {
         );
       }
 
-      $cxn = $CoreLdapServers->getLdapConnection($serverId);
+      $cxn = $LdapServers->getLdapConnection($serverId);
 
       $this->applyProvisioningPlan(
-        $CoreLdapServers,
+        $LdapServers,
         $cxn,
         oldDn: (string)$oldDn,
         newDn: null,
@@ -657,10 +657,10 @@ class LdapProvisionersTable extends Table {
     }
 
     // Execute provisioning via centralized plan (handles add/modify/rename fallbacks).
-    $cxn = $CoreLdapServers->getLdapConnection($serverId);
+    $cxn = $LdapServers->getLdapConnection($serverId);
 
     $plan = $this->applyProvisioningPlan(
-      $CoreLdapServers,
+      $LdapServers,
       $cxn,
       oldDn: (!empty($oldDn) ? (string)$oldDn : null),
       newDn: $newDn,
@@ -747,7 +747,7 @@ class LdapProvisionersTable extends Table {
    * @param object $data Group entity
    * @param string $eligibilityValue Normalized eligibility string
    * @param int $serverId LDAP server_id
-   * @param Table $CoreLdapServers CoreServer.LdapServers table
+   * @param Table $LdapServers LdapConnector.LdapServers table
    * @param object $ldapServer LDAP server entity (not currently used, but kept for symmetry/future needs)
    * @param string $groupBaseDn Base DN for Groups
    * @param Table $LdapProvisionerDns LdapConnector.LdapProvisionerDns table
@@ -759,7 +759,7 @@ class LdapProvisionersTable extends Table {
     object             $data,
     string             $eligibilityValue,
     int                $serverId,
-    Table              $CoreLdapServers,
+    Table              $LdapServers,
     object             $ldapServer,
     string             $groupBaseDn,
     Table              $LdapProvisionerDns
@@ -814,10 +814,10 @@ class LdapProvisionersTable extends Table {
         );
       }
 
-      $cxn = $CoreLdapServers->getLdapConnection($serverId);
+      $cxn = $LdapServers->getLdapConnection($serverId);
 
       $this->applyProvisioningPlan(
-        $CoreLdapServers,
+        $LdapServers,
         $cxn,
         oldDn: (string)$oldDn,
         newDn: null,
@@ -887,10 +887,10 @@ class LdapProvisionersTable extends Table {
       // Legacy parity: groupOfNames requires at least one member -> deprovision the group in LDAP.
       if ($e->getMessage() === 'member') {
         if (!empty($oldDn)) {
-          $cxn = $CoreLdapServers->getLdapConnection($serverId);
+          $cxn = $LdapServers->getLdapConnection($serverId);
 
           $this->applyProvisioningPlan(
-            $CoreLdapServers,
+            $LdapServers,
             $cxn,
             oldDn: (string)$oldDn,
             newDn: null,
@@ -923,10 +923,10 @@ class LdapProvisionersTable extends Table {
     }
 
     // Execute provisioning via centralized plan (handles add/modify/rename fallbacks).
-    $cxn = $CoreLdapServers->getLdapConnection($serverId);
+    $cxn = $LdapServers->getLdapConnection($serverId);
 
     $plan = $this->applyProvisioningPlan(
-      $CoreLdapServers,
+      $LdapServers,
       $cxn,
       oldDn: (!empty($oldDn) ? (string)$oldDn : null),
       newDn: $newDn,
@@ -985,10 +985,10 @@ class LdapProvisionersTable extends Table {
       ];
     }
 
-    $CoreLdapServers = TableRegistry::getTableLocator()->get('CoreServer.LdapServers');
+    $LdapServers = TableRegistry::getTableLocator()->get('LdapConnector.LdapServers');
 
     try {
-      $cxn = $CoreLdapServers->getLdapConnection($serverId);
+      $cxn = $LdapServers->getLdapConnection($serverId);
     } catch (\Throwable $e) {
       return [
         'status'    => ProvisioningStatusEnum::Unknown,
@@ -1006,7 +1006,7 @@ class LdapProvisionersTable extends Table {
     }
 
     try {
-      $ldapRecord = $CoreLdapServers->queryLdap(
+      $ldapRecord = $LdapServers->queryLdap(
         $cxn,
         $dn,
         "(objectclass=*)",

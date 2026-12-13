@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry LDAP Servers Entity
+ * COmanage Registry LDAP Common Codes Enum
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -20,37 +20,41 @@
  * limitations under the License.
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
- * @package       registry
+ * @package       registry-plugins
  * @since         COmanage Registry v5.3.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
-namespace CoreServer\Model\Entity;
+namespace LdapConnector\Lib\Enum;
 
-use Cake\ORM\Entity;
+use App\Lib\Enum\StandardEnum;
 
-class LdapServer extends Entity {
-  use \App\Lib\Traits\EntityMetaTrait;
+class LdapCommonCodesEnum extends StandardEnum
+{
+  /**
+   * The requested LDAP entry (DN) does not exist in the directory.
+   */
+  const int LDAP_NO_SUCH_OBJECT = 0x20; // 32
 
   /**
-   * Fields that can be mass assigned using newEntity() or patchEntity().
-   *
-   * @var array<string, bool>
+   * The entry violates schema definitions (e.g. missing required attributes or disallowed attributes for the object class).
    */
-  protected array $_accessible = [
-    '*' => true,
-    'id' => false,
-    'slug' => false,
-  ];
+  const int LDAP_OBJECT_CLASS_VIOLATION = 0x41; // 65
 
   /**
-   * Fields that are excluded from JSON versions of the entity.
-   *
-   * @var array
+   * The add or rename operation failed because an entry with the target DN already exists.
    */
-  protected array $_hidden = [
-    'password'
-  ];
+  const int LDAP_ENTRY_ALREADY_EXISTS = 0x44; // 68
+
+  /**
+   * The modification of the entry's objectClass attribute is prohibited by the directory server.
+   */
+  const int LDAP_OBJECT_CLASS_MODS_PROHIBITED = 0x45; // 69
+
+  /**
+   * Connection to the LDAP server could not be established (internal application code, not from ldap_errno()).
+   */
+  const int LDAP_CONNECT_ERROR = 0x5b; // 91 (internal)
 }
