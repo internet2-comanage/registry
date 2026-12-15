@@ -27,6 +27,15 @@
 msgid "api.object"
 msgstr "Did not find \"{0}\" object in request"
 
+msgid "api.reorder.failed"
+msgstr "Reorder failed"
+
+msgid "api.reorder.stale"
+msgstr "The list has changed since this page was loaded. Please reload the page and try again."
+
+msgid "api.reorder.unsupported"
+msgstr "{0} does not support reordering."
+
 msgid "auth.api.expired"
 msgstr "API User \"{0}\" has expired"
 

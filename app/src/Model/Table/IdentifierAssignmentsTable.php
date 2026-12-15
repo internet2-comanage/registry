@@ -137,6 +137,12 @@ class IdentifierAssignmentsTable extends Table {
           'assign' =>   ['platformAdmin', 'coAdmin'],
           'index' =>    ['platformAdmin', 'coAdmin']
         ]
+      ],
+      'api-ajax' => [
+        'entity' => [],
+        'table' => [
+          'reorder' => ['platformAdmin', 'coAdmin']
+        ]
       ]
     ]);
   }

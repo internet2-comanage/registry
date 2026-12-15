@@ -35,7 +35,7 @@ use Cake\Log\Log;
 class NormalizationsController extends StandardPluggableController {
   protected array $paginate = [
     'order' => [
-      'Normalizations.plugin' => 'asc'
+      'Normalizations.ordr' => 'asc'
     ]
   ];
   

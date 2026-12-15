@@ -32,6 +32,7 @@ namespace App\Controller;
 use Cake\Chronos\Chronos;
 use Cake\Controller\Controller;
 use Cake\Http\Exception\BadRequestException;
+use Cake\Http\Exception\ConflictException;
 use Cake\Log\Log;
 use Cake\ORM\TableRegistry;
 use Cake\Utility\Inflector;
@@ -63,8 +64,8 @@ class ApiV2Controller extends AppController {
   public function initialize(): void {
     parent::initialize();
     
-    // requested model = models
-    $reqModel = $this->request->getParam('model');
+    // requested model = models, optionally plugin-prefixed
+    [$reqPlugin, $reqModel] = pluginSplit($this->request->getParam('model'));
     /** var string $modelsName */
     // We override $this->name (which is ApiV2) to make it match to the expected
     // behavior for UI calls (which is Models, eg "Cous"). We need to do this
@@ -72,7 +73,7 @@ class ApiV2Controller extends AppController {
     $modelsName = Inflector::camelize($reqModel);
     $this->setName($modelsName);
     // Make this the default table for fetchTable()
-    $this->defaultTable = $modelsName;
+    $this->defaultTable = ($reqPlugin ? Inflector::camelize($reqPlugin) . '.' : '') . $modelsName;
     $table = $this->fetchTable();
     $this->tableName = $table->getTable();
     
@@ -394,6 +395,20 @@ class ApiV2Controller extends AppController {
     $this->viewBuilder()->setLayout('rest');
     $this->render('/Standard/api/v2/json/add-edit');
   }
+
+  /**
+   * Obtain the current table. This is an override of AppController::getCurrentTable(). 
+   * ApiV2 sets its default table explicitly in initialize() including the plugin
+   * (when present). Use that table directly rather than rebuilding it with the
+   * AppController call (using getPlugin() + getName()) which ControllerFactory resets.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @return \Cake\ORM\Table
+   */
+
+  public function getCurrentTable(): \Cake\ORM\Table {
+    return $this->fetchTable();
+  }
   
   /**
    * Generate an index for a set of Standard Objects.
@@ -490,7 +505,7 @@ class ApiV2Controller extends AppController {
   /**
    * Record a Terms and Conditions Agreement.
    * 
-   * @since  COmange Registry v5.3.0
+   * @since  COmanage Registry v5.3.0
    * @param  string $id       Terms And Conditions ID
    * @param  bool   $trusted  If true, allow the request to assert Actor and Subject
    */
@@ -555,6 +570,91 @@ class ApiV2Controller extends AppController {
     // Let the view render
     $this->viewBuilder()->setLayout('rest');
     $this->render('/Standard/api/v2/json/add-edit');
+  }
+
+  /**
+   * Reorder a model's records - used for drag-and-drop and the moveup/movedown
+   * row actions. The request body holds the records in their new order, keyed by model name.
+   * It must include every record in the applicable set. If the model has a parent, each 
+   * record must include the parent's foreign key and id. 
+   *
+   * Example POST data:
+   * {"EnrollmentAttributes": [
+   *   {"id": 3, "attribute_collector_id": 2},
+   *   {"id": 8, "attribute_collector_id": 2},
+   *   {"id": 4, "attribute_collector_id": 2}
+   * ]}
+   *
+   * @since  COmanage Registry v5.4.0
+   */
+
+  public function reorder() {
+    $this->request->allowMethod(['post']);
+
+    /** var string $modelsName */
+    $modelsName = $this->getName();
+    /** var Cake\ORM\Table $table */
+    $table = $this->getCurrentTable();
+
+    if(!$table->hasBehavior('Orderable')) {
+      $this->llog('debug', "$modelsName does not support reordering");
+      throw new BadRequestException(__d('error', 'api.reorder.unsupported', [$modelsName]));
+    }
+
+    $json = $this->request->getData();
+
+    if(empty($json[$modelsName]) || !is_array($json[$modelsName])) {
+      $this->llog('debug', $modelsName . " object not found in request");
+      throw new BadRequestException(__d('error', 'api.object', [$modelsName]));
+    }
+
+    // Extract the record IDs, in the submitted order
+    $ids = [];
+
+    foreach($json[$modelsName] as $rec) {
+      if(!is_array($rec) || empty($rec['id'])) {
+        throw new BadRequestException(__d('error', 'api.object', [$modelsName]));
+      }
+
+      $ids[] = (int)$rec['id'];
+    }
+
+    // Does this model have a primary link? If not (e.g. platform-level config), 
+    // it is reordered as a whole. Otherwise we'll get the primary link.
+    $hasParent = method_exists($table, 'getPrimaryLinks') && !empty($table->getPrimaryLinks());
+    
+    $parentFk = null;
+    $parentId = null;
+
+    if($hasParent) {
+      $link = $this->getPrimaryLink(true);
+
+      if(empty($link->attr) || empty($link->value)) {
+        throw new BadRequestException(__d('error', 'primary_link'));
+      }
+
+      $parentFk = $link->attr;
+      $parentId = (int)$link->value;
+    }
+
+    try {
+      // Try to reorder the rows.
+      $table->reorder($parentFk, $parentId, $ids);
+    }
+    catch(\InvalidArgumentException $e) {
+      // Submitted list doesn't match the current records. This will stop a 
+      // reorder on a stale page (e.g. if the order was changed in another tab).
+      $this->llog('debug', $e->getMessage());
+      throw new ConflictException(__d('error', 'api.reorder.stale'));
+    }
+    catch(\Exception $e) {
+      // Fail out on read only records, failed saves, etc
+      $err = $this->exceptionToError($e);
+      $this->llog('debug', $err);
+      throw new BadRequestException($err);
+    }
+
+    return $this->response->withStatus(204);
   }
 
   /**

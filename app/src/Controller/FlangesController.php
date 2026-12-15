@@ -35,7 +35,7 @@ use Cake\Log\Log;
 class FlangesController extends StandardPluggableController {
   protected array $paginate = [
     'order' => [
-      'Flanges.description' => 'asc'
+      'Flanges.ordr' => 'asc'
     ]
   ];
 }
