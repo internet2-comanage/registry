@@ -137,6 +137,12 @@ class ProvisioningTargetsTable extends Table {
         'entity' => [
           'provision' =>  ['platform', 'privileged']
         ]
+      ],
+      'api-ajax' => [
+        'entity' => [],
+        'table' => [
+          'reorder' => ['platformAdmin', 'coAdmin']
+        ]
       ]
     ]);
   }

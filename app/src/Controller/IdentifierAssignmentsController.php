@@ -37,7 +37,7 @@ use \App\Lib\Util\StringUtilities;
 class IdentifierAssignmentsController extends StandardPluggableController {
   protected array $paginate = [
     'order' => [
-      'IdentifierAssignments.description' => 'asc'
+      'IdentifierAssignments.ordr' => 'asc'
     ]
   ];
 

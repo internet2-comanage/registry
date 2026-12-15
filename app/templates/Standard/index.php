@@ -75,6 +75,40 @@ if(isset($indexColumns)) {
   $this->set('vv_indexColumns', $indexColumns);
 }
 
+// Determine if we can enable drag-and-drop reordering.
+$canReorder = false;
+// We only allow drag-and-drop when the ordr column is present and sortable (or users can get into a state where
+// they've sorted by a different field and cannot reset the sort to ordr ascending without reloading the page).
+if(!empty($vv_reorderable) && !empty($indexColumns['ordr']['sortable'])) {
+  $sortKey = $this->Paginator->param('sort');
+  $sortDir = $this->Paginator->param('direction');
+  // We assume the default sort is ALWAYS ordr in views that support it, so a null sortKey is "true".
+  $sortedByOrdr = $sortKey === null || $sortKey === 'ordr' || str_ends_with($sortKey, '.ordr');
+  // We only allow reordering when all items are on one page. This is an acceptable compromise because the 
+  // likelihood of having more than 100 reorderable rows in a registry index table is essentially zero. 
+  $allOnOnePage = !$this->Paginator->hasPrev() && !$this->Paginator->hasNext();
+  // We will only render drag-and-drop reordering when the sort is by ordr ascending,
+  // because this is the only layout where reordering makes sense.  
+  $canReorder = $sortedByOrdr && $sortDir !== 'desc' && $allOnOnePage;
+}
+
+if($canReorder) {
+  // Add/append the reordering default actions to the $rowActions.
+  // We will hide move_up from the top row and move_down from the bottom row with css.
+  $rowActions[] = [
+    'callbackUrl' => fn() => '#',
+    'class'       => 'reorder-move reorder-move-up',
+    'icon'        => 'move_up',
+    'label'       => __d('operation', 'move.up')
+  ];
+  $rowActions[] = [
+    'callbackUrl' => fn() => '#',
+    'class'       => 'reorder-move reorder-move-down',
+    'icon'        => 'move_down',
+    'label'       => __d('operation', 'move.down')
+  ];
+}
+
 // $flashArgs pass banner messages to the flash element container
 $flashArgs = [];
 if(!empty($alerts)) {
@@ -223,8 +257,8 @@ if(!empty($subnav) && file_exists(ROOT . DS . 'templates' . DS . 'Standard/subna
   <!-- Bulk actions block -->
   <?php /* Pass along the simple array of actions defined in columns.inc. */ ?>
   <?= $this->element('bulk/bulk', ['bulkActions' => $bulkActions]); ?>
-<?php endif; ?>  
-  
+<?php endif; ?>
+
 <?php if(isset($vv_searchable_attributes)): ?>
   <!-- Filters block -->
   <?php 
@@ -236,7 +270,7 @@ if(!empty($subnav) && file_exists(ROOT . DS . 'templates' . DS . 'Standard/subna
   ?>
   <?= $this->element('filter/filter', $filterArgs); ?>
 <?php endif; ?>
-
+  
 <!-- Index table -->
 <div class="table-container">
   <?php 
@@ -298,10 +332,19 @@ if(!empty($subnav) && file_exists(ROOT . DS . 'templates' . DS . 'Standard/subna
         <?php endforeach; ?>
       </tr>
     </thead>
-    <tbody>
+    <?php
+      $tbodyAttrs = $canReorder ? [
+        'data-reorder-url'         => $vv_reorder_url,
+        'data-reorder-model'       => $modelsName,
+        'data-reorder-parent-attr' => $vv_reorder_parent_attr ?? null,
+        'data-reorder-parent-id'   => $vv_reorder_parent_id ?? null,
+        'data-reorder-error'       => __d('error', 'api.reorder.failed'),
+      ] : [];
+    ?>
+    <tbody<?= $this->Html->templater()->formatAttributes($tbodyAttrs) ?>>
     <?php foreach($$tableName as $entity): ?>
-      <tr>
-      <?php 
+      <tr data-id="<?= $entity->id ?>">
+      <?php
         if(!empty($rowActions)) {
           // Action list for command menu dropdown / button listing
           $action_args = array();
@@ -420,18 +463,17 @@ if(!empty($subnav) && file_exists(ROOT . DS . 'templates' . DS . 'Standard/subna
       ?>  
       <?php foreach($indexColumns as $col => $cfg): ?>
         <?php
-          $cellClass = '';
+          $hasActionsContainer = $isFirstLink && !empty($rowActions);
+          
+          $cellClass = $col . '-cell';
           if(!empty($cfg['cssClass'])) {
-            $cellClass = $cfg['cssClass'];
+            $cellClass .= ' ' . $cfg['cssClass'];
           }
-          if($isFirstLink && !empty($rowActions)) {
-            if(!empty($cellClass)) {
-              $cellClass .= ' ';
-            }
-            $cellClass .= 'with-field-actions';
+          if($hasActionsContainer) {
+            $cellClass .= ' with-field-actions';
           }
         ?>
-        <td<?= !empty($cellClass) ? ' class="' . $cellClass . '"' : ''; ?>>
+        <td class="<?= $cellClass ?>">
           <?php
             $prefix = "";
             $suffix = "";
@@ -454,13 +496,21 @@ if(!empty($subnav) && file_exists(ROOT . DS . 'templates' . DS . 'Standard/subna
             }
             
             // Output the row actions if present
-            if($isFirstLink && !empty($rowActions)) {
+            if($hasActionsContainer) {
               print '<div class="field-actions-container">';
+              if($canReorder) {
+                // Provide a drag handle for drag-and-drop ordering.
+                print '<button type="button" class="reorder-handle" aria-label="' . __d('operation','reorder') . '">';
+                print '<em class="material-symbols-outlined" aria-hidden="true">drag_indicator</em>';
+                print '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>';
+                print '</button>';
+              }
               print '<div class="field-actions">';
               print $this->element('menuAction', $action_args);
               print '</div>';
             }
             
+            print '<div class="field-value">';
             switch($cfg['type']) {
               case 'boolean':
                 if(!empty($entity->$col) && $entity->$col) {
@@ -695,8 +745,9 @@ if(!empty($subnav) && file_exists(ROOT . DS . 'templates' . DS . 'Standard/subna
                 }
                 break;
             }
+            print '</div>'; // field-value
 
-            if($isFirstLink && !empty($rowActions)) {
+            if($hasActionsContainer) {
               print '</div>'; // field-actions-container
             }
           ?>
@@ -716,4 +767,12 @@ if(!empty($subnav) && file_exists(ROOT . DS . 'templates' . DS . 'Standard/subna
 /// columns.inc can disable pagination where not needed or appropriate
 if(!isset($pagination) || $pagination) {
   print $this->element("pagination");
+}
+
+if($canReorder) {
+  // Add the reorder scripts to the bottom JS block.
+  $this->Html->script([
+    'sortablejs/sortablejs-1.15.7.min.js',
+    'comanage/cm-reorder.js',
+  ], ['block' => true]);
 }

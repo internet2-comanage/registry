@@ -30,11 +30,11 @@ $indexColumns = [
     'type' => 'link',
     'sortable' => true
   ],
-  'plugin' => [
+  'ordr' => [
     'type' => 'echo',
     'sortable' => true
   ],
-  'ordr' => [
+  'plugin' => [
     'type' => 'echo',
     'sortable' => true
   ],

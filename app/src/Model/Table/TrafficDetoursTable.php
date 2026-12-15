@@ -92,6 +92,12 @@ class TrafficDetoursTable extends Table {
           'add' =>      ['platformAdmin'],
           'index' =>    ['platformAdmin']
         ]
+      ],
+      'api-ajax' => [
+        'entity' => [],
+        'table' => [
+          'reorder' => ['platformAdmin']
+        ]
       ]
     ]);
   }

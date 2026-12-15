@@ -90,6 +90,12 @@ class NormalizationsTable extends Table {
           'add' =>    false,
           'index' =>  ['platformAdmin', 'coAdmin']
         ]
+      ],
+      'api-ajax' => [
+        'entity' => [],
+        'table' => [
+          'reorder' => ['platformAdmin', 'coAdmin']
+        ]
       ]
     ]);
   }

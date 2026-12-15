@@ -141,6 +141,7 @@ class TermsAndConditionsTable extends Table {
         ],
         // Actions that operate over a table (ie: do not require an $id)
         'table' => [
+          'reorder' => ['platformAdmin', 'coAdmin']
         ]
       ],
       'api-ms' => [
