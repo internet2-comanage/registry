@@ -144,6 +144,12 @@ class EnrollmentFlowStepsTable extends Table {
             'EnrollmentFlowSteps'
           ]
         ]
+      ],
+      'api-ajax' => [
+        'entity' => [],
+        'table' => [
+          'reorder' => ['platformAdmin', 'coAdmin']
+        ]
       ]
     ]);
   }
