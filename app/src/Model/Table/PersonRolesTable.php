@@ -345,6 +345,17 @@ class PersonRolesTable extends Table {
                 'datesSequential',
                 ['errorField' => 'valid_from']);
 
+    // AR-PersonRole-8 If a Person Role is removed from a COU, any Group Memberships 
+    // in Groups for the COU must be removed first.
+
+    $rules->addUpdate([$this, 'ruleValidateCouGroups'],
+                      'validateCouGroups',
+                      ['errorField' => 'cou_id']);
+
+    $rules->addDelete([$this, 'ruleValidateCouGroupsDelete'],
+                      'validateCouGroups',
+                      ['errorField' => 'cou_id']);
+
     return $rules;
   }
 
@@ -634,6 +645,89 @@ class PersonRolesTable extends Table {
     }
 
     return true;
+  }
+
+  /**
+   * Application Rule to determine if a Person has any Group Memberships in the same COU
+   * 
+   * @since  COmanage Registry v5.4.0
+   * @param  Entity  $entity  Entity to be validated
+   * @param  array   $options Application rule options
+   * @return mixed            true if the Rule check passes, or an error string otherwise
+   */
+
+  public function ruleValidateCouGroups($entity, $options): bool|string {
+    // Before a Person Role can be deleted, any Group Memberships associated with Groups
+    // attached to the same COU must also be deleted.
+    
+    // We find the COU we are leaving from differently depending on if this is an
+    // update or a delete.
+
+    $oldCouId = null;
+
+    if(isset($options['deleteRequested']) && $options['deleteRequested']) {
+      $oldCouId = $entity->cou_id;
+    } elseif($entity->isDirty('cou_id')) {
+      $oldCouId = $entity->getOriginal('cou_id');
+    }
+
+    if($oldCouId) {
+      // First check if this Person has _another_ Person Role in the same COU. If they do,
+      // we can skip this rule.
+
+      $roleCount = $this->find()
+                        ->where([
+                          'person_id' => $entity->person_id,
+                          'cou_id' => $oldCouId,
+                          'id IS NOT' => $entity->id
+                        ])
+                        ->count();
+
+      if($roleCount == 0) {
+        // Pull the Person's Group Memberships so we can see if any are associated with $oldCouId
+
+        $groupMemberships = $this->People
+                                 ->GroupMembers
+                                 ->find()
+                                 ->where(['person_id' => $entity->person_id])
+                                 ->contain(['Groups'])
+                                 ->all();
+
+        // We only need one inappropriate Group Membership to fail, but we'll get a count to
+        // provide a more informative error to the admin.
+        
+        $invalidCount = 0;
+
+        foreach($groupMemberships as $gm) {
+          if(!$gm->group->isSystem()
+             && !empty($gm->group->cou_id) && $gm->group->cou_id == $oldCouId) {
+            $invalidCount++;
+          }
+        }
+
+        if($invalidCount > 0) {
+          return __d('error', 'PersonRoles.cou.members.invalid', [$invalidCount, $invalidCount, $oldCouId]);
+        }
+      }
+    }
+
+    return true;
+  }
+
+  /**
+   * Application Rule to determine if a Person has any Group Memberships in the same COU
+   * 
+   * @since  COmanage Registry v5.4.0
+   * @param  Entity  $entity  Entity to be validated
+   * @param  array   $options Application rule options
+   * @return mixed            true if the Rule check passes, or an error string otherwise
+   */
+
+  public function ruleValidateCouGroupsDelete($entity, $options): bool|string {
+    // There's no way to tell from the entity that a delete is progress (unlike isNew),
+    // so we wrap the call.
+
+    return $this->ruleValidateCouGroups($entity, $options += ['deleteRequested' => true]);
   }
 
   /**

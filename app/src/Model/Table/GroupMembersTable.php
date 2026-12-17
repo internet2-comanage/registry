@@ -194,6 +194,17 @@ class GroupMembersTable extends Table {
                       'isNestedMember',
                       ['errorField' => 'person_id']);
 
+    // AR-GroupMember-5 When a Group Memberships is created in a Group associated with a COU,
+    // the Person must have at least one Person Role in the COU.
+    $rules->addCreate([$this, 'ruleIsCouMember'],
+                      'isCouMember',
+                      ['errorField' => 'person_id']);
+
+    // AR-GroupMember-6 Once a Group Membership is created, neither the Group nor Person may be changed.
+    $rules->addUpdate([$this, 'ruleIsRelinked'],
+                      'isRelinked',
+                      ['errorField' => 'person_id']);
+
     return $rules;
   }
 
@@ -358,6 +369,67 @@ class GroupMembersTable extends Table {
       provisioningTargetId: $provisioningTargetId,
       job: $job
     );
+  }
+
+  /**
+   * Application Rule to determine if the Person is a member of the associated COU.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  Entity  $entity  Entity to be validated
+   * @param  array   $options Application rule options
+   * @return mixed            true if the Rule check passes, an error string otherwise
+   */
+
+  public function ruleIsCouMember($entity, $options): bool|string {
+    if(!empty($entity->group_id) && !empty($entity->person_id)) {
+      $group = $this->Groups->get($entity->group_id);
+
+      if(!empty($group->cou_id) && !$group->isSystem()) {
+        // This Group is associated with a COU, so check the Person Roles
+
+        $person = $this->People->get($entity->person_id, contain: ['PersonRoles']);
+
+        $couFound = false;
+
+        if(!empty($person->person_roles)) {
+          foreach($person->person_roles as $pr) {
+            if(!empty($pr->cou_id) && $pr->cou_id == $group->cou_id) {
+              $couFound = true;
+              break;
+            }
+          }
+        }
+
+        if(!$couFound) {
+          return __d('error', 'GroupMembers.cou.invalid', [$person->id, $group->cou_id]);
+        }
+      }
+    }
+
+    return true;
+  }
+
+  /**
+   * Application Rule to determine if the Person or Group has been changed.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  Entity  $entity  Entity to be validated
+   * @param  array   $options Application rule options
+   * @return mixed            true if the Rule check passes, an error string otherwise
+   */
+
+  public function ruleIsRelinked($entity, $options): bool|string {
+    // We don't allow the Group or Person to be changed after the Group Member is initially created
+    // because allowing this would significantly complicate the enforcement of other Application
+    // Rules, and there is no good reason to allow it.
+
+    // Note this is _not_ covered by GMR-3.
+
+    if($entity->isDirty('group_id') || $entity->isDirty('person_id')) {
+      return __d('error', 'GroupMembers.relinked');
+    }
+
+    return true;
   }
 
   /**

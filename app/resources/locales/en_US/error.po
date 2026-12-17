@@ -163,8 +163,14 @@ msgstr "Invalid status {0} provided for External Identity Role {1}"
 msgid "ExternalIdentitySources.annul.person_id"
 msgstr "There is no adopted Person ID associated with this Source Key, and so it cannot be annuled"
 
+msgid "GroupMembers.cou.invalid"
+msgstr "Person {0} does not have a Person Role in COU {1}"
+
 msgid "GroupMembers.nested"
 msgstr "This Group Membership was created via a Group Nesting and cannot be manually deleted"
+
+msgid "GroupMembers.relinked"
+msgstr "Neither the Person nor Group of a Group Membership may be modified"
 
 msgid "GroupNestings.active"
 msgstr "Group {0} is not active and so cannot be nested"
@@ -189,6 +195,9 @@ msgstr "Only Standard Groups may have parents"
 
 msgid "Groups.children"
 msgstr "Group has {0} child(ren) and cannot be deleted"
+
+msgid "Groups.cou.members.invalid"
+msgstr "{0} current Group Member{1,plural,=1{ is} other{s are}} not in COU {2}"
 
 msgid "Groups.name.co"
 msgstr "Standard Groups may not be named \"CO\""
@@ -375,6 +384,9 @@ msgstr "Required parameter '{0}' not provided"
 
 msgid "perm"
 msgstr "Permission Denied"
+
+msgid "PersonRoles.cou.members.invalid"
+msgstr "This Person is a Group Member in {0} Group{1,plural,=1{} other{s}} associated with COU {2}"
 
 msgid "PersonRoles.valid_from.after"
 msgstr "Valid From date must be earlier than Valid Through date"

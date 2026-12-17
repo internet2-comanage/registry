@@ -204,7 +204,11 @@ class GroupsTable extends Table {
       ],
       'parents' => [
         'type'  => 'parent'
-      ]
+      ],
+      'cous' => [
+        'type' => 'select',
+        'model' => 'Cous'
+      ],
     ]);
 
     $this->setFilterConfig([
@@ -589,6 +593,12 @@ class GroupsTable extends Table {
     $rules->addDelete([$this, 'ruleHasChildren'],
                       'hasChildrenDelete',
                       ['errorField' => 'parent_id']);
+    
+    // AR-Group-14 All Members of a Group associated with a COU must have at least one
+    // Person Role in the associated COU.
+    $rules->addUpdate([$this, 'ruleHasNonCouMembers'],
+                      'hasNonCouMembers',
+                      ['errorField' => 'cou_id']);
 
     // This is not an Application Rule per se, but the parent_id must be a valid
     // potential parent
@@ -1711,6 +1721,56 @@ class GroupsTable extends Table {
     
     if($count > 0) {
       return __d('error', 'Groups.children', [$count]);
+    }
+
+    return true;
+  }
+
+  /**
+   * Application Rule to determine if the group has existing Members in a different COU.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  Entity  $entity  Entity to be validated
+   * @param  array   $options Application rule options
+   * @return boolean          true if the Rule check passes, false otherwise
+   */
+  
+  public function ruleHasNonCouMembers($entity, $options) {
+    if($entity->isDirty('cou_id')
+       // If this is a new Group, there are no Group Members that need to be checked
+       && !empty($entity->id)
+       // This check only applies to Standard Groups
+       && !$entity->isSystem()) {
+      // If the COU is changed on the Group, make sure that all existing Group Members
+      // have at least one Person Role associated with the new cou_id. Status and
+      // validity dates are not evaluated when determining association.
+
+      // For Groups with a large number of Group Members we may need to rewrite this
+      // to work with PaginatedSqlIterator.
+
+      $members = $this->GroupMembers
+                      ->find()
+                      ->where(['group_id' => $entity->id])
+                      // This will pull only PersonRoles in the relevant COU
+                      ->contain(['People' => ['PersonRoles' => ['conditions' => ['cou_id' => $entity->cou_id]]]])
+                      ->all();
+
+      // Hash::extract doesn't seem to allow us to match on empty Person Roles
+      // (something like "{n}.person[person_roles=null]" seems like it should work but doesn't)
+      // so we'll walk the result set. Strictly speaking one match is enough to
+      // fail the rule, but we'll get the full count to return in the error message.
+
+      $invalidCount = 0;
+
+      foreach($members as $m) {
+        if(empty($m->person->person_roles)) {
+          $invalidCount++;
+        }
+      }
+
+      if($invalidCount > 0) {
+        return __d('error', 'Groups.cou.members.invalid', [$invalidCount, $invalidCount, $entity->cou_id]);
+      }
     }
 
     return true;

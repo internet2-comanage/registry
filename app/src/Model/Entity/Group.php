@@ -113,7 +113,7 @@ class Group extends Entity {
   
   public function isSystem(): bool {
     // For all intents and purposes, System groups are those that aren't Standard Groups.
-    return $this->group_type != GroupTypeEnum::Standard;
+    return !empty($this->group_type) && ($this->group_type != GroupTypeEnum::Standard);
   }
   
   /**

@@ -40,6 +40,10 @@ $indexColumns = [
     'type' => 'fk',
     'label' => __d('field', 'parent_id')
   ],
+  'cou_id' => [
+    'type' => 'fk',
+    'label' => __d('controller', 'Cous', [1])
+  ],
   'description' => [
     'type' => 'echo'
   ]

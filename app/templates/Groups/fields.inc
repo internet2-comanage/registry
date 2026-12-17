@@ -36,9 +36,15 @@ $fields = [
   'name' => $options,
   'description' => $options,
   'status' => $options,
+  'cou_id' => $options,
   'open' => $options,
   'nesting_mode_all' => $options
 ];
+
+if($vv_obj->isSystem()) {
+  // Maybe override default readonly status, the COU field cannot be edited on any System Group
+  $fields['cou_id']['readonly'] = true;
+}
 
 $subnav = 'groups';
 

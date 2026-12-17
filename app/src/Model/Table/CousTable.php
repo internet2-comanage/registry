@@ -90,6 +90,7 @@ class CousTable extends Table {
     $this->hasMany('Departments');
     $this->hasMany('EnrollmentFlows');
     // AR-COU-6 If a COU is deleted, the special groups associated with the COU will also be deleted.
+    // Note this will also apply to Standard Groups linked to a COU.
     $this->hasMany('Groups')
          ->setDependent(true)
          ->setCascadeCallbacks(true);
