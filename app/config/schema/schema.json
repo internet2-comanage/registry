@@ -156,6 +156,7 @@
         "id": {},
         "co_id": {},
         "default_address_type_id": { "type": "integer", "foreignkey": { "table": "types", "column": "id" } },
+        "default_affiliation_type_id": { "type": "integer", "foreignkey": { "table": "types", "column": "id" } },
         "default_email_address_type_id": { "type": "integer", "foreignkey": { "table": "types", "column": "id" } },
         "default_identifier_type_id": { "type": "integer", "foreignkey": { "table": "types", "column": "id" } },
         "default_name_type_id": { "type": "integer", "foreignkey": { "table": "types", "column": "id" } },
@@ -176,6 +177,9 @@
         "person_picker_display_types": { "type": "boolean" },
         "person_picker_authz": { "type": "string", "size": 2 },
         "person_picker_limit": { "type": "integer" },
+        "person_role_empty_cou": { "type": "boolean" },
+        "person_role_sponsor_eligibility": { "type": "enum" },
+        "person_role_sponsor_group_id": { "type": "integer", "foreignkey": { "table": "groups", "column": "id" } },
         "tc_login_mode": { "type": "string", "size": 2 },
         "tc_return_url_allowlist": { "type": "text" },
         "theme_id": {},
@@ -202,8 +206,10 @@
         "co_settings_i7": { "columns": [ "default_telephone_number_type_id" ] },
         "co_settings_i8": { "columns": [ "default_url_type_id" ] },
         "co_settings_i9": { "columns": [ "email_delivery_address_type_id" ] },
-        "co_settings_i10": { "columns": [ "email_smtp_server_id" ] },
-        "co_settings_i11": { "needed": false, "columns": [ "theme_id" ]}
+        "co_settings_i10": { "needed": false, "columns": [ "email_smtp_server_id" ] },
+        "co_settings_i11": { "needed": false, "columns": [ "theme_id" ]},
+        "co_settings_i12": { "columns": [ "default_affiliation_type_id" ] },
+        "co_settings_i13": { "needed": false, "columns": [ "person_role_sponsor_group_id" ] }
       }
     },
     

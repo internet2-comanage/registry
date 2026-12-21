@@ -96,6 +96,12 @@
 
     $searchPeople = $this->request->getAttribute('webroot') . 'api/ajax/v2/people/pick?' . $targetKey . '=' . $targetValue;
 
+    // Append the search mode
+    $searchMode = $vv_field_arguments['autocomplete']['configuration']['mode']
+                  ?? \App\Lib\Enum\PeoplePickerModeEnum::All;
+
+    $searchPeople .= "&mode=" . $searchMode;
+
     // Form Submission name Attributes:
     // - Hidden Submission Input: Rendered as <input type="hidden" name="field-3" id="field-3-target" value="...">
     //   This is the actual field that will be submitted on form POST.

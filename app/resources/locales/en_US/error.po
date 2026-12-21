@@ -388,6 +388,9 @@ msgstr "Permission Denied"
 msgid "PersonRoles.cou.members.invalid"
 msgstr "This Person is a Group Member in {0} Group{1,plural,=1{} other{s}} associated with COU {2}"
 
+msgid "PersonRoles.sponsor.ineligible"
+msgstr "Sponsor is not eligible"
+
 msgid "PersonRoles.valid_from.after"
 msgstr "Valid From date must be earlier than Valid Through date"
 

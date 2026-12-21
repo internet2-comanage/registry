@@ -51,6 +51,7 @@ use \App\Lib\Enum\PermittedNameFieldsEnum;
 use \App\Lib\Enum\PermittedTelephoneNumberFieldsEnum;
 use \App\Lib\Enum\RequiredAddressFieldsEnum;
 use \App\Lib\Enum\RequiredNameFieldsEnum;
+use \App\Lib\Enum\SponsorModeEnum;
 
 class CoSettingsTable extends Table {
   use \App\Lib\Traits\AutoViewVarsTrait;
@@ -83,6 +84,10 @@ class CoSettingsTable extends Table {
          // Property is set so ruleValidateCO can find it. We don't use the
          // _id suffix to match Cake's default pattern.
          ->setProperty('default_address_type');
+    $this->belongsTo('DefaultAffiliationTypes')
+         ->setClassName('Types')
+         ->setForeignKey('default_affiliation_type_id')
+         ->setProperty('default_affiliation_type');
     $this->belongsTo('DefaultEmailAddressTypes')
          ->setClassName('Types')
          ->setForeignKey('default_email_address_type_id')
@@ -123,6 +128,10 @@ class CoSettingsTable extends Table {
       ->setClassName('Types')
       ->setForeignKey('person_picker_identifier_type_id')
       ->setProperty('person_picker_identifier_type');
+    $this->belongsTo('PersonRoleSponsorGroups')
+      ->setClassName('Groups')
+      ->setForeignKey('person_role_sponsor_group_id')
+      ->setProperty('person_role_sponsor_group');
     $this->belongsTo('Themes');
 
     $this->setDisplayField('co_id');
@@ -138,6 +147,10 @@ class CoSettingsTable extends Table {
       'defaultAddressTypes' => [
         'type' => 'type',
         'attribute' => 'Addresses.type'
+      ],
+      'defaultAffiliationTypes' => [
+        'type' => 'type',
+        'attribute' => 'PersonRoles.affiliation_type'
       ],
       'defaultEmailAddressTypes' => [
         'type' => 'type',
@@ -191,6 +204,14 @@ class CoSettingsTable extends Table {
       'personPickerIdentifierTypes' => [
         'type' => 'type',
         'attribute' => 'Identifiers.type'
+      ],
+      'personRoleSponsorEligibilities' => [
+        'type' => 'enum',
+        'class' => 'SponsorModeEnum'
+      ],
+      'personRoleSponsorGroups' => [
+        'type'  => 'select',
+        'model' => 'Groups'
       ],
       'requiredFieldsAddresses' => [
         'type' => 'enum',
@@ -257,6 +278,7 @@ class CoSettingsTable extends Table {
     $defaultSettings = [
       'co_id'                                => $coId,
       'default_address_type_id'              => null,
+      'default_affiliation_type_id'          => null,
       'default_email_address_type_id'        => null,
       'default_identifier_type_id'           => null,
       'default_name_type_id'                 => null,
@@ -273,6 +295,9 @@ class CoSettingsTable extends Table {
       'person_picker_display_types'          => true,
       'person_picker_authz'                  => PeoplePickerAuthzEnum::CoOrCouAdmin,
       'person_picker_limit'                  => 10,
+      'person_role_empty_cou'                => false,
+      'person_role_sponsor_eligibility'      => SponsorModeEnum::CoOrCouAdmin,
+      'person_role_sponsor_group_id'         => null,
       'required_fields_address'              => RequiredAddressFieldsEnum::Street,
       'required_fields_name'                 => RequiredNameFieldsEnum::Given,
       'search_global_limit'                  => DEF_GLOBAL_SEARCH_LIMIT,
@@ -293,16 +318,7 @@ class CoSettingsTable extends Table {
       // 'disable_expiration'         => false,
       // 'disable_ois_sync'           => false,
       // 'enable_normalization'       => true,
-      // 'enable_nsf_demo'            => false,
       // 'group_validity_sync_window' => DEF_GROUP_SYNC_WINDOW,
-      // 'invitation_validity'        => DEF_INV_VALIDITY,
-      // 'garbage_collection_interval'  => DEF_GARBAGE_COLLECT_INTERVAL,
-      // 'permitted_fields_name'      => PermittedNameFieldsEnum::HGMFS,
-      // 'required_fields_addr'       => RequiredAddressFieldsEnum::Street,
-      // 'required_fields_name'       => RequiredNameFieldsEnum::Given,
-      // 'sponsor_co_group_id'        => null,
-      // 'sponsor_eligibility'        => SponsorEligibilityEnum::CoOrCouAdmin,
-      // 'enable_empty_cou'           => false,
     ];
 
     // Check if we already have Settings for this CO
@@ -547,6 +563,11 @@ class CoSettingsTable extends Table {
     ]);
     $validator->allowEmptyString('default_address_type_id');
     
+    $validator->add('default_affiliation_type_id', [
+      'content' => ['rule' => 'isInteger']
+    ]);
+    $validator->allowEmptyString('default_affiliation_type_id');
+    
     $validator->add('default_email_address_type_id', [
       'content' => ['rule' => 'isInteger']
     ]);
@@ -626,6 +647,21 @@ class CoSettingsTable extends Table {
       'content' => ['rule' => ['comparison', '>', 0]]
     ]);
     $validator->notEmptyString('person_picker_limit');
+
+    $validator->add('person_role_empty_cou', [
+      'content' => ['rule' => ['boolean']]
+    ]);
+    $validator->allowEmptyString('person_role_empty_cou');
+
+    $validator->add('person_role_sponsor_eligibility', [
+      'content' => ['rule' => ['inList', SponsorModeEnum::getConstValues()]]
+    ]);
+    $validator->notEmptyString('person_role_sponsor_eligibility');
+
+    $validator->add('person_role_sponsor_group_id', [
+      'content' => ['rule' => 'isInteger']
+    ]);
+    $validator->allowEmptyString('person_role_sponsor_group_id');
 
     $validator->add('required_fields_address', [
       'content' => ['rule' => ['inList', RequiredAddressFieldsEnum::getConstValues()]]

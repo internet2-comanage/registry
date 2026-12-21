@@ -714,6 +714,21 @@ msgstr "Not Set"
 msgid "SetBooleanEnum.1"
 msgstr "Set"
 
+msgid "SponsorModeEnum.A"
+msgstr "CO or COU Admin"
+
+msgid "SponsorModeEnum.CA"
+msgstr "CO Admin"
+
+msgid "SponsorModeEnum.CG"
+msgstr "Group Member"
+
+msgid "SponsorModeEnum.CP"
+msgstr "Any Person"
+
+msgid "SponsorModeEnum.N"
+msgstr "None"
+
 msgid "StatusEnum.A"
 msgstr "Active"
 

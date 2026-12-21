@@ -30,6 +30,9 @@ declare(strict_types = 1);
 namespace App\Lib\Util;
 
 use Cake\ORM\TableRegistry;
+use \App\Lib\Enum\PeoplePickerModeEnum;
+use \App\Lib\Enum\SponsorModeEnum;
+use \App\Lib\Util\RoleUtilities;
 
 class SearchUtilities {
   // Currently, only clonable models support CRN and UUID searching.
@@ -294,12 +297,20 @@ class SearchUtilities {
    * 
    * @since  COmanage Registry v5.3.0
    * @param  int    $coId     CO ID
-   * @param  string $q        Query string
-   * @param  int    $groupId  Group ID context, if appropriate
-   * @return array            Array of search results, in a format suitable for the Person Picker API
+   * @param  RegistryAuthComponent  $auth Registry Auth Component for current request
+   * @param  string $mode           PeoplePickerModeEnum
+   * @param  string $q              Query string
+   * @param  int    $groupId        Group ID context, if appropriate
+   * @return array                  Array of search results, in a format suitable for the Person Picker API
    */
 
-  public static function pickerSearch(int $coId, string $q, ?int $groupId=null): array {
+  public static function pickerSearch(
+    \App\Controller\Component\RegistryAuthComponent $auth,
+    int $coId,
+    string $mode, 
+    string $q,
+    ?int $groupId=null
+  ): array {
     // pickerSearch is similar to globalSearch, but we simplify and streamline a few things.
 
     // $results tracks backend results on a Person basis
@@ -311,6 +322,17 @@ class SearchUtilities {
     $settings = $CoSettings->find()->where(['co_id' => $coId])->firstOrFail();
 
     $searchLimit = $settings->person_picker_limit;
+
+    // If $mode is PeoplePickerModeEnum::Sponsor, then we need to filter results in
+    // accordance with the CO Setting.
+
+    // We can use this as a default even if we're not in Sponsor mode because it just
+    // means "return everyone".
+    $filter = SponsorModeEnum::Person;
+
+    if($mode == PeoplePickerModeEnum::Sponsor) {
+      $filter = $settings->person_role_sponsor_eligibility;
+    }
 
     // We could configure the searchable models the same was as for Clonable and
     // Global Search, but for now it's only used here so we'll just define them here.
@@ -343,18 +365,52 @@ class SearchUtilities {
         foreach($searchResults as $r) {
           // We might get multiple hits for the same Person, especially (eg) from Name tokens
           if(empty($results[$r->person_id])) {
-            // Re-get the record with the associated models the Picker needs
+            // Check if this Person meets the configured filter. Note by applying the filter
+            // after the search is run, there are scenarios where the backend will hit the
+            // search limit but the returned results will be much fewer. We do it this way
+            // because it is simpler to implement and we already may be returning fewer
+            // search results than the limit because of how search is implemented.
 
-            $results[$r->person_id] = $People->get($r->person_id, contain: $displayModels);
+            // There is similar logic in PersonRolesTable::ruleValidateSponsor.
+            $keep = false;
 
-            if($groupId) {
-              // If this Person is a member of the requested Group, pass a flag so the
-              // Picker knows to disable it
+            switch($filter) {
+              case SponsorModeEnum::CoAdmin:
+                $keep = RoleUtilities::isCoAdmin($r->person_id);
+                break;
+              case SponsorModeEnum::CoOrCouAdmin:
+                $keep = RoleUtilities::isCoOrCouAdmin($r->person_id);
+                break;
+              case SponsorModeEnum::GroupMember:
+                if(!empty($settings->person_role_sponsor_group_id)) {
+                  $keep = RoleUtilities::isGroupMember(
+                    $r->person_id,
+                    $settings->person_role_sponsor_group_id
+                  );
+                }
+                break;
+              case SponsorModeEnum::Person:
+                $keep = true;
+                break;
+              case SponsorModeEnum::None:
+                $keep = false;
+                break;
+            }
 
-              $results[$r->person_id]->is_group_member = $People->GroupMembers->isMember(
-                $groupId,
-                $r->person_id
-              );
+            if($keep) {
+              // Re-get the record with the associated models the Picker needs
+
+              $results[$r->person_id] = $People->get($r->person_id, contain: $displayModels);
+
+              if($groupId) {
+                // If this Person is a member of the requested Group, pass a flag so the
+                // Picker knows to disable it
+
+                $results[$r->person_id]->is_group_member = $People->GroupMembers->isMember(
+                  $groupId,
+                  $r->person_id
+                );
+              }
             }
           }
 

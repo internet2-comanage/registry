@@ -420,6 +420,7 @@ class ApiV2Controller extends AppController {
 
     $coId = $this->getCOID();
     $groupId = $this->getRequest()->getQuery('group_id');
+    $mode = $this->getRequest()->getQuery('mode') ?: \App\Lib\Enum\PeoplePickerModeEnum::All;
 
     $ret = [];
 
@@ -431,9 +432,11 @@ class ApiV2Controller extends AppController {
       // done that already
 
       $ret = SearchUtilities::pickerSearch(
-        (int)$coId,
-        (string)$q,
-        $groupId ? (int)$groupId : null
+        auth: $this->RegistryAuth,
+        coId: (int)$coId,
+        mode: $mode,
+        q: (string)$q,
+        groupId: $groupId ? (int)$groupId : null
       );
     }
 

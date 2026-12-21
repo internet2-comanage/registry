@@ -2366,6 +2366,19 @@ class PipelinesTable extends Table {
           $this->Cos->People->PersonRoles->saveOrFail($newentity, ['associated' => false]);
 
           $this->llog('trace', "Added PersonRole " . $newentity->id . " to Person from External Identity " . $externalIdentity->id);
+
+          // We created a new Person Role. If configured, expire any Person Role(s) is the specified COU.
+
+          if(!empty($pipeline->sync_replace_cou_id)) {
+            // We should always have a valid Person ID (if the Pipeline created a new Person
+            // it will have been done already), but we can't tell if that's what happened
+            // since this function doesn't receive enough context. As a result, we always call
+            // expire(), even though in some/many cases there will be nothing to expire.
+            
+            $this->llog('trace', "Expiring Person Role(s) in COU " . $pipeline->sync_replace_cou_id . " on Person " . $person->id . " for External Identity " . $externalIdentity->id);
+
+            $this->Cos->People->PersonRoles->expire(personId: $person->id, couId: $pipeline->sync_replace_cou_id);
+          }
         }
 
         // Now handle related models

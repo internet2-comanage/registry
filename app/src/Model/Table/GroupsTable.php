@@ -120,6 +120,8 @@ class GroupsTable extends Table {
     $this->hasMany('ChildGroups')
          ->setClassName('Groups')
          ->setForeignKey('parent_id');
+    $this->hasMany('CoSettingsSponsorGroups')
+         ->setForeignKey('person_role_sponsor_group_id');
     $this->hasMany('DepartmentAdministators')
          ->setClassName('Departments')
          ->setForeignKey('administrative_group_id');

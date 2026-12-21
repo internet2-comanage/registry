@@ -30,6 +30,7 @@ $fields = [
     'empty' => false
   ],
   'default_address_type_id',
+  'default_affiliation_type_id',
   'default_email_address_type_id',
   'default_identifier_type_id',
   'default_name_type_id',
@@ -68,6 +69,9 @@ $fields = [
   ],
   'person_picker_authz',
   'person_picker_limit',
+  'person_role_empty_cou',
+  'person_role_sponsor_eligibility',
+  'person_role_sponsor_group_id',
   'email_smtp_server_id',
   'email_delivery_address_type_id',
   'authn_events_api_disable',
@@ -89,3 +93,29 @@ if($vv_obj->co->isCOmanageCO()) {
     ]
   ]);
 }
+?>
+<script nonce="<?= $vv_js_nonce ?>">
+  // JS specific to these fields
+
+  function updateGadgets(isPageLoad) {
+    // Hide or show gadgets according to current state
+    var sponsor = document.getElementById('person-role-sponsor-eligibility').value;
+
+    if(sponsor == '<?= \App\Lib\Enum\SponsorModeEnum::GroupMember ?>') {
+      showFields(['person-role-sponsor-group-id'], isPageLoad);
+    } else {
+      hideFields(['person-role-sponsor-group-id'], isPageLoad);
+    }
+  }
+
+  $(function() {
+    // run on first load
+    updateGadgets(true);
+
+    // register onchange events
+    // note that underscores in field names above must be represented with hyphens here.
+    $('#person-role-sponsor-eligibility').change(function() {
+      updateGadgets();
+    });
+  });
+</script>

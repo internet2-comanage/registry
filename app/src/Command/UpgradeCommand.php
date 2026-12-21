@@ -113,7 +113,8 @@ class UpgradeCommand extends BaseCommand
     "5.4.0" => [
       'block' => false,
       'post' => [
-        'setDefaultEISDeleteAction'
+        'setDefaultEISDeleteAction',
+        'setDefaultPersonRoleSettings'
       ]
     ]
   ];
@@ -130,6 +131,7 @@ class UpgradeCommand extends BaseCommand
     'createDefaultGroups' => ['perCO' => true, 'perCOU' => true],
     'installMostlyStaticPages' => ['perCO' => true],
     'setDefaultEISDeleteAction' => ['perCO' => true],
+    'setDefaultPersonRoleSettings' => ['perCO' => true],
     'setDefaultPickerAuthz' => ['perCO' => true],
     'setupNormalizations' => ['perCO' => true]
   ];
@@ -576,6 +578,63 @@ class UpgradeCommand extends BaseCommand
   }
 
   /**
+   * Set the default External Identity Source Action on Delete
+   * 
+   * @since  COmanage Registry v5.4.0
+   * @param  int  $coId   CO ID
+   */
+
+  protected function setDefaultEISDeleteAction(int $coId) {
+    // The v4 behavior was effectively Update Status, but the initial v5 behavior
+    // was Soft Delete, so we'll use that as the upgrade default.
+
+    $ExternalIdentitySources = $this->getTableLocator()->get('ExternalIdentitySources');
+
+    $eis = $ExternalIdentitySources->find()->where([ 'co_id' => $coId ])->all();
+
+    if(!empty($eis)) {
+      foreach($eis as $e) {
+        if(empty($e->action_on_delete)) {
+          $e->action_on_delete = \App\Lib\Enum\EISDeleteActionEnum::SoftDelete;
+
+          $ExternalIdentitySources->saveOrFail($e);
+        }
+      }
+    }
+  }
+
+  /**
+   * Configure new Person Role CO Settings for each CO.
+   * 
+   * @since  COmanage Registry v5.4.0
+   * @param  int  $coId   CO ID
+   */
+
+  protected function setDefaultPersonRoleSettings(int $coId) {
+    // v5.4.0 adds
+    //  default_affiliation_type_id - Can be null
+    //  person_role_empty_cou - defaults to false
+    //  person_role_sponsor_eligibility - defaults to CoOrCouAdmin
+    //  person_role_sponsor_group_id - defaults to null
+
+    $CoSettingsTable = $this->getTableLocator()->get('CoSettings');
+
+    $settings = $CoSettingsTable->find()->where([ 'co_id' => $coId ])->first();
+
+    if($settings) {
+      if($settings->person_role_empty_cou === null) {
+        $settings->person_role_empty_cou = false;
+      }
+
+      if(empty($settings->person_role_sponsor_eligibility)) {
+        $settings->person_role_sponsor_eligibility = \App\Lib\Enum\SponsorModeEnum::CoOrCouAdmin;
+      }
+
+      $CoSettingsTable->saveOrFail($settings);
+    }
+  }
+
+  /**
    * Configure the default Person Picker authorization for each CO.
    * 
    * @since  COmanage Registry v5.3.0
@@ -602,32 +661,6 @@ class UpgradeCommand extends BaseCommand
       }
 
       $CoSettingsTable->saveOrFail($settings);
-    }
-  }
-
-  /**
-   * Set the default External Identity Source Action on Delete
-   * 
-   * @since  COmanage Registry v5.4.0
-   * @param  int  $coId   CO ID
-   */
-
-  protected function setDefaultEISDeleteAction(int $coId) {
-    // The v4 behavior was effectively Update Status, but the initial v5 behavior
-    // was Soft Delete, so we'll use that as the upgrade default.
-
-    $ExternalIdentitySources = $this->getTableLocator()->get('ExternalIdentitySources');
-
-    $eis = $ExternalIdentitySources->find()->where([ 'co_id' => $coId ])->all();
-
-    if(!empty($eis)) {
-      foreach($eis as $e) {
-        if(empty($e->action_on_delete)) {
-          $e->action_on_delete = \App\Lib\Enum\EISDeleteActionEnum::SoftDelete;
-
-          $ExternalIdentitySources->saveOrFail($e);
-        }
-      }
     }
   }
 

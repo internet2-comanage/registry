@@ -28,7 +28,8 @@
 $fields = [
   'cou_id',
   'affiliation_type_id' => [
-    'fieldLabel' => __d('field', 'affiliation')
+    'fieldLabel' => __d('field', 'affiliation'),
+    'default' => $vv_default_affiliation
   ],
   'status',
   'ordr',
@@ -46,7 +47,8 @@ foreach(['sponsor', 'manager'] as $f) {
     'autocomplete' => [
       'configuration' => [
         'action' => 'GET',
-        'for' => 'co'
+        'for' => 'co',
+        'mode' => \App\Lib\Enum\PeoplePickerModeEnum::{ucfirst($f)}
       ]
     ]
   ];

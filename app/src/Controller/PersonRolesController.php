@@ -65,6 +65,26 @@ class PersonRolesController extends MVEAController {
   }
 
   /**
+   * Callback run prior to the request render.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  EventInterface $event Cake Event
+   */
+
+  public function beforeRender(\Cake\Event\EventInterface $event) {
+    // MVEAController handles default types for most MVEAs, but PersonRoles doesn't quite fit the pattern,
+    // so we just set the default type here rather than add special case code there.
+
+    $CoSettings = TableRegistry::getTableLocator()->get('CoSettings');
+
+    $settings = $CoSettings->find()->where(['co_id' => $this->getCOID()])->firstOrFail();
+
+    $this->set('vv_default_affiliation', $settings->default_affiliation_type_id);
+
+    return parent::beforeRender($event);
+  }
+
+  /**
    * Set supplemental Flash messages.
    * 
    * @since  COmanage Registry v5.0.0

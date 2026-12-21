@@ -972,6 +972,7 @@ class RegistryAuthComponent extends Component
   }
   /**
    * Determine if the current user is a CO or COU Administrator within a CO.
+   * There is now a similar function in RoleUtilities.
    *
    * @since  COmanage Registry v5.3.0
    * @param  int  $coId CO ID
@@ -1016,6 +1017,7 @@ class RegistryAuthComponent extends Component
 
   /**
    * Determine if an identifier represents an administrator in the specified CO.
+   * There is now a similar function in RoleUtilities.
    *
    * @since  COmanage Registry v5.0.0
    * @param  string $identifier Identifier

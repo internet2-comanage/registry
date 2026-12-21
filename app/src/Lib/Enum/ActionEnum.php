@@ -66,6 +66,7 @@ class ActionEnum extends StandardEnum {
   const PersonMatchedPipeline         = 'MCPL';
   const PersonPipelineComplete        = 'CCPL';
   const PersonPipelineStarted         = 'SCPL';
+  const PersonRoleEditedExpiration    = 'ECRX';
   const PersonRoleRelinked            = 'LCPR';
   const PersonStatusRecalculated      = 'RCPS';
   const PetitionCreated               = 'CPPC';

@@ -479,6 +479,9 @@ msgstr "If checked, Authentication Events will not be recorded for API User logi
 msgid "CoSettings.default_address_type_id"
 msgstr "Default Address Type"
 
+msgid "CoSettings.default_affiliation_type_id"
+msgstr "Default Affiliation Type"
+
 msgid "CoSettings.default_email_address_type_id"
 msgstr "Default Email Address Type"
 
@@ -528,10 +531,22 @@ msgid "CoSettings.person_picker_authz"
 msgstr "Person Picker Authorization"
 
 msgid "CoSettings.person_picker_authz.desc"
-msgstr "See the <a href='XXX'>documentation</a> for considerations before changing this setting"
+msgstr "See the <a href='https://spaces.at.internet2.edu/x/KgCyGQ'>documentation</a> for considerations before changing this setting"
 
 msgid "CoSettings.person_picker_limit"
 msgstr "Person Picker Search Limit"
+
+msgid "CoSettings.person_role_empty_cou"
+msgstr "Allow Empty COU"
+
+msgid "CoSettings.person_role_empty_cou.desc"
+msgstr "If true, Person Roles may be created without a COU specified"
+
+msgid "CoSettings.person_role_sponsor_eligibility"
+msgstr "Sponsor Eligibility"
+
+msgid "CoSettings.person_role_sponsor_group_id"
+msgstr "Sponsor Eligibility Group"
 
 msgid "CoSettings.platform_env_mfa"
 msgstr "MFA Assertion Indicator"
@@ -864,13 +879,13 @@ msgid "MessageTemplates.body_html"
 msgstr "Message Body (HTML)"
 
 msgid "MessageTemplates.body_html.desc"
-msgstr "Body for message to be sent. See XXX LINK supported substitutions."
+msgstr "Body for message to be sent. See the <a href='https://spaces.at.internet2.edu/x/cgTBEQ'>documentation</a> for supported substitutions."
 
 msgid "MessageTemplates.body_text"
 msgstr "Message Body (Plain Text)"
 
 msgid "MessageTemplates.body_text.desc"
-msgstr "Body for message to be sent. See XXX LINK supported substitutions."
+msgstr "Body for message to be sent. See the <a href='https://spaces.at.internet2.edu/x/cgTBEQ'>documentation</a> for supported substitutions."
 
 msgid "MessageTemplates.bcc"
 msgstr "BCC"
@@ -897,7 +912,7 @@ msgid "MessageTemplates.subject"
 msgstr "Message Subject"
 
 msgid "MessageTemplates.subject.desc"
-msgstr "Subject line for message to be sent. See XXX LINK supported substitutions."
+msgstr "Subject line for message to be sent. See the <a href='https://spaces.at.internet2.edu/x/cgTBEQ'>documentation</a> for supported substitutions."
 
 msgid "MostlyStaticPages.body"
 msgstr "Body"

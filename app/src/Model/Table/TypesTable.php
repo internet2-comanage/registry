@@ -91,8 +91,22 @@ class TypesTable extends Table {
     
     // Define associations
     $this->belongsTo('Cos');
-    $this->hasMany('CoSettings')
+    $this->hasMany('CoSettingsDefaultAddressTypes')
+         ->setForeignKey('default_address_type_id');
+    $this->hasMany('CoSettingsDefaultAffiliationTypes')
+         ->setForeignKey('default_affiliation_type_id');
+    $this->hasMany('CoSettingsDefaultEmailAddressTypes')
+         ->setForeignKey('default_email_address_type_id');
+    $this->hasMany('CoSettingsDefaultIdentifierTypes')
+         ->setForeignKey('default_identifier_type_id');
+    $this->hasMany('CoSettingsDefaultNameTypes')
          ->setForeignKey('default_name_type_id');
+    $this->hasMany('CoSettingsDefaultPronounTypes')
+         ->setForeignKey('default_pronoun_type_id');
+    $this->hasMany('CoSettingsDefaultTelephoneTypes')
+         ->setForeignKey('default_telephone_type_id');
+    $this->hasMany('CoSettingsDefaultUrlTypes')
+         ->setForeignKey('default_url_type_id');
     $this->hasMany('Addresses');
     $this->hasMany('Contacts');
     $this->hasMany('Departments');

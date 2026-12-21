@@ -35,10 +35,14 @@ use \Cake\I18n\FrozenTime;
 use Cake\ORM\Entity;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
+use Cake\ORM\TableRegistry;
 use Cake\Validation\Validator;
+use \App\Lib\Enum\ActionEnum;
 use \App\Lib\Enum\GroupTypeEnum;
+use \App\Lib\Enum\SponsorModeEnum;
 use \App\Lib\Enum\StatusEnum;
 use \App\Lib\Util\PaginatedSqlIterator;
+use \App\Lib\Util\RoleUtilities;
 
 class PersonRolesTable extends Table {
   use \App\Lib\Traits\AutoViewVarsTrait;
@@ -126,6 +130,8 @@ class PersonRolesTable extends Table {
     
     $this->setPrimaryLink('person_id');
     $this->setRequiresCO(true);
+    // Models that AcceptCoId should be explicitly added to AppController::beforeFilter()
+    $this->setAcceptsCoId(true);
     $this->setRedirectGoal('self');
     $this->setAllowLookupPrimaryLink(['unfreeze']);
 
@@ -355,8 +361,70 @@ class PersonRolesTable extends Table {
     $rules->addDelete([$this, 'ruleValidateCouGroupsDelete'],
                       'validateCouGroups',
                       ['errorField' => 'cou_id']);
+    
+    // A Sponsor must be eligible. The People Picker will enforce this for the frontend
+    // but we need to verify on save for the API (and also in the unlikely event someone
+    // tries to bypass the picker).
+    $rules->add([$this, 'ruleValidateSponsor'],
+                'validateSponsor',
+                ['errorField' => 'sponsor_person_id']);
 
     return $rules;
+  }
+
+  /**
+   * Expire any roles for the specified Person ID. Specifically, set the status
+   * to Expired and set the valid through date to yesterday, if one was set.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  int  $personId       ]Person ID
+   * @param  int  $couId          COU ID to expire roles for, or null for any role
+   * @param  int  $actorPersonId  Person ID of actor, if interactive
+   */
+
+  public function expire(int $personId, ?int $couId=null, ?int $actorPersonId=null) {
+    // First look for any matching roles
+
+    $whereClause = [
+      'PersonRoles.person_id' => $personId,
+      'PersonRoles.status <>' => StatusEnum::Expired
+    ];
+
+    if($couId) {
+      $whereClause['PersonRoles.cou_id'] = $couId;
+    }
+
+    $roles = $this->find()
+                  ->where($whereClause)
+                  ->contain(['Cous'])
+                  ->all();
+
+    if(!empty($roles)) {
+      foreach($roles as $role) {
+        // To ensure consistency with validity dates, we blank out any future valid_from
+        // and set valid_through to one second ago.
+
+        if(!empty($role->valid_from) && $role->valid_from->isFuture()) {
+          $role->valid_from = null;
+        }
+
+        $role->valid_through = new FrozenTime(date('Y-m-d H:i:s',time()-1));
+
+        $role->status = StatusEnum::Expired;
+
+        $this->saveOrFail($role);
+
+        // Record history
+
+        $this->recordHistory(
+          $role,
+          ActionEnum::PersonRoleEditedExpiration,
+          !empty($role->cou->name) 
+          ? __d('result', 'PersonRoles.expired.cou', [$role->cou->name])
+          : __d('result', 'PersonRoles.expired')
+        );
+      }
+    }
   }
 
   /**
@@ -731,6 +799,61 @@ class PersonRolesTable extends Table {
   }
 
   /**
+   * Application Rule to determine if a Sponsor is eligible to be a Sponsor.
+   * 
+   * @since  COmanage Registry v5.4.0
+   * @param  Entity  $entity  Entity to be validated
+   * @param  array   $options Application rule options
+   * @return mixed            true if the Rule check passes, or an error string otherwise
+   */
+
+  public function ruleValidateSponsor($entity, $options): bool|string {
+    if(!empty($entity->sponsor_person_id)) {
+      // To validate a Sponsor, we need the CO Settings for the CO associated with this Person Role.
+      $person = $this->People->get($entity->person_id);
+
+      $CoSettings = TableRegistry::getTableLocator()->get('CoSettings');
+
+      $settings = $CoSettings->find()->where(['co_id' => $person->co_id])->firstOrFail();
+
+      $mode = $settings->person_role_sponsor_eligibility ?: SponsorModeEnum::Person;
+
+      // There is similar logic in SearchUtilities::pickerSearch.
+
+      switch($mode) {
+        case SponsorModeEnum::CoAdmin:
+          if(RoleUtilities::isCoAdmin($person->id)) {
+            return true;
+          }
+          break;
+        case SponsorModeEnum::CoOrCouAdmin:
+          if(RoleUtilities::isCoOrCouAdmin($person->id)) {
+            return true;
+          }
+        case SponsorModeEnum::GroupMember:
+          if(!empty($settings->person_role_sponsor_group_id)) {
+            if(RoleUtilities::isGroupMember(
+              $person->id,
+              $settings->person_role_sponsor_group_id
+            )) {
+              return true;
+            }
+          }
+          break;
+        case SponsorModeEnum::Person:
+          return true;
+          break;
+        case SponsorModeEnum::None:
+          break;
+      }
+
+      return __d('error', 'PersonRoles.sponsor.ineligible');
+    }
+
+    return true;
+  }
+
+  /**
    * Perform a keyword search.
    *
    * @since  COmanage Registry v5.0.0
@@ -791,6 +914,17 @@ class PersonRolesTable extends Table {
   
   public function validationDefault(Validator $validator): Validator {
     $schema = $this->getSchema();
+
+    // We need the current CO ID to dynamically set validation rules according
+    // to CoSettings.
+
+    if(!$this->curCoId) {
+      throw new \InvalidArgumentException(__d('error', 'coid'));
+    }
+
+    $CoSettings = TableRegistry::getTableLocator()->get('CoSettings');
+
+    $settings = $CoSettings->find()->where(['co_id' => $this->curCoId])->firstOrFail();
     
     $validator->add('person_id', [
       'content' => ['rule' => 'isInteger']
@@ -800,8 +934,12 @@ class PersonRolesTable extends Table {
     $validator->add('cou_id', [
       'content' => ['rule' => 'isInteger']
     ]);
-// XXX this should be dynamically set based on CO Settings
-    $validator->allowEmptyString('cou_id');
+
+    if($settings->person_role_empty_cou === true) {
+      $validator->allowEmptyString('cou_id');
+    } else {
+      $validator->notEmptyString('cou_id');
+    }
     
     $validator->add('affiliation_type_id', [
       'content' => ['rule' => 'isInteger']

@@ -291,6 +291,9 @@ msgstr "Installing default Mostly Static Pages for CO {0}"
 msgid "ug.tasks.setDefaultEISDeleteAction.co"
 msgstr "Setting default EIS Delete Action for CO {0}"
 
+msgid "ug.tasks.setDefaultPersonRoleSettings.co"
+msgstr "Setting default Person Role Settings for CO {0}"
+
 msgid "ug.tasks.setDefaultPickerAuthz.co"
 msgstr "Setting default Person Picker Authorization for CO {0}"
 
