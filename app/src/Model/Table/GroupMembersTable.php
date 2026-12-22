@@ -200,9 +200,20 @@ class GroupMembersTable extends Table {
                       'isCouMember',
                       ['errorField' => 'person_id']);
 
+    // GroupMembers is a bit unusual in that both primary links are required, whereas
+    // normally only one primary link may be specified. Because of this we need to add
+    // a couple of extra rules since GMR-1 and GMR-2 are not sufficient. (If we end up
+    // with more models like this, we could move these checks into RuleBuilderEventListener.)
+
     // AR-GroupMember-6 Once a Group Membership is created, neither the Group nor Person may be changed.
     $rules->addUpdate([$this, 'ruleIsRelinked'],
                       'isRelinked',
+                      ['errorField' => 'person_id']);
+
+    // Additionally, we need to verify that the two primary links are in the same CO.
+    // (ruleValidateCO uses the primary link as an "anchor", but that approach won't work here.)
+    $rules->addCreate([$this, 'ruleCrossCheckPrimaryLinks'],
+                      'crossCheckPrimaryLinks',
                       ['errorField' => 'person_id']);
 
     return $rules;
@@ -369,6 +380,28 @@ class GroupMembersTable extends Table {
       provisioningTargetId: $provisioningTargetId,
       job: $job
     );
+  }
+
+  /**
+   * Application Rule to determine if the Person or Group are in the same CO.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  Entity  $entity  Entity to be validated
+   * @param  array   $options Application rule options
+   * @return mixed            true if the Rule check passes, an error string otherwise
+   */
+
+  public function ruleCrossCheckPrimaryLinks($entity, $options): bool|string {
+    // Verify that person_id and group_id are in the same CO.
+
+    $personCO = $this->People->findCoForRecord($entity->person_id);
+    $groupCO = $this->Groups->findCoForRecord($entity->group_id);
+
+    if(!$personCO || !$groupCO || ($personCO != $groupCO)) {
+      return __d('error', 'rule.CrossCheckPrimaryLinks.mismatch');
+    }
+
+    return true;
   }
 
   /**

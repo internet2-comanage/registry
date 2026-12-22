@@ -439,6 +439,9 @@ msgstr "All records must have the same Primary Link"
 msgid "test.connection"
 msgstr "Connection Error"
 
+msgid "rule.CrossCheckPrimaryLinks.mismatch"
+msgstr "COs for Primary Keys do not match"
+
 msgid "rule.ValidateCo.errorField"
 msgstr "errorField not set in ruleValidateCO"
 
