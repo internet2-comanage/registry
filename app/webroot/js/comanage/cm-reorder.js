@@ -71,7 +71,9 @@
   function renumberOrdrCells(tbody) {
     tbody.querySelectorAll('tr[data-id]').forEach((tr, i) => {
       const cell = tr.querySelector('.ordr-cell .field-value');
-      if(cell) cell.textContent = i + 1;
+      if(cell) {
+        cell.textContent = i + 1;
+      } 
     });
   }
 
@@ -108,7 +110,9 @@
     });
 
     async function commit(ids, revert = null, rows = []) {
-      if(saving) return;
+      if(saving) {
+        return;
+      }
       saving = true;
       sortable.option('disabled', true);
       rows.forEach(tr => tr.classList.add('reorder-saving'));
@@ -120,7 +124,9 @@
         sortable.sort(ids, true);
         renumberOrdrCells(tbody);
       } catch (err) {
-        if(revert) revert();
+        if(revert) {
+          revert();
+        }
         reportError(err.message);
       } finally {
         rows.forEach(tr => tr.classList.remove('reorder-saving'));
@@ -147,7 +153,9 @@
       }
 
       const link = e.target.closest('.reorder-move');
-      if(!link) return;
+      if(!link) {
+        return;
+      }
 
       e.preventDefault();
       e.stopPropagation();
@@ -158,7 +166,9 @@
       const from = ids.indexOf(row.dataset.id);
       const to = link.classList.contains('reorder-move-up') ? from - 1 : from + 1;
 
-      if(from < 0 || to < 0 || to >= ids.length) return;
+      if(from < 0 || to < 0 || to >= ids.length) {
+        return;
+      }
 
       [ids[from], ids[to]] = [ids[to], ids[from]];
       commit(ids, null, [row]);
@@ -166,10 +176,14 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    if(typeof Sortable === 'undefined' || typeof csrfToken === 'undefined') return;
+    if(typeof Sortable === 'undefined' || typeof csrfToken === 'undefined') {
+      return;
+    }
 
     const tbodies = document.querySelectorAll('tbody[data-reorder-url][data-reorder-model]');
-    if(!tbodies.length) return;
+    if(!tbodies.length) {
+      return;
+    }
 
     // Swallow the release that ends a drag, wherever the pointer lands so as not to 
     // accidentally trigger a row click (or mouseup).
