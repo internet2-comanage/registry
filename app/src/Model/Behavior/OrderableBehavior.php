@@ -88,4 +88,85 @@ class OrderableBehavior extends Behavior
       }
     }
   }
+
+  /**
+   * Reorder records - used with drag-and-drop and move-up/move-down actions.
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  string|null $parentFk     Parent foreign key, or null if the table has no primary links
+   * @param  int|null    $parentId     Parent record ID, or null if the table has no primary links
+   * @param  array       $ids          Record IDs in the desired ascending order
+   * @return array                     IDs of records whose order changed
+   * @throws \InvalidArgumentException If the parent is invalid or $ids doesn't match the current records
+   * @throws \RuntimeException         If a record is read only or the result would have duplicate ordr values
+   */
+
+  public function reorder(?string $parentFk, ?int $parentId, array $ids): array {
+    $Table = $this->table();
+    $primaryLinks = method_exists($Table, 'getPrimaryLinks') ? $Table->getPrimaryLinks() : [];
+
+    if(empty($primaryLinks)) {
+      // The model has no parent (e.g. platform-level configuration), so the scope is the whole table
+      $conditions = [];
+      $scope = $Table->getTable();
+    } elseif($parentFk && in_array($parentFk, $primaryLinks, true) && $parentId > 0) {
+      // Scope is the parent, and the $parentFk is one of the primary link columns
+      $conditions = [$parentFk => $parentId];
+      $scope = "$parentFk=$parentId";
+    } else {
+      throw new \InvalidArgumentException(__d('error', 'reorder.parent', ["$parentFk=$parentId", $Table->getTable()]));
+    }
+
+    // Convert the ids to integers for easier comparison.
+    $ids = array_map('intval', $ids);
+
+    $entities = $Table->find()
+      ->where($conditions)
+      ->all()
+      ->indexBy('id')
+      ->toArray();
+
+    // The submitted IDs must be exactly the current records in scope,
+    // otherwise the requesting page is stale or the request was tampered with.
+    $existing = array_keys($entities);
+    $submitted = $ids;
+    sort($existing);
+    sort($submitted);
+
+    if(empty($ids) || $existing !== $submitted) {
+      throw new \InvalidArgumentException(__d('error', 'reorder.mismatch', [$scope]));
+    }
+
+    // Work out which records actually change, and make sure none are read only.
+    $changes = [];
+
+    foreach($ids as $i => $id) {
+      $newOrdr = $i + 1;
+
+      if((int)$entities[$id]->ordr !== $newOrdr) {
+        if(method_exists($entities[$id], 'isReadOnly') && $entities[$id]->isReadOnly()) {
+          throw new \RuntimeException(__d('error', 'edit.readonly'));
+        }
+
+        $changes[$id] = $newOrdr;
+      }
+    }
+
+    if(empty($changes)) {
+      return [];
+    }
+
+    // Save all changes or none
+    $Table->getConnection()->transactional(function() use ($Table, $entities, $changes) {
+      foreach($changes as $id => $newOrdr) {
+        $entities[$id]->ordr = $newOrdr;
+        // Skip application rules: rows are renumbered one at a time, so a table that requires
+        // unique ordr values (e.g. EnrollmentFlowSteps) would fail partway through when the
+        // ordr values collide and the rules are enforced. Only ordr is changing, so this should be safe.
+        $Table->saveOrFail($entities[$id], ['checkRules' => false]);
+      }
+    });
+
+    return array_keys($changes);
+  }
 }

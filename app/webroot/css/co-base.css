@@ -2811,6 +2811,44 @@ td .alert {
 .history-table th {
   font-weight: normal;
 }
+.reorder-handle {
+  position: relative;
+  z-index: 10;
+  background: none;
+  border: 0;
+  padding: 1em 0 1em 1em; 
+  cursor: grab !important;
+  touch-action: none;
+  color: var(--cmg-color-link);
+}
+.reorder-handle:hover { 
+  color: inherit; 
+}
+.reorder-handle:focus-visible { 
+  outline: 2px solid currentColor; 
+  outline-offset: 2px; 
+}
+.reorder-handle:active,
+.is-dragging button.reorder-handle { 
+  cursor: grabbing !important;
+}
+.reorder-handle .spinner-border,
+tr.reorder-saving .reorder-handle em { 
+  display: none; 
+}
+tr.reorder-saving .reorder-handle .spinner-border { 
+  display: inline-block; 
+}
+tbody tr[data-id]:first-child li.action-list-item:has(a.reorder-move-up),
+tbody tr[data-id]:last-child  li.action-list-item:has(a.reorder-move-down) {
+  display: none;
+}
+/* Add a border above the first visible move item, but only when other actions exist */
+li.action-list-item + li.action-list-item:has(a.reorder-move-up),
+tbody tr[data-id]:first-child li.action-list-item + li.action-list-item:has(a.reorder-move-up) + li.action-list-item:has(a.reorder-move-down) {
+  border-top: 1px solid var(--cmg-color-bg-007);
+  margin-top: 0.25rem;
+}
 /* LOADING ANIMATION & SKELETONS */
 @keyframes loading {
   0%   { opacity: 0.3; }

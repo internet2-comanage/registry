@@ -26,22 +26,26 @@
  */
 
 $indexColumns = [
-  'ordr' => [
-    'type' => 'echo'
-  ],
   'attribute' => [
-    'type' => 'link'
+    'type' => 'link',
+    'sortable' => true
+  ],
+  'ordr' => [
+    'type' => 'echo',
+    'sortable' => true
   ],
   'comparison' => [
     'type' => 'enum',
     'class' => 'ComparisonEnum'
   ],
   'pattern' => [
-    'type' => 'echo'
+    'type' => 'echo',
+    'sortable' => true
   ],
   'affiliation_type_id' => [
     'type' => 'fk',
     'label' => __d('field', 'affiliation'),
+    'sortable' => true
   ]
 ];
 

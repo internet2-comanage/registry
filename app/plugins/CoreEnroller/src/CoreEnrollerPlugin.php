@@ -43,9 +43,9 @@ class CoreEnrollerPlugin extends BasePlugin
             'CoreEnroller',
             ['path' => '/core-enroller'],
             function (RouteBuilder $builder) {
-                // Add custom routes here
-
-                $builder->fallbacks();
+              // Add custom routes here
+              $builder->applyMiddleware('csrf');
+              $builder->fallbacks();
             }
         );
         parent::routes($routes);

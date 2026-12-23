@@ -34,7 +34,7 @@ use App\Controller\StandardPluginController;
 class PersonRoleMappingsController extends StandardPluginController {
   protected array $paginate = [
     'order' => [
-      'PersonRoleMappings.id' => 'asc'
+      'PersonRoleMappings.ordr' => 'asc'
     ]
   ];
 }

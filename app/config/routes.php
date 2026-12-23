@@ -144,6 +144,10 @@ $routes->scope('/api/ajax/v2',
     '/people/pick',
     ['controller' => 'ApiV2', 'action' => 'pick', 'model' => 'people']);
   $builder->post(
+    '/{model}/reorder', 
+    ['controller' => 'ApiV2', 'action' => 'reorder'],
+    'reorder');
+  $builder->post(
     '/terms_and_conditions/record/{id}',
     ['controller' => 'ApiV2', 'action' => 'recordTAndC', 'model' => 'terms_and_conditions'])
     ->setPass(['id'])

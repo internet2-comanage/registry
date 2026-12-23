@@ -374,10 +374,14 @@ class RegistryAuthComponent extends Component
     $pluginName = $controller->getPlugin();
     
     /** var string $modelsName */
+    // Used below for the Petitions approver check
     $modelsName = ($pluginName ? "$pluginName." : "") . $controller->getName();
-    /** var Cake\ORM\Table $table */
-    $table = $controller->getTableLocator()->get($modelsName);
     
+    /** var Cake\ORM\Table $table */
+    // Use the controller's default table rather than looking it up by $modelsName. For
+    // ApiV2 requests on plugin models, ControllerFactory resets the controller's plugin
+    // via setRequest(), so $modelsName would lack the plugin prefix.
+    $table = $controller->fetchTable();
 
     // Determine the characteristics of the current user, which map to authorizations
     $currentAuthz = [
