@@ -171,6 +171,9 @@ msgstr "Removal of Group Nesting {0} queued"
 msgid "IdentifierAssignments.assigned.already"
 msgstr "Identifiers Already Assigned ({0})"
 
+msgid "IdentifierAssignments.assigned.empty"
+msgstr "Empty Identifiers Generated ({0})"
+
 msgid "IdentifierAssignments.history"
 msgstr "Identifier Auto Assigned: {0} ({1}, {2})"
 

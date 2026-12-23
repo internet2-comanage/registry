@@ -101,6 +101,10 @@ class IdentifierAssignmentsController extends StandardPluggableController {
           if(!empty($results['already'])) {
             $this->Flash->information(__d('result', 'IdentifierAssignments.assigned.already', implode(',', array_keys($results['already']))));
           }
+          
+          if(!empty($results['empty'])) {
+            $this->Flash->information(__d('result', 'IdentifierAssignments.assigned.empty', implode(',', array_keys($results['empty']))));
+          }
         }
       }
       catch(\Exception $e) {

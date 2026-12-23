@@ -150,6 +150,7 @@ class IdentifierAssignmentsTable extends Table {
    * @param  bool   $provision      Whether or not to run provisioners after assignment
    * @return array                  'already': Identifiers already assigned, keyed by IA description
    *                                'assigned': Identifiers newly assigned, keyed by IA description
+   *                                'empty': Identifiers not assigned but allowed to be empty, keyed by IA description
    *                                'errors': Errors, keyed by IA description
    */
 
@@ -161,6 +162,7 @@ class IdentifierAssignmentsTable extends Table {
     $ret = [
       'already'   => [],
       'assigned'  => [],
+      'empty'     => [],
       'errors'    => []
     ];
 
@@ -260,17 +262,18 @@ class IdentifierAssignmentsTable extends Table {
           // RuntimeException: Plugin could not assign an Identifier
 
           $this->llog('debug', "Identifier '".$ia->description."' assignment failed for $entityType $entityId due to plugin: " . $e->getMessage());
-          $ret['errors'][$ia->description] = $e->getMessage();
 
           if(isset($ia->allow_empty) && $ia->allow_empty) {
-            // Failure of this Identifier Assignment does not throw an Exception,
-            // but we'll report it in the error set since we don't have another place
-            // to put it
+            // Failure of this Identifier Assignment does not throw an Exception.
+
             $this->llog('debug', "Identifier '".$ia->description."' assignment allow_empty is true, will not rollback");
+            $ret['empty'][$ia->description] = $e->getMessage();
 
             $cxn->commit();
           } else {
             // Failure of this Identifier Assignment will cause (eg) a Pipeline to fail
+            
+            $ret['errors'][$ia->description] = $e->getMessage();
 
             $cxn->rollback();
           }
