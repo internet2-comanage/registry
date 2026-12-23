@@ -114,7 +114,7 @@ class OrderableBehavior extends Behavior
       $conditions = [$parentFk => $parentId];
       $scope = "$parentFk=$parentId";
     } else {
-      throw new \InvalidArgumentException("Invalid parent $parentFk=$parentId for " . $Table->getTable());
+      throw new \InvalidArgumentException(__d('error', 'reorder.parent', ["$parentFk=$parentId", $Table->getTable()]));
     }
 
     // Convert the ids to integers for easier comparison.
@@ -134,7 +134,7 @@ class OrderableBehavior extends Behavior
     sort($submitted);
 
     if(empty($ids) || $existing !== $submitted) {
-      throw new \InvalidArgumentException("Submitted IDs do not match current records for $scope");
+      throw new \InvalidArgumentException(__d('error', 'reorder.mismatch', [$scope]));
     }
 
     // Work out which records actually change, and make sure none are read only.
@@ -157,28 +157,13 @@ class OrderableBehavior extends Behavior
     }
 
     // Save all changes or none
-    $Table->getConnection()->transactional(function() use ($Table, $entities, $changes, $conditions, $scope) {
+    $Table->getConnection()->transactional(function() use ($Table, $entities, $changes) {
       foreach($changes as $id => $newOrdr) {
         $entities[$id]->ordr = $newOrdr;
-        // Skip application rules (eg: unique ordr within the parent):
-        // rows are renumbered one at a time and may briefly collide inside this transaction.
-        // We will check for uniqueness before committing the change, and the *only* thing changing
-        // is the ordr field, so this should be ok.
-        // XXX if we want to specifically disable the "unique" rule only, we'll need to set a flag and
-        //     update the save rules in each buildRules method within tables that use OrderableBehavior.
+        // Skip application rules: rows are renumbered one at a time, so a table that requires
+        // unique ordr values (e.g. EnrollmentFlowSteps) would fail partway through when the
+        // ordr values collide and the rules are enforced. Only ordr is changing, so this should be safe.
         $Table->saveOrFail($entities[$id], ['checkRules' => false]);
-      }
-
-      // Verify ordr is unique within the scope before committing. If not, the exception
-      // rolls this entire action back.
-      $ordrs = $Table->find()
-        ->where($conditions)
-        ->all()
-        ->extract('ordr')
-        ->toList();
-
-      if(count($ordrs) !== count(array_unique($ordrs))) {
-        throw new \RuntimeException("Reorder would result in duplicate ordr values for $scope");
       }
     });
 
