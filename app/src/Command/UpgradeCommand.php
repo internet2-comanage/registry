@@ -59,7 +59,6 @@ class UpgradeCommand extends BaseCommand
    */
   private array $EnvSourceSpMode = [];
 
-
   // A list of known versions, must be semantic versioning compliant. The value
   // is a "blocker" if it is a version that prevents an upgrade from happening.
   // For example, if a user attempts to upgrade from 1.0.0 to 1.2.0, and 1.1.0
@@ -113,6 +112,9 @@ class UpgradeCommand extends BaseCommand
     "5.4.0" => [
       'block' => false,
       'post' => [
+        // We don't run assignEIStatus because for large deplayments it could take a while,
+        // so we want the admins to decide how to deal with it
+        // 'assignEIStatus'
         'setDefaultEISDeleteAction',
         'setDefaultPersonRoleSettings'
       ]
@@ -123,6 +125,7 @@ class UpgradeCommand extends BaseCommand
   // to make them easier to use regardless of context (pre/post/manual).
 
   protected $taskParams = [
+    'assignEIStatus' => ['global' => true],
     'assignEnvSourceMvaDelimiter' => ['global' => true],
     'assignUuids' => ['global' => true],
     'buildGroupTree' => ['global' => true],
@@ -398,6 +401,67 @@ class UpgradeCommand extends BaseCommand
   }
 
   /**
+   * Assign External Identity and External Identity Role status to records that are null.
+   * 
+   * @since  COmanage Registry v5.4.0
+   */
+
+  protected function assignEIStatus() {
+    // We could use updateAll, but then we'd still need to recalculate External Identity
+    // status and we'd need a way to track which records to call that for. Also, it's not
+    // clear that we want to update the changelog archives.
+
+    // So instead we pull all External Identities that need updating. Updating the status
+    // on each will trigger ExternalIdentity::recalculateStatus(), which may fail on records
+    // with multiple EI Roles with null status, but should succeed once the final record is
+    // processed.
+
+    $EIRoles = $this->getTableLocator()->get('ExternalIdentityRoles');
+
+    $iterator = new PaginatedSqlIterator(
+      table: $EIRoles,
+      conditions: [
+        'status IS NULL'
+      ]
+    );
+
+    $count = $iterator->count();
+
+    $this->io->out(__d('information', 'ug.tasks.assignEIStatus.count', [$count]));
+
+    foreach($iterator as $entity) {
+      try {
+        // We use updateAll with only one record as a bit of a hack... if we patch the entity and
+        // save it, Cake will run the usual callbacks, which will cause recalculateStatus to run,
+        // which will throw a TypeError. This will cause the save() to roll back. (We want the save
+        // to commit even though the callback fails.) Since updateAll skips aftersave callbacks,
+        // this process works successfully.
+
+        $EIRoles->updateAll(
+          [ 'status' => \App\Lib\Enum\StatusEnum::Active ],
+          [ 'id' => $entity->id ]
+        );
+
+        // Note where an External Identity has more than one Role with null value, recalculateStatus
+        // will throw a TypeError (which we catch below and ignore) until all Roles are corrected.
+
+        $newStatus = $EIRoles->ExternalIdentities->recalculateStatus($entity->external_identity_id);
+
+        $this->io->out(__d('information', 'ug.tasks.assignEIStatus.done', [$entity->id, $newStatus]));
+      }
+      catch(\TypeError $e) {
+        // There is at least one other null status, so ExternalIdentityStatusEnum::rank
+        // will fail; we'll just ignore this for now
+
+        $this->io->out(__d('information', 'ug.tasks.assignEIStatus.pending', [$entity->id]));
+      }
+      catch(\Exception $e) {
+        $this->io->err($entity->id  . ": " . $e->getMessage());
+      }
+    }
+  }
+
+  /**
    * Assign UUIDs for existing duplicatable objects.
    * 
    * @since  COmanage Registry v5.2.0
@@ -434,7 +498,6 @@ class UpgradeCommand extends BaseCommand
       }
     }
   }
-
 
   /**
    * Cache the SP Mode for all EnvSource instances.

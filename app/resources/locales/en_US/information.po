@@ -264,6 +264,18 @@ msgstr "Mapping EnvSource SP modes to multi-value delimiters"
 msgid "ug.tasks.assignEnvSourceMvaDelimiter.co"
 msgstr "Map the EnvSource SP Mode to Multi Value Delimitier for CO {0}"
 
+msgid "ug.tasks.assignEIStatus"
+msgstr "Assigning status to External Identity Roles with null status"
+
+msgid "ug.tasks.assignEIStatus.count"
+msgstr "Updating {0} External Identity Roles..."
+
+msgid "ug.tasks.assignEIStatus.done"
+msgstr "{0}: External Identity recalculated to {1}"
+
+msgid "ug.tasks.assignEIStatus.pending"
+msgstr "{0}: Did not recalculate status"
+
 msgid "ug.tasks.assignUuids"
 msgstr "Assigning UUIDs (this may take a while for larger deployments)"
 

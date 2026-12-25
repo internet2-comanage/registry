@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.internet2.edu/COmanage/registry/blob/5.3.0/app/availableplugins/SqlConnector/config/message.json",
+  "$id": "https://github.com/internet2-comanage/registry/blob/main/app/availableplugins/ApiConnector/resources/schemas/apiprovisioner-message.json",
   "title": "COmanage API Provisioner Message Format",
   "description": "COmanage API Provisioner Message Format",
   
