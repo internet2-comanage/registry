@@ -27,13 +27,13 @@
 
 declare(strict_types=1);
 
-namespace CoreServer\Model\Table;
+namespace LdapConnector\Model\Table;
 
 use App\Lib\Enum\SuspendableStatusEnum;
 use App\Lib\Enum\TableTypeEnum;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
-use CoreServer\Lib\Enum\LdapCommonCodesEnum;
+use LdapConnector\Lib\Enum\LdapCommonCodesEnum;
 use LDAP\Connection;
 
 class LdapServersTable extends Table {
@@ -44,6 +44,7 @@ class LdapServersTable extends Table {
   use \App\Lib\Traits\PrimaryLinkTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
+  use \LdapConnector\Lib\Traits\LdapMatchingRulesTrait;
 
   const int NETWORK_TIMEOUT = 10;
   const int LDAP_PROTOCOL_VERSION = 3;
@@ -118,7 +119,7 @@ class LdapServersTable extends Table {
 
     if(!$cxn) {
       throw new \RuntimeException(
-        __d('core_server', 'error.LdapServers.connect', [$server->ldap_server->serverurl]),
+        __d('ldap_connector', 'error.LdapServers.connect', [$server->ldap_server->serverurl]),
         LdapCommonCodesEnum::LDAP_CONNECT_ERROR
       );
     }
@@ -272,6 +273,8 @@ class LdapServersTable extends Table {
    * @since COmanage Registry v5.3.0
    */
   public function addEntry(\LDAP\Connection $cxn, string $dn, array $attributes): void {
+    // Remove values the LDAP server treats as equal, to avoid "Type or value exists"
+    $attributes = $this->uniqueAllAttributeValues($attributes);
     $attributes = $this->sanitizeAttributesForAdd($attributes);
     $attrKeys = array_keys($attributes);
 
@@ -376,6 +379,9 @@ class LdapServersTable extends Table {
    * @since COmanage Registry v5.3.0
    */
   public function modReplace(\LDAP\Connection $cxn, string $dn, array $attributes): void {
+    // Remove values the LDAP server treats as equal, to avoid "Type or value exists"
+    $attributes = $this->uniqueAllAttributeValues($attributes);
+
     $currentErrorReporting = error_reporting(0);
     $ok = @ldap_mod_replace($cxn, $dn, $attributes);
     error_reporting($currentErrorReporting);
@@ -714,7 +720,7 @@ class LdapServersTable extends Table {
     $validator->add('serverurl', [
       'validUrl' => [
         'rule' => ['custom', '/^ldaps?:\/\/.*/'],
-        'message' => __d('core_server', 'error.LdapServers.serverurl.valid')
+        'message' => __d('ldap_connector', 'error.LdapServers.serverurl.valid')
       ]
     ]);
 

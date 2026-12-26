@@ -48,6 +48,7 @@ class EduPersonSchemasTable extends Table
   use \App\Lib\Traits\QueryModificationTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
+  use \LdapConnector\Lib\Traits\LdapMatchingRulesTrait;
   use \LdapConnector\Lib\Traits\LdapObjectClassSchemaTrait;
 
   /**
@@ -394,7 +395,7 @@ class EduPersonSchemasTable extends Table
       }
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('eduPersonAffiliation', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -437,7 +438,7 @@ class EduPersonSchemasTable extends Table
       }
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('eduPersonScopedAffiliation', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -467,7 +468,7 @@ class EduPersonSchemasTable extends Table
       }
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('eduPersonEntitlement', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -507,7 +508,7 @@ class EduPersonSchemasTable extends Table
       }
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('eduPersonNickname', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -545,7 +546,7 @@ class EduPersonSchemasTable extends Table
       $vals[] = (string)$id->identifier;
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('eduPersonOrcid', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -622,7 +623,7 @@ class EduPersonSchemasTable extends Table
       $vals[] = (string)$id->identifier;
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('eduPersonPrincipalNamePrior', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;
@@ -675,7 +676,7 @@ class EduPersonSchemasTable extends Table
       }
     }
 
-    $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+    $vals = $this->uniqueAttributeValues('eduPersonUniqueId', array_filter($vals, static fn($v) => $v !== ''));
 
     if (!empty($vals)) {
       return $vals;

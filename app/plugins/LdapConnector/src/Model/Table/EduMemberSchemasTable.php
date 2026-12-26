@@ -49,6 +49,7 @@ class EduMemberSchemasTable extends Table {
   use \App\Lib\Traits\QueryModificationTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
+  use \LdapConnector\Lib\Traits\LdapMatchingRulesTrait;
   use \LdapConnector\Lib\Traits\LdapObjectClassSchemaTrait;
 
   /**
@@ -268,7 +269,7 @@ class EduMemberSchemasTable extends Table {
       }
     }
 
-    return array_values(array_unique($names));
+    return $this->uniqueAttributeValues('isMemberOf', $names);
   }
 
   /**
@@ -316,7 +317,7 @@ class EduMemberSchemasTable extends Table {
       }
     }
 
-    $values = array_values(array_unique(array_filter($values, static fn($v) => $v !== '')));
+    $values = $this->uniqueAttributeValues('hasMember', array_filter($values, static fn($v) => $v !== ''));
 
     if (!empty($values)) {
       return $values;

@@ -90,6 +90,8 @@ use Cake\Validation\Validation;
  *   ]
  * ]
  * </code>
+ *
+ * Classes using this trait must also use \LdapConnector\Lib\Traits\LdapMatchingRulesTrait.
  */
 trait PosixSchemaTrait
 {
@@ -187,13 +189,7 @@ trait PosixSchemaTrait
 
   /**
    * De-duplicate the values of a multi-valued attribute, dropping empty values.
-   *
-   * TODO: Once PR-476 (CO-3031) is merged, use LdapMatchingRulesTrait::uniqueAttributeValues()
-   *       here, so values are compared by the attribute's equality matching rule. Add
-   *       memberuid (caseExactIA5Match) and gecos (caseIgnoreIA5Match) to the RFC 2307
-   *       block of LdapMatchingRuleEnum at the same time. Until then array_unique() is
-   *       used, which compares case-sensitively. That is correct for memberUid, but does
-   *       not merge uid values differing only in case.
+   * Values are compared according to the attribute's LDAP equality matching rule.
    *
    * @param  string $attr   Attribute name
    * @param  array  $values Values
@@ -203,7 +199,8 @@ trait PosixSchemaTrait
   protected function uniquePosixValues(string $attr, array $values): array
   {
     $values = array_map(static fn($v) => trim((string)$v), $values);
+    $values = array_values(array_filter($values, static fn($v) => $v !== ''));
 
-    return array_values(array_unique(array_filter($values, static fn($v) => $v !== '')));
+    return (array)$this->uniqueAttributeValues($attr, $values);
   }
 }

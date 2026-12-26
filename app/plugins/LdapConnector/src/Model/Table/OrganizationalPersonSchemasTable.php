@@ -47,6 +47,7 @@ class OrganizationalPersonSchemasTable extends Table
   use \App\Lib\Traits\QueryModificationTrait;
   use \App\Lib\Traits\TableMetaTrait;
   use \App\Lib\Traits\ValidationTrait;
+  use \LdapConnector\Lib\Traits\LdapMatchingRulesTrait;
   use \LdapConnector\Lib\Traits\LdapObjectClassSchemaTrait;
 
   /**
@@ -607,7 +608,7 @@ class OrganizationalPersonSchemasTable extends Table
       }
 
       $vals = array_map(static fn($v) => (string)$v, $attrMap[$k]);
-      $vals = array_values(array_unique(array_filter($vals, static fn($v) => $v !== '')));
+      $vals = $this->uniqueAttributeValues((string)$k, array_filter($vals, static fn($v) => $v !== ''));
 
       $attrMap[$k] = $vals;
     }
@@ -639,7 +640,7 @@ class OrganizationalPersonSchemasTable extends Table
       }
 
       if (is_array($into[$k]) && is_array($v)) {
-        $into[$k] = array_values(array_unique(array_merge($into[$k], $v)));
+        $into[$k] = $this->uniqueAttributeValues((string)$k, array_merge($into[$k], $v));
       } else {
         $into[$k] = $v;
       }
