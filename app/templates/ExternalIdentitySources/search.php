@@ -48,74 +48,48 @@ if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
 
 <?= $this->element('flash') // Flash messages ?>
 
-<?php
-  if(!empty($vv_eis->plugin)) {
-    $pluginName = explode('.', $vv_eis->plugin)[0];
-    if($this->elementExists($pluginName . '.searchGuidelines')) {
-      print $this->element($pluginName . '.searchGuidelines');
-    }
-  }
-?>
-
 <?php if(empty($vv_search_attrs)): ?>
   <?= $this->element('notify/alert', [
     'message' => __d('information', 'ExternalIdentitySources.search.attrs.none'),
     'type' => 'information'
   ]) ?>
 <?php else: // vv_search_attrs ?>
-  <?php
-    // Begin the form
-    print $this->Form->create(null, [
-      'id'   => 'eis-search-form',
-      'type' => 'post'
-    ]);
-  ?>
   <?php if(count($vv_search_attrs) == 1): ?>
-    <?php // We have only a single search query, so render it gracefully. Currently that's true for FileSourceTable and ApiSourceTable. ?>
-    <?php  foreach($vv_search_attrs as $field => $label): ?>
-      <?php  $key = "search." . $field; ?>
+    <?php
+      // We have only a single search query, so render it gracefully. Currently that's true for Api, File, SQL and Env sources.
+      print $this->Form->create(null, [
+        'id'   => 'eis-search-form',
+        'type' => 'get'
+      ]);
+    ?>
+    <?php foreach($vv_search_attrs as $field => $label): ?>
+      <?php $inputId = 'eis-search-' . $field; ?>
       <div class="eis-single-search">
-        <?= $this->Form->label($key, $label, ['class' => 'visually-hidden']) ?>
-        <?= $this->Form->control($key, 
+        <?= $this->Form->label($field, $label, ['class' => 'visually-hidden', 'for' => $inputId]) ?>
+        <?= $this->Form->control($field,
           [
-            'class' => 'form-control', 
+            'id' => $inputId,
+            'class' => 'form-control',
             'label' => false,
             'placeholder' => __d('information','ExternalIdentitySources.search.single.placeholder'),
-            'onfocus' => 'this.select()'
-          ]) 
+            'onfocus' => 'this.select()',
+            'value' => $this->request->getQuery($field) ?? ''
+          ])
         ?>
         <?= $this->Form->submit(__d('operation', 'search'), ['class' => 'btn-sm']); ?>
       </div>
     <?php endforeach; ?>
+    <?= $this->Form->end() ?>
   <?php else: ?>
-    <ul id="eis-search-fields" class="fields form-list">  
-      <?php  foreach($vv_search_attrs as $field => $label): ?>
-        <?php  $key = "search." . $field; ?>
-        <li>
-          <div class="field">
-            <div class="field-name">
-              <div class="field-title">
-                <?= $this->Form->label($key, $label) ?>
-              </div>
-            </div>
-            <div class="field-info">
-              <?= $this->Form->control($key, ['label' => false]) ?>
-            </div>
-          </div>
-        </li>
-      <?php endforeach; ?> 
-      <li class="fields-submit">
-        <div class="field-name">
-        </div>
-        <div class="field-info">
-          <?php
-            print $this->Form->submit(__d('operation', 'search'));
-          ?>
-        </div>
-      </li>
-    </ul>
+    <?= $this->element('filter/filter') ?>
+    <script nonce="<?= $vv_js_nonce ?>">
+      $(function() {
+        $('#top-filters-fields').show();
+        $('#top-filters-toggle button.cm-toggle').attr('aria-expanded', 'true');
+        $('#top-filters-toggle button.cm-toggle .drop-arrow').text('arrow_drop_up');
+      });
+    </script>
   <?php endif; ?>
-  <?= $this->Form->end() ?>
 <?php endif; // vv_search_attrs ?>
 
 <?php if(isset($vv_search_results)): ?>
@@ -124,6 +98,15 @@ if(file_exists(ROOT . DS . 'templates' . DS . 'Standard/subnavigation.inc')) {
       <?= __d('result','search.none'); ?>
     </p>
   <?php else: // vv_search_results == 0 ?>
+    <?php if(!empty($vv_search_total) && $vv_search_total > count($vv_search_results)): ?>
+      <?= $this->element('notify/alert', [
+        'message' => __d('information', 'ExternalIdentitySources.search.truncated', [
+          $this->Number->format(count($vv_search_results)),
+          $this->Number->format($vv_search_total)
+        ]),
+        'type' => 'information'
+      ]) ?>
+    <?php endif; ?>
     <div class="table-container">
       <?php
         $indexTableClasses = 'index-table list-mode';

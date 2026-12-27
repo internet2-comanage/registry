@@ -314,6 +314,20 @@ class ExternalIdentitySourcesTable extends Table {
   }
 
   /**
+   * Obtain the total number of matches reported by the backend for the last search().
+   *
+   * @since  COmanage Registry v5.4.0
+   * @param  int      $id External Identity Source ID
+   * @return int|null     Total number of matches, or null if the backend does not report it
+   */
+
+  public function searchTotal(int $id): ?int {
+    $Plugin = $this->getPluginModel($id)->getTarget();
+
+    return method_exists($Plugin, 'searchTotal') ? $Plugin->searchTotal() : null;
+  }
+
+  /**
    * Obtain the set of searchable attributes for this backend.
    *
    * @since  COmanage Registry v5.0.0

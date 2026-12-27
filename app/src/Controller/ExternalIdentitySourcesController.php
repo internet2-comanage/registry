@@ -89,9 +89,9 @@ class ExternalIdentitySourcesController extends StandardPluggableController {
             action: 'search',
             label: __d('operation', 'ExternalIdentitySources.search')
           );
-        }
 
-        $this->set('vv_eis', $eis);
+          $this->set('vv_eis', $eis);
+        }
       }
     }
 
@@ -162,30 +162,49 @@ class ExternalIdentitySourcesController extends StandardPluggableController {
   }
 
   /**
-   * Perform a search against an External Identity Source backend.
+   * Perform a search against an External Identity Source backend using criteria from GET query parameters,
+   * exposing searchable attributes and results for the shared filter element.
    * 
-   * @since  COmanage Registry v5.0.0
-   * @param  string   $id External Identity Source to search
+   * @since  COmanage Registry v5.4.0
+   * @param  string $id External Identity Source ID
    */
 
   public function search(string $id) {
-    if($this->request->is('post')) {
-      try {
-        // The search attributes are backend specific, pass them as an array
-        $search = $this->request->getData('search');
+    // Obtain the searchable attributes and pass to the view
+    $searchAttrs = $this->ExternalIdentitySources->searchableAttributes((int)$id);
+    $this->set('vv_search_attrs', $searchAttrs);
 
+    // Expose searchable attributes in the format expected by the shared filter/filter element
+    $filterAttrs = [];
+    foreach($searchAttrs as $field => $label) {
+      $filterAttrs[$field] = [
+        'type'   => 'string',
+        'label'  => $label,
+        'active' => true,
+      ];
+    }
+    $this->set('vv_searchable_attributes', $filterAttrs);
+    $this->set('vv_searchable_attributes_extras', []);
+    $this->set('vv_indexColumns', []);
+
+    // Read search criteria from GET query params for both single- and multi-attribute layouts
+    $search = array_intersect_key($this->request->getQueryParams(), $searchAttrs);
+    $hasCriteria = !empty(array_filter(
+      $search,
+      fn($v) => is_string($v) && trim($v) !== ''
+    ));
+
+    if($hasCriteria) {
+      try {
         $matches = $this->ExternalIdentitySources->search((int)$id, $search);
 
         $this->set('vv_search_results', $matches);
+        $this->set('vv_search_total', $this->ExternalIdentitySources->searchTotal((int)$id));
       }
       catch(\Exception $e) {
         $this->Flash->error($e->getMessage());
       }
     }
-
-    // Obtain the searchable attributes and pass to the view
-
-    $this->set('vv_search_attrs', $this->ExternalIdentitySources->searchableAttributes((int)$id));
 
     [$title, , ] = StringUtilities::entityAndActionToTitle(
       null,

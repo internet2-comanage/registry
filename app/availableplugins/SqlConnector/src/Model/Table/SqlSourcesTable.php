@@ -988,7 +988,7 @@ class SqlSourcesTable extends Table {
       foreach($results as $result) {
         $data = $this->retrieve($source, $result->source_key);
 
-        $$ret[ $result->source_key ] = $data['entity_data'];
+        $ret[ $result->source_key ] = $data['entity_data'];
       }
 
       // Names allow substrings

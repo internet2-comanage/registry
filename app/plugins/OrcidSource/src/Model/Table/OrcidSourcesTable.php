@@ -62,6 +62,9 @@ class OrcidSourcesTable extends Table {
     private $orcidTokensTable;
     private $oauth2ServersTable;
 
+    // Total number of ORCID matches (num-found) of the last search()
+    private ?int $lastSearchTotal = null;
+
     /**
      * Perform Cake Model initialization.
      *
@@ -400,31 +403,20 @@ class OrcidSourcesTable extends Table {
         array $searchAttrs
     ): array {
         $ret = [];
+        $this->lastSearchTotal = null;
 
-        if(!isset($searchAttrs['q'])) {
-            // For now, we only support free form search (though ORCID does support
-            // search by eg email).
-
+        $params = $this->buildSearchParams($searchAttrs);
+        if (empty($params['q'])) {
             return [];
-        }
-
-        // Turn the query string into an associative array
-        $queryString = $searchAttrs['q'];
-        if (!str_starts_with($searchAttrs['q'], 'q=')) {
-            $queryString = 'q=' . $searchAttrs['q'];
-        }
-        parse_str($queryString, $queryParts);
-        $searchAttrs = $queryParts;
-
-        if(!isset($searchAttrs['rows'])) {
-            $searchAttrs['rows'] = 20;
         }
 
         // We just let search exceptions pop up the stack
 
         $this->httpClient = $this->orcidConnect($source);
 
-        $records = $this->orcidRequest('/v3.0/search/', $searchAttrs);
+        $records = $this->orcidRequest('/v3.0/search/', $params);
+
+        $this->lastSearchTotal = (int)($records['num-found'] ?? 0);
 
         if(isset($records['num-found']) && $records['num-found'] > 0) {
             foreach($records['result'] as $rec) {
@@ -444,6 +436,62 @@ class OrcidSourcesTable extends Table {
     }
 
     /**
+     * Obtain the total number of ORCID matches (num-found) of the last search().
+     *
+     * @since  COmanage Registry v5.4.0
+     * @return int|null Total number of matches, or null if no search was sent to ORCID
+     */
+
+    public function searchTotal(): ?int {
+        return $this->lastSearchTotal;
+    }
+
+    /**
+     * Build ORCID API search query parameters from structured search attributes.
+     *
+     * @since  COmanage Registry v5.2.0
+     * @param  array $searchAttrs Array of search attributes and values, as configured by searchableAttributes()
+     * @return array              Query parameters suitable for /v3.0/search/ (empty if no criteria provided)
+     */
+
+    protected function buildSearchParams(array $searchAttrs): array {
+        $fieldMap = [
+            'orcid'       => 'orcid',
+            'given'       => 'given-names',
+            'family'      => 'family-name',
+            'email'       => 'email',
+            'affiliation' => 'affiliation-org-name',
+        ];
+
+        $clauses = [];
+        $params = [];
+
+        foreach ($fieldMap as $attr => $orcidField) {
+            if (!isset($searchAttrs[$attr]) || !is_string($searchAttrs[$attr])) {
+                continue;
+            }
+            $value = trim($searchAttrs[$attr]);
+            if ($value === '') {
+                continue;
+            }
+            $escaped = str_replace(['\\', '"'], ['\\\\', '\\"'], $value);
+            $clauses[] = $orcidField . ':"' . $escaped . '"';
+        }
+
+        if (empty($clauses)) {
+            return [];
+        }
+
+        $params['q'] = implode(' AND ', $clauses);
+
+        if (!isset($params['rows'])) {
+            $params['rows'] = 20;
+        }
+
+        return $params;
+    }
+
+    /**
      * Get the set of searchable attributes for this backend.
      *
      * @since  COmanage Registry v5.2.0
@@ -452,7 +500,11 @@ class OrcidSourcesTable extends Table {
 
     public function searchableAttributes(): array {
         return [
-            'q' => __d('operation', 'search')
+            'orcid'       => __d('orcid_source', 'information.orcid_source.identifier'),
+            'given'       => __d('field', 'given'),
+            'family'      => __d('field', 'family'),
+            'email'       => __d('field', 'mail'),
+            'affiliation' => __d('orcid_source', 'field.OrcidSources.search.affiliation'),
         ];
     }
 
