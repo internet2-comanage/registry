@@ -88,6 +88,9 @@ msgstr "Default Affiliation Type"
 msgid "field.OrcidSources.email_address_type_id"
 msgstr "Email Address Type"
 
+msgid "field.OrcidSources.search.affiliation"
+msgstr "Organization Name"
+
 msgid "field.OrcidSources.sync_ei_role"
 msgstr "Sync External Identity Role"
 

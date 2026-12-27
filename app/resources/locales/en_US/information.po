@@ -105,6 +105,9 @@ msgstr "The External Identity Source cannot be searched."
 msgid "ExternalIdentitySources.search.single.placeholder"
 msgstr "Search directly against the source for any value"
 
+msgid "ExternalIdentitySources.search.truncated"
+msgstr "Showing {0} of {1} matches. Refine your search to narrow the results."
+
 msgid "global.attribute.modal"
 msgstr "Attribute Modal"
 
