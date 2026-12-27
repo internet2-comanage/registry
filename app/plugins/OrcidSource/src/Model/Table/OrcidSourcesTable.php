@@ -449,7 +449,7 @@ class OrcidSourcesTable extends Table {
     /**
      * Build ORCID API search query parameters from structured search attributes.
      *
-     * @since  COmanage Registry v5.2.0
+     * @since  COmanage Registry v5.4.0
      * @param  array $searchAttrs Array of search attributes and values, as configured by searchableAttributes()
      * @return array              Query parameters suitable for /v3.0/search/ (empty if no criteria provided)
      */

@@ -165,7 +165,7 @@ class ExternalIdentitySourcesController extends StandardPluggableController {
    * Perform a search against an External Identity Source backend using criteria from GET query parameters,
    * exposing searchable attributes and results for the shared filter element.
    * 
-   * @since  COmanage Registry v5.4.0
+   * @since  COmanage Registry v5.2.0
    * @param  string $id External Identity Source ID
    */
 
