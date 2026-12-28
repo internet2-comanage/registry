@@ -691,6 +691,7 @@ trait RowTransformationTrait
       'mapAffiliationType',
       'mapHistoricPetitionViewerId',
       'mapCoIdFromApiUserId',
+      'mapMatchAttributeTypeId',
     ];
 
     // Tables that allow null types
