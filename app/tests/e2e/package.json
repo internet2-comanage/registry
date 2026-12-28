@@ -1,0 +1,16 @@
+{
+  "name": "comanage-registry-e2e",
+  "version": "1.0.0",
+  "description": "COmanage Registry End-to-End SAML Enrollment Flow Tests",
+  "main": "playwright.config.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:trace": "playwright show-trace"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@playwright/test": "^1.49.0",
+    "yaml": "^2.9.1"
+  }
+}

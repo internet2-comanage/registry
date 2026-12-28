@@ -112,7 +112,7 @@ class WhitespaceTrimmersTable extends Table {
     \Cake\ORM\Table $Table,
     \ArrayObject $data) {
     // What fields will we maybe trim whitespace from?
-    $supportedFields = $Table->getNormalizableFields('CoreNormalizer.WhitespaceTrimmers');
+    $supportedFields = $Table->getBehavior('Normalization')->getNormalizableFields('CoreNormalizer.WhitespaceTrimmers');
 
     if(!empty($supportedFields)) {
       foreach($supportedFields as $field) {

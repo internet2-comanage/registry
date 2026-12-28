@@ -117,7 +117,7 @@ class CaseMixersTable extends Table {
     \ArrayObject $data
   ) {
     // What fields will we maybe mix case for?
-    $supportedFields = $Table->getNormalizableFields('CoreNormalizer.CaseMixers');
+    $supportedFields = $Table->getBehavior('Normalization')->getNormalizableFields('CoreNormalizer.CaseMixers');
 
     if(!empty($supportedFields)) {
       $subjectModel = $Table->getAlias();

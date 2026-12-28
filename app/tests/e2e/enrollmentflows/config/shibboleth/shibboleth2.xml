@@ -1,0 +1,69 @@
+<SPConfig xmlns="urn:mace:shibboleth:3.0:native:sp:config"
+    xmlns:conf="urn:mace:shibboleth:3.0:native:sp:config"
+    xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion"
+    xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol"
+    xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata"
+    clockSkew="180">
+
+    <OutOfProcess logger="shibd.logger">
+    </OutOfProcess>
+
+    <InProcess logger="native.logger">
+    </InProcess>
+
+    <RequestMapper type="Native">
+        <RequestMap>
+            <Host name="localhost" authType="shibboleth" requireSession="false">
+                <Path name="registry">
+                    <Path name="auth">
+                        <Path name="login" requireSession="true"/>
+                    </Path>
+                </Path>
+            </Host>
+        </RequestMap>
+    </RequestMapper>
+
+    <ApplicationDefaults entityID="https://localhost/registry/shibboleth"
+                         REMOTE_USER="eppn uid mail persistent-id targeted-id"
+                         cipherSuites="DEFAULT:!EXP:!LOW:!aNULL:!eNULL:!DES:!IDEA:!SEED:!RC4:!3DES:!kRSA:!SSLv2:!SSLv3:!TLSv1:!TLSv1.1"
+                         metadataAttributePrefix="md_">
+
+        <Sessions lifetime="7200"
+                  timeout="3600"
+                  checkAddress="false"
+                  handlerSSL="true"
+                  cookieProps="https"
+                  consistentAddress="false"
+                  redirectLimit="exact"
+                  handlerURL="/registry/Shibboleth.sso">
+
+            <SSO entityID="http://localhost:8080/simplesaml/saml2/idp/metadata.php">SAML2</SSO>
+            <Logout>SAML2 Local</Logout>
+
+            <Handler type="MetadataGenerator" Location="/Metadata" signing="false"/>
+            <Handler type="Status" Location="/Status" acl="127.0.0.1 ::1"/>
+            <Handler type="Session" Location="/Session" showAttributeValues="true"/>
+            <Handler type="DiscoveryFeed" Location="/DiscoFeed"/>
+        </Sessions>
+
+        <Errors supportContact="admin@example.com"
+                helpLocation="/about.html"
+                styleSheet="/shibboleth-sp/main.css"/>
+
+        <MetadataProvider type="XML"
+                          validate="false"
+                          path="/etc/shibboleth/metadata/ssp-idp-metadata.xml"
+                          reloadInterval="7200">
+        </MetadataProvider>
+
+        <AttributeExtractor type="XML" validate="true" reloadChanges="false" path="attribute-map.xml"/>
+        <AttributeFilter type="XML" validate="true" path="attribute-policy.xml"/>
+
+        <CredentialResolver type="File" key="/etc/shibboleth/cert/sp-key.pem" certificate="/etc/shibboleth/cert/sp-crt.pem"/>
+
+    </ApplicationDefaults>
+
+    <SecurityPolicyProvider type="XML" validate="true" path="security-policy.xml"/>
+    <ProtocolProvider type="XML" validate="true" reloadChanges="false" path="protocols.xml"/>
+
+</SPConfig>

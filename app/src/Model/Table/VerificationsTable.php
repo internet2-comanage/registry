@@ -275,8 +275,6 @@ class VerificationsTable extends Table {
     $code = RandomString::generateToken($codeLength, $codeCharset, $codeRegex);
     $expiry = date('Y-m-d H:i:s', time() + ($validity * 60));
 
-    $verification = null;
-
     // If there's already a Verification, pull it, check it, and update it
     if($verificationId) {
       $verification = $this->get($verificationId);
@@ -373,7 +371,7 @@ class VerificationsTable extends Table {
    * @param  int    $emailAddressId   Email Address ID
    */
 
-  public function unverify(int $emailAddressId) {
+  public function unverify(int $emailAddressId): void {
     // First, see if we have a Verification for this Email Address
 
     $verification = $this->find()->where(['email_address_id' => $emailAddressId])->first();
@@ -439,7 +437,7 @@ class VerificationsTable extends Table {
    * @param  int  $emailAddressId Email Address ID
    */
 
-  public function verifyFromPetition(int $id, int $emailAddressId) {
+  public function verifyFromPetition(int $id, int $emailAddressId): void {
     // Due to AR-GMR-3, we can't reassign a Verification from a Petition to an Email Address,
     // so we duplicate it instead.
 

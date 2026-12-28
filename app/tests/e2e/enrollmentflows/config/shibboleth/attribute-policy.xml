@@ -1,0 +1,31 @@
+<afp:AttributeFilterPolicyGroup
+    xmlns="urn:mace:shibboleth:2.0:afp:mf:basic"
+    xmlns:saml="urn:mace:shibboleth:2.0:afp:mf:saml"
+    xmlns:basic="urn:mace:shibboleth:2.0:afp:mf:basic"
+    xmlns:afp="urn:mace:shibboleth:2.0:afp"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+    <!-- Only the E2E IdP may supply these test attributes and scopes. -->
+    <afp:AttributeFilterPolicy id="e2e-idp">
+        <afp:PolicyRequirementRule xsi:type="basic:AttributeIssuerString"
+                                   value="http://localhost:8080/simplesaml/saml2/idp/metadata.php"/>
+
+        <afp:AttributeRule attributeID="eppn">
+            <afp:PermitValueRule xsi:type="basic:AttributeScopeString" value="example.com"/>
+        </afp:AttributeRule>
+        <afp:AttributeRule attributeID="subject-id">
+            <afp:PermitValueRule xsi:type="basic:AttributeScopeString" value="example.com"/>
+        </afp:AttributeRule>
+        <afp:AttributeRule attributeID="pairwise-id">
+            <afp:PermitValueRule xsi:type="basic:AttributeScopeString" value="example.com"/>
+        </afp:AttributeRule>
+        <afp:AttributeRule attributeID="eduPersonScopedAffiliation">
+            <afp:PermitValueRule xsi:type="basic:AttributeScopeString" value="example.com"/>
+        </afp:AttributeRule>
+
+        <!-- Catch-all that passes all other attributes through. -->
+        <afp:AttributeRule attributeID="*">
+            <afp:PermitValueRule xsi:type="basic:ANY"/>
+        </afp:AttributeRule>
+    </afp:AttributeFilterPolicy>
+</afp:AttributeFilterPolicyGroup>

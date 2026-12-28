@@ -1,0 +1,33 @@
+{
+  "description": "Reviewed allowlist of known core-template accessibility violations pending upstream resolution",
+  "views": {
+    "Attribute collector": [
+      {
+        "id": "select-name",
+        "reason": "CoreEnroller field template renders COU and affiliation select elements without explicit label or aria-label attribute",
+        "ticket": "CO-3018"
+      }
+    ],
+    "Email verification address list": [
+      {
+        "id": "list",
+        "reason": "CoreEnroller EmailVerifiers dispatch template places p and table elements directly inside ul#dispatch_EmailVerifiers container",
+        "ticket": "CFM-491"
+      }
+    ],
+    "Verification code entry": [
+      {
+        "id": "list",
+        "reason": "CoreEnroller EmailVerifiers dispatch template places text nodes and div containers directly inside ul#dispatch_EmailVerifiers element",
+        "ticket": "CFM-491"
+      }
+    ],
+    "Verified email address list": [
+      {
+        "id": "list",
+        "reason": "CoreEnroller EmailVerifiers verified list template places non-li child elements directly inside ul#dispatch_EmailVerifiers element",
+        "ticket": "CFM-491"
+      }
+    ]
+  }
+}

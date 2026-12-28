@@ -280,12 +280,12 @@ trait ValidationTrait {
    * It can be used, for example, to validate values in increments like 5, 10, etc.
    *
    * @since  COmanage Registry v5.2.0
-   * @param string $value The numerical value to validate.
-   * @param int    $step The step value the $value should be divisible by.
-   * @param array  $context Validation context.
+   * @param int|string $value The numerical value to validate.
+   * @param int        $step The step value the $value should be divisible by.
+   * @param array      $context Validation context.
    * @return bool           True if $value validates as a multiple of $step, false otherwise.
    */
-  public function validateIncreaseStep(string $value, int $step, array $context) {
+  public function validateIncreaseStep(int|string $value, int $step, array $context): bool {
     return (int)$value%$step == 0;
   }
   

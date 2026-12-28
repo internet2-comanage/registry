@@ -39,6 +39,16 @@ use Cake\Utility\Inflector;
 
 class RuleBuilderEventListener Implements EventListenerInterface {
   use \App\Lib\Traits\LabeledLogTrait;
+
+  /**
+   * Track which RulesChecker instances we've already modified, to avoid adding
+   * duplicate rules (which can trigger duplicate rule-name exceptions).
+   *
+   * Key format: "<TableAlias>#<spl_object_id(RulesChecker)>"
+   *
+   * @var array<string, bool>
+   */
+  private static array $buildRulesRan = [];
   
   /**
    * Build rules event listener.
@@ -68,6 +78,14 @@ class RuleBuilderEventListener Implements EventListenerInterface {
       return;
 
     }
+
+    $onceKey = $subjectTable->getRegistryAlias() . '#' . spl_object_id($rules);
+    if (isset(self::$buildRulesRan[$onceKey])) {
+      // Already built rules for this table+rules checker; avoid duplicate rule-name exceptions.
+      $event->setResult($rules);
+      return;
+    }
+    self::$buildRulesRan[$onceKey] = true;
 
     $schema = $subjectTable->getSchema();
     

@@ -56,7 +56,10 @@
         },
         "indexes": {
           "api_source_records_i1": { "columns": [ "api_source_id" ] },
-          "api_source_records_i2": { "columns": [ "api_source_id", "source_key" ] }
+          "api_source_records_i2": {
+            "comment": "This index is not supported on MySQL or MariaDB due to index key length limitations under utf8mb4 (1024 chars * 4 bytes = 4096 bytes, which exceeds the InnoDB 3072-byte max index key length limit). If MySQL/MariaDB support is reintroduced, suggest reducing the source_key column length (e.g. to 255 or 191), using prefix indexing, or maintaining a separate hashed key column for lookups.",
+            "columns": [ "api_source_id", "source_key" ]
+          }
         },
         "changelog": false,
         "clone_relation": true

@@ -197,14 +197,14 @@ class SetupCommand extends BaseCommand
         ['validate' => false, 'skipNormalization' => true]
       )
     ];
-    
+
     $coTable->People->save($person);
 
     // Write the salt file if not set in environment and file does not exist.
-    if(!env('SECURITY_SALT', null)) {
-      $securitySaltFile = LOCAL . "config" . DS . "security.salt";
+    if (!env('SECURITY_SALT', null)) {
+      $securitySaltFile = LOCAL . 'config' . DS . 'security.salt';
 
-      if(file_exists($securitySaltFile)) {
+      if (file_exists($securitySaltFile)) {
         $io->out(__d('command', 'se.already'));
       } else {
         $salt = substr(bin2hex(random_bytes(1024)), 0, 40);
