@@ -109,6 +109,9 @@ msgstr "DefaultVerificationValidity"
 msgid "error.ApprovalCollectors.comment"
 msgstr "Comment is required"
 
+msgid "error.attr.invalid"
+msgstr "Please correct the following: {0}"
+
 msgid "error.CouSelectors.cou_id.invalid"
 msgstr "Requested COU {0} is not a valid option"
 
