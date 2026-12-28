@@ -109,6 +109,9 @@ msgstr "DefaultVerificationValidity"
 msgid "error.ApprovalCollectors.comment"
 msgstr "Comment is required"
 
+msgid "error.attr.invalid"
+msgstr "Please correct the following: {0}"
+
 msgid "error.CouSelectors.cou_id.invalid"
 msgstr "Requested COU {0} is not a valid option"
 
@@ -159,6 +162,9 @@ msgstr "This Invitation has already been processed"
 
 msgid "information.ApprovalCollectors.review"
 msgstr "Please approve or deny Petition {0}."
+
+msgid "information.AttributeCollectors.mvea_optional"
+msgstr "You may leave this {0} blank. If you provide any part of it, also provide all required fields: {1}."
 
 msgid "information.EmailVerifiers.done"
 msgstr "All email addresses in this Petition have been verified. You may continue on to the next Enrollment Step."

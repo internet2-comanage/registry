@@ -51,6 +51,7 @@ if ($this->get($mveaAutoPopulatedVariable) !== null) {
     <legend class="fieldset-<?= $attr->attribute?>">
       <?= $fieldLabel ?>
     </legend>
+    <?= $this->element('CoreEnroller.mveas/fieldset-desc', compact('attr')) ?>
     <div class="fieldset-info">
       <?= $this->element('CoreEnroller.mveas/fieldset-group', compact( 'attr')) ?>
     </div>

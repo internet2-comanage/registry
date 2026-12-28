@@ -49,7 +49,8 @@ if(isset($supportedAttributes['mveaModel'])) {
 }
 
 // Is the field required?
-$options['required'] = $isRequiredFromValidationRule;
+$isRequiredForEnrollment = !empty($attr->required) && $isRequiredFromValidationRule;
+$options['required'] = $isRequiredForEnrollment;
 
 // Do we have a default value configured?
 // Either a value or an Environmental Variable,
@@ -117,7 +118,7 @@ $formArguments['fieldOptions'] = $options;
 
 <div class="fieldset-field <?= "fields-$field"?>">
   <label for="<?= $field ?>"><?= $label ?></label>
-  <?= $isRequiredFromValidationRule ? $this->element('form/requiredSpan') : ''?>
+  <?= $isRequiredForEnrollment ? $this->element('form/requiredSpan') : ''?>
   <?= $this->Field->formField(...$formArguments) ?>
 </div>
 
