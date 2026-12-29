@@ -1005,8 +1005,9 @@ class PersonRolesTable extends Table {
    *                                      Attribute Collector; when null a new Role is always created
    * @param int|null $couId COU of the Petition; when set it overrides any collected COU
    *
-   * A new Role with no collected status defaults to Active; beforeMarshal() then
-   * applies AR-PersonRole-4 (Pending Activation for a future Valid From). The status of an
+   * A new Role with no collected status gets the Attribute Collector default of Active
+   * (Person Roles have no general default status; each creator sets its own). beforeMarshal()
+   * then applies AR-PersonRole-4 (Pending Activation for a future Valid From). The status of an
    * existing Role is left unchanged.
    *
    * @return PersonRole The saved Role
@@ -1037,7 +1038,7 @@ class PersonRolesTable extends Table {
     }
 
     if(empty($role['status'])) {
-      // Default new Roles to Active; beforeMarshal() applies AR-PersonRole-4
+      // Attribute Collector default for new Roles; beforeMarshal() applies AR-PersonRole-4
       $role['status'] = StatusEnum::Active;
     }
 
