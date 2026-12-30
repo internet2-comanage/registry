@@ -38,7 +38,7 @@ use App\Lib\Util\StringUtilities;
 class GroupMembersController extends StandardController {
   protected array $paginate = [
     'order' => [
-      'People.primary_name.name' => 'asc'
+      'PrimaryName.family' => 'asc'
     ]
   ];
 
@@ -125,4 +125,5 @@ class GroupMembersController extends StandardController {
     
     return parent::deleted();
   }
+  
 }
