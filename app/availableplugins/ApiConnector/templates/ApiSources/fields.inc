@@ -25,19 +25,8 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-$alerts = [
-  [
-    'type' => 'information',
-    'message' => __d('information', 'plugin.config.none')
-  ]
-];
-
-// XXX Revisit this - what's the "Push Mode" text attempting to convey here (with no other information)?
-$fields = [
-  'SUBTITLE' => [
-    'subtitle' => __d('api_connector', 'field.ApiSources.push_mode')
-  ]
-];
+// There are currently no directly configurable fields for this model.
+$showNoConfigMessage = true;
 
 $subnav = [
   'tabs' => ['ExternalIdentitySources', 'ApiConnector.ApiSources', 'ExternalIdentitySources@action.search'],

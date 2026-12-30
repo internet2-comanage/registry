@@ -29,3 +29,5 @@ $fields = [
   'type_id',
   'login'
 ];
+
+$subnav = 'flanges';

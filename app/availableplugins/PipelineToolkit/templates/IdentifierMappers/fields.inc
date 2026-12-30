@@ -25,20 +25,9 @@
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
-// There are currently no directly configurable fields for this model.)
-$suppress_submit = true;
+// There are currently no directly configurable fields for this model.
+$showNoConfigMessage = true;
 
-// Top Links
-$topLinks[] = [
-  'icon'  => 'transform',
-  'order' => 'Default',
-  'label' => __d('pipeline_toolkit', 'controller.LoginIdentifierTypes', [99]),
-  'link'  => [
-    'plugin'                => 'PipelineToolkit',
-    'controller'            => 'LoginIdentifierTypes',
-    'action'                => 'index',
-    'identifier_mapper_id'  => $vv_obj->id
-  ],
-  'class' => ''
-];
+$subnav = 'flanges';
+
 ?>
