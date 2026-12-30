@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Person Profiles Controller
+ * COmanage Registry Person APIs Controller
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -21,7 +21,7 @@
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry-plugins
- * @since         COmanage Registry v5.3.0
+ * @since         COmanage Registry v5.4.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -33,11 +33,11 @@ use App\Controller\StandardPluginController;
 use Cake\Event\EventInterface;
 use Cake\Routing\Router;
 
-class PersonProfilesController extends StandardPluginController
+class PersonApisController extends StandardPluginController
 {
   protected array $paginate = [
     'order' => [
-      'PersonProfiles.api_user_id' => 'asc',
+      'PersonApis.id' => 'asc',
     ],
   ];
 
@@ -46,22 +46,22 @@ class PersonProfilesController extends StandardPluginController
    *
    * @param EventInterface $event Cake Event
    * @return \Cake\Http\Response|void
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   public function beforeRender(EventInterface $event)
   {
     $link = $this->getPrimaryLink(true);
 
     if (!empty($link->value)) {
-      $this->set('vv_bc_parent_obj', $this->PersonProfiles->Apis->get($link->value));
-      $this->set('vv_bc_parent_displayfield', $this->PersonProfiles->Apis->getDisplayField());
-      $this->set('vv_bc_parent_primarykey', $this->PersonProfiles->Apis->getPrimaryKey());
+      $this->set('vv_bc_parent_obj', $this->PersonApis->Apis->get($link->value));
+      $this->set('vv_bc_parent_displayfield', $this->PersonApis->Apis->getDisplayField());
+      $this->set('vv_bc_parent_primarykey', $this->PersonApis->Apis->getPrimaryKey());
     }
 
     // Base endpoint (index/create); read/update/delete append "/{identifier}"
     $this->set(
       'vv_api_endpoint',
-      Router::url('/', true) . 'api/person-profiles/' . $this->getCOID() . '/v2/person'
+      Router::url('/', true) . 'api/core/' . $this->getCOID() . '/v2/people'
     );
 
     return parent::beforeRender($event);

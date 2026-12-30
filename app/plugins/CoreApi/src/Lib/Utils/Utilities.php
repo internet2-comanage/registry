@@ -21,7 +21,7 @@
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry-plugins
- * @since         COmanage Registry v5.3.0
+ * @since         COmanage Registry v5.4.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -39,7 +39,7 @@ final class Utilities {
    *
    * @param array<string,mixed> $data Input array containing potential date-time fields.
    * @return array<string,mixed> The normalized array with standardized date-time fields.
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    */
   public static function normalizeInboundDateTimes(array $data): array
   {
@@ -74,7 +74,7 @@ final class Utilities {
    *
    * @param array<string,mixed> $raw
    * @return array<string,mixed>
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    */
   public static function extractInboundId(array $raw): array
   {
@@ -90,7 +90,7 @@ final class Utilities {
    *
    * @param array<string,mixed> $personRaw
    * @return int|null
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    */
   public static function extractPersonIdFromPayload(array $personRaw): ?int
   {
@@ -112,7 +112,7 @@ final class Utilities {
   /**
    * Obtain the People table.
    *
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    * @return Table People table instance
    */
   public static function getPeopleTable(): Table
@@ -123,7 +123,7 @@ final class Utilities {
   /**
    * Obtain the Identifiers table.
    *
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    * @return Table People table instance
    */
   public static function getIdentifiersTable(): Table
@@ -134,7 +134,7 @@ final class Utilities {
   /**
    * Obtain the Types table.
    *
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    * @return \App\Model\Table\TypesTable
    */
   public static function getTypesTable(): \App\Model\Table\TypesTable
@@ -143,12 +143,13 @@ final class Utilities {
   }
 
   /**
-   * Obtain the PersonProfiles (configuration) table.
+   * Obtain the PersonApis (configuration) table.
    *
-   * @return \CoreApi\Model\Table\PersonProfilesTable
+   * @return \CoreApi\Model\Table\PersonApisTable
+   * @since  COmanage Registry v5.4.0
    */
-  public static function getPersonProfilesTable(): \CoreApi\Model\Table\PersonProfilesTable
+  public static function getPersonApisTable(): \CoreApi\Model\Table\PersonApisTable
   {
-    return TableRegistry::getTableLocator()->get('CoreApi.PersonProfiles');;
+    return TableRegistry::getTableLocator()->get('CoreApi.PersonApis');
   }
 }

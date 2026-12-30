@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * COmanage Registry Core API Person Profiles API v2 View Helper
+ * COmanage Registry Core API Person APIs API v2 View Helper
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -23,7 +23,7 @@ declare(strict_types=1);
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry-plugins
- * @since         COmanage Registry v5.3.0
+ * @since         COmanage Registry v5.4.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -34,14 +34,14 @@ use Cake\Utility\Inflector;
 use Cake\View\Helper;
 use CoreApi\Lib\Utils\MessageFilter;
 
-class PersonProfileHelper extends Helper
+class PersonApiHelper extends Helper
 {
   /**
    * Cache for resolved type labels keyed by type_id.
    *
    * @var array<int, string>
    *
-   * @since COmanage v5.3.0
+   * @since COmanage v5.4.0
    */
   protected array $typeLabelCache = [];
 
@@ -58,7 +58,7 @@ class PersonProfileHelper extends Helper
    * @param int|null $typeId
    * @return string|null
    *
-   * @since COmanage v5.3.0
+   * @since COmanage v5.4.0
    */
   public function typeLabel(?int $typeId): ?string
   {
@@ -86,7 +86,7 @@ class PersonProfileHelper extends Helper
   }
 
   /**
-   * Format a full Person profile payload dynamically:
+   * Format a full Person API payload dynamically:
    * - uses whatever schema columns/associations are present on the entity
    * - moves metadata/system fields into "meta" (via MessageFilter)
    * - keeps schema columns as first class keys
@@ -95,9 +95,9 @@ class PersonProfileHelper extends Helper
    * @param object $person
    * @return array<string, mixed>
    *
-   * @since COmanage v5.3.0
+   * @since COmanage v5.4.0
    */
-  public function formatPersonProfile(object $person): array
+  public function formatPersonApi(object $person): array
   {
     $raw = $this->splitRootRecord($person, 'Person');
 

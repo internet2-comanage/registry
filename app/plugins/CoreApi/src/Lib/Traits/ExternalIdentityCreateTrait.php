@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Core API Person Profiles External Identity Create Trait
+ * COmanage Registry Core API Person APIs External Identity Create Trait
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -21,7 +21,7 @@
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry-plugins
- * @since         COmanage Registry v5.3.0
+ * @since         COmanage Registry v5.4.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -42,7 +42,7 @@ use CoreApi\Lib\Utils\Utilities;
 trait ExternalIdentityCreateTrait
 {
   /**
-   * Create ExternalIdentity records (and their associations) from a Person Profile API payload.
+   * Create ExternalIdentity records (and their associations) from a Person API API payload.
    *
    * This helper is intentionally create-only: call it only after a new Person is created.
    *
@@ -50,7 +50,7 @@ trait ExternalIdentityCreateTrait
    * @param int $coId
    * @param array<string,mixed> $payload
    * @return void
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    */
   protected function createExternalIdentitiesFromPayload(int $personId, int $coId, array $payload): void
   {
@@ -78,7 +78,7 @@ trait ExternalIdentityCreateTrait
    * @param int $coId
    * @param array<string,mixed> $externalIdentityRaw
    * @return int ExternalIdentity.id
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    */
   protected function createExternalIdentityWithAssociations(int $personId, int $coId, array $externalIdentityRaw): int
   {
@@ -129,7 +129,7 @@ trait ExternalIdentityCreateTrait
    * @param int $coId
    * @param array<string,mixed> $externalIdentityRaw
    * @return void
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    */
   protected function applyExternalIdentityAssociations(int $externalIdentityId, int $coId, array $externalIdentityRaw): void
   {
@@ -292,11 +292,11 @@ trait ExternalIdentityCreateTrait
    * Build the contain graph for ExternalIdentity loads for reconciliation.
    *
    * Delegates to a shared contain-graph builder so the ExternalIdentities subtree
-   * stays consistent between Person Profile reads and EI reconciliation loads.
+   * stays consistent between Person API reads and EI reconciliation loads.
    *
    * @param Table $externalIdentitiesTable
    * @return array
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   protected function getExternalIdentityContain(Table $externalIdentitiesTable): array
   {
@@ -306,7 +306,7 @@ trait ExternalIdentityCreateTrait
   /**
    * Reconcile a hasMany set using "id-present => update, id-absent => insert, missing => delete".
    *
-   * Named uniquely to avoid trait collision with PersonProfileUpsertTrait::reconcileHasMany().
+   * Named uniquely to avoid trait collision with PersonApiUpsertTrait::reconcileHasMany().
    *
    * @param \Cake\ORM\Table $table
    * @param iterable $existing
@@ -318,7 +318,7 @@ trait ExternalIdentityCreateTrait
    * @param array<string,string> $fieldMap
    * @param bool $returnsNewIdMap
    * @return array<int,int> Map of incoming index => newly created id (only when $returnsNewIdMap=true)
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    */
   protected function reconcileExternalIdentityHasMany(
     \Cake\ORM\Table $table,

@@ -11,7 +11,7 @@ if (!empty($vv_people) && is_iterable($vv_people)) {
   foreach ($vv_people as $person) {
     if (!empty($person->identifiers)) {
       foreach ($person->identifiers as $id) {
-        if($vv_person_profile_cfg->identifier_type_id == $id->type_id) {
+        if($vv_person_api_cfg->identifier_type_id == $id->type_id) {
           $items[$person->id] = $id->identifier ?? null;
         }
       }

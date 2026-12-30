@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Core API Person Profiles API v2 Controller
+ * COmanage Registry Core API Person APIs API v2 Controller
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -21,7 +21,7 @@
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry-plugins
- * @since         COmanage Registry v5.3.0
+ * @since         COmanage Registry v5.4.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -34,51 +34,51 @@ use Cake\Event\EventInterface;
 use Cake\Http\Exception\BadRequestException;
 use CoreApi\Lib\Enum\ResponseTypesEnum;
 use CoreApi\Lib\Traits\ApiPaginationTrait;
-use CoreApi\Lib\Traits\PersonProfileUpsertTrait;
+use CoreApi\Lib\Traits\PersonApiUpsertTrait;
 use CoreApi\Lib\Traits\ExternalIdentityCreateTrait;
 use CoreApi\Lib\Utils\MessageFilter;
 use CoreApi\Lib\Utils\Utilities;
 
-class PersonProfileApiV2Controller extends StandardApiController
+class PersonApiV2Controller extends StandardApiController
 {
   use ApiPaginationTrait;
-  use PersonProfileUpsertTrait;
+  use PersonApiUpsertTrait;
   use ExternalIdentityCreateTrait;
 
   /**
-   * Loaded PersonProfiles configuration for the current API (person_profiles row).
+   * Loaded PersonApis configuration for the current API (person_apis row).
    *
    * @var object|null
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
-  protected ?object $person_profile_cfg = null;
+  protected ?object $person_api_cfg = null;
 
   /**
    * Map the actions to the Entry Point Model that controls the configuration.
    *
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    * @var array<string,string>
    */
   public $entryPointMap = [
-    'index'  => 'PersonProfiles',
-    'create' => 'PersonProfiles',
-    'read'   => 'PersonProfiles',
-    'update' => 'PersonProfiles',
-    'delete' => 'PersonProfiles',
+    'index'  => 'PersonApis',
+    'create' => 'PersonApis',
+    'read'   => 'PersonApis',
+    'update' => 'PersonApis',
+    'delete' => 'PersonApis',
     // Aliases / internal dispatch
-    'post'   => 'PersonProfiles',
-    'put'    => 'PersonProfiles',
-    'upsert' => 'PersonProfiles',
+    'post'   => 'PersonApis',
+    'put'    => 'PersonApis',
+    'upsert' => 'PersonApis',
   ];
 
   /**
    * beforeFilter callback.
    *
-   * Loads the current plugin configuration (person_profiles) using the cached Apis row.
+   * Loads the current plugin configuration (person_apis) using the cached Apis row.
    *
    * @param EventInterface $event Cake Event
    * @return void
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   public function beforeFilter(EventInterface $event): void
   {
@@ -91,57 +91,57 @@ class PersonProfileApiV2Controller extends StandardApiController
       throw new BadRequestException(__d('error', 'invalid.request'));
     }
 
-    $this->person_profile_cfg = Utilities::getPersonProfilesTable()
+    $this->person_api_cfg = Utilities::getPersonApisTable()
       ->find()
       ->where(['api_id' => (int)$api->id])
       ->contain(['IdentifierTypes'])
       ->first();
 
-    if ($this->person_profile_cfg === null) {
+    if ($this->person_api_cfg === null) {
       // No configuration row exists for this API instance
       throw new BadRequestException(__d('error', 'invalid.request'));
     }
 
-    $this->set('vv_person_profile_cfg', $this->person_profile_cfg);
+    $this->set('vv_person_api_cfg', $this->person_api_cfg);
   }
 
   /**
    * Callback run prior to the request rendering.
    *
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    * @param  EventInterface $event Cake Event
    * @return void
    */
   public function beforeRender(EventInterface $event): void
   {
     $action = (string)$this->request->getParam('action');
-    $cfg = $this->person_profile_cfg;
+    $cfg = $this->person_api_cfg;
 
-    // If the action is 'index' and the response type is 'Full', use the 'person_profile' template.
+    // If the action is 'index' and the response type is 'Full', use the 'person' template.
     if ($action === 'index' && $cfg->index_response_type == ResponseTypesEnum::Full) {
       $this->viewBuilder()->setOption('serialize', null)
-        ->setTemplate('person_profile');
-    } // If the action is 'index' and the response type is 'IdentifierList', use the 'person_profile_slim' template.
+        ->setTemplate('person');
+    } // If the action is 'index' and the response type is 'IdentifierList', use the 'person_slim' template.
     elseif ($action === 'index' && $cfg->index_response_type == ResponseTypesEnum::IdentifierList) {
       $this->viewBuilder()->setOption('serialize', null)
-        ->setTemplate('person_profile_slim');
-    } // If the action is 'read', use the 'person_profile' template.
+        ->setTemplate('person_slim');
+    } // If the action is 'read', use the 'person' template.
     elseif ($action === 'read') {
       $this->viewBuilder()->setOption('serialize', null)
-        ->setTemplate('person_profile');
+        ->setTemplate('person');
     } // For all other non-profile actions, use JSON serialization with 'vv_results'.
     else {
       $this->viewBuilder()->setOption('serialize', 'vv_results');
     }
 
-    $this->viewBuilder()->addHelpers(['CoreApi.PersonProfile']);
+    $this->viewBuilder()->addHelpers(['CoreApi.PersonApi']);
     parent::beforeRender($event);
   }
 
   /**
    * Calculate the CO ID associated with the request.
    *
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    * @return int CO ID, or null if no CO context was found
    */
   public function calculateRequestedCOID(): ?int
@@ -155,7 +155,7 @@ class PersonProfileApiV2Controller extends StandardApiController
    * Handle an index request.
    *
    * Supports query parameters:
-   * - identifier: resolve and return a single Person Profile (paged envelope, 1 result)
+   * - identifier: resolve and return a single Person API (paged envelope, 1 result)
    * - direction: asc|desc (by People.id)
    * - limit: page size
    * - page: page number (1-based)
@@ -163,7 +163,7 @@ class PersonProfileApiV2Controller extends StandardApiController
    *
    * Uses CakePHP pagination for the general list case.
    *
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    * @param  string $coid CO ID
    * @return void
    */
@@ -184,7 +184,7 @@ class PersonProfileApiV2Controller extends StandardApiController
         }
 
         $personId = $Identifiers->lookupPerson($typeId, $identifier);
-        $person = Utilities::getPersonProfilesTable()->findPersonWithProfileContain($coId, $personId);
+        $person = Utilities::getPersonApisTable()->findPersonWithProfileContain($coId, $personId);
 
         $this->set('vv_people', [$person]);
         $this->set('vv_page', 1);
@@ -211,7 +211,7 @@ class PersonProfileApiV2Controller extends StandardApiController
       }
 
       // Build query + contain graph
-      $contain = Utilities::getPersonProfilesTable()->getPersonProfileContain();
+      $contain = Utilities::getPersonApisTable()->getPersonApiContain();
 
       $baseQuery = $People->find()
         ->where($conditions)
@@ -239,7 +239,7 @@ class PersonProfileApiV2Controller extends StandardApiController
       $paging = $this->request->getAttribute('paging') ?? [];
       $total = (int)($paging['People']['count'] ?? 0);
 
-      $this->viewBuilder()->setTemplate('person_profile');
+      $this->viewBuilder()->setTemplate('person');
 
       $this->set('vv_people', $people);
       $this->set('vv_page', $applied['page']);
@@ -267,9 +267,9 @@ class PersonProfileApiV2Controller extends StandardApiController
   /**
    * Handle a create request.
    *
-   * Routed as POST /api/person-profiles/{coid}/v2/person
+   * Routed as POST /api/core/{coid}/v2/people
    *
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    * @param  string $coid CO ID
    * @return void
    */
@@ -281,9 +281,9 @@ class PersonProfileApiV2Controller extends StandardApiController
   /**
    * Handle a read request.
    *
-   * Routed as GET /api/person-profiles/{coid}/v2/person/{identifier}
+   * Routed as GET /api/core/{coid}/v2/people/{identifier}
    *
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    * @param  string $coid       CO ID
    * @param  string $identifier Person identifier
    * @return void
@@ -301,7 +301,7 @@ class PersonProfileApiV2Controller extends StandardApiController
       }
 
       $personId = $Identifiers->lookupPerson($typeId, $identifier);
-      $person = Utilities::getPersonProfilesTable()->findPersonWithProfileContain($coId, $personId);
+      $person = Utilities::getPersonApisTable()->findPersonWithProfileContain($coId, $personId);
 
       $this->set('vv_person', $person);
       $this->response = $this->response->withStatus(200)->withType('application/json');
@@ -321,9 +321,9 @@ class PersonProfileApiV2Controller extends StandardApiController
   /**
    * Handle an update request.
    *
-   * Routed as PUT /api/person-profiles/{coid}/v2/person/{identifier}
+   * Routed as PUT /api/core/{coid}/v2/people/{identifier}
    *
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    * @param  string $coid       CO ID
    * @param  string $identifier Person identifier
    * @return void
@@ -336,7 +336,7 @@ class PersonProfileApiV2Controller extends StandardApiController
   /**
    * Handle a create request (alias for create()).
    *
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    * @param  string $coid CO ID
    * @return void
    */
@@ -348,7 +348,7 @@ class PersonProfileApiV2Controller extends StandardApiController
   /**
    * Handle an update request (alias for update()).
    *
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    * @param  string $coid       CO ID
    * @param  string $identifier Person identifier
    * @return void
@@ -372,7 +372,7 @@ class PersonProfileApiV2Controller extends StandardApiController
    * - The URL identifier determines which Person is being updated (via configured identifier type)
    * - If payload.Person.meta.id is present, it must match the resolved Person.id (DB id), else 400.
    *
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    * @param  string      $coid       CO ID
    * @param  string|null $identifier Person identifier (null for create)
    * @return void
@@ -432,13 +432,13 @@ class PersonProfileApiV2Controller extends StandardApiController
   }
 
   /**
-   * Process person profile creation.
+   * Process person API creation.
    *
    * @param int $coId CO ID
    * @param array $payload Payload data
    * @param int $typeId Configured identifier type ID
    * @return array
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    *
    */
   protected function processCreate(int $coId, array $payload, int $typeId): array
@@ -453,7 +453,7 @@ class PersonProfileApiV2Controller extends StandardApiController
     $person = $People->newEntity($personData);
     $People->saveOrFail($person);
 
-    $this->applyPersonProfileAssociations($person->id, $coId, $payload);
+    $this->applyPersonApiAssociations($person->id, $coId, $payload);
 
     // 2) Then create external identities + their associations (create-only)
     if (array_key_exists('ExternalIdentity', $payload)) {
@@ -489,14 +489,14 @@ class PersonProfileApiV2Controller extends StandardApiController
   }
 
   /**
-   * Process person profile update.
+   * Process person API update.
    *
    * @param int $coId CO ID
    * @param string $identifier Person identifier
    * @param array $payload Payload data
    * @param int $typeId Configured identifier type ID
    * @return array
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    */
   protected function processUpdate(int $coId, string $identifier, array $payload, int $typeId): array
   {
@@ -511,7 +511,7 @@ class PersonProfileApiV2Controller extends StandardApiController
       throw new BadRequestException(__d('error', 'invalid.request'));
     }
 
-    $contain = Utilities::getPersonProfilesTable()->getPersonProfileContain();
+    $contain = Utilities::getPersonApisTable()->getPersonApiContain();
     $person = $People->find()
       ->where(['People.id' => $personId, 'People.co_id' => $coId])
       ->contain($contain)
@@ -522,7 +522,7 @@ class PersonProfileApiV2Controller extends StandardApiController
     $person = $People->patchEntity($person, $personData);
     $People->saveOrFail($person);
 
-    $this->applyPersonProfileAssociations($person->id, $coId, $payload, $person);
+    $this->applyPersonApiAssociations($person->id, $coId, $payload, $person);
 
     return [
       'status' => 200,
@@ -533,7 +533,7 @@ class PersonProfileApiV2Controller extends StandardApiController
   /**
    * Handle a delete request.
    *
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    * @param  string $coid       CO ID
    * @param  string $identifier Person identifier
    * @return void
@@ -580,11 +580,11 @@ class PersonProfileApiV2Controller extends StandardApiController
    * Return the configured identifier type id (or null if not configured).
    *
    * @return int|null
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   protected function getConfiguredIdentifierTypeId(): ?int
   {
-    $cfg = $this->person_profile_cfg;
+    $cfg = $this->person_api_cfg;
 
     if ($cfg === null) {
       return null;

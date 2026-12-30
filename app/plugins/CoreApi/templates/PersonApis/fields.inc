@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Person Profiles Fields
+ * COmanage Registry Person APIs Fields
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -21,7 +21,7 @@
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry
- * @since         COmanage Registry v5.3.0
+ * @since         COmanage Registry v5.4.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -29,12 +29,12 @@ if(!empty($vv_api_endpoint)) {
   $alerts = [
     [
       'type' => 'information',
-      'message' => __d('core_api', 'information.endpoint.person.profile', [$vv_api_endpoint])
+      'message' => __d('core_api', 'information.endpoint.person.api', [$vv_api_endpoint])
     ]
   ];
 }
 
-// Fields for person_profiles table
+// Fields for person_apis table
 $fields = [
   'identifier_type_id',
   'index_response_type',
@@ -42,9 +42,9 @@ $fields = [
 ];
 
 $subnav = [
-  'tabs' => ['Apis', 'CoreApi.PersonProfiles'],
+  'tabs' => ['Apis', 'CoreApi.PersonApis'],
   'action' => [
     'Apis' => ['edit'],
-    'CoreApi.PersonProfiles' => ['edit']
+    'CoreApi.PersonApis' => ['edit']
   ]
 ];

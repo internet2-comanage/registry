@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Person Profiles Table
+ * COmanage Registry Person APIs Table
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -21,7 +21,7 @@
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry-plugins
- * @since         COmanage Registry v5.3.0
+ * @since         COmanage Registry v5.4.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -36,7 +36,7 @@ use Cake\Validation\Validator;
 use CoreApi\Lib\Enum\ResponseTypesEnum;
 use CoreApi\Lib\Utils\ContainGraphBuilder;
 
-class PersonProfilesTable extends Table
+class PersonApisTable extends Table
 {
   use \App\Lib\Traits\AutoViewVarsTrait;
   use \App\Lib\Traits\ChangelogBehaviorTrait;
@@ -49,15 +49,15 @@ class PersonProfilesTable extends Table
   use \App\Lib\Traits\ValidationTrait;
 
   /**
-   * Associations that must never be included in Person Profile contain graphs.
+   * Associations that must never be included in Person API contain graphs.
    *
    * This blacklist is applied when dynamically including "owned" associations (hasOne/hasMany)
    * from People and certain child tables.
    *
    * @var array<int,string>
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
-  protected const PERSON_PROFILE_CONTAIN_BLACKLIST = [
+  protected const PERSON_API_CONTAIN_BLACKLIST = [
     'ActorNotifications',
     'AuthenticatorStatuses',
     'PrimaryName',
@@ -76,7 +76,7 @@ class PersonProfilesTable extends Table
    *
    * @param array $config Configuration options passed to constructor
    * @return void
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   public function initialize(array $config): void
   {
@@ -143,19 +143,19 @@ class PersonProfilesTable extends Table
 
   /**
    * Find a Person record scoped to CO, including all associations required to build
-   * a Person Profile message.
+   * a Person API message.
    *
    * @param int $coId CO ID (scope constraint)
    * @param int $personId People.id
    * @return EntityInterface Person entity (PeopleTable) with contain graph loaded
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   public function findPersonWithProfileContain(int $coId, int $personId): EntityInterface
   {
     /** @var \App\Model\Table\PeopleTable $People */
     $People = TableRegistry::getTableLocator()->get('People');
 
-    $contain = $this->getPersonProfileContain();
+    $contain = $this->getPersonApiContain();
 
     return $People->find()
       ->where(['People.id' => $personId, 'People.co_id' => $coId])
@@ -164,7 +164,7 @@ class PersonProfilesTable extends Table
   }
 
   /**
-   * Build the contain graph for Person Profile reads from PeopleTable associations.
+   * Build the contain graph for Person API reads from PeopleTable associations.
    *
    * Rules:
    * - include all People hasOne/hasMany associations except blacklist
@@ -172,14 +172,14 @@ class PersonProfilesTable extends Table
    * - add minimal glue contain where needed (eg GroupMembers -> Groups)
    *
    * @return array CakePHP contain graph suitable for Query::contain()
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
-  public function getPersonProfileContain(): array
+  public function getPersonApiContain(): array
   {
     /** @var \App\Model\Table\PeopleTable $People */
     $People = TableRegistry::getTableLocator()->get('People');
 
-    $contain = ContainGraphBuilder::getOwnedAssociationNames($People, self::PERSON_PROFILE_CONTAIN_BLACKLIST);
+    $contain = ContainGraphBuilder::getOwnedAssociationNames($People, self::PERSON_API_CONTAIN_BLACKLIST);
 
     // GroupMembers is not very useful without the Group record
     if (in_array('GroupMembers', $contain, true) && $People->associations()->has('GroupMembers')) {
@@ -194,7 +194,7 @@ class PersonProfilesTable extends Table
 
       $personRolesContain = ContainGraphBuilder::getOwnedAssociationNames(
         $personRolesTarget,
-        self::PERSON_PROFILE_CONTAIN_BLACKLIST
+        self::PERSON_API_CONTAIN_BLACKLIST
       );
 
       $contain = ContainGraphBuilder::replaceContainEntry($contain, 'PersonRoles', $personRolesContain);
@@ -215,11 +215,11 @@ class PersonProfilesTable extends Table
   /**
    * Table specific logic to generate a display field.
    *
-   * @param \CoreApi\Model\Entity\PersonProfile $entity Entity to generate display field for
+   * @param \CoreApi\Model\Entity\PersonApi $entity Entity to generate display field for
    * @return string Display field
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
-  public function generateDisplayField(\CoreApi\Model\Entity\PersonProfile $entity): string
+  public function generateDisplayField(\CoreApi\Model\Entity\PersonApi $entity): string
   {
     return $entity->api->description;
   }
@@ -229,7 +229,7 @@ class PersonProfilesTable extends Table
    *
    * @param Validator $validator Validator
    * @return Validator Validator
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   public function validationDefault(Validator $validator): Validator
   {

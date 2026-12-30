@@ -27,4 +27,4 @@
 
 // CoreApi API routes
 require __DIR__ . '/match_callbacks_routes.php';
-require __DIR__ . '/person_profiles_routes.php';
+require __DIR__ . '/person_apis_routes.php';

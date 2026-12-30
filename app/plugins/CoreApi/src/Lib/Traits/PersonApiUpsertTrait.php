@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Core API Person Profiles Upsert Trait
+ * COmanage Registry Core API Person APIs Upsert Trait
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -21,7 +21,7 @@
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry-plugins
- * @since         COmanage Registry v5.3.0
+ * @since         COmanage Registry v5.4.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -37,13 +37,13 @@ use CoreApi\Lib\Utils\MessageFilter;
 use CoreApi\Lib\Utils\Utilities;
 
 /**
- * Trait PersonProfileUpsertTrait
+ * Trait PersonApiUpsertTrait
  *
- * Provides functionality to handle operations related to upserting Person profile data, such as normalizing
+ * Provides functionality to handle operations related to upserting Person API data, such as normalizing
  * inbound data, extracting identifiers, and reconciling related associations (e.g., EmailAddresses, Identifiers,
  * PersonRoles, etc.).
  *
- *  Upsert rules (Person Profiles API v2) — how inbound payload is applied.
+ *  Upsert rules (Person API v2) — how inbound payload is applied.
  *
  *  ## Scope / target selection
  *  - Create (POST): creates a new 'People' row in the CO from 'Person' fields, then applies any provided
@@ -100,7 +100,7 @@ use CoreApi\Lib\Utils\Utilities;
  *    empty string becomes 'null'.
  */
 
-trait PersonProfileUpsertTrait
+trait PersonApiUpsertTrait
 {
   /**
    * Apply related objects (hasMany + nested role MVEAs) as "replace these sets":
@@ -116,9 +116,9 @@ trait PersonProfileUpsertTrait
    * @param array<string,mixed> $payload
    * @param object|null $loadedPerson Optional preloaded Person (with contain)
    * @return void
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    */
-  protected function applyPersonProfileAssociations(int $personId, int $coId, array $payload, ?object $loadedPerson = null): void
+  protected function applyPersonApiAssociations(int $personId, int $coId, array $payload, ?object $loadedPerson = null): void
   {
     /** @var \App\Model\Table\PeopleTable $People */
     $People = Utilities::getPeopleTable();
@@ -127,7 +127,7 @@ trait PersonProfileUpsertTrait
     $Types = Utilities::getTypesTable();
 
     if ($loadedPerson === null) {
-      $contain = Utilities::getPersonProfilesTable()->getPersonProfileContain();
+      $contain = Utilities::getPersonApisTable()->getPersonApiContain();
 
       $loadedPerson = $People->find()
         ->where(['People.id' => $personId, 'People.co_id' => $coId])
@@ -295,7 +295,7 @@ trait PersonProfileUpsertTrait
    * @param array<string,string> $fieldMap
    * @param bool $returnsNewIdMap
    * @return array<int,int> Map of incoming index => newly created id (only when $returnsNewIdMap=true)
-   * @since  COmanage Registry v5.3.0
+   * @since  COmanage Registry v5.4.0
    */
   protected function reconcileHasMany(
     \Cake\ORM\Table $table,

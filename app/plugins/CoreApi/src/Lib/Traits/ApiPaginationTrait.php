@@ -21,7 +21,7 @@
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry-plugins
- * @since         COmanage Registry v5.3.0
+ * @since         COmanage Registry v5.4.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -41,7 +41,7 @@ use Cake\Http\ServerRequest;
  *
  * It does not execute pagination. The controller should still call $this->paginate($query, $config).
  *
- * @since COmanage Registry v5.3.0
+ * @since COmanage Registry v5.4.0
  */
 trait ApiPaginationTrait
 {
@@ -61,7 +61,7 @@ trait ApiPaginationTrait
    * @param int $defaultPage Default page when missing/invalid
    * @param string $defaultDirection Default direction ('ASC'|'DESC')
    * @return array{limit:int,page:int,direction:string} Normalized pagination params
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   protected function getPaginationParams(
     ServerRequest $request,
@@ -111,7 +111,7 @@ trait ApiPaginationTrait
    * @param string $direction 'ASC'|'DESC'
    * @param int $maxLimit Maximum allowed limit
    * @return array<string,mixed> Paginate configuration for Controller::paginate()
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   protected function buildPaginateConfig(
     string $modelAlias,
@@ -138,7 +138,7 @@ trait ApiPaginationTrait
    * @param int $fallbackPage Fallback when paging metadata is missing
    * @param int $fallbackLimit Fallback when paging metadata is missing
    * @return array{page:int,limit:int} Applied values
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   protected function getAppliedPaging(
     ServerRequest $request,

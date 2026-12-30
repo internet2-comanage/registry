@@ -21,7 +21,7 @@
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry-plugins
- * @since         COmanage Registry v5.3.0
+ * @since         COmanage Registry v5.4.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -50,7 +50,7 @@ final class MessageFilter
    * @param string $modelName
    * @param array<int,string> $extraSkipFields
    * @return array<string,mixed>
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   public static function filterMetadataInbound(array $record, string $modelName, array $extraSkipFields = []): array
   {
@@ -122,7 +122,7 @@ final class MessageFilter
    * @param string|null $modelName
    * @param array<int,string> $extraMetaFields
    * @return array<mixed>
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   public static function filterMetadataOutbound(array $record, ?string $modelName = null, array $extraMetaFields = []): array
   {

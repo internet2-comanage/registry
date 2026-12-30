@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Core API Person Profiles API v2 Full Template
+ * COmanage Registry Core API Person API v2 Full Template
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -21,14 +21,14 @@
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry-plugins
- * @since         COmanage Registry v5.3.0
+ * @since         COmanage Registry v5.4.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
 declare(strict_types=1);
 
 /**
- * Person Profile JSON formatter template.
+ * Person API JSON formatter template.
  *
  * Inputs (set by controller):
  * - $vv_person: a single Person entity (read endpoint)
@@ -48,7 +48,7 @@ if (!empty($vv_people) && is_iterable($vv_people)) {
   foreach ($vv_people as $p) {
     if ($p !== null) {
       // Dynamic schema-driven formatting happens inside the helper now
-      $items[] = $this->PersonProfile->formatPersonProfile($p);
+      $items[] = $this->PersonApi->formatPersonApi($p);
     }
   }
 
@@ -77,7 +77,7 @@ if ($person === null) {
   return;
 }
 
-$out = $this->PersonProfile->formatPersonProfile($person);
+$out = $this->PersonApi->formatPersonApi($person);
 
 $this->set('vv_results', $out);
 echo json_encode($out, JSON_UNESCAPED_SLASHES);

@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Person Profiles Table
+ * COmanage Registry Person APIs Table
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -21,7 +21,7 @@
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry-plugins
- * @since         COmanage Registry v5.3.0
+ * @since         COmanage Registry v5.4.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -43,7 +43,7 @@ use Psr\Http\Server\RequestHandlerInterface;
  * - Validates/casts allowed parameters
  * - Optionally transforms model_field query params into Model.field with enum values
  *
- * @since COmanage Registry v5.3.0
+ * @since COmanage Registry v5.4.0
  */
 class CoreApiQueryParamsMiddleware implements MiddlewareInterface
 {
@@ -56,7 +56,7 @@ class CoreApiQueryParamsMiddleware implements MiddlewareInterface
    * - 'identifier' => ['string' => []]  // no rule
    *
    * @var array<string, array<string, array<string, array<int, mixed>>|array<int, mixed>>>
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   protected array $allowedQueryParams = [
     'limit' => ['integer' => ['range' => [1, 1001]]],
@@ -74,7 +74,7 @@ class CoreApiQueryParamsMiddleware implements MiddlewareInterface
    * EnumClass::Active and replace the query param value with the enum constant value.
    *
    * @var array<string, array{field: string, enumClass?: class-string}>
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   protected array $queryParamTransformMap = [
     // v4 style -> v5 internal
@@ -101,7 +101,7 @@ class CoreApiQueryParamsMiddleware implements MiddlewareInterface
    * If the enum constant cannot be resolved, the parameter is dropped.
    *
    * @var bool
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   protected bool $transformModelFieldToEnum;
 
@@ -109,7 +109,7 @@ class CoreApiQueryParamsMiddleware implements MiddlewareInterface
    * Constructor.
    *
    * @param bool $transformModelFieldToEnum Whether to transform model_field params into Model.field enum values
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   public function __construct(bool $transformModelFieldToEnum = true)
   {
@@ -122,7 +122,7 @@ class CoreApiQueryParamsMiddleware implements MiddlewareInterface
    * @param ServerRequestInterface $request PSR-7 request
    * @param RequestHandlerInterface $handler PSR-15 request handler
    * @return ResponseInterface PSR-7 response
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
   {
@@ -151,7 +151,7 @@ class CoreApiQueryParamsMiddleware implements MiddlewareInterface
    *
    * @param array<string, mixed> $queryParams Raw query parameters
    * @return array<string, mixed> Sanitized query parameters
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   protected function validateQueryParams(array $queryParams): array
   {
@@ -206,7 +206,7 @@ class CoreApiQueryParamsMiddleware implements MiddlewareInterface
    * @param string $param Parameter name
    * @param string $type Target type ('integer'|'string' supported)
    * @return bool True on success, false on failure
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   protected function castType(array &$queryParams, string $param, string $type): bool
   {
@@ -251,7 +251,7 @@ class CoreApiQueryParamsMiddleware implements MiddlewareInterface
    * @param mixed $value Value to validate
    * @param mixed $options Rule options (varies by rule)
    * @return bool True if valid, false otherwise
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   protected function applyRule(string $ruleName, mixed $value, mixed $options): bool
   {
@@ -295,7 +295,7 @@ class CoreApiQueryParamsMiddleware implements MiddlewareInterface
    *
    * @param array<string, mixed> $queryParams Validated query parameters
    * @return array<string, mixed> Parsed query parameters
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   protected function parseQueryParams(array $queryParams): array
   {
@@ -346,7 +346,7 @@ class CoreApiQueryParamsMiddleware implements MiddlewareInterface
    * @param class-string $enumClass Enum class name (FQCN)
    * @param mixed $reqValue Request value (eg "active")
    * @return string|null Enum constant value, or null if not resolvable
-   * @since COmanage Registry v5.3.0
+   * @since COmanage Registry v5.4.0
    */
   protected function resolveEnumValue(string $enumClass, mixed $reqValue): ?string
   {

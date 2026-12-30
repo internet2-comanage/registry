@@ -1,6 +1,6 @@
 <?php
 /**
- * COmanage Registry Person Profile Entity
+ * COmanage Registry Person API Entity
  *
  * Portions licensed to the University Corporation for Advanced Internet
  * Development, Inc. ("UCAID") under one or more contributor license agreements.
@@ -21,7 +21,7 @@
  *
  * @link          https://www.internet2.edu/comanage COmanage Project
  * @package       registry-plugins
- * @since         COmanage Registry v5.3.0
+ * @since         COmanage Registry v5.4.0
  * @license       Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  */
 
@@ -32,7 +32,7 @@ namespace CoreApi\Model\Entity;
 use Cake\ORM\Entity;
 
 /**
- * PersonProfile Entity
+ * PersonApi Entity
  *
  * @property int $id
  * @property int $api_id
@@ -42,7 +42,7 @@ use Cake\ORM\Entity;
  * @property string|null $index_response_type
  * @property bool|null $expunge_on_delete
  */
-class PersonProfile extends Entity
+class PersonApi extends Entity
 {
   use \App\Lib\Traits\EntityMetaTrait;
 
