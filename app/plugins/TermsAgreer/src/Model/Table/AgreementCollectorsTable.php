@@ -31,11 +31,12 @@ namespace TermsAgreer\Model\Table;
 
 use App\Lib\Enum\PetitionActionEnum;
 use App\Lib\Enum\TableTypeEnum;
+use App\Lib\Enum\TAndCAgreementModeEnum;
 use Cake\ORM\ResultSet;
 use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
 use Cake\Validation\Validator;
-use TermsAgreer\Lib\Enum\TAndCEnrollmentModeEnum;
+
 
 class AgreementCollectorsTable extends Table {
   use \App\Lib\Traits\AutoViewVarsTrait;
@@ -103,7 +104,7 @@ class AgreementCollectorsTable extends Table {
     $this->setAutoViewVars([
       'tAndCModes' => [
         'type' => 'enum',
-        'class' => 'TermsAgreer.TAndCEnrollmentModeEnum'
+        'class' => 'TAndCAgreementModeEnum'
       ]
     ]);
 
@@ -231,7 +232,7 @@ class AgreementCollectorsTable extends Table {
       $Petitions->PetitionHistoryRecords->record(
         petitionId:           $petitionId,
         enrollmentFlowStepId: $cfg->enrollment_flow_step_id,
-        action:               $cfg->t_and_c_mode == TAndCEnrollmentModeEnum::ExplicitConsent ? PetitionActionEnum::TCExplicitAgreement : PetitionActionEnum::TCImpliedAgreement,
+        action:               $cfg->t_and_c_mode == TAndCAgreementModeEnum::ExplicitConsent ? PetitionActionEnum::TCExplicitAgreement : PetitionActionEnum::TCImpliedAgreement,
         comment:              __d('terms_agreer', 'result.AgreementCollectors.recorded', [$tc->description, $tc->id, $cfg->t_and_c_mode])
       );
     }
@@ -254,7 +255,7 @@ class AgreementCollectorsTable extends Table {
     $validator->notEmptyString('enrollment_flow_step_id');
 
     $validator->add('t_and_c_mode', [
-      'content' => ['rule' => ['inList', TAndCEnrollmentModeEnum::getConstValues()]]
+      'content' => ['rule' => ['inList', TAndCAgreementModeEnum::getConstValues()]]
     ]);
     $validator->notEmptyString('t_and_c_mode');
 

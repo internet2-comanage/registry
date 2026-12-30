@@ -35,68 +35,24 @@ use App\Lib\Util\StringUtilities;
   </div>
 </div>
 
-<?= $this->element('flash') // Flash messages ?>
-
-<!-- Our view is similar to index.php and status.php -->
+<?= $this->element('flash') // Flash messages  ?>
+  
+<?= $this->Form->create(null); // We don't need an object for this form ?>
 <div class="table-container">
-  <table id="termsandconditionsstatus-table" class="index-table list-mode with-actions">
-    <thead>
-      <tr>
-        <th class="with-field-actions"><?= __d('controller', 'TermsAndConditions', [1]); ?></th>
-        <th><?= __d('field', 'status'); ?></th>
-        <th><?= __d('field', 'changelog.actor_identifier'); ?></th>
-        <th><?= __d('field', 'timestamp.tz', [$vv_tz->getName()]); ?></th>
-      </tr>
-    </thead>
-
-    </tbody>
-      <?php foreach($vv_tandc_statuses as $t): ?>
-      <tr>
-        <td class="with-field-actions">
-          <div class="field-actions-container">
-            <div class="field-actions">
-          <?php
-            // Build the row actions
-            $action_args = array();
-            $action_args['vv_attr_id'] =  $t['tandc']->id;
-            $action_args['vv_actions'] = [];
-
-            if($t['status'] != TAndCStatusEnum::Agreed) {
-              // T&C that are not current can be agreed to
-
-              $action_args['vv_actions'][] = [
-                'order' => $this->Menu->getMenuOrder('Default'),
-                'icon' => 'signature',
-                'url' => [
-                  'controller' => 'terms_and_conditions',
-                  'action' => 'agree',
-                  $t['tandc']->id
-                ],
-                'label' => __d('operation', 'agree'),
-                'confirm' => [
-                  'dg_body_txt' => __d('operation', 'TermsAndConditions.agree.confirm'),
-                  'dg_confirm_btn' => __d('operation', 'confirm')
-                ]
-              ];
-            }
-
-            if(!empty($action_args['vv_actions'])) {
-              print $this->element('menuAction', $action_args);
-            }
-          ?>
-          </div>
-            <?= $t['tandc']->description; ?>
-          </div>
-        </td>
-        <td><?= __d('enumeration', 'TAndCStatusEnum.'.$t['status']); ?></td>
-        <td><?= $t['agreement']->identifier ?? "" ?></td>
-        <td><?= 
-          !empty($t['agreement']->created) 
-          ? $this->Time->nice($t['agreement']->created, $vv_tz)
-          : ""; 
-        ?></td>
-      </tr>
-      <?php endforeach; ?>
-    </tbody>
-  </table>
+  <?php
+    // extract the T&Cs for handoff to the tandcs.inc template
+    $vv_tandc = [];
+    foreach($vv_tandc_statuses as $t) {
+      $vv_tandc[] = $t['tandc'];
+    }
+    // The following template is also used the by the TermsAgreer enrollment flow plugin
+    include ROOT . DS . 'templates' . DS . 'TermsAndConditions' . DS . 'tandcs.inc';
+  ?>
 </div>
+
+<div id="tandc-review-submit" class="submit">
+  <button type="submit" id="co-tc-continue" class="submit-button btn btn-primary"><?= __d('command','continue') ?></button>
+</div>
+
+<?= $this->Form->hidden('co_id', ['value' => $vv_cur_co->id]) ?>
+<?= $this->Form->end(); ?>

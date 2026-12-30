@@ -339,8 +339,8 @@
       }
     });
 
-    // Add a .nospin class to all on-page cake error and warning links
-    $(".cake-error a").addClass('nospin');
+    // Add a .nospin class to all on-page cake error and warning links (and debugging accordions)
+    $(".cake-error a, a.cake-debug-collapse").addClass('nospin');
     
     // Add loading animation when a form is submitted, when any item with a "spin" class is clicked,
     // or on any anchor tag lacking the .nospin class. We do not automatically add this to buttons
@@ -467,6 +467,21 @@
         false
       );
     });
+  });
+
+  // Check for table-container overflow-x and highlight this state with
+  // a red right-hand border to help the user see when it happens (it is not common).
+  $('.table-container').each(function () {
+    const $tableContainer = $(this);
+    const el = this;
+
+    function checkOverflow() {
+      $tableContainer.toggleClass('is-overflowing-x', el.scrollWidth > el.clientWidth);
+    }
+
+    checkOverflow();
+    // Attach a resize observer to the div.
+    new ResizeObserver(checkOverflow).observe(el);
   });
 
   // Define default text for confirm dialog

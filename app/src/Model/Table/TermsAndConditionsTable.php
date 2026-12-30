@@ -181,7 +181,7 @@ class TermsAndConditionsTable extends Table {
   /**
    * Application Rule to determine if a T&C document was specified.
    *
-   * @since  COmanage Registyr v5.2.0
+   * @since  COmanage Registry v5.2.0
    * @param  Entity  $entity  Entity to be validated
    * @param  array   $options Application rule options
    * @return boolean          true if the Rule check passes, false otherwise
@@ -219,22 +219,23 @@ class TermsAndConditionsTable extends Table {
     // any outdated T&C, we'll pull those separately, below.
 
     $whereClause = [
-      'co_id' => $person->co_id,
-      'status' => SuspendableStatusEnum::Active
+      'TermsAndConditions.co_id' => $person->co_id,
+      'TermsAndConditions.status' => SuspendableStatusEnum::Active
     ];
 
     if(!empty($couIds)) {
       $whereClause['OR'] = [
-        'cou_id IS NULL',
-        'cou_id IN' => array_values($couIds)
+        'TermsAndConditions.cou_id IS NULL',
+        'TermsAndConditions.cou_id IN' => array_values($couIds)
       ];
     } else {
-      $whereClause[] = 'cou_id IS NULL';
+      $whereClause[] = 'TermsAndConditions.cou_id IS NULL';
     }
 
     $tandc = $this->find()
+                  ->contain('MostlyStaticPages')
                   ->where($whereClause)
-                  ->order('ordr ASC')
+                  ->orderBy(['TermsAndConditions.ordr' => 'ASC'])
                   ->all();
     
     if(!empty($tandc)) {
@@ -314,7 +315,7 @@ class TermsAndConditionsTable extends Table {
             break;
           // Because of the Cake inflection bug in the find(), the related model
           // is available via the incorrect property name
-          } elseif($a->terms_and_condition->terms_and_conditions_id == $t->id) {
+          } elseif($a->terms_and_condition?->terms_and_conditions_id == $t->id) {
             // Agreement is to a previous version of the current T&C. Whether this is
             // sufficient or not depends on the configuration on the _current_ T&C.
 
