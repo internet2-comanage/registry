@@ -126,48 +126,4 @@ trait ApiPaginationTrait
       'maxLimit' => $maxLimit,
     ];
   }
-
-  /**
-   * Extract the page and perPage values Cake actually applied for a model alias.
-   *
-   * Cake writes paging metadata into a request attribute named "paging".
-   * This method reads it and returns a stable shape you can pass to your templates.
-   *
-   * @param ServerRequest $request Request instance (after paginate() has been called)
-   * @param string $modelAlias ORM alias used for pagination (eg 'People')
-   * @param int $fallbackPage Fallback when paging metadata is missing
-   * @param int $fallbackLimit Fallback when paging metadata is missing
-   * @return array{page:int,limit:int} Applied values
-   * @since COmanage Registry v5.4.0
-   */
-  protected function getAppliedPaging(
-    ServerRequest $request,
-    string $modelAlias,
-    int $fallbackPage = 1,
-    int $fallbackLimit = 100
-  ): array {
-    $paging = $request->getAttribute('paging');
-
-    if (!is_array($paging) || empty($paging[$modelAlias]) || !is_array($paging[$modelAlias])) {
-      return [
-        'page' => $fallbackPage,
-        'limit' => $fallbackLimit,
-      ];
-    }
-
-    $page = (int)($paging[$modelAlias]['page'] ?? $fallbackPage);
-    $limit = (int)($paging[$modelAlias]['perPage'] ?? $fallbackLimit);
-
-    if ($page < 1) {
-      $page = $fallbackPage;
-    }
-    if ($limit < 1) {
-      $limit = $fallbackLimit;
-    }
-
-    return [
-      'page' => $page,
-      'limit' => $limit,
-    ];
-  }
 }

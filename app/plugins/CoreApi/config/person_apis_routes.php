@@ -27,6 +27,7 @@
 
 use Cake\Http\Middleware\BodyParserMiddleware;
 use Cake\Routing\RouteBuilder;
+use CoreApi\Middleware\CoreApiQueryParamsMiddleware;
 
 // Person Core API v2
 // Base: /api/core/{coid}/v2/people(.json)
@@ -45,8 +46,9 @@ use Cake\Routing\RouteBuilder;
 // - POST/PUT request bodies are JSON (BodyParserMiddleware enabled for this scope).
 $routes->scope('/api/core', function (RouteBuilder $builder) {
   $builder->registerMiddleware('person_api_bodyparser', new BodyParserMiddleware());
+  $builder->registerMiddleware('person_api_query', new CoreApiQueryParamsMiddleware());
   $builder->setExtensions(['json']);
-  $builder->applyMiddleware('person_api_bodyparser');
+  $builder->applyMiddleware('person_api_bodyparser', 'person_api_query');
 
   // index (list)
   // Examples (simple -> complex):

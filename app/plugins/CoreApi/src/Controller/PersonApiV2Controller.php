@@ -30,8 +30,11 @@ declare(strict_types=1);
 namespace CoreApi\Controller;
 
 use App\Controller\StandardApiController;
+use App\Lib\Enum\SuspendableStatusEnum;
 use Cake\Event\EventInterface;
 use Cake\Http\Exception\BadRequestException;
+use Cake\Http\Exception\ForbiddenException;
+use Cake\Http\Exception\NotFoundException;
 use CoreApi\Lib\Enum\ResponseTypesEnum;
 use CoreApi\Lib\Traits\ApiPaginationTrait;
 use CoreApi\Lib\Traits\PersonApiUpsertTrait;
@@ -91,6 +94,11 @@ class PersonApiV2Controller extends StandardApiController
       throw new BadRequestException(__d('error', 'invalid.request'));
     }
 
+    $requestedCoId = $this->calculateRequestedCOID();
+    if ($requestedCoId === null || $requestedCoId !== (int)$api->co_id) {
+      throw new ForbiddenException(__d('error', 'invalid.request'));
+    }
+
     $this->person_api_cfg = Utilities::getPersonApisTable()
       ->find()
       ->where(['api_id' => (int)$api->id])
@@ -114,6 +122,12 @@ class PersonApiV2Controller extends StandardApiController
    */
   public function beforeRender(EventInterface $event): void
   {
+    if ($this->response->getStatusCode() >= 400) {
+      $this->viewBuilder()->setOption('serialize', 'vv_results');
+      parent::beforeRender($event);
+      return;
+    }
+
     $action = (string)$this->request->getParam('action');
     $cfg = $this->person_api_cfg;
 
@@ -175,14 +189,14 @@ class PersonApiV2Controller extends StandardApiController
     try {
       $coId = (int)$coid;
 
+      $typeId = $this->getConfiguredIdentifierTypeId();
+      if ($typeId === null) {
+        throw new BadRequestException(__d('error', 'invalid.request'));
+      }
+
       // Special case: if identifier is provided, return exactly one match (enveloped like a page)
       $identifier = $this->request->getQuery('identifier');
       if (is_string($identifier) && $identifier !== '') {
-        $typeId = $this->getConfiguredIdentifierTypeId();
-        if ($typeId === null) {
-          throw new BadRequestException(__d('error', 'invalid.request'));
-        }
-
         $personId = $Identifiers->lookupPerson($typeId, $identifier);
         $person = Utilities::getPersonApisTable()->findPersonWithProfileContain($coId, $personId);
 
@@ -203,9 +217,20 @@ class PersonApiV2Controller extends StandardApiController
       );
 
       // Build base conditions
-      $conditions = ['People.co_id' => $coId];
+      $withIdentifier = $Identifiers->find()
+        ->select(['Identifiers.person_id'])
+        ->where([
+          'Identifiers.type_id' => $typeId,
+          'Identifiers.status' => SuspendableStatusEnum::Active,
+          'Identifiers.person_id IS NOT NULL',
+        ]);
 
-      $statusFilter = $this->request->getQuery('People.status');
+      $conditions = [
+        'People.co_id' => $coId,
+        'People.id IN' => $withIdentifier,
+      ];
+
+      $statusFilter = $this->request->getQueryParams()['People.status'] ?? null;
       if (is_string($statusFilter) && $statusFilter !== '') {
         $conditions['People.status'] = $statusFilter;
       }
@@ -226,29 +251,16 @@ class PersonApiV2Controller extends StandardApiController
 
       $paginated = $this->paginate($baseQuery, $paginateConfig);
 
-      $people = $paginated->toList();
-
-      $applied = $this->getAppliedPaging(
-        request: $this->request,
-        modelAlias: 'People',
-        fallbackPage: $pagination['page'],
-        fallbackLimit: $pagination['limit']
-      );
-
-      // Total count comes from Cake's paging metadata (not from a ResultSet method)
-      $paging = $this->request->getAttribute('paging') ?? [];
-      $total = (int)($paging['People']['count'] ?? 0);
-
-      $this->viewBuilder()->setTemplate('person');
+      $people = $paginated->items()->toList();
 
       $this->set('vv_people', $people);
-      $this->set('vv_page', $applied['page']);
-      $this->set('vv_limit', $applied['limit']);
-      $this->set('vv_total', $total);
+      $this->set('vv_page', $paginated->currentPage());
+      $this->set('vv_limit', $paginated->perPage());
+      $this->set('vv_total', $paginated->totalCount());
 
       $this->response = $this->response->withStatus(200)->withType('application/json');
       return;
-    } catch (\Cake\Datasource\Exception\RecordNotFoundException $e) {
+    } catch (\Cake\Datasource\Exception\RecordNotFoundException | NotFoundException $e) {
       $this->response = $this->response->withStatus(404)->withType('application/json');
       $this->set('vv_results', ['error' => $e->getMessage()]);
       return;
@@ -308,6 +320,10 @@ class PersonApiV2Controller extends StandardApiController
       return;
     } catch (\Cake\Datasource\Exception\RecordNotFoundException $e) {
       $this->response = $this->response->withStatus(404)->withType('application/json');
+      $this->set('vv_results', ['error' => $e->getMessage()]);
+      return;
+    } catch (BadRequestException $e) {
+      $this->response = $this->response->withStatus(400)->withType('application/json');
       $this->set('vv_results', ['error' => $e->getMessage()]);
       return;
     } catch (\Exception $e) {
@@ -563,6 +579,9 @@ class PersonApiV2Controller extends StandardApiController
       return;
     } catch (\Cake\Datasource\Exception\RecordNotFoundException $e) {
       $resultCode = 404;
+      $results = ['error' => $e->getMessage()];
+    } catch (BadRequestException $e) {
+      $resultCode = 400;
       $results = ['error' => $e->getMessage()];
     } catch (\Exception $e) {
       $this->llog('debug', $e->getMessage());

@@ -32,6 +32,7 @@ namespace CoreApi\Model\Table;
 use Cake\Datasource\EntityInterface;
 use Cake\ORM\Table;
 use Cake\ORM\TableRegistry;
+use Cake\Utility\Inflector;
 use Cake\Validation\Validator;
 use CoreApi\Lib\Enum\ResponseTypesEnum;
 use CoreApi\Lib\Utils\ContainGraphBuilder;
@@ -49,26 +50,34 @@ class PersonApisTable extends Table
   use \App\Lib\Traits\ValidationTrait;
 
   /**
-   * Associations that must never be included in Person API contain graphs.
-   *
-   * This blacklist is applied when dynamically including "owned" associations (hasOne/hasMany)
-   * from People and certain child tables.
+   * Allowed Person-level association block names (singular payload keys).
    *
    * @var array<int,string>
    * @since COmanage Registry v5.4.0
    */
-  protected const PERSON_API_CONTAIN_BLACKLIST = [
-    'ActorNotifications',
-    'AuthenticatorStatuses',
-    'PrimaryName',
-    'HistoryRecords',
-    'ExtIdentitySourceRecords',
-    'JobHistoryRecords',
-    'ResolverNotifications',
-    'ApplicationStates',
-    'Petitions',
-    'ProvisioningHistoryRecords',
-    'SubjectNotifications',
+  public const ALLOWED_PERSON_BLOCKS = [
+    'Address',
+    'AdHocAttribute',
+    'EmailAddress',
+    'GroupMember',
+    'Identifier',
+    'Name',
+    'PersonRole',
+    'Pronoun',
+    'TelephoneNumber',
+    'Url',
+  ];
+
+  /**
+   * Allowed PersonRole-level association block names (singular payload keys).
+   *
+   * @var array<int,string>
+   * @since COmanage Registry v5.4.0
+   */
+  public const ALLOWED_ROLE_BLOCKS = [
+    'Address',
+    'AdHocAttribute',
+    'TelephoneNumber',
   ];
 
   /**
@@ -164,12 +173,7 @@ class PersonApisTable extends Table
   }
 
   /**
-   * Build the contain graph for Person API reads from PeopleTable associations.
-   *
-   * Rules:
-   * - include all People hasOne/hasMany associations except blacklist
-   * - for a few "container" relations (eg PersonRoles), include one additional level
-   * - add minimal glue contain where needed (eg GroupMembers -> Groups)
+   * Build the contain graph for Person API reads from the allowed block lists.
    *
    * @return array CakePHP contain graph suitable for Query::contain()
    * @since COmanage Registry v5.4.0
@@ -179,34 +183,27 @@ class PersonApisTable extends Table
     /** @var \App\Model\Table\PeopleTable $People */
     $People = TableRegistry::getTableLocator()->get('People');
 
-    $contain = ContainGraphBuilder::getOwnedAssociationNames($People, self::PERSON_API_CONTAIN_BLACKLIST);
+    $contain = [];
 
-    // GroupMembers is not very useful without the Group record
-    if (in_array('GroupMembers', $contain, true) && $People->associations()->has('GroupMembers')) {
-      $contain = ContainGraphBuilder::replaceContainEntry($contain, 'GroupMembers', ['Groups']);
+    foreach (self::ALLOWED_PERSON_BLOCKS as $block) {
+      $assoc = Inflector::pluralize($block);
+
+      if ($assoc === 'GroupMembers') {
+        $contain['GroupMembers'] = ['Groups'];
+      } elseif ($assoc === 'PersonRoles') {
+        $contain['PersonRoles'] = array_map(
+          static fn(string $roleBlock): string => Inflector::pluralize($roleBlock),
+          self::ALLOWED_ROLE_BLOCKS
+        );
+      } else {
+        $contain[] = $assoc;
+      }
     }
 
-    // Add one level of children for key "container" relations.
-    // IMPORTANT: $People->PersonRoles is an Association object, not a Table,
-    // so always resolve to the target table via associations()->get(...)->getTarget().
-    if ($People->associations()->has('PersonRoles')) {
-      $personRolesTarget = $People->associations()->get('PersonRoles')->getTarget();
-
-      $personRolesContain = ContainGraphBuilder::getOwnedAssociationNames(
-        $personRolesTarget,
-        self::PERSON_API_CONTAIN_BLACKLIST
-      );
-
-      $contain = ContainGraphBuilder::replaceContainEntry($contain, 'PersonRoles', $personRolesContain);
-    }
-
-    // ExternalIdentities are included as a nested subtree built by ContainGraphBuilder
+    // ExternalIdentities are read-only and included as a nested subtree built by ContainGraphBuilder.
     if ($People->associations()->has('ExternalIdentities')) {
       $externalIdentitiesTarget = $People->associations()->get('ExternalIdentities')->getTarget();
-
-      $externalIdentitiesContain = ContainGraphBuilder::buildExternalIdentityContain($externalIdentitiesTarget);
-
-      $contain = ContainGraphBuilder::replaceContainEntry($contain, 'ExternalIdentities', $externalIdentitiesContain);
+      $contain['ExternalIdentities'] = ContainGraphBuilder::buildExternalIdentityContain($externalIdentitiesTarget);
     }
 
     return $contain;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-if (!empty($vv_people) && is_iterable($vv_people)) {
+if (isset($vv_people) && is_iterable($vv_people)) {
   $page = (int)($vv_page ?? 1);
   $limit = (int)($vv_limit ?? 100);
   $total = (int)($vv_total ?? 0);
