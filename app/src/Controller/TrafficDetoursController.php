@@ -35,7 +35,7 @@ use Cake\Log\Log;
 class TrafficDetoursController extends StandardPluggableController {
   protected array $paginate = [
     'order' => [
-      'TrafficDetours.description' => 'asc'
+      'TrafficDetours.ordr' => 'asc'
     ]
   ];
 }

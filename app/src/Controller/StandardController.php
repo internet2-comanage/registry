@@ -36,6 +36,7 @@ use Cake\Database\Schema\TableSchemaInterface;
 use Cake\Datasource\ConnectionManager;
 use Cake\I18n\Number;
 use Cake\ORM\TableRegistry;
+use Cake\Routing\Router;
 use Cake\Utility\Hash;
 use Cake\Utility\Inflector;
 use \App\Lib\Enum\ProvisioningContextEnum;
@@ -789,6 +790,34 @@ class StandardController extends AppController {
     // Pass vars to the View
     $this->set($tableName, $resultSet);
     $this->set('vv_permission_set', $this->RegistryAuth->calculatePermissionsForResultSet($resultSet));
+    
+    // Is the view reorderable in the UI?
+    $reorderable = $table->hasBehavior('Orderable') && count($resultSet) > 1;
+
+    if($reorderable) {
+      $plugin = $this->getPlugin();
+      $model = ($plugin ? Inflector::underscore($plugin) . '.' : '') . Inflector::underscore($modelsName);
+      $hasParent = method_exists($table, 'getPrimaryLinks') && !empty($table->getPrimaryLinks());
+        
+      // We use the view vars set below to create data attributes in the index tbody to aid drag-and-drop:
+      if(!$hasParent) {
+        // There is no parent (e.g. platform-level config)
+        $this->set('vv_reorder_url', Router::url(['_name' => 'apiAjaxV2:reorder', 'model' => $model]));
+      } else {
+        $link = $this->getPrimaryLink(true);
+
+        if(!empty($link->attr) && !empty($link->value)) {
+          $this->set('vv_reorder_url', Router::url(['_name' => 'apiAjaxV2:reorder', 'model' => $model]));
+          $this->set('vv_reorder_parent_attr', $link->attr);
+          $this->set('vv_reorder_parent_id', (int)$link->value);
+        } else {
+          // A parent exists, but we couldn't resolve it (this is unlikely)
+          $reorderable = false;
+        }
+      }
+    }
+
+    $this->set('vv_reorderable', $reorderable);
 
     // Default index view title is model name
     [$title, , ] = StringUtilities::entityAndActionToTitle(null, $modelsName, 'index');

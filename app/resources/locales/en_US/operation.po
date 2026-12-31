@@ -294,6 +294,12 @@ msgstr "Manage"
 msgid "manage.a"
 msgstr "Manage {0}"
 
+msgid "move.up"
+msgstr "Move up"
+
+msgid "move.down"
+msgstr "Move down"
+
 msgid "next"
 msgstr "Next"
 
@@ -347,6 +353,9 @@ msgstr "Reprovision All"
 
 msgid "queue.job"
 msgstr "Queue Job"
+
+msgid "reorder"
+msgstr "Reorder"
 
 msgid "Types.restore"
 msgstr "Add/Restore Default Types"

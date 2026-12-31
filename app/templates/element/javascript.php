@@ -262,7 +262,7 @@
       url = $(this).find('a.row-link').attr('href');
       isModal = $(this).find('a.row-link').hasClass('cm-modal-link');
       if(Math.abs(e.clientX-mouseDownEvent.clientX) < 5 &&
-        Math.abs(e.clientY-mouseDownEvent.clientY < 5)) {
+        Math.abs(e.clientY-mouseDownEvent.clientY) < 5) {
         if(isModal) {
           e.preventDefault();
           modalTitle = $(this).find('a.row-link').attr('data-cm-modal-title');
@@ -280,7 +280,7 @@
       if(url != undefined && url != '') {
         $(this).addClass('linked-row').attr('data-cm-target',url).mouseup(function(e) {
           if(Math.abs(e.clientX-mouseDownEvent.clientX) < 5 &&
-             Math.abs(e.clientY-mouseDownEvent.clientY < 5)) {
+             Math.abs(e.clientY-mouseDownEvent.clientY) < 5) {
             // We have a click event on the row. Now determine what mode we're in and act accordingly.
             if($(this).closest('table.index-table').hasClass('bulk-edit-mode')) {
               // We're in bulk edit mode, so click the associated checkbox unless we mouseup on a label or checkbox input.
@@ -302,7 +302,7 @@
           mouseDownEvent = null;
         });
         // don't propagate on other links to avoid redirecting dialog boxes and action menus
-        $(this).find('a').on('click, mouseup',function(e){
+        $(this).find('a').on('mouseup',function(e){
           e.stopPropagation();
         });
       }

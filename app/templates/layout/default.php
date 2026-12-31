@@ -40,18 +40,16 @@ $densityState = $this->ApplicationState->getValue(ApplicationStateEnum::ProfileD
 <!DOCTYPE html>
 <html lang="<?= __('registry.meta.lang'); ?>" class="<?= $darkModeState ?>-mode density-<?= $densityState ?>">
   <head>
+    <?= $this->Html->charset() . PHP_EOL ?>
     <?= $this->Html->meta('viewport', 'width=device-width, initial-scale=1.0') . PHP_EOL ?>
     <?= $this->Html->meta('color-scheme', 'light dark') . PHP_EOL ?>
-    <?= $this->Html->charset(); ?>
+    <?= $this->fetch('meta') . PHP_EOL // page specific meta tags ?>
 
     <title><?= (!empty($vv_title) ? $vv_title : __('registry.meta.registry')); ?></title>
-    <!-- <?php
-      // Include version number, but only if logged in
-      if(!empty($vv_user)) {
-        print __('registry.meta.version', [chop(file_get_contents(CONFIG . DS . "VERSION"))]);
-      }
-    ?> -->
-
+    <?php if(!empty($vv_user)): // Include version number, but only if logged in ?>
+      <!-- <?= __('registry.version', [chop(file_get_contents(CONFIG . DS . "VERSION"))]) ?> -->
+    <?php endif; ?>
+  
     <!-- favicon.ico -->
     <?= $this->Html->meta('favicon.ico', '/favicon.ico', array('type' => 'icon')) . PHP_EOL ?>
 
@@ -64,10 +62,18 @@ $densityState = $this->ApplicationState->getValue(ApplicationStateEnum::ProfileD
       'co-base',
       'co-responsive',
     ]) . PHP_EOL ?>
+    
+    <?= $this->fetch('css') // page specific CSS ?>
+
+    <?php if(!empty($vv_theme?->css)): // we have theme CSS ?>
+      <style>
+        <?= h($vv_theme->css) ?>
+      </style>
+    <?php endif; ?>
 
     <?php
-    // Set the token in a global JavaScript variable.
-    // This will be very handy when dealing with AJAX requests
+    // Set the CSRF token in a global JavaScript variable.
+    // This is handy when dealing with AJAX requests.
     try {
       print $this->Html->scriptBlock(
         sprintf(
@@ -83,7 +89,7 @@ $densityState = $this->ApplicationState->getValue(ApplicationStateEnum::ProfileD
     }
     ?>
 
-    <!-- Load Bootstrap, jQuery, and Vue (other scripts at bottom) -->
+    <!-- Load Bootstrap, jQuery, and Vue here at the top (other scripts at bottom) -->
     <!-- https://unpkg.com/primevue@3.52.0  -->
     <?= $this->Html->script([
       'bootstrap/bootstrap.bundle.min.js',
@@ -93,17 +99,6 @@ $densityState = $this->ApplicationState->getValue(ApplicationStateEnum::ProfileD
       'vue/primevue-3.53.0.autocomplete.min.js',
       'datatables/datatables-2.0.7.net.min.js',
     ]) . PHP_EOL ?>
-
-    <!-- Include external files and scripts -->
-    <?= $this->fetch('meta') ?>
-    <?= $this->fetch('css') ?>
-    <?= $this->fetch('script') ?>
-
-    <?php if(!empty($vv_theme?->css)): // we have theme CSS ?>
-      <style>
-        <?= h($vv_theme->css) ?>
-      </style>
-    <?php endif; ?>
   </head>
 
   <?php
@@ -267,8 +262,25 @@ $densityState = $this->ApplicationState->getValue(ApplicationStateEnum::ProfileD
     <?= $this->element('dialog') // used for confirmations ?>
     <?= $this->element('modal')  // used for standard lightbox modals ?>
 
+    <!-- Load Javascript -->
+    <?php
+      // Layout scripts, prepended so they load before any page-specific scripts.
+      $this->prepend('script', implode(PHP_EOL, [
+        $this->Html->script('jstimezonedetect/jstz.min.js'),
+        // XXX js-cookie should be deprecated
+        $this->Html->script('js-cookie/js.cookie-2.1.3.min.js'),
+        $this->Html->script('comanage/comanage.js'),
+        // Duet Datepicker should be loaded as a module
+        $this->Html->script('duet-datepicker/duet/duet.esm.js', ['type' => 'module']),
+        $this->Html->script('duet-datepicker/duet/duet.js', ['nomodule' => '']),
+      ]) . PHP_EOL);
+    ?>
+    
+    <?php /* Output the JavaScript block, starting with prepended scripts defined above 
+         and then any page scripts declared with ['block' => true] */ ?>
+    <?= $this->fetch('script') ?>
+    
     <!-- Get timezone detection -->
-    <?= $this->Html->script('jstimezonedetect/jstz.min.js') ?>
     <script nonce="<?= $vv_js_nonce ?>">
       // Determines the time zone of the browser client
       var tz = jstz.determine();
@@ -276,17 +288,6 @@ $densityState = $this->ApplicationState->getValue(ApplicationStateEnum::ProfileD
       // server side should see it and process it
       document.cookie = "cm_registry_tz_auto=" + tz.name() + "; path=/";
     </script>
-
-    <!-- Load Javascript -->
-    <!-- XXX js-cookie should be deprecated -->
-    <?= $this->Html->script([
-      'js-cookie/js.cookie-2.1.3.min.js',
-      'comanage/comanage.js'
-    ]) . PHP_EOL ?>
-
-    <!-- Duet Datepicker should be loaded as a module -->
-    <?= $this->Html->script('duet-datepicker/duet/duet.esm.js',['type' => 'module']) ?>
-    <?= $this->Html->script('duet-datepicker/duet/duet.js',['nomodule' => '']) ?>
 
     <!-- COmanage JavaScript onload scripts -->
     <?php print $this->element('javascript'); ?>
