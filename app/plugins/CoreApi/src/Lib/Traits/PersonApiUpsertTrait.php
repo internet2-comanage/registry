@@ -29,12 +29,15 @@ declare(strict_types=1);
 
 namespace CoreApi\Lib\Traits;
 
+use App\Model\Entity\GroupMember;
+use Cake\Datasource\EntityInterface;
 use Cake\Http\Exception\BadRequestException;
 use Cake\ORM\Exception\PersistenceFailedException;
 use Cake\ORM\TableRegistry;
 use Cake\Utility\Inflector;
 use CoreApi\Lib\Utils\MessageFilter;
 use CoreApi\Lib\Utils\Utilities;
+use CoreApi\Model\Table\PersonApisTable;
 
 /**
  * Trait PersonApiUpsertTrait
@@ -57,8 +60,7 @@ use CoreApi\Lib\Utils\Utilities;
  *  - Any attempt to supply other metadata/system fields does not get persisted.
  *
  *  ## ExternalIdentity handling
- *  - 'ExternalIdentity' is read-only for this API.
- *  - If the payload includes 'ExternalIdentity', it is ignored entirely (no update/delete).
+ *  - 'ExternalIdentity' is read-only for this API and rejected with 400 on both create and update.
  *
  *  ## Person (People) handling
  *  - 'Person' is required in the payload.
@@ -67,12 +69,12 @@ use CoreApi\Lib\Utils\Utilities;
  *    subject to the metadata filtering rules above.
  *
  *  ## Association blocks ('replace these sets' semantics)
- *  Applies to each supported top-level block ONLY if that key is present in the payload:
- *  'EmailAddress', 'Identifier', 'Name', 'Url', 'GroupMember', 'PersonRole' (and role-level 'Address',
- *  'AdHocAttribute', 'TelephoneNumber').
+ *  Applies to each allowed top-level block ONLY if that key is present in the payload
+ *  (PersonApisTable::ALLOWED_PERSON_BLOCKS, and role-level PersonApisTable::ALLOWED_ROLE_BLOCKS).
  *
  *  For a given association block that is present:
  *  - Existing records are loaded for that set and reconciled against the inbound list.
+ *  - Protected records (read-only, source-managed, or memberships of automatic groups) are skipped on update and delete.
  *  - Update: if an incoming element has 'meta.id' (=> 'id'), that exact existing record is patched and saved.
  *    - If an 'id' is provided but does not belong to the current Person / parent set, the request fails (400).
  *  - Create: if an incoming element has no 'meta.id', a new record is created and linked to the parent.
@@ -135,18 +137,14 @@ trait PersonApiUpsertTrait
         ->firstOrFail();
     }
 
-    foreach ($payload as $model => $modelPayload) {
-      if ($model === 'Person' || $model === 'ExternalIdentity') {
+    foreach (PersonApisTable::ALLOWED_PERSON_BLOCKS as $model) {
+      if (!array_key_exists($model, $payload)) {
         continue;
       }
 
+      $modelPayload = $payload[$model];
       $incoming = is_array($modelPayload) ? $modelPayload : [];
-      $models = Inflector::pluralize((string)$model);
-
-      // Skip unknown/non-owned top-level blocks (eg embedded Group in GroupMember payload)
-      if (!$People->associations()->has($models)) {
-        continue;
-      }
+      $models = Inflector::pluralize($model);
 
       // For People-level existing sets, entity properties are plural + tableized (eg telephone_numbers)
       $modelToProperty = Inflector::tableize($models);
@@ -158,7 +156,7 @@ trait PersonApiUpsertTrait
 
       if ($model === 'PersonRole') {
         $roleIdMap = $this->reconcileHasMany(
-          table: $People->associations()->get($models)->getTarget(),
+          table: $modelsTable,
           existing: $loadedPerson->{$modelToProperty} ?? [],
           incoming: $incoming,
           parentFk: 'person_id',
@@ -192,6 +190,19 @@ trait PersonApiUpsertTrait
             continue;
           }
 
+          // Reject any array key inside a role that is not meta or an allowed role block
+          foreach ($incomingRoleRaw as $childKey => $childPayload) {
+            if ($childKey === 'meta' || !is_array($childPayload)) {
+              continue;
+            }
+
+            if (!in_array((string)$childKey, PersonApisTable::ALLOWED_ROLE_BLOCKS, true)) {
+              throw new BadRequestException(
+                __d('core_api', 'error.PersonApis.block.unsupported', [(string)$childKey])
+              );
+            }
+          }
+
           $incomingRole = Utilities::extractInboundId($incomingRoleRaw, 'PersonRole');
           $roleId = $incomingRole['id'] ?? null;
 
@@ -205,20 +216,19 @@ trait PersonApiUpsertTrait
 
           $existingRoleEntity = $existingRolesById[(int)$roleId] ?? null;
 
-          // Reconcile role-level children dynamically for any nested association key present in payload
-          foreach ($incomingRoleRaw as $childKey => $childPayload) {
-            // Skip metadata/scalars; only nested association blocks are arrays (eg Address, Url, Identifier, etc)
-            if ($childKey === 'meta' || !is_array($childPayload)) {
+          // Skip nested blocks for protected Person Roles
+          if ($existingRoleEntity !== null && $this->isProtectedRecord($existingRoleEntity)) {
+            continue;
+          }
+
+          // Reconcile allowed role-level children when present in payload
+          foreach (PersonApisTable::ALLOWED_ROLE_BLOCKS as $childKey) {
+            if (!array_key_exists($childKey, $incomingRoleRaw) || !is_array($incomingRoleRaw[$childKey])) {
               continue;
             }
 
-            $childAssoc = Inflector::pluralize((string)$childKey);
-
-            if (!$PersonRoles->associations()->has($childAssoc)) {
-              continue;
-            }
-
-            $incomingChildren = $childPayload;
+            $childAssoc = Inflector::pluralize($childKey);
+            $incomingChildren = $incomingRoleRaw[$childKey];
 
             $childTable = $PersonRoles->associations()->get($childAssoc)->getTarget();
             $childHasTypeId = $childTable->getSchema()->hasColumn('type_id');
@@ -253,7 +263,7 @@ trait PersonApiUpsertTrait
 
       if ($hasTypeId) {
         $this->reconcileHasMany(
-          table: $People->associations()->get($models)->getTarget(),
+          table: $modelsTable,
           existing: $loadedPerson->{$modelToProperty} ?? [],
           incoming: $incoming,
           parentFk: 'person_id',
@@ -269,7 +279,7 @@ trait PersonApiUpsertTrait
         );
       } else {
         $this->reconcileHasMany(
-          table: $People->associations()->get($models)->getTarget(),
+          table: $modelsTable,
           existing: $loadedPerson->{$modelToProperty} ?? [],
           incoming: $incoming,
           parentFk: 'person_id',
@@ -280,6 +290,24 @@ trait PersonApiUpsertTrait
         );
       }
     }
+  }
+
+  /**
+   * Determine whether an existing entity is protected from API modification or deletion.
+   *
+   * Protected records are read-only, source-managed, or memberships of automatic groups.
+   *
+   * @param  EntityInterface $entity Entity to inspect
+   * @return bool True if the record must be skipped during reconciliation
+   * @since  COmanage Registry v5.4.0
+   */
+  protected function isProtectedRecord(EntityInterface $entity): bool
+  {
+    $sourceFk = $entity->sourceAttributeName();
+
+    return $entity->isReadOnly()
+      || !empty($entity->$sourceFk)
+      || ($entity instanceof GroupMember && !empty($entity->group) && $entity->group->isAutomatic());
   }
 
   /**
@@ -361,15 +389,32 @@ trait PersonApiUpsertTrait
           }
 
           $entity = $existingById[$id];
+          $seenIds[$id] = true;
+
+          // 1) Protected existing record: mark seen and leave untouched
+          if ($this->isProtectedRecord($entity)) {
+            continue;
+          }
+
           unset($data['id']); // avoid primary key reassignment
           $entity = $table->patchEntity($entity, $data);
           $table->saveOrFail($entity);
-
-          $seenIds[$id] = true;
         } else {
-          // Special-case: for GroupMembers creates, avoid triggering a failing save
-          // (which may rollback nested transactions) by checking if it already exists.
+          // 3) GroupMember without meta.id: skip nested memberships and automatic groups
           if ($table->getAlias() === 'GroupMembers') {
+            if (!empty($data['group_nesting_id'])) {
+              continue;
+            }
+
+            if (!empty($data['group_id'])) {
+              $Groups = TableRegistry::getTableLocator()->get('Groups');
+              $group = $Groups->find()->where(['Groups.id' => (int)$data['group_id']])->first();
+              if ($group !== null && $group->isAutomatic()) {
+                continue;
+              }
+            }
+
+            // Avoid triggering a failing save by checking if manual membership already exists.
             $conditions = [
               $parentFk => $parentId,
             ];
@@ -378,19 +423,37 @@ trait PersonApiUpsertTrait
               $conditions['group_id'] = (int)$data['group_id'];
             }
 
-            // For manual memberships, group_nesting_id is typically NULL.
-            if (!array_key_exists('group_nesting_id', $data) || $data['group_nesting_id'] === null || $data['group_nesting_id'] === '') {
-              $conditions[] = function (\Cake\Database\Expression\QueryExpression $exp) {
-                return $exp->isNull('group_nesting_id');
-              };
-            } else {
-              $conditions['group_nesting_id'] = (int)$data['group_nesting_id'];
-            }
+            $conditions[] = function (\Cake\Database\Expression\QueryExpression $exp) {
+              return $exp->isNull('group_nesting_id');
+            };
 
             $existingEntity = $table->find()->where($conditions)->first();
             if (!empty($existingEntity?->id)) {
               $seenIds[(int)$existingEntity->id] = true;
               continue;
+            }
+          }
+
+          // 4) Identifier without meta.id: match by type_id and identifier
+          if ($table->getAlias() === 'Identifiers') {
+            $incomingTypeId = $data['type_id'] ?? null;
+            $incomingIdent = $data['identifier'] ?? null;
+
+            if ($incomingTypeId !== null && $incomingIdent !== null) {
+              foreach ($existingById as $eid => $existingEntity) {
+                if (
+                  (int)$existingEntity->type_id === (int)$incomingTypeId
+                  && (string)$existingEntity->identifier === (string)$incomingIdent
+                ) {
+                  $seenIds[(int)$eid] = true;
+                  if (!$this->isProtectedRecord($existingEntity)) {
+                    unset($data['id']);
+                    $existingEntity = $table->patchEntity($existingEntity, $data);
+                    $table->saveOrFail($existingEntity);
+                  }
+                  continue 2;
+                }
+              }
             }
           }
 
@@ -444,9 +507,9 @@ trait PersonApiUpsertTrait
       }
     }
 
-    // Delete any existing records not present in incoming set
+    // Delete any existing editable records not present in incoming set
     foreach ($existingById as $eid => $entity) {
-      if (!isset($seenIds[(int)$eid])) {
+      if (!isset($seenIds[(int)$eid]) && !$this->isProtectedRecord($entity)) {
         $table->deleteOrFail($entity);
       }
     }

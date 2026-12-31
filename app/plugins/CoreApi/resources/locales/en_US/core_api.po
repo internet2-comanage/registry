@@ -77,3 +77,12 @@ msgstr "Full"
 
 msgid "enumeration.ResponseTypesEnum.IL"
 msgstr "Identifier List"
+
+msgid "error.PersonApis.block.unsupported"
+msgstr "Unsupported block: {0}"
+
+msgid "error.PersonApis.block.not_list"
+msgstr "Block {0} must be a list"
+
+msgid "error.PersonApis.identifier.missing"
+msgstr "Identifier is required"

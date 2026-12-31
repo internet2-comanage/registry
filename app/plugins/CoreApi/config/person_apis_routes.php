@@ -42,7 +42,8 @@ use CoreApi\Middleware\CoreApiQueryParamsMiddleware;
 // Notes:
 // - Route patterns (setPatterns) validate PATH segments only (eg {coid}, {identifier} in the URL path),
 //   not query string parameters.
-// - The read/update/delete endpoints use the {identifier} PATH segment, not the identifier query param.
+// - The read endpoint uses the {identifier} PATH segment.
+// - Update and delete accept either the {identifier} PATH segment or the ?identifier= query parameter.
 // - POST/PUT request bodies are JSON (BodyParserMiddleware enabled for this scope).
 $routes->scope('/api/core', function (RouteBuilder $builder) {
   $builder->registerMiddleware('person_api_bodyparser', new BodyParserMiddleware());
@@ -96,8 +97,14 @@ $routes->scope('/api/core', function (RouteBuilder $builder) {
   // update
   // Examples (simple -> complex):
   // 1) Update minimal (JSON body):          PUT /api/core/2/v2/people/C00000001.json
-  // 2) Update with more fields (JSON body): PUT /api/core/2/v2/people/C00000001.json
-  // Note: query parameters are not used by this route; send fields in the JSON body.
+  // 2) Update by query param:               PUT /api/core/2/v2/people.json?identifier=a%2Fb
+  $builder->put(
+    '/{coid}/v2/people',
+    ['plugin' => 'CoreApi', 'controller' => 'PersonApiV2', 'action' => 'update']
+  )
+    ->setPass(['coid'])
+    ->setPatterns(['coid' => '[0-9]+']);
+
   $builder->put(
     '/{coid}/v2/people/{identifier}',
     ['plugin' => 'CoreApi', 'controller' => 'PersonApiV2', 'action' => 'update']
@@ -111,8 +118,14 @@ $routes->scope('/api/core', function (RouteBuilder $builder) {
   // delete
   // Examples (simple -> complex):
   // 1) Delete by identifier:               DELETE /api/core/2/v2/people/C00000001.json
-  // 2) Delete by other identifier string:  DELETE /api/core/2/v2/people/jdoe@example.org.json
-  // Note: query parameters are not used by this route.
+  // 2) Delete by query param:              DELETE /api/core/2/v2/people.json?identifier=a%2Fb
+  $builder->delete(
+    '/{coid}/v2/people',
+    ['plugin' => 'CoreApi', 'controller' => 'PersonApiV2', 'action' => 'delete']
+  )
+    ->setPass(['coid'])
+    ->setPatterns(['coid' => '[0-9]+']);
+
   $builder->delete(
     '/{coid}/v2/people/{identifier}',
     ['plugin' => 'CoreApi', 'controller' => 'PersonApiV2', 'action' => 'delete']

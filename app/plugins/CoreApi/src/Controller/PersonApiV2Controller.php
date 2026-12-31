@@ -38,15 +38,14 @@ use Cake\Http\Exception\NotFoundException;
 use CoreApi\Lib\Enum\ResponseTypesEnum;
 use CoreApi\Lib\Traits\ApiPaginationTrait;
 use CoreApi\Lib\Traits\PersonApiUpsertTrait;
-use CoreApi\Lib\Traits\ExternalIdentityCreateTrait;
 use CoreApi\Lib\Utils\MessageFilter;
 use CoreApi\Lib\Utils\Utilities;
+use CoreApi\Model\Table\PersonApisTable;
 
 class PersonApiV2Controller extends StandardApiController
 {
   use ApiPaginationTrait;
   use PersonApiUpsertTrait;
-  use ExternalIdentityCreateTrait;
 
   /**
    * Loaded PersonApis configuration for the current API (person_apis row).
@@ -337,14 +336,14 @@ class PersonApiV2Controller extends StandardApiController
   /**
    * Handle an update request.
    *
-   * Routed as PUT /api/core/{coid}/v2/people/{identifier}
+   * Routed as PUT /api/core/{coid}/v2/people/{identifier} or PUT /api/core/{coid}/v2/people?identifier={identifier}
    *
    * @since  COmanage Registry v5.4.0
-   * @param  string $coid       CO ID
-   * @param  string $identifier Person identifier
+   * @param  string      $coid       CO ID
+   * @param  string|null $identifier Person identifier (falls back to the identifier query parameter)
    * @return void
    */
-  public function update(string $coid, string $identifier): void
+  public function update(string $coid, ?string $identifier = null): void
   {
     $this->put($coid, $identifier);
   }
@@ -365,12 +364,23 @@ class PersonApiV2Controller extends StandardApiController
    * Handle an update request (alias for update()).
    *
    * @since  COmanage Registry v5.4.0
-   * @param  string $coid       CO ID
-   * @param  string $identifier Person identifier
+   * @param  string      $coid       CO ID
+   * @param  string|null $identifier Person identifier (falls back to the identifier query parameter)
    * @return void
    */
-  public function put(string $coid, string $identifier): void
+  public function put(string $coid, ?string $identifier = null): void
   {
+    if ($identifier === null || $identifier === '') {
+      $queryIdentifier = $this->request->getQuery('identifier');
+      $identifier = (is_string($queryIdentifier) && $queryIdentifier !== '') ? $queryIdentifier : null;
+    }
+
+    if ($identifier === null) {
+      $this->response = $this->response->withStatus(400)->withType('application/json');
+      $this->set('vv_results', ['error' => __d('core_api', 'error.PersonApis.identifier.missing')]);
+      return;
+    }
+
     $this->upsert(coid: $coid, identifier: $identifier);
   }
 
@@ -378,14 +388,15 @@ class PersonApiV2Controller extends StandardApiController
    * Handle a create or update request.
    *
    * Semantics:
-   * - Request payload is the full envelope (Person + top-level related arrays)
+   * - Request payload is the full envelope (Person + allowed top-level related arrays)
    * - All meta is ignored except meta.id
-   * - ExternalIdentity is ignored entirely (read-only)
+   * - ExternalIdentity is read-only and rejected with 400 on both create and update
+   * - Unlisted top-level keys and non-list block values are rejected with 400
    * - For each related block present in the payload, the posted list becomes the new truth:
-   *   update if id present, insert if not, delete any existing records not present.
+   *   update if id present, insert if not, delete any existing editable records not present.
    *
    * For updates:
-   * - The URL identifier determines which Person is being updated (via configured identifier type)
+   * - The URL or query identifier determines which Person is being updated (via configured identifier type)
    * - If payload.Person.meta.id is present, it must match the resolved Person.id (DB id), else 400.
    *
    * @since  COmanage Registry v5.4.0
@@ -406,17 +417,28 @@ class PersonApiV2Controller extends StandardApiController
       throw new BadRequestException(__d('error', 'invalid.request'));
     }
 
-    // ExternalIdentity:
-    // - allow on create (POST)
-    // - ignore on update (PUT) for now
-    if ($identifier !== null) {
-      unset($payload['ExternalIdentity']);
-    }
-
     $results = [];
     $resultCode = 400;
 
     try {
+      foreach ($payload as $key => $value) {
+        if ($key === 'Person') {
+          continue;
+        }
+
+        if (!in_array($key, PersonApisTable::ALLOWED_PERSON_BLOCKS, true)) {
+          throw new BadRequestException(
+            __d('core_api', 'error.PersonApis.block.unsupported', [(string)$key])
+          );
+        }
+
+        if (!is_array($value) || !array_is_list($value)) {
+          throw new BadRequestException(
+            __d('core_api', 'error.PersonApis.block.not_list', [(string)$key])
+          );
+        }
+      }
+
       $coId = (int)$coid;
       $typeId = $this->getConfiguredIdentifierTypeId();
 
@@ -470,17 +492,6 @@ class PersonApiV2Controller extends StandardApiController
     $People->saveOrFail($person);
 
     $this->applyPersonApiAssociations($person->id, $coId, $payload);
-
-    // 2) Then create external identities + their associations (create-only)
-    if (array_key_exists('ExternalIdentity', $payload)) {
-      $incomingEis = is_array($payload['ExternalIdentity']) ? $payload['ExternalIdentity'] : [];
-      foreach ($incomingEis as $eiRaw) {
-        if (!is_array($eiRaw)) {
-          continue;
-        }
-        $this->createExternalIdentityWithAssociations((int)$person->id, $coId, $eiRaw);
-      }
-    }
 
     $responseBody = [];
 
@@ -550,11 +561,11 @@ class PersonApiV2Controller extends StandardApiController
    * Handle a delete request.
    *
    * @since  COmanage Registry v5.4.0
-   * @param  string $coid       CO ID
-   * @param  string $identifier Person identifier
+   * @param  string      $coid       CO ID
+   * @param  string|null $identifier Person identifier (falls back to the identifier query parameter)
    * @return void
    */
-  public function delete(string $coid, string $identifier): void
+  public function delete(string $coid, ?string $identifier = null): void
   {
     $People = Utilities::getPeopleTable();
     $Identifiers = Utilities::getIdentifiersTable();
@@ -563,6 +574,16 @@ class PersonApiV2Controller extends StandardApiController
     $resultCode = 500;
 
     try {
+      if ($identifier === null || $identifier === '') {
+        $queryIdentifier = $this->request->getQuery('identifier');
+        $identifier = (is_string($queryIdentifier) && $queryIdentifier !== '') ? $queryIdentifier : null;
+      }
+
+      if ($identifier === null) {
+        throw new BadRequestException(__d('core_api', 'error.PersonApis.identifier.missing'));
+      }
+
+      $coId = (int)$coid;
       $typeId = $this->getConfiguredIdentifierTypeId();
       if ($typeId === null) {
         throw new BadRequestException(__d('error', 'invalid.request'));
@@ -570,7 +591,9 @@ class PersonApiV2Controller extends StandardApiController
 
       $personId = $Identifiers->lookupPerson($typeId, $identifier);
 
-      $entity = $People->findById($personId)->firstOrFail();
+      $entity = $People->find()
+        ->where(['People.id' => $personId, 'People.co_id' => $coId])
+        ->firstOrFail();
       $People->deleteOrFail($entity);
 
       // DELETE succeeded: return 204 No Content (empty body)
