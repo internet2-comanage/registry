@@ -1,7 +1,8 @@
 {
   "types": {
     "api": [
-      "MatchCallbacks"
+      "MatchCallbacks",
+      "PersonApis"
     ]
   },
   "schema": {
@@ -18,6 +19,19 @@
         "indexes": {
           "match_callbacks_i1": { "columns": [ "api_id" ]},
           "match_callbacks_i2": { "needed": false, "columns": [ "server_id" ]}
+        }
+      },
+      "person_apis": {
+        "columns": {
+          "id": {},
+          "api_id": {},
+          "identifier_type_id": { "type": "integer", "foreignkey": { "table": "types", "column": "id" } },
+          "index_response_type":{ "type": "string", "size": 2 },
+          "expunge_on_delete": { "type": "boolean" }
+        },
+        "indexes": {
+          "person_apis_i1": { "columns": [ "api_id" ] },
+          "person_apis_i2": { "columns": [ "identifier_type_id" ] }
         }
       }
     }

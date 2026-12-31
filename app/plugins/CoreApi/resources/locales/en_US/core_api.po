@@ -36,3 +36,53 @@ msgstr "Requested SOR Label not found"
 
 msgid "information.endpoint.match.callback"
 msgstr "The Match Resolution Notification (Callback) Endpoint for using this API is {0}"
+
+# Person APIs
+
+msgid "information.endpoint.person.api"
+msgstr "The Person API Endpoint for using this API is {0}"
+
+msgid "controller.PersonApis"
+msgstr "{0,plural,=1{Person API} other{Person APIs}}"
+
+msgid "configuration.PersonApis.response.type"
+msgstr "Response Type"
+
+msgid "configuration.PersonApis.expunge.on.delete"
+msgstr "Person Expunge on Delete"
+
+msgid "field.PersonApis.identifier_type_id"
+msgstr "Identifier Type"
+
+msgid "field.PersonApis.index_response_type"
+msgstr "Response Type"
+
+msgid "field.PersonApis.expunge_on_delete"
+msgstr "Person Expunge on Delete"
+
+msgid "field.PersonApis.api_user_id.desc"
+msgstr "The API User authorized to make requests to this endpoint"
+
+msgid "field.PersonApis.identifier_type_id.desc"
+msgstr "The Identifier type used to map API locate identifiers to Person records"
+
+msgid "field.PersonApis.index_response_type.desc"
+msgstr "Define the response content granularity"
+
+msgid "field.PersonApis.expunge_on_delete.desc"
+msgstr "If enabled, a delete request will expunge the person record instead of soft deleting it"
+
+msgid "enumeration.ResponseTypesEnum.FL"
+msgstr "Full"
+
+msgid "enumeration.ResponseTypesEnum.IL"
+msgstr "Identifier List"
+
+msgid "error.PersonApis.block.unsupported"
+msgstr "Unsupported block: {0}"
+
+msgid "error.PersonApis.block.not_list"
+msgstr "Block {0} must be a list"
+
+msgid "error.PersonApis.identifier.missing"
+msgstr "Identifier is required"

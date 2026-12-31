@@ -1,0 +1,938 @@
+openapi: 3.0.3
+
+info:
+  title: COmanage Registry Core API (v5) - Person Profiles API v2
+  description: |
+    Transaction-oriented Core API for COmanage Registry v5.
+
+    This specification documents the Person Profiles API v2 endpoints:
+
+      /api/person-profiles/{coid}/v2/person
+      /api/person-profiles/{coid}/v2/person/{identifier}
+
+    Query parameters 'identifier', 'direction', 'limit', and 'page' are supported
+    for compatibility with the v4 Core API People endpoint.
+
+    External identities are returned on GET (read-only) but are not supported for editing
+    via POST/PUT (they are ignored if provided).
+
+    Write semantics (POST/PUT):
+    - For each association block present in the payload, the inbound list replaces the existing set:
+      - inbound element with 'meta.id' updates that existing row
+      - inbound element without 'meta.id' creates a new row
+      - existing rows missing from the inbound list are deleted
+    - If an association block key is omitted from the payload, that association is not reconciled (left unchanged).
+    - To delete all rows for an association, include the association key with an empty list (eg 'EmailAddress': []).
+  contact:
+    name: COmanage Project
+    url: https://spaces.at.internet2.edu/display/COmanage/About+the+COmanage+Project
+    email: comanage-users@internet2.edu
+  license:
+    name: APACHE LICENSE, VERSION 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+  version: 1.0.0
+
+servers:
+  - url: https://localhost/registry
+    description: |
+      Most deployments serve Registry using the default path /registry. If your deployment changes the
+      default path you must adjust the relative URIs.
+
+tags:
+  - name: PersonProfiles
+    description: Person Profiles API v2
+
+paths:
+  /api/person-profiles/{coid}/v2/person:
+    get:
+      tags: [PersonProfiles]
+      summary: Retrieve one or more People and related objects
+      description: |
+        Use the 'identifier' query parameter to retrieve a single Person Profile (by identifier value).
+        With no query parameters, retrieve all People in the CO.
+
+        Use 'direction', 'limit', and 'page' to control ordering and pagination.
+
+        Note: The detailed semantics of identifier resolution are deployment/configuration dependent.
+      operationId: getPersonProfiles
+      parameters:
+        - name: coid
+          in: path
+          description: CO ID
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        - name: identifier
+          in: query
+          description: Person Identifier (configured identifier type for this API)
+          required: false
+          schema:
+            type: string
+        - name: direction
+          in: query
+          description: asc (older records first) or desc (newer records first)
+          required: false
+          schema:
+            type: string
+            enum: [asc, desc]
+        - name: limit
+          in: query
+          description: The maximum number of records to return
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - name: page
+          in: query
+          description: Return this page of the result set
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - name: People.status
+          in: query
+          description: Optional filter by Person status (string value)
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/PagedPersonProfileMessage"
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not Found
+        "500":
+          description: Server Error
+
+    post:
+      tags: [PersonProfiles]
+      summary: Create a Person
+      description: |
+        Create a Person and related objects.
+
+        Note: External identities are not supported for editing and are ignored if provided.
+      operationId: addPersonProfile
+      parameters:
+        - name: coid
+          in: path
+          description: CO ID
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PersonProfileMessageWrite"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Identifier"
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not Found
+
+  /api/person-profiles/{coid}/v2/person/{identifier}:
+    get:
+      tags: [PersonProfiles]
+      summary: Retrieve a Person
+      description: Retrieve a single Person Profile by identifier.
+      operationId: readPersonProfile
+      parameters:
+        - name: coid
+          in: path
+          description: CO ID
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        - name: identifier
+          in: path
+          description: Person Identifier (configured identifier type for this API)
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Person profile read response object
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonProfileMessageRead"
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not Found
+        "500":
+          description: Server Error
+
+    put:
+      tags: [PersonProfiles]
+      summary: Update a Person
+      description: |
+        Update a Person and related objects by identifier.
+
+        Note: External identities are not supported for editing and are ignored if provided.
+      operationId: updatePersonProfile
+      parameters:
+        - name: coid
+          in: path
+          description: CO ID
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        - name: identifier
+          in: path
+          description: Person Identifier (configured identifier type for this API)
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PersonProfileMessageWrite"
+      responses:
+        "200":
+          description: Updated (Empty response body)
+        "400":
+          description: Bad Request
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not Found
+
+    delete:
+      tags: [PersonProfiles]
+      summary: Delete a Person
+      description: |
+        Delete a Person and related objects by identifier.
+
+        Whether the delete is soft or hard (expunge) is configurable.
+      operationId: deletePersonProfile
+      parameters:
+        - name: coid
+          in: path
+          description: CO ID
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        - name: identifier
+          in: path
+          description: Person Identifier (configured identifier type for this API)
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: No Content (deleted)
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not Found
+        "500":
+          description: Server Error
+
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+
+  schemas:
+    MetaRead:
+      type: object
+      description: |
+        Metadata returned on read (GET).
+      properties:
+        id:
+          description: COmanage identifier for this object
+          type: integer
+          readOnly: true
+        actor_identifier:
+          description: The identifier for the actor who last modified this object
+          type: string
+          readOnly: true
+        created:
+          description: When this object was originally created
+          type: string
+          format: date-time
+          readOnly: true
+        deleted:
+          description: Whether this object has been deleted
+          type: boolean
+          readOnly: true
+        modified:
+          description: When this object was last modified
+          type: string
+          format: date-time
+          readOnly: true
+        revision:
+          description: The revision number for this object
+          type: integer
+          minimum: 0
+          readOnly: true
+      required: [id]
+      additionalProperties: false
+
+    MetaWrite:
+      type: object
+      description: |
+        Metadata accepted on write (POST/PUT).
+
+        Only 'id' is meaningful for write semantics (record correlation). Other metadata fields, if provided,
+        are ignored by the server.
+      properties:
+        id:
+          description: COmanage identifier for this object (used to update an existing record)
+          type: integer
+      additionalProperties: false
+
+    PersonRead:
+      type: object
+      description: Person object (read form).
+      properties:
+        meta:
+          $ref: "#/components/schemas/MetaRead"
+        co_id:
+          description: CO ID for this Person
+          type: integer
+          readOnly: true
+        date_of_birth:
+          description: Person date of birth
+          type: string
+          format: date
+          nullable: true
+        status:
+          description: Person status
+          type: string
+        timezone:
+          description: Preferred timezone of this Person, for UI purposes
+          type: string
+          nullable: true
+      required: [meta, co_id, status]
+      additionalProperties: false
+
+    PersonWrite:
+      type: object
+      description: |
+        Person object (write form).
+
+        'co_id' is forced from the route and cannot be set via the payload.
+        If 'meta.id' is provided on update, it must match the resolved Person id.
+      properties:
+        meta:
+          $ref: "#/components/schemas/MetaWrite"
+        date_of_birth:
+          description: Person date of birth
+          type: string
+          format: date
+          nullable: true
+        status:
+          description: Person status
+          type: string
+        timezone:
+          description: Preferred timezone of this Person, for UI purposes
+          type: string
+          nullable: true
+      required: [status]
+      additionalProperties: false
+
+    Name:
+      type: array
+      items:
+        type: object
+        description: Name for a Person
+        properties:
+          meta:
+            $ref: "#/components/schemas/MetaWrite"
+          family:
+            description: The family or surname
+            type: string
+            nullable: true
+          formatted:
+            description: The fully formatted name
+            type: string
+            nullable: true
+          given:
+            description: The given or first name
+            type: string
+            nullable: true
+          language:
+            description: The language encoding for this Name
+            type: string
+            nullable: true
+          middle:
+            description: The middle name
+            type: string
+            nullable: true
+          prefix:
+            description: The honorific or prefix for the Name
+            type: string
+            nullable: true
+          primary_name:
+            description: Whether this is the primary Name
+            type: boolean
+            nullable: true
+          suffix:
+            description: The suffix for this Name
+            type: string
+            nullable: true
+          type:
+            description: The type of Name
+            type: string
+            nullable: true
+        additionalProperties: false
+
+    EmailAddress:
+      type: array
+      items:
+        type: object
+        description: Email address for a Person
+        properties:
+          meta:
+            $ref: "#/components/schemas/MetaWrite"
+          mail:
+            description: An email address for this person
+            type: string
+            format: email
+            nullable: true
+          type:
+            description: The type of Email Address
+            type: string
+            nullable: true
+          verified:
+            description: Whether this Email Address has been verified
+            type: boolean
+            nullable: true
+        additionalProperties: false
+
+    Identifier:
+      type: array
+      items:
+        type: object
+        description: Identifier for a Person
+        properties:
+          meta:
+            $ref: "#/components/schemas/MetaWrite"
+          identifier:
+            description: An identifier for the person
+            type: string
+            nullable: true
+          login:
+            description: Whether this Identifier can be used to login to Registry
+            type: boolean
+            nullable: true
+          status:
+            description: Identifier status
+            type: string
+            nullable: true
+          type:
+            description: The type of Identifier
+            type: string
+            nullable: true
+        additionalProperties: false
+
+    Url:
+      type: array
+      items:
+        type: object
+        description: URL for a Person
+        properties:
+          meta:
+            $ref: "#/components/schemas/MetaWrite"
+          description:
+            description: Description of this URL
+            type: string
+            nullable: true
+          url:
+            description: A URL
+            type: string
+            format: uri
+            nullable: true
+          type:
+            description: The type of URL
+            type: string
+            nullable: true
+        additionalProperties: false
+
+    GroupMember:
+      type: array
+      items:
+        type: object
+        description: Membership of Person in a Group
+        properties:
+          meta:
+            $ref: "#/components/schemas/MetaWrite"
+          group_id:
+            description: Group ID for this membership
+            type: integer
+          member:
+            description: If this Person is a member of this group
+            type: boolean
+            nullable: true
+          owner:
+            description: If this Person is an owner of this group
+            type: boolean
+            nullable: true
+          group_nesting_id:
+            description: Group nesting that created this membership, if set
+            type: integer
+            nullable: true
+            readOnly: true
+        required: [group_id]
+        additionalProperties: false
+
+    Address:
+      type: array
+      items:
+        type: object
+        description: Postal address
+        properties:
+          meta:
+            $ref: "#/components/schemas/MetaWrite"
+          country:
+            description: Country for this Address
+            type: string
+            nullable: true
+          description:
+            description: Description of this Address
+            type: string
+            nullable: true
+          language:
+            description: Language encoding of this Address
+            type: string
+            nullable: true
+          locality:
+            description: "Locality (eg: city) of this Address"
+            type: string
+            nullable: true
+          postal_code:
+            description: Postal code of this Address
+            type: string
+            nullable: true
+          room:
+            description: Room associated with this Address
+            type: string
+            nullable: true
+          state:
+            description: State of this Address
+            type: string
+            nullable: true
+          street:
+            description: Street of this Address
+            type: string
+            nullable: true
+          type:
+            description: Type of this Address
+            type: string
+            nullable: true
+        additionalProperties: false
+
+    AdHocAttribute:
+      type: array
+      items:
+        type: object
+        description: An ad-hoc attribute
+        properties:
+          meta:
+            $ref: "#/components/schemas/MetaWrite"
+          tag:
+            description: Tag for this Ad Hoc Attribute
+            type: string
+            nullable: true
+          value:
+            description: Value of this Ad Hoc Attribute
+            type: string
+            nullable: true
+        required: [tag]
+        additionalProperties: false
+
+    TelephoneNumber:
+      type: array
+      items:
+        type: object
+        description: Telephone number
+        properties:
+          meta:
+            $ref: "#/components/schemas/MetaWrite"
+          country_code:
+            description: Country code for this Telephone Number
+            type: string
+            nullable: true
+          area_code:
+            description: Area code for this Telephone Number
+            type: string
+            nullable: true
+          number:
+            description: Number for this Telephone Number
+            type: string
+            nullable: true
+          extension:
+            description: Extension for this Telephone Number
+            type: string
+            nullable: true
+          description:
+            description: Description of this Telephone Number
+            type: string
+            nullable: true
+          type:
+            description: Type of this Telephone Number
+            type: string
+            nullable: true
+        required: [number]
+        additionalProperties: false
+
+    PersonRoleRead:
+      type: array
+      items:
+        type: object
+        description: Role for a Person (read form)
+        properties:
+          meta:
+            $ref: "#/components/schemas/MetaRead"
+          cou_id:
+            description: COU for this Role
+            type: integer
+            nullable: true
+          title:
+            description: Title for this Role
+            type: string
+            nullable: true
+          o:
+            description: Organization for this Role
+            type: string
+            nullable: true
+          ou:
+            description: Department for this Role
+            type: string
+            nullable: true
+          valid_from:
+            description: Valid from time for this Role
+            type: string
+            nullable: true
+          valid_through:
+            description: Valid through time for this Role
+            type: string
+            nullable: true
+          status:
+            description: Person Role status
+            type: string
+            nullable: true
+          sponsor_person_id:
+            description: Sponsor Person ID for this Role
+            type: integer
+            nullable: true
+          affiliation:
+            description: Person Role affiliation
+            type: string
+            nullable: true
+          ordr:
+            description: Order of this Role, relative to other roles for this person
+            type: integer
+            nullable: true
+          Address:
+            $ref: "#/components/schemas/Address"
+          AdHocAttribute:
+            $ref: "#/components/schemas/AdHocAttribute"
+          TelephoneNumber:
+            $ref: "#/components/schemas/TelephoneNumber"
+        required: [affiliation, status]
+        additionalProperties: false
+
+    PersonRoleWrite:
+      type: array
+      items:
+        type: object
+        description: Role for a Person (write form)
+        properties:
+          meta:
+            $ref: "#/components/schemas/MetaWrite"
+          cou_id:
+            description: COU for this Role
+            type: integer
+            nullable: true
+          title:
+            description: Title for this Role
+            type: string
+            nullable: true
+          o:
+            description: Organization for this Role
+            type: string
+            nullable: true
+          ou:
+            description: Department for this Role
+            type: string
+            nullable: true
+          valid_from:
+            description: Valid from time for this Role
+            type: string
+            format: date-time
+            nullable: true
+          valid_through:
+            description: Valid through time for this Role
+            type: string
+            format: date-time
+            nullable: true
+          status:
+            description: Person Role status
+            type: string
+            nullable: true
+          sponsor_person_id:
+            description: Sponsor Person ID for this Role
+            type: integer
+            nullable: true
+          affiliation:
+            description: Person Role affiliation
+            type: string
+            nullable: true
+          ordr:
+            description: Order of this Role, relative to other roles for this person
+            type: integer
+            nullable: true
+          Address:
+            $ref: "#/components/schemas/Address"
+          AdHocAttribute:
+            $ref: "#/components/schemas/AdHocAttribute"
+          TelephoneNumber:
+            $ref: "#/components/schemas/TelephoneNumber"
+        required: [affiliation, status]
+        additionalProperties: false
+
+    ExternalIdentityRoleRead:
+      type: array
+      items:
+        type: object
+        description: Role associated with an External Identity (read-only)
+        properties:
+          meta:
+            $ref: "#/components/schemas/MetaRead"
+          title:
+            description: Title for this External Identity Role
+            type: string
+            nullable: true
+          o:
+            description: Organization for this External Identity Role
+            type: string
+            nullable: true
+          ou:
+            description: Department for this External Identity Role
+            type: string
+            nullable: true
+          valid_from:
+            description: Valid from time for this External Identity Role
+            type: string
+            nullable: true
+          valid_through:
+            description: Valid through time for this External Identity Role
+            type: string
+            nullable: true
+          status:
+            description: External Identity Role status
+            type: string
+            nullable: true
+          affiliation:
+            description: External Identity Role affiliation
+            type: string
+            nullable: true
+          ordr:
+            description: Order for this External Identity Role
+            type: integer
+            nullable: true
+          Address:
+            $ref: "#/components/schemas/Address"
+          AdHocAttribute:
+            $ref: "#/components/schemas/AdHocAttribute"
+          TelephoneNumber:
+            $ref: "#/components/schemas/TelephoneNumber"
+        additionalProperties: false
+
+    ExternalIdentityRead:
+      type: array
+      description: |
+        External identities associated with the Person.
+
+        Read-only in this API surface: returned on GET responses, ignored/not supported on POST/PUT.
+      items:
+        type: object
+        description: External identity (read-only)
+        properties:
+          meta:
+            $ref: "#/components/schemas/MetaRead"
+          co_id:
+            description: CO for this External Identity
+            type: integer
+            nullable: true
+          title:
+            description: Title for this External Identity
+            type: string
+            nullable: true
+          o:
+            description: Organization for this External Identity
+            type: string
+            nullable: true
+          ou:
+            description: Department for this External Identity
+            type: string
+            nullable: true
+          valid_from:
+            description: Valid from time for this External Identity
+            type: string
+            nullable: true
+          valid_through:
+            description: Valid through time for this External Identity
+            type: string
+            nullable: true
+          status:
+            description: External Identity status
+            type: string
+            nullable: true
+          affiliation:
+            description: External Identity affiliation
+            type: string
+            nullable: true
+          date_of_birth:
+            description: External Identity date of birth
+            type: string
+            format: date
+            nullable: true
+          ExternalIdentityRole:
+            $ref: "#/components/schemas/ExternalIdentityRoleRead"
+          Address:
+            $ref: "#/components/schemas/Address"
+          AdHocAttribute:
+            $ref: "#/components/schemas/AdHocAttribute"
+          EmailAddress:
+            $ref: "#/components/schemas/EmailAddress"
+          Identifier:
+            $ref: "#/components/schemas/Identifier"
+          Name:
+            $ref: "#/components/schemas/Name"
+          TelephoneNumber:
+            $ref: "#/components/schemas/TelephoneNumber"
+          Url:
+            $ref: "#/components/schemas/Url"
+        additionalProperties: false
+
+
+    PersonProfileMessageRead:
+      type: object
+      description: Collection of a Person and related objects (read form)
+      properties:
+        Person:
+          $ref: "#/components/schemas/PersonRead"
+        GroupMember:
+          $ref: "#/components/schemas/GroupMember"
+        EmailAddress:
+          $ref: "#/components/schemas/EmailAddress"
+        Identifier:
+          $ref: "#/components/schemas/Identifier"
+        Name:
+          $ref: "#/components/schemas/Name"
+        Url:
+          $ref: "#/components/schemas/Url"
+        PersonRole:
+          $ref: "#/components/schemas/PersonRoleRead"
+        ExternalIdentity:
+          $ref: "#/components/schemas/ExternalIdentityRead"
+        Address:
+          $ref: "#/components/schemas/Address"
+        AdHocAttribute:
+          $ref: "#/components/schemas/AdHocAttribute"
+        TelephoneNumber:
+          $ref: "#/components/schemas/TelephoneNumber"
+      required: [Person]
+      additionalProperties: false
+
+    PersonProfileMessageWrite:
+      type: object
+      description: |
+        Collection of a Person and related objects (write form).
+
+        Notes:
+        - 'ExternalIdentity' is not supported for editing via this API surface and is ignored if provided.
+        - For each association block present in the payload, the inbound list replaces the existing set.
+          Use an empty list to delete all rows for that association.
+      properties:
+        Person:
+          $ref: "#/components/schemas/PersonWrite"
+        GroupMember:
+          $ref: "#/components/schemas/GroupMember"
+        EmailAddress:
+          $ref: "#/components/schemas/EmailAddress"
+        Identifier:
+          $ref: "#/components/schemas/Identifier"
+        Name:
+          $ref: "#/components/schemas/Name"
+        Url:
+          $ref: "#/components/schemas/Url"
+        PersonRole:
+          $ref: "#/components/schemas/PersonRoleWrite"
+        Address:
+          $ref: "#/components/schemas/Address"
+        AdHocAttribute:
+          $ref: "#/components/schemas/AdHocAttribute"
+        TelephoneNumber:
+          $ref: "#/components/schemas/TelephoneNumber"
+      required: [Person]
+      additionalProperties: false
+
+  responses:
+    PagedPersonProfileMessage:
+      description: |
+        Paged collection of PersonProfileMessageRead objects indexed by numeric keys, plus paging metadata.
+
+        Note: The response uses object keys '0', '1', ... for items (not a JSON array), for compatibility
+        with legacy paging envelopes.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              currentPage:
+                description: current page
+                type: string
+                readOnly: true
+                example: "1"
+              itemsPerPage:
+                description: items per page
+                type: string
+                readOnly: true
+                example: "100"
+              pageCount:
+                description: page count
+                type: string
+                readOnly: true
+                example: "1"
+              startIndex:
+                description: start index
+                type: string
+                readOnly: true
+                example: "1"
+              totalResults:
+                description: total count of results
+                type: string
+                readOnly: true
+                example: "1"
+            additionalProperties:
+                $ref: "#/components/schemas/PersonProfileMessageRead"
+
+security:
+  - basicAuth: []
+
+externalDocs:
+  description: COmanage Registry Core API
+  url: https://spaces.at.internet2.edu/display/COmanage/Core+API
